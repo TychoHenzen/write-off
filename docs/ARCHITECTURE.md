@@ -51,7 +51,8 @@ Core returns results and never calls back. A node that cut a joint gets back the
 | --- | --- |
 | `Core/<Area>/` | One folder per rules area, which is also its namespace (`WriteOff.Core.<Area>`) |
 | `Game/<Area>/` | The nodes, scenes and scripts for that area |
-| `Game/Common/` | Shared adapters: vector conversion, data-file loading |
+| `Game/Common/` | Shared adapters: vector conversion, data-file loading, input bindings |
+| `Game/Smoke/` | Scripted checks for the headless smoke run |
 | `Data/` | Tunables, one JSON file per system, plus hand-built content such as ship blueprints |
 | `UnitTests/<Area>/` | Tests, mirroring `Core/` |
 | `UnitTests/Support/` | Shared test builders |
@@ -61,7 +62,7 @@ Core returns results and never calls back. A node that cut a joint gets back the
 | Tier | Covers | Runs |
 | --- | --- | --- |
 | Unit tests | Every Core rule, every data file | `dotnet test`, in CI on every pull request, with the coverage gate |
-| Headless smoke run | The main scene loads and runs frames without script errors | Locally, in a copy of the project while the editor is open |
+| Headless smoke run | The main scene runs without errors, and each scripted check in `Game/Smoke/` drives the game and passes | `node tools/godot-smoke/smoke.mjs`, in a copy of the project, locally and in CI on every pull request |
 | Play | Feel: is cutting and sorting fun | The owner, at each milestone gate |
 
 gdUnit4 scene tests come in only when a behaviour exists only in the engine and carries enough risk to need one.

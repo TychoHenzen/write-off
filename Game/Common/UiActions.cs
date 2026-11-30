@@ -1,0 +1,14 @@
+using System.Collections.Generic;
+using Godot;
+
+namespace WriteOff.Game.Common;
+
+/// <summary>The input actions the interface reads, on top of the ones Core's controls ask about.</summary>
+public static class UiActions
+{
+    public static readonly StringName ReleaseMouse = "release_mouse";
+    public static readonly StringName ToggleHelp = "toggle_help";
+
+    /// <summary>Every action above. The controls file must bind each one.</summary>
+    public static IReadOnlyList<string> All { get; } = [ReleaseMouse, ToggleHelp];
+}

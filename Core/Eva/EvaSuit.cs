@@ -1,0 +1,53 @@
+using System.Numerics;
+
+namespace WriteOff.Core.Eva;
+
+/// <summary>
+/// Zero-g suit motion: thrusters push along the player's own axes, nothing slows the player but the brake,
+/// and the mouse and roll keys turn the player about their own axes.
+/// </summary>
+public sealed class EvaSuit
+{
+    private readonly EvaTunables _tunables;
+
+    public EvaSuit(EvaTunables tunables) => _tunables = tunables;
+
+    /// <summary>Advances the pose by one tick of <paramref name="deltaSeconds"/>.</summary>
+    public EvaPose Step(EvaPose pose, EvaInput input, float deltaSeconds)
+    {
+        var orientation = Turn(pose.Orientation, input, deltaSeconds);
+        var velocity = input.Brake
+            ? Brake(pose.Velocity, deltaSeconds)
+            : Thrust(pose.Velocity, Vector3.Transform(ClampLength(input.Thrust, 1), orientation), deltaSeconds);
+        return new EvaPose(orientation, velocity);
+    }
+
+    private Quaternion Turn(Quaternion orientation, EvaInput input, float deltaSeconds)
+    {
+        var yaw = Quaternion.CreateFromAxisAngle(Vector3.UnitY, -input.Look.X * _tunables.LookSensitivity);
+        var pitch = Quaternion.CreateFromAxisAngle(Vector3.UnitX, -input.Look.Y * _tunables.LookSensitivity);
+        var roll = Quaternion.CreateFromAxisAngle(Vector3.UnitZ, -input.Roll * _tunables.RollRate * deltaSeconds);
+        return Quaternion.Normalize(orientation * yaw * pitch * roll);
+    }
+
+    // ASSUMPTION: the suit computer only refuses thrust that would raise speed past the top speed. It never slows
+    // the player itself, so a player thrown faster by a collision keeps that speed until they brake.
+    private Vector3 Thrust(Vector3 velocity, Vector3 worldThrust, float deltaSeconds)
+    {
+        var next = velocity + (worldThrust * _tunables.ThrustAcceleration * deltaSeconds);
+        return ClampLength(next, MathF.Max(velocity.Length(), _tunables.TopSpeed));
+    }
+
+    private Vector3 Brake(Vector3 velocity, float deltaSeconds)
+    {
+        var speed = velocity.Length();
+        var slower = MathF.Max(0, speed - (_tunables.BrakeDeceleration * deltaSeconds));
+        return speed > 0 ? velocity * (slower / speed) : Vector3.Zero;
+    }
+
+    private static Vector3 ClampLength(Vector3 value, float maxLength)
+    {
+        var length = value.Length();
+        return length > maxLength ? value * (maxLength / length) : value;
+    }
+}

@@ -34,6 +34,22 @@ dotnet_naming_symbols.private_field.applicable_accessibilities = private
 dotnet_naming_style.begins_with_underscore.required_prefix = _
 dotnet_naming_style.begins_with_underscore.capitalization = camel_case
 
+# Constants and static readonly fields are PascalCase at every accessibility. A rule with required modifiers is more
+# specific than the underscore rule above, so it wins for those fields.
+dotnet_naming_rule.constant_should_be_pascal_case.severity = suggestion
+dotnet_naming_rule.constant_should_be_pascal_case.symbols = constant_field
+dotnet_naming_rule.constant_should_be_pascal_case.style = pascal_case_style
+dotnet_naming_symbols.constant_field.applicable_kinds = field
+dotnet_naming_symbols.constant_field.applicable_accessibilities = *
+dotnet_naming_symbols.constant_field.required_modifiers = const
+
+dotnet_naming_rule.static_readonly_should_be_pascal_case.severity = suggestion
+dotnet_naming_rule.static_readonly_should_be_pascal_case.symbols = static_readonly_field
+dotnet_naming_rule.static_readonly_should_be_pascal_case.style = pascal_case_style
+dotnet_naming_symbols.static_readonly_field.applicable_kinds = field
+dotnet_naming_symbols.static_readonly_field.applicable_accessibilities = *
+dotnet_naming_symbols.static_readonly_field.required_modifiers = static, readonly
+
 dotnet_naming_rule.public_members_should_be_pascal_case.severity = suggestion
 dotnet_naming_rule.public_members_should_be_pascal_case.symbols = public_members
 dotnet_naming_rule.public_members_should_be_pascal_case.style = pascal_case_style
@@ -160,6 +176,8 @@ dotnet_diagnostic.IDE0011.severity = warning
 dotnet_naming_rule.interface_should_be_begins_with_i.severity = warning
 dotnet_naming_rule.private_field_should_be_begins_with_underscore.severity = warning
 dotnet_naming_rule.public_members_should_be_pascal_case.severity = warning
+dotnet_naming_rule.constant_should_be_pascal_case.severity = warning
+dotnet_naming_rule.static_readonly_should_be_pascal_case.severity = warning
 dotnet_diagnostic.IDE1006.severity = warning
 dotnet_diagnostic.IDE0044.severity = warning
 
