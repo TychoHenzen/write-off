@@ -1,0 +1,37 @@
+# Write-Off
+
+First-person ship-salvage game: a freelance breaking yard on an asteroid in a planetary ring. Design: `docs/GDD.md`. MVP plan: `docs/MVP_PROMPT.md`.
+
+## Stack and commands
+
+- Godot 4.7.1 .NET, C# on net8.0 (`WriteOff.csproj`; the SDK is pinned in `global.json`), Jolt physics, Direct3D 12 on Windows.
+- Godot binary: `C:\Development\Godot_v4.7.1-stable_mono_win64\Godot_v4.7.1-stable_mono_win64_console.exe`. The console build prints to the terminal.
+- Build: `dotnet build WriteOff.csproj`.
+- Headless import, which also writes the `.uid` sidecar of a new script:
+  `node -e "const r=require('child_process').spawnSync('<godot console exe>',['--headless','--path','.','--import'],{stdio:'inherit',windowsHide:true});process.exit(r.status??1)"`
+- The user often has the editor open on this folder. Two Godot processes importing into the same `.godot/` can clash, so while the editor is open, run headless checks in a copy of the project.
+
+## The design doc
+
+`docs/GDD.md` is an export of the online design doc linked at its top. The online doc is the master copy: change it there, then export it here again, so the two never drift.
+
+## Godot files in git
+
+- Commit every `.uid` and `.import` file next to its source. They hold the UIDs that scenes reference, and a missing one breaks references on a fresh clone.
+- `.godot/` is cache and stays ignored.
+
+## Assets submodule
+
+All art, models and audio live in the private repo `TychoHenzen/write-off-assets`, a git submodule mounted at `Assets/`, so `res://Assets/...` resolves there.
+
+- Clone with `git clone --recurse-submodules`, or run `git submodule update --init` in an existing clone. An empty `Assets/` means the submodule is not initialised.
+- Changing an asset takes two commits: commit and push inside `Assets/` first, then commit the updated `Assets` pointer here. A pointer to a commit that is not on GitHub breaks every fresh clone.
+- `Z:\Tycho\Projects\Assets` is the internal asset collection and the Asset Manager's workspace. Look there first when an asset is needed. Export the individual assets you need through the Asset Manager editor tab, which writes into `res://Assets/<Type>/` (the export roots are under `[asset_manager]` in `project.godot`). Never copy a whole source pack into the repo.
+
+## Asset Manager addon
+
+`addons/asset_manager` is one commit of our fork `TychoHenzen/Asset-Manager` (upstream `Kivylius/Asset-Manager`), the same commit CardCleaner uses. Never edit it here: every change, ours included, is made in the fork first.
+
+- `node tools/asset-manager/sync.mjs` copies the fork's `origin/main` (or `--commit=<ref>`) from a local clone (`--source=<dir>`, by default `../asset-manager`), `.uid` sidecars included. It stages the copy and records the commit and every file's hash in `tools/asset-manager/pin.json`. It refuses while the addon here differs from the pin.
+- `node tools/asset-manager/sync.test.mjs` tests the sync script against a throwaway fork and project.
+- The plugin writes its catalog, tags and thumbnails to `.assetmanager/`, which is ignored.

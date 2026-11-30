@@ -1,0 +1,53 @@
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
+config_version=5
+
+[application]
+
+config/name="Write-off"
+config/features=PackedStringArray("4.7", "C#", "Forward Plus")
+config/icon="res://icon.svg"
+
+[asset_manager]
+
+export_roots={
+"effects": "res://Assets/Effects",
+"hdris": "res://Assets/HDRIs",
+"images": "res://Assets/Images",
+"materials": "res://Assets/Materials",
+"models": "res://Assets/Models",
+"music": "res://Assets/Music",
+"other": "res://Assets/Other",
+"scenes": "res://Assets/Scenes",
+"shaders": "res://Assets/Shaders",
+"sounds": "res://Assets/Sounds",
+"themes": "res://Assets/Themes",
+"videos": "res://Assets/Videos"
+}
+
+[display]
+
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[dotnet]
+
+project/assembly_name="WriteOff"
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/asset_manager/plugin.cfg")
+
+[physics]
+
+3d/physics_engine="Jolt Physics"
+
+[rendering]
+
+rendering_device/driver.windows="d3d12"
