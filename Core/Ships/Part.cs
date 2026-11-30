@@ -15,4 +15,12 @@ public sealed record Part
 
     /// <summary>What the part is made of. A compound part, such as a wall panel, lists several materials.</summary>
     public required IReadOnlyList<MaterialMass> Composition { get; init; }
+
+    /// <summary>
+    /// Slag the lance left on the part, in kg. It adds mass and counts against every material's purity.
+    /// </summary>
+    public double Slag { get; init; }
+
+    /// <summary>The part's mass in kg: its materials and its slag.</summary>
+    public double Mass => Composition.Sum(entry => entry.Mass) + Slag;
 }

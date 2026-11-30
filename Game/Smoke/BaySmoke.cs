@@ -1,0 +1,39 @@
+using System.Linq;
+using System.Threading.Tasks;
+using Godot;
+using WriteOff.Core.Ships;
+using WriteOff.Game.Bay;
+using WriteOff.Game.Common;
+
+namespace WriteOff.Game.Smoke;
+
+/// <summary>What the checks of the tools share: placing the player, and finding joints by where they sit.</summary>
+public static class BaySmoke
+{
+    private const float SamePlace = 0.001f;
+
+    /// <summary>
+    /// Puts the player at <paramref name="eye"/>, looking at <paramref name="target"/>, both in the ship's frame, then
+    /// waits two physics frames so the tools have looked too.
+    /// </summary>
+    public static async Task LookFrom(BreakingBay bay, Vector3 eye, Vector3 target)
+    {
+        bay.Player.GlobalPosition = bay.Ship.ToGlobal(eye);
+        bay.Player.LookAt(bay.Ship.ToGlobal(target));
+        await SmokeChecks.PhysicsFrames(bay.GetTree(), 2);
+    }
+
+    /// <exception cref="System.InvalidOperationException">The crosshair is not on the joint at that point.</exception>
+    public static void ExpectTarget(BreakingBay bay, Vector3 joint)
+    {
+        var target = bay.Player.Tools.Hand.Target?.Position.ToGodot();
+        var miss = target?.DistanceTo(joint) ?? float.PositiveInfinity;
+        SmokeChecks.ExpectBelow(miss, SamePlace, $"the distance from the crosshair's joint to the one at {joint}");
+    }
+
+    /// <summary>
+    /// The joint at <paramref name="position"/>, in the ship's frame, or null once it has been undone.
+    /// </summary>
+    public static Joint? JointAt(BreakingBay bay, Vector3 position) =>
+        bay.Ship.Graph.Joints.FirstOrDefault(joint => joint.Position.ToGodot().DistanceTo(position) < SamePlace);
+}

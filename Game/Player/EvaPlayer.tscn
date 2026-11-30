@@ -2,13 +2,15 @@
 
 [ext_resource type="Script" path="res://Game/Player/EvaPlayer.cs" id="1_player"]
 [ext_resource type="Script" path="res://Game/Player/ScannerVisor.cs" id="2_visor"]
+[ext_resource type="Script" path="res://Game/Player/ToolBelt.cs" id="3_tools"]
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_body"]
 radius = 0.45
 
-[node name="EvaPlayer" type="CharacterBody3D"]
+[node name="EvaPlayer" type="CharacterBody3D" node_paths=PackedStringArray("Tools")]
 motion_mode = 1
 script = ExtResource("1_player")
+Tools = NodePath("ToolBelt")
 
 [node name="Body" type="CollisionShape3D" parent="."]
 shape = SubResource("SphereShape3D_body")
@@ -21,6 +23,11 @@ near = 0.05
 [node name="ScannerVisor" type="Node" parent="." node_paths=PackedStringArray("Camera")]
 script = ExtResource("2_visor")
 Camera = NodePath("../Camera")
+
+[node name="ToolBelt" type="Node" parent="." node_paths=PackedStringArray("Camera", "Suit")]
+script = ExtResource("3_tools")
+Camera = NodePath("../Camera")
+Suit = NodePath("..")
 
 [node name="Lamp" type="SpotLight3D" parent="."]
 light_energy = 3.0

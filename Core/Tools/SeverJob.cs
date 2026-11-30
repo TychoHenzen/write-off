@@ -1,0 +1,25 @@
+using WriteOff.Core.Ships;
+
+namespace WriteOff.Core.Tools;
+
+/// <summary>One joint for the selected tool to undo: how long it takes and the slag it leaves.</summary>
+/// <param name="Joint">The joint.</param>
+/// <param name="Seconds">How long the tool must be held on it.</param>
+/// <param name="Slag">The slag the cut leaves, in kg, 0 for a clean one.</param>
+public sealed record SeverJob(JointId Joint, float Seconds, double Slag)
+{
+    /// <summary>
+    /// The job for <paramref name="tool"/> on <paramref name="joint"/>, or null when that tool cannot undo that kind of
+    /// joint. The driver and the precision cutter leave no slag; the lance does.
+    /// </summary>
+    public static SeverJob? For(ToolSelection tool, Joint joint, ToolTunables tunables)
+    {
+        var (seconds, slag) = tool switch
+        {
+            { Tool: ToolKind.Driver } => (tunables.Driver.For(joint.Kind), 0),
+            { Mode: CutterMode.Precision } => (tunables.Cutter.Precision.For(joint.Kind), 0),
+            _ => (tunables.Cutter.Lance.For(joint.Kind), tunables.Cutter.LanceSlag),
+        };
+        return seconds is { } time ? new SeverJob(joint.Id, time, slag) : null;
+    }
+}

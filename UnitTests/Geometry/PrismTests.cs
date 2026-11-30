@@ -28,6 +28,9 @@ public sealed class PrismTests
     }
 
     [Fact]
+    public static void Centroid_FromBox_IsTheBoxCenter() => AssertVector.Near(new Vector3(1, 2, 3), Panel.Centroid);
+
+    [Fact]
     public static void Bounds_FromBox_IsTheBox() =>
         Assert.Equal(new Box(new(1, 2, 3), new(4, 0.5f, 2)), Panel.Bounds());
 

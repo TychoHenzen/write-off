@@ -13,6 +13,10 @@ public partial class EvaPlayer : CharacterBody3D
     private EvaSuit? _suit;
     private Vector2 _look;
 
+    /// <summary>The suit's hand tools.</summary>
+    [Export]
+    public ToolBelt Tools { get; set; } = null!;
+
     /// <summary>Gives the player its suit. The player stays still until this is called.</summary>
     public void Configure(EvaTunables tunables)
     {

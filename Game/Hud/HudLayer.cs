@@ -3,32 +3,41 @@ using System.Linq;
 using Godot;
 using WriteOff.Core.Controls;
 using WriteOff.Game.Common;
+using WriteOff.Game.Player;
 
 namespace WriteOff.Game.Hud;
 
-/// <summary>The crosshair, the speed readout and the controls help, which the controls file writes.</summary>
+/// <summary>
+/// The crosshair, the speed readout, the tool panel and the controls help, which the controls file writes.
+/// </summary>
 public partial class HudLayer : CanvasLayer
 {
-    private CharacterBody3D? _body;
+    private EvaPlayer? _player;
 
     [Export]
     public Label Speed { get; set; } = null!;
 
     [Export]
+    public Label Tool { get; set; } = null!;
+
+    [Export]
     public Label Help { get; set; } = null!;
 
-    /// <summary>Starts showing <paramref name="body"/>'s speed, and lists every bound action in the help.</summary>
-    public void Watch(CharacterBody3D body, ControlBindings controls)
+    /// <summary>Starts showing the player's speed and tools, and lists every bound action in the help.</summary>
+    public void Watch(EvaPlayer player, ControlBindings controls)
     {
-        _body = body;
+        _player = player;
         Help.Text = string.Join('\n', controls.Actions.Select(a => $"{InputBindings.Describe(a)}    {a.Label}"));
         SetProcess(true);
     }
 
-    public override void _Ready() => SetProcess(_body is not null);
+    public override void _Ready() => SetProcess(_player is not null);
 
-    public override void _Process(double delta) =>
-        Speed.Text = string.Create(CultureInfo.InvariantCulture, $"{_body!.Velocity.Length():0.0} m/s");
+    public override void _Process(double delta)
+    {
+        Speed.Text = string.Create(CultureInfo.InvariantCulture, $"{_player!.Velocity.Length():0.0} m/s");
+        Tool.Text = _player.Tools.Readout;
+    }
 
     public override void _UnhandledInput(InputEvent @event)
     {

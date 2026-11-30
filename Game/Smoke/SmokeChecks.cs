@@ -64,7 +64,8 @@ public static class SmokeChecks
 
     private static InvalidOperationException Failure(string message) => new($"SMOKE FAILED: {message}");
 
-    private static async Task PhysicsFrames(SceneTree tree, int frames)
+    /// <summary>Waits for a number of physics frames.</summary>
+    public static async Task PhysicsFrames(SceneTree tree, int frames)
     {
         for (var frame = 0; frame < frames; frame++)
         {

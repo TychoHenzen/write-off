@@ -26,6 +26,9 @@ public sealed record Prism
 
     public Vector3 Normal => Vector3.Cross(U, V);
 
+    /// <summary>The centre of the prism's volume.</summary>
+    public Vector3 Centroid => Origin + (U * Outline.Centroid.X) + (V * Outline.Centroid.Y);
+
     /// <summary>
     /// A box as a prism. The box's thinnest axis becomes the thickness, so a panel's outline is its face.
     /// </summary>

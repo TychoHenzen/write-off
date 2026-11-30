@@ -7,11 +7,7 @@ namespace WriteOff.UnitTests.Ships;
 
 public sealed class StructureGraphTests
 {
-    private static readonly StructureGraph Chain = ShipFiles.Assemble(ShipFiles.With(
-        [ShipFiles.Box("b-bracket", new(0, 0.75f, 0), new(0.2f, 0.3f, 0.2f)),
-            ShipFiles.Box("a-lamp", new(0, 1, 0), new(0.2f, 0.2f, 0.2f))],
-        [ShipFiles.Joint(JointKind.Bolt, ("plate", "b-bracket"), new(0, 0.6f, 0)),
-            ShipFiles.Joint(JointKind.Clip, ("b-bracket", "a-lamp"), new(0, 0.9f, 0))]));
+    private static readonly StructureGraph Chain = ShipFiles.Chain;
 
     [Fact]
     public static void Parts_AnyFileOrder_SortedById() =>

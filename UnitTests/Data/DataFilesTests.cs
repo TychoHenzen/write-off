@@ -2,6 +2,7 @@ using WriteOff.Core.Bay;
 using WriteOff.Core.Controls;
 using WriteOff.Core.Eva;
 using WriteOff.Core.Ships;
+using WriteOff.Core.Tools;
 using WriteOff.UnitTests.Support;
 using Xunit;
 
@@ -35,10 +36,10 @@ public sealed class DataFilesTests
     }
 
     [Fact]
-    public static void ControlsJson_Loads_BindsEveryEvaAction()
+    public static void ControlsJson_Loads_BindsEveryEvaAndToolAction()
     {
         var controls = DataFile.Load<ControlBindings>("controls.json");
 
-        controls.Require(EvaControls.Actions, "controls.json");
+        controls.Require([.. EvaControls.Actions, .. ToolControls.Actions], "controls.json");
     }
 }

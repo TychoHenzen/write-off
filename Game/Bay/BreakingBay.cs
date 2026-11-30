@@ -4,10 +4,12 @@ using WriteOff.Core.Bay;
 using WriteOff.Core.Controls;
 using WriteOff.Core.Eva;
 using WriteOff.Core.Ships;
+using WriteOff.Core.Tools;
 using WriteOff.Game.Common;
 using WriteOff.Game.Hud;
 using WriteOff.Game.Player;
 using WriteOff.Game.Ship;
+using GradeScale = WriteOff.Core.Materials.GradeScale;
 
 namespace WriteOff.Game.Bay;
 
@@ -48,13 +50,15 @@ public partial class BreakingBay : Node3D
         Ship.Build(hauler);
         Player.Position = layout.PlayerSpawn.ToGodot();
         Player.Configure(DataFiles.Load<EvaTunables>("eva.json"));
+        var tools = DataFiles.Load<ToolTunables>("tools.json");
+        Player.Tools.Configure(tools, DataFiles.Load<GradeScale>("grades.json"), Ship);
         Hud.Watch(Player, controls);
     }
 
     private static ControlBindings LoadControls()
     {
         var controls = DataFiles.Load<ControlBindings>(ControlsFile);
-        controls.Require(EvaControls.Actions.Concat(UiActions.All), ControlsFile);
+        controls.Require(EvaControls.Actions.Concat(ToolControls.Actions).Concat(UiActions.All), ControlsFile);
         InputBindings.Register(controls, ControlsFile);
         return controls;
     }

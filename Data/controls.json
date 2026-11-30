@@ -9,6 +9,10 @@
     { "action": "roll_left", "label": "Roll left", "keys": ["Q"] },
     { "action": "roll_right", "label": "Roll right", "keys": ["E"] },
     { "action": "brake", "label": "Brake", "keys": ["Shift"] },
+    { "action": "use_tool", "label": "Hold to use the tool on a joint", "keys": ["MouseLeft"] },
+    { "action": "select_driver", "label": "Driver", "keys": ["1"] },
+    { "action": "select_cutter", "label": "Cutter", "keys": ["2"] },
+    { "action": "switch_cutter_mode", "label": "Cutter: precision or lance", "keys": ["R"] },
     { "action": "release_mouse", "label": "Release the mouse", "keys": ["Escape"] },
     { "action": "toggle_structure_overlay", "label": "Structure overlay", "keys": ["Z"] },
     { "action": "toggle_help", "label": "Show or hide this help", "keys": ["F1"] }
