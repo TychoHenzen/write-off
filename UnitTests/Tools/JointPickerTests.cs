@@ -34,5 +34,5 @@ public sealed class JointPickerTests
     private static Joint? Pick(string part, Vector3 point, float radius) =>
         JointPicker.Nearest(Chain, Aim(part, point), radius);
 
-    private static Aim Aim(string part, Vector3 point) => new(new PartId(part), point);
+    private static Aim Aim(string part, Vector3 point) => new(new PartId(part), point, Vector3.UnitX);
 }

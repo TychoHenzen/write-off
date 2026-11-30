@@ -24,10 +24,11 @@ public static class ToolAim
     }
 
     /// <summary>
-    /// The part the ray hit and the point it hit, in the ship's frame, or null when it hit nothing of
-    /// <paramref name="ship"/>. A body's local frame is the ship's frame, so the point needs no other conversion.
+    /// The part the ray hit, the point it hit and the view's <paramref name="right"/>, all in the ship's frame, or
+    /// null when it hit nothing of <paramref name="ship"/>. A body's local frame is the ship's frame, so converting
+    /// into the body's frame is all it takes.
     /// </summary>
-    public static Aim? Of(ShipView ship, Godot.Collections.Dictionary hit)
+    public static Aim? Of(ShipView ship, Godot.Collections.Dictionary hit, Vector3 right)
     {
         if (hit.Count == 0 || hit["collider"].AsGodotObject() is not CollisionObject3D body || body.GetParent() != ship)
         {
@@ -35,6 +36,8 @@ public static class ToolAim
         }
 
         var owner = (Node)body.ShapeOwnerGetOwner(body.ShapeFindOwner(hit["shape"].AsInt32()));
-        return new Aim(new PartId(owner.Name), body.ToLocal(hit["position"].AsVector3()).ToNumerics());
+        var point = body.ToLocal(hit["position"].AsVector3());
+        var across = body.GlobalBasis.Inverse() * right;
+        return new Aim(new PartId(owner.Name), point.ToNumerics(), across.ToNumerics());
     }
 }

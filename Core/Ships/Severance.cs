@@ -1,6 +1,8 @@
 namespace WriteOff.Core.Ships;
 
 /// <summary>
-/// What cutting one joint did: the ship after the cut, the joint, and the split, if the piece came apart.
+/// A joint cut out of the ship: the ship after the cut, the joint, and the split, if that was the last joint between
+/// its two parts.
 /// </summary>
-public sealed record Severance(StructureGraph Graph, Joint Severed, PieceSplit? Split);
+public sealed record Severance(StructureGraph Graph, Joint Severed)
+    : Cut(Graph, PieceSplit.Between(Graph, Severed.A, Severed.B));

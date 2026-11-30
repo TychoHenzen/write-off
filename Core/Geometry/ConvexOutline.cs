@@ -20,6 +20,7 @@ public sealed class ConvexOutline
 
         Corners = corners;
         Area = Edges(corners).Sum(edge => (double)Cross(edge.Start, edge.End)) / 2;
+        Perimeter = Edges(corners).Sum(edge => Vector2.Distance(edge.Start, edge.End));
         Centroid = WeightedCenter(corners, Area);
     }
 
@@ -27,6 +28,9 @@ public sealed class ConvexOutline
 
     /// <summary>The enclosed area, in square metres.</summary>
     public double Area { get; }
+
+    /// <summary>The length of the edges, in metres.</summary>
+    public float Perimeter { get; }
 
     public Vector2 Centroid { get; }
 

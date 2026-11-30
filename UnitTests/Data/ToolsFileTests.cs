@@ -30,6 +30,10 @@ public sealed class ToolsFileTests
         Assert.True(Tools.Cutter.Lance.For(kind) < Tools.Cutter.Precision.For(kind));
 
     [Fact]
+    public static void ToolsJson_Slice_LanceFasterThanPrecision() =>
+        Assert.True(Tools.Cutter.Slice.Lance < Tools.Cutter.Slice.Precision);
+
+    [Fact]
     public static void ToolsJson_DriverOnBoltsAndClips_FasterThanThePrecisionCutter() =>
         Assert.All(
             [JointKind.Bolt, JointKind.Clip],

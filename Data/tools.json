@@ -5,6 +5,7 @@
   "cutter": {
     "precision": { "weld": 6, "bolt": 4, "clip": 3 },
     "lance": { "weld": 2, "bolt": 1.5, "clip": 1 },
-    "lance_slag": 4
+    "lance_slag": 4,
+    "slice": { "precision": 2, "lance": 0.75, "min_area": 0.05 }
   }
 }

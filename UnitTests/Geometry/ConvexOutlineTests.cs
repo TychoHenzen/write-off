@@ -26,6 +26,9 @@ public sealed class ConvexOutlineTests
         Assert.True(Vector2.Distance(new Vector2(1, 1), triangle.Centroid) < 1e-5f);
     }
 
+    [Fact]
+    public static void Perimeter_Rectangle_SumOfItsSides() => Assert.Equal(12, Wide.Perimeter, 5);
+
     public static TheoryData<Vector2[]> NotConvexCounterClockwise { get; } = new()
     {
         new Vector2[] { Vector2.Zero, Vector2.UnitX },
