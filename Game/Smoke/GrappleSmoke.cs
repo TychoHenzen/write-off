@@ -8,9 +8,8 @@ using WriteOff.Game.Common;
 namespace WriteOff.Game.Smoke;
 
 /// <summary>
-/// A scripted check: the console is cut free of deck 1 and hooked with the grapple. Three notches of the reel pull it
-/// in, turning to starboard swings it across, and a throw sends it off along the aim, not to be hooked straight back
-/// while the use key is still down.
+/// A scripted check: the console, cut free of deck 1, is hooked with the grapple, reeled in, swung to starboard by
+/// turning, and thrown along the aim.
 /// </summary>
 public partial class GrappleSmoke : Node
 {

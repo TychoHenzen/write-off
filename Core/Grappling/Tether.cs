@@ -5,8 +5,7 @@ namespace WriteOff.Core.Grappling;
 
 /// <summary>
 /// A hooked piece. The tether is a damped spring that holds the hook at its length out along the aim, so turning the
-/// view swings the piece and reeling pulls it in. Its pull never passes the grapple's <c>MaxPull</c>, so a heavy piece
-/// speeds up slowly and takes as long to stop.
+/// view swings the piece and reeling pulls it in.
 /// </summary>
 public sealed record Tether
 {
@@ -22,7 +21,10 @@ public sealed record Tether
     /// <summary>The mass of the hooked piece, in kg.</summary>
     public required double Mass { get; init; }
 
-    /// <summary>The force on the piece at the hook, in newtons, for this tick.</summary>
+    /// <summary>
+    /// The force on the piece at the hook, in newtons, for this tick. It never passes the grapple's <c>MaxPull</c>, so
+    /// a heavy piece speeds up slowly and takes as long to stop.
+    /// </summary>
     public Vector3 Pull(TetherEnds ends, GrappleTunables tunables)
     {
         var omega = 2 * MathF.PI * tunables.Frequency;
