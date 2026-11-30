@@ -69,8 +69,9 @@ The quality-guard limits, so code is written to them from the start:
 - **Data at startup.** A node reads its data file once, through the shared loader, and hands the parsed record to Core.
 - **Scenes.** Keep scenes small. Build repeated geometry from data in code. Reference scripts by path. Commit every `.uid` and `.import` file.
 - **Exports.** `[Export]` wires nodes together in a scene. Tunables never go in `[Export]` fields: they go in `Data/`.
+- **Presentation is a scene resource.** Materials, colours, meshes and other looks live as resources in the scene and reach code through `[Export]`. They change how the game looks, never how it plays, so they are not tunables.
 - **Engine-only behaviour** (physics bodies, raycasts, rendering) is checked with the headless smoke run in section 8.
-- **Scripted checks.** A scene in `Game/Smoke/` drives the game with `Input.ActionPress` the way a player would, throws on a failed expectation, and prints `SMOKE OK: <scene name>` at the end. The smoke run runs every one.
+- **Scripted checks.** A scene in `Game/Smoke/` drives the game through `Game/Smoke/SmokeChecks` the way a player would (`Hold` for held controls, `Tap` for a key press, which goes through `Input.ParseInputEvent` because `Input.ActionPress` sends no input event), throws on a failed expectation, and prints `SMOKE OK: <scene name>` at the end. The smoke run runs every one.
 
 ## 6. Tests
 

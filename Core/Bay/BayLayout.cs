@@ -20,13 +20,24 @@ public sealed record BayLayout : ITunables
     /// <summary>Where the player starts, in metres from the bay's center. Must be inside the interior.</summary>
     public required Vector3 PlayerSpawn { get; init; }
 
+    /// <summary>Where the ship's frame sits, in metres from the bay's center.</summary>
+    public required Vector3 ShipOrigin { get; init; }
+
+    public required JawsLayout Jaws { get; init; }
+
     public IEnumerable<string> Problems() =>
         TuningChecks.Positive("interior_size", InteriorSize)
             .Concat(TuningChecks.Positive("wall_thickness", WallThickness))
-            .Concat(SpawnProblems());
+            .Concat(SpawnProblems())
+            .Concat(Jaws.Problems());
 
     /// <summary>The six wall slabs. Each spans the full outer size across its face, so corners have no gaps.</summary>
     public IReadOnlyList<Box> Walls() => WallNormals.Select(Wall).ToList();
+
+    /// <summary>The jaws around the keel, in the bay's frame.</summary>
+    /// <param name="keel">The keel's bounds, in metres in the ship's frame.</param>
+    public IReadOnlyList<Box> JawsAround(Box keel) =>
+        Jaws.Clamp(keel with { Center = keel.Center + ShipOrigin }, -InteriorSize.Y / 2);
 
     private Box Wall(Vector3 normal)
     {

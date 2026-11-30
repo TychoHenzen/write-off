@@ -3,9 +3,11 @@ using Godot;
 using WriteOff.Core.Bay;
 using WriteOff.Core.Controls;
 using WriteOff.Core.Eva;
+using WriteOff.Core.Ships;
 using WriteOff.Game.Common;
 using WriteOff.Game.Hud;
 using WriteOff.Game.Player;
+using WriteOff.Game.Ship;
 
 namespace WriteOff.Game.Bay;
 
@@ -15,6 +17,7 @@ namespace WriteOff.Game.Bay;
 public partial class BreakingBay : Node3D
 {
     private const string ControlsFile = "controls.json";
+    private const string HaulerFile = "hauler.json";
 
     [Export]
     public EvaPlayer Player { get; set; } = null!;
@@ -23,18 +26,36 @@ public partial class BreakingBay : Node3D
     public HudLayer Hud { get; set; } = null!;
 
     [Export]
+    public ShipView Ship { get; set; } = null!;
+
+    [Export]
     public Material WallMaterial { get; set; } = null!;
 
+    [Export]
+    public Material JawsMaterial { get; set; } = null!;
+
     public override void _Ready()
+    {
+        var controls = LoadControls();
+        var layout = DataFiles.Load<BayLayout>("bay.json");
+        var structure = DataFiles.Load<StructureTunables>("structure.json");
+        var hauler = ShipAssembly.Assemble(DataFiles.Load<ShipDefinition>(HaulerFile), structure, HaulerFile);
+        var keel = hauler.Part(hauler.Keel).Shape.Bounds();
+
+        AddChild(BayShell.Build("Walls", layout.Walls(), WallMaterial));
+        AddChild(BayShell.Build("Jaws", layout.JawsAround(keel), JawsMaterial));
+        Ship.Position = layout.ShipOrigin.ToGodot();
+        Ship.Build(hauler);
+        Player.Position = layout.PlayerSpawn.ToGodot();
+        Player.Configure(DataFiles.Load<EvaTunables>("eva.json"));
+        Hud.Watch(Player, controls);
+    }
+
+    private static ControlBindings LoadControls()
     {
         var controls = DataFiles.Load<ControlBindings>(ControlsFile);
         controls.Require(EvaControls.Actions.Concat(UiActions.All), ControlsFile);
         InputBindings.Register(controls, ControlsFile);
-
-        var layout = DataFiles.Load<BayLayout>("bay.json");
-        AddChild(BayShell.Build(layout, WallMaterial));
-        Player.Position = layout.PlayerSpawn.ToGodot();
-        Player.Configure(DataFiles.Load<EvaTunables>("eva.json"));
-        Hud.Watch(Player, controls);
+        return controls;
     }
 }

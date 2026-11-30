@@ -1,6 +1,7 @@
 using WriteOff.Core.Bay;
 using WriteOff.Core.Controls;
 using WriteOff.Core.Eva;
+using WriteOff.Core.Ships;
 using WriteOff.UnitTests.Support;
 using Xunit;
 
@@ -23,6 +24,14 @@ public sealed class DataFilesTests
         var bay = DataFile.Load<BayLayout>("bay.json");
 
         Assert.Equal(6, bay.Walls().Count);
+    }
+
+    [Fact]
+    public static void StructureJson_Loads_ClearanceUnderTheJointTolerance()
+    {
+        var structure = DataFile.Load<StructureTunables>("structure.json");
+
+        Assert.True(structure.PartClearance < structure.JointTolerance);
     }
 
     [Fact]

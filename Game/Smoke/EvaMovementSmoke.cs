@@ -1,5 +1,3 @@
-using System;
-using System.Threading.Tasks;
 using Godot;
 using WriteOff.Game.Bay;
 
@@ -22,32 +20,12 @@ public partial class EvaMovementSmoke : Node
     {
         var player = Bay.Player;
         var tree = GetTree();
-        await Hold(tree, "thrust_forward", HoldFrames);
-        Expect(() => player.Velocity.Z < 0, "forward thrust did not push the player toward -Z");
-        await Hold(tree, "roll_right", HoldFrames);
-        Expect(() => player.Basis.Y.X > 0, "rolling right did not tilt the player's up toward +X");
-        await Hold(tree, "brake", BrakeFrames);
-        Expect(() => player.Velocity.Length() < StoppedSpeed, "the brake did not stop the player");
-        GD.Print($"SMOKE OK: {Name}");
-        tree.Quit();
-    }
-
-    private static void Expect(Func<bool> holds, string failure)
-    {
-        if (!holds())
-        {
-            throw new InvalidOperationException($"SMOKE FAILED: {failure}");
-        }
-    }
-
-    private static async Task Hold(SceneTree tree, string action, int frames)
-    {
-        Input.ActionPress(action);
-        for (var frame = 0; frame < frames; frame++)
-        {
-            await tree.ToSignal(tree, SceneTree.SignalName.PhysicsFrame);
-        }
-
-        Input.ActionRelease(action);
+        await SmokeChecks.Hold(tree, "thrust_forward", HoldFrames);
+        SmokeChecks.ExpectBelow(player.Velocity.Z, 0, "the player's Z velocity after forward thrust");
+        await SmokeChecks.Hold(tree, "roll_right", HoldFrames);
+        SmokeChecks.ExpectAbove(player.Basis.Y.X, 0, "the X of the player's up after rolling right");
+        await SmokeChecks.Hold(tree, "brake", BrakeFrames);
+        SmokeChecks.ExpectBelow(player.Velocity.Length(), StoppedSpeed, "the player's speed after braking");
+        SmokeChecks.Pass(this);
     }
 }

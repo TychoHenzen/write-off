@@ -1,0 +1,32 @@
+using WriteOff.Core.Tuning;
+
+namespace WriteOff.Core.Ships;
+
+/// <summary>
+/// A hand-built ship file, such as <c>Data/hauler.json</c>. Loading checks that it can be assembled; assembly
+/// (<see cref="ShipAssembly"/>) then checks what only the shapes show.
+/// </summary>
+public sealed record ShipDefinition : ITunables
+{
+    public required string Name { get; init; }
+
+    /// <summary>The id of the part the jaws hold.</summary>
+    public required string Keel { get; init; }
+
+    public required IReadOnlyList<PartDefinition> Parts { get; init; }
+
+    public required IReadOnlyList<JointDefinition> Joints { get; init; }
+
+    public IEnumerable<string> Problems()
+    {
+        var ids = Parts.Select(part => part.Id).ToList();
+        var known = ids.ToHashSet(StringComparer.Ordinal);
+        var repeated = ids.GroupBy(id => id, StringComparer.Ordinal).Where(group => group.Count() > 1)
+            .Select(group => $"part {group.Key} is defined more than once");
+        var keel = known.Contains(Keel) ? [] : new[] { $"keel {Keel} is not a part" };
+        return Parts.SelectMany(part => part.Problems())
+            .Concat(repeated)
+            .Concat(keel)
+            .Concat(Joints.SelectMany((joint, number) => joint.Problems(number, known)));
+    }
+}
