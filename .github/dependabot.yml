@@ -1,10 +1,6 @@
 version: 2
 updates:
-  - package-ecosystem: nuget
-    directory: /
-    schedule:
-      interval: weekly
-
+  # No nuget entry: Dependabot clones submodules and cannot read the private Assets repo (see CLAUDE.md, CI).
   - package-ecosystem: github-actions
     directory: /
     schedule:
