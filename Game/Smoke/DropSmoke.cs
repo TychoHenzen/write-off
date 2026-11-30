@@ -4,6 +4,7 @@ using WriteOff.Core.Ships;
 using WriteOff.Core.Sorting;
 using WriteOff.Game.Bay;
 using WriteOff.Game.Common;
+using WriteOff.Game.Ship;
 
 namespace WriteOff.Game.Smoke;
 
@@ -21,11 +22,8 @@ public static class DropSmoke
         Report<DropReport>(bay, point).Point.Center.ToGodot();
 
     /// <summary>The centre of mass of the free piece carrying <paramref name="part"/>, in the bay's frame.</summary>
-    public static Vector3 CenterOf(BreakingBay bay, PartId part)
-    {
-        var body = (RigidBody3D)bay.Ship.BodyOf(part);
-        return bay.Drops.ToLocal(body.GlobalTransform * body.CenterOfMass);
-    }
+    public static Vector3 CenterOf(BreakingBay bay, PartId part) =>
+        PieceBodies.CenterIn(bay.Drops, (RigidBody3D)bay.Ship.BodyOf(part));
 
     /// <summary>
     /// Moves the free piece that carries <paramref name="part"/> so its centre of mass is at <paramref name="target"/>,

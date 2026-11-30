@@ -16,8 +16,9 @@ namespace WriteOff.Game.Smoke;
 /// </summary>
 public partial class DropPointSmoke : Node
 {
-    // Four seconds: the battery bank reaches the chute at 1.5 s, and the field has 2.5 s to stop it.
-    private const int CatchFrames = 240;
+    // Six seconds: the battery bank touches the chute at 2.4 s and the deck starts 2 m outside its bin. Each field
+    // draws its piece in at about 1 m/s and stops it within a second or two.
+    private const int CatchFrames = 360;
 
     // 1.3 s for the drain kit to hook up and pump 15 kg, with a few frames to spare.
     private const int DrainFrames = 95;
@@ -40,15 +41,19 @@ public partial class DropPointSmoke : Node
             BaySmoke.Sever(Bay, Bay.Ship.Graph.JointsOf(part));
         }
 
-        DropSmoke.Place(Bay, Deck, DropSmoke.Center(Bay, "light_alloy_bin") - Above);
+        // Gentle throws: the deck's far edge already overlaps the bin, and the battery bank drifts 3 m to the chute.
+        var deck = DropSmoke.Place(Bay, Deck, DropSmoke.Center(Bay, "light_alloy_bin") + new Vector3(7, -1.5f, 0));
+        deck.LinearVelocity = new Vector3(-1, 0, 0);
+        var battery = DropSmoke.Place(Bay, Battery, DropSmoke.Center(Bay, "mixed_chute") - new Vector3(0, 0, 8));
+        battery.LinearVelocity = new Vector3(0, 0, 1);
         DropSmoke.Place(Bay, Panel, DropSmoke.Center(Bay, "light_alloy_bin") + Above);
         DropSmoke.Place(Bay, Console, DropSmoke.Center(Bay, "parts_rack") + Above);
         DropSmoke.Place(Bay, Pump, DropSmoke.Center(Bay, "parts_rack") - Above);
-        var battery = DropSmoke.Place(Bay, Battery, DropSmoke.Center(Bay, "mixed_chute") - new Vector3(0, 0, 8));
-        battery.LinearVelocity = new Vector3(0, 0, 2);
         await SmokeChecks.PhysicsFrames(GetTree(), CatchFrames);
 
-        ExpectCaught(battery);
+        ExpectCaught(Battery, "mixed_chute");
+        ExpectCaught(Deck, "light_alloy_bin");
+        SmokeChecks.ExpectEqual(DropSmoke.Report<ChuteReport>(Bay, "mixed_chute").Count, 1, "the pieces in the chute");
         ExpectBin();
         var refusal = "pump still holds 15 kg hydraulic oil; drain it first";
         SmokeChecks.ExpectEqual(DropSmoke.Rack(Bay), $"console | {refusal}", "the rack's parts and refusals");
@@ -60,14 +65,13 @@ public partial class DropPointSmoke : Node
         SmokeChecks.Pass(this);
     }
 
-    private void ExpectCaught(RigidBody3D battery)
+    private void ExpectCaught(PartId part, string point)
     {
-        var chute = DropSmoke.Report<ChuteReport>(Bay, "mixed_chute");
-        var center = DropSmoke.CenterOf(Bay, Battery);
-        SmokeChecks.ExpectBelow(battery.LinearVelocity.Length(), AtRest, "the battery bank's speed after the chute");
-        SmokeChecks.ExpectEqual(chute.Count, 1, "the pieces in the mixed chute");
-        var inside = chute.Point.Box.Contains(center.ToNumerics());
-        SmokeChecks.ExpectEqual(inside, true, $"whether the battery bank came to rest in the chute, at {center}");
+        var speed = ((RigidBody3D)Bay.Ship.BodyOf(part)).LinearVelocity.Length();
+        var center = DropSmoke.CenterOf(Bay, part);
+        var inside = DropSmoke.Report<DropReport>(Bay, point).Point.Box.Contains(center.ToNumerics());
+        SmokeChecks.ExpectBelow(speed, AtRest, $"{part}'s speed after the {point}");
+        SmokeChecks.ExpectEqual(inside, true, $"whether {part} came to rest in the {point}, at {center}");
     }
 
     // Deck 1 is 300 kg of light alloy. The panel is 48 kg of it in 60 kg.

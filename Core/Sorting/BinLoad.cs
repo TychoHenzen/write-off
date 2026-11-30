@@ -31,6 +31,7 @@ internal sealed class BinLoad
     /// only piece leaves an empty bin, which counts as pure. Of two equal ones, the first by name wins.
     /// </summary>
     public Piece? Worst() =>
+        // ASSUMPTION: the worst piece is the one whose removal helps the grade most, not the least pure one.
         _pieces.Where(piece => piece.Assay.Purity(_material) < 1)
             .OrderByDescending(PurityWithout)
             .ThenBy(piece => piece.Name, StringComparer.Ordinal)

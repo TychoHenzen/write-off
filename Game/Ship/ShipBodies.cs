@@ -30,7 +30,9 @@ public sealed class ShipBodies
     public IReadOnlyList<LoosePiece> Loose(StructureGraph graph, Node3D frame) =>
         _bodies.Where(entry => entry.Value is RigidBody3D)
             .GroupBy(entry => (RigidBody3D)entry.Value, entry => entry.Key)
-            .Select(group => new LoosePiece(graph.PieceOf(group.First()), CenterIn(frame, group.Key)))
+            .Select(group => new LoosePiece(
+                graph.PieceOf(group.First()),
+                PieceBodies.CenterIn(frame, group.Key).ToNumerics()))
             .ToList();
 
     /// <summary>
@@ -69,7 +71,4 @@ public sealed class ShipBodies
             PieceBodies.Settle(rigid, graph.PieceOf(part), PieceBodies.StateOf(rigid));
         }
     }
-
-    private static System.Numerics.Vector3 CenterIn(Node3D frame, RigidBody3D body) =>
-        frame.ToLocal(body.GlobalTransform * body.CenterOfMass).ToNumerics();
 }

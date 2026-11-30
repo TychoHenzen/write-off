@@ -24,6 +24,7 @@ public sealed class DropSurvey
         _rules.DropPoints.Select(point => Report(point, Inside(point, loose))).ToList();
 
     private static IReadOnlyList<Piece> Inside(DropPoint point, IReadOnlyList<LoosePiece> loose) =>
+        // ASSUMPTION: a piece is in a drop point when its centre of mass is, wherever its edges reach.
         loose.Where(entry => point.Box.Contains(entry.Center)).Select(entry => entry.Piece).ToList();
 
     private DropReport Report(DropPoint point, IReadOnlyList<Piece> inside) => point.Kind switch

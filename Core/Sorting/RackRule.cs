@@ -25,6 +25,7 @@ public sealed record RackRule
             return $"{piece.Name} is a {Wording.Words(part.Kind)}, which the rack does not take";
         }
 
+        // ASSUMPTION: a part the lance cut free is scorched, so the rack does not count it as intact.
         var held = part.Fluids.Select(entry => Wording.Invariant($"{entry.Mass:0} kg {entry.Fluid.Name}"));
         return part.Fluids.Count > 0 ? $"{piece.Name} still holds {string.Join(" and ", held)}; drain it first"
             : part.Slag > 0 ? $"{piece.Name} is scorched by the lance"
