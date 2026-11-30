@@ -44,13 +44,21 @@ public static class TuningJson
             throw new InvalidDataException($"{source}: the file holds null instead of an object.");
         }
 
-        var problems = value.Problems().ToList();
-        if (problems.Count > 0)
-        {
-            throw new InvalidDataException($"{source}: {string.Join("; ", problems)}");
-        }
-
+        ThrowIfAny(value.Problems(), source);
         return value;
+    }
+
+    /// <summary>Fails with every problem listed, when there are any.</summary>
+    /// <param name="problems">What is wrong with the data, one sentence each.</param>
+    /// <param name="source">The file name, used in the error message.</param>
+    /// <exception cref="InvalidDataException">There is at least one problem.</exception>
+    public static void ThrowIfAny(IEnumerable<string> problems, string source)
+    {
+        var listed = problems.ToList();
+        if (listed.Count > 0)
+        {
+            throw new InvalidDataException($"{source}: {string.Join("; ", listed)}");
+        }
     }
 
     // Without this, a vector that leaves out a component would read that component as 0.

@@ -12,6 +12,8 @@ public sealed class BayLayoutTests
         InteriorSize = new(10, 6, 20),
         WallThickness = 1,
         PlayerSpawn = new(0, 0, 5),
+        ShipOrigin = new(1, 0, -2),
+        Jaws = new JawsLayout { Width = 1, Length = 2, CheekThickness = 0.5f },
     };
 
     [Fact]
@@ -37,6 +39,24 @@ public sealed class BayLayoutTests
         var names = flat.Problems().Select(problem => problem.Split(' ')[0]).ToList();
 
         Assert.Equal(["interior_size.y", "wall_thickness", "player_spawn"], names);
+    }
+
+    [Fact]
+    public static void Problems_FlatJaws_NamesEachJawsValue()
+    {
+        var flat = Layout with { Jaws = new JawsLayout { Width = 0, Length = -1, CheekThickness = 0 } };
+
+        var names = flat.Problems().Select(problem => problem.Split(' ')[0]).ToList();
+
+        Assert.Equal(["jaws.width", "jaws.length", "jaws.cheek_thickness"], names);
+    }
+
+    [Fact]
+    public static void JawsAround_KeelInShipFrame_ClampsItInTheBayFrameAboveTheFloor()
+    {
+        var pedestal = Layout.JawsAround(new Box(new(0, 0, 0), new(1, 1, 4)))[0];
+
+        Assert.Equal(new Box(new(1, -1.75f, -2), new(1, 2.5f, 2)), pedestal);
     }
 
     [Fact]

@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://Game/Player/EvaPlayer.cs" id="1_player"]
+[ext_resource type="Script" path="res://Game/Player/ScannerVisor.cs" id="2_visor"]
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_body"]
 radius = 0.45
@@ -16,6 +17,10 @@ shape = SubResource("SphereShape3D_body")
 current = true
 fov = 80.0
 near = 0.05
+
+[node name="ScannerVisor" type="Node" parent="." node_paths=PackedStringArray("Camera")]
+script = ExtResource("2_visor")
+Camera = NodePath("../Camera")
 
 [node name="Lamp" type="SpotLight3D" parent="."]
 light_energy = 3.0

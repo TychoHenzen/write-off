@@ -4,9 +4,52 @@
 [ext_resource type="Shader" path="res://Game/Bay/BayGrid.gdshader" id="2_grid"]
 [ext_resource type="PackedScene" path="res://Game/Player/EvaPlayer.tscn" id="3_player"]
 [ext_resource type="PackedScene" path="res://Game/Hud/Hud.tscn" id="4_hud"]
+[ext_resource type="Script" path="res://Game/Ship/ShipView.cs" id="5_ship"]
+[ext_resource type="Script" path="res://Game/Ship/StructureOverlay.cs" id="6_overlay"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_wall"]
 shader = ExtResource("2_grid")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jaws"]
+albedo_color = Color(0.85, 0.55, 0.12, 1)
+metallic = 0.6
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_frame"]
+albedo_color = Color(0.32, 0.33, 0.36, 1)
+metallic = 0.7
+roughness = 0.45
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_plate"]
+albedo_color = Color(0.58, 0.6, 0.62, 1)
+metallic = 0.5
+roughness = 0.6
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_component"]
+albedo_color = Color(0.72, 0.66, 0.42, 1)
+metallic = 0.3
+roughness = 0.7
+
+[sub_resource type="SphereMesh" id="SphereMesh_marker"]
+radius = 0.12
+height = 0.24
+radial_segments = 12
+rings = 6
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_weld"]
+shading_mode = 0
+no_depth_test = true
+albedo_color = Color(1, 0.5, 0.1, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bolt"]
+shading_mode = 0
+no_depth_test = true
+albedo_color = Color(0.2, 0.8, 1, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_clip"]
+shading_mode = 0
+no_depth_test = true
+albedo_color = Color(0.45, 1, 0.3, 1)
 
 [sub_resource type="Environment" id="Environment_bay"]
 background_mode = 1
@@ -15,11 +58,13 @@ ambient_light_source = 2
 ambient_light_color = Color(0.55, 0.58, 0.65, 1)
 ambient_light_energy = 0.5
 
-[node name="Bay" type="Node3D" node_paths=PackedStringArray("Player", "Hud")]
+[node name="Bay" type="Node3D" node_paths=PackedStringArray("Player", "Hud", "Ship")]
 script = ExtResource("1_bay")
 Player = NodePath("EvaPlayer")
 Hud = NodePath("Hud")
+Ship = NodePath("Ship")
 WallMaterial = SubResource("ShaderMaterial_wall")
+JawsMaterial = SubResource("StandardMaterial3D_jaws")
 
 [node name="Environment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_bay")
@@ -27,6 +72,20 @@ environment = SubResource("Environment_bay")
 [node name="Floodlight" type="DirectionalLight3D" parent="."]
 transform = Transform3D(0.866025, -0.25, 0.433013, 0, 0.866025, 0.5, -0.5, -0.433013, 0.75, 0, 0, 0)
 light_energy = 0.7
+
+[node name="Ship" type="Node3D" parent="." node_paths=PackedStringArray("Overlay")]
+script = ExtResource("5_ship")
+FrameMaterial = SubResource("StandardMaterial3D_frame")
+PlateMaterial = SubResource("StandardMaterial3D_plate")
+ComponentMaterial = SubResource("StandardMaterial3D_component")
+Overlay = NodePath("StructureOverlay")
+
+[node name="StructureOverlay" type="Node" parent="Ship"]
+script = ExtResource("6_overlay")
+MarkerMesh = SubResource("SphereMesh_marker")
+WeldMaterial = SubResource("StandardMaterial3D_weld")
+BoltMaterial = SubResource("StandardMaterial3D_bolt")
+ClipMaterial = SubResource("StandardMaterial3D_clip")
 
 [node name="EvaPlayer" parent="." instance=ExtResource("3_player")]
 

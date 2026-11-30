@@ -1,5 +1,7 @@
 {
   "interior_size": { "x": 60, "y": 40, "z": 90 },
   "wall_thickness": 2,
-  "player_spawn": { "x": 0, "y": 0, "z": 35 }
+  "player_spawn": { "x": 0, "y": 0, "z": 35 },
+  "ship_origin": { "x": 0, "y": -6, "z": -10 },
+  "jaws": { "width": 2.4, "length": 6, "cheek_thickness": 0.6 }
 }

@@ -1,0 +1,75 @@
+namespace WriteOff.Core.Ships;
+
+/// <summary>
+/// A ship as parts joined by welds, bolts and clips. The keel is the part the jaws hold. The graph owns its parts
+/// and joints and lists both in id order, so whatever reads it sees the same order on every run.
+/// </summary>
+public sealed class StructureGraph
+{
+    private readonly SortedDictionary<string, Part> _parts = new(StringComparer.Ordinal);
+    private readonly SortedDictionary<int, Joint> _joints = [];
+    private readonly Dictionary<PartId, List<JointId>> _jointsByPart = [];
+
+    /// <exception cref="ArgumentException">Two parts or joints share an id, a joint names an unknown part or joins
+    /// a part to itself, or the keel is not a part.</exception>
+    public StructureGraph(PartId keel, IEnumerable<Part> parts, IEnumerable<Joint> joints)
+    {
+        foreach (var part in parts)
+        {
+            _parts.Add(part.Id.Value, part);
+            _jointsByPart.Add(part.Id, []);
+        }
+
+        foreach (var joint in joints)
+        {
+            AddJoint(joint);
+        }
+
+        Keel = _parts.ContainsKey(keel.Value) ? keel : throw new ArgumentException($"The keel {keel} is not a part.");
+    }
+
+    public PartId Keel { get; }
+
+    public IReadOnlyList<Part> Parts => _parts.Values.ToList();
+
+    public IReadOnlyList<Joint> Joints => _joints.Values.ToList();
+
+    /// <exception cref="KeyNotFoundException">No part has this id.</exception>
+    public Part Part(PartId id) => _parts[id.Value];
+
+    /// <summary>
+    /// Every part that <paramref name="start"/> reaches through joints, <paramref name="start"/> included.
+    /// </summary>
+    public IReadOnlySet<PartId> ConnectedTo(PartId start)
+    {
+        var reached = new HashSet<PartId> { start };
+        var frontier = new Queue<PartId>(reached);
+        while (frontier.Count > 0)
+        {
+            var part = frontier.Dequeue();
+            foreach (var next in _jointsByPart[part].Select(id => _joints[id.Value].Other(part)))
+            {
+                if (reached.Add(next))
+                {
+                    frontier.Enqueue(next);
+                }
+            }
+        }
+
+        return reached;
+    }
+
+    private void AddJoint(Joint joint)
+    {
+        var atA = _jointsByPart.GetValueOrDefault(joint.A);
+        var atB = _jointsByPart.GetValueOrDefault(joint.B);
+        if (joint.A == joint.B || atA is null || atB is null)
+        {
+            throw new ArgumentException($"Joint {joint.Id} must join two different parts of the ship.");
+        }
+
+        _joints.Add(joint.Id.Value, joint);
+        atA.Add(joint.Id);
+        atB.Add(joint.Id);
+    }
+}
