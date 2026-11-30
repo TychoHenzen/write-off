@@ -1,4 +1,5 @@
 using Godot;
+using WriteOff.Core.Grappling;
 using WriteOff.Core.Ships;
 using WriteOff.Core.Tools;
 using WriteOff.Game.Common;
@@ -39,5 +40,15 @@ public static class ToolAim
         var point = body.ToLocal(hit["position"].AsVector3());
         var across = body.GlobalBasis.Inverse() * right;
         return new Aim(new PartId(owner.Name), point.ToNumerics(), across.ToNumerics());
+    }
+
+    /// <summary>
+    /// Where the grapple's ray met <paramref name="ship"/>, measured from <paramref name="eye"/>, or null when it hit
+    /// nothing of the ship.
+    /// </summary>
+    public static GrappleTarget? HookOf(ShipView ship, Godot.Collections.Dictionary hit, Vector3 eye)
+    {
+        var aim = Of(ship, hit, Vector3.Right);
+        return aim is null ? null : new GrappleTarget(aim.Part, aim.Point, eye.DistanceTo(hit["position"].AsVector3()));
     }
 }

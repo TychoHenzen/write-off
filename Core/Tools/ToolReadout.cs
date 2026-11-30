@@ -6,14 +6,14 @@ using WriteOff.Core.Ships;
 namespace WriteOff.Core.Tools;
 
 /// <summary>
-/// The tool panel's text: the tool that is out, the work on the joint or plate in the crosshair, and its piece.
+/// The tool panel's text: the tool that is out, its work on what is in the crosshair, and the piece there.
 /// </summary>
 public static class ToolReadout
 {
     /// <summary>One line each for the tool, the work and the piece. A line with nothing to show is left out.</summary>
     public static string Of(ToolHand hand, GradeScale grades)
     {
-        string[] lines = [Tool(hand.Selection), Work(hand), Piece(hand.AimedPiece, grades)];
+        string[] lines = [Tool(hand.Selection), Work(hand), Piece(Aimed(hand), grades)];
         return string.Join('\n', lines.Where(line => line.Length > 0));
     }
 
@@ -24,12 +24,16 @@ public static class ToolReadout
         JsonNamingPolicy.SnakeCaseLower.ConvertName(value.ToString()).Replace('_', ' ');
 
     private static string Tool(ToolSelection selection) =>
-        selection.Tool == ToolKind.Driver ? "Driver" : $"Cutter, {Words(selection.Mode)}";
+        selection.Tool == ToolKind.Cutter ? $"Cutter, {Words(selection.Mode)}" : selection.Tool.ToString();
 
     private static string Work(ToolHand hand) =>
-        hand.Target is not null ? $"{hand.Target.Kind}: {Effort(hand.Job, hand.Progress)}"
+        hand.Selection.Tool == ToolKind.Grapple ? GrappleReadout.Of(hand.Grapple)
+        : hand.Target is not null ? $"{hand.Target.Kind}: {Effort(hand.Job, hand.Progress)}"
         : hand.Job is SliceJob ? $"Slice: {Effort(hand.Job, hand.Progress)}"
         : string.Empty;
+
+    private static Piece? Aimed(ToolHand hand) =>
+        hand.Selection.Tool == ToolKind.Grapple ? hand.Grapple.Sight?.Piece : hand.AimedPiece;
 
     private static string Effort(ToolJob? job, WorkProgress? progress) =>
         progress is not null ? Invariant($"{progress.Fraction * 100:0}%")

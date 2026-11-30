@@ -10,15 +10,16 @@ public sealed record SeverJob(JointId Joint, float Seconds, double Slag) : ToolJ
 {
     /// <summary>
     /// The job for <paramref name="tool"/> on <paramref name="joint"/>, or null when that tool cannot undo that kind of
-    /// joint. The driver and the precision cutter leave no slag; the lance does.
+    /// joint. The driver and the precision cutter leave no slag; the lance does. The grapple undoes nothing.
     /// </summary>
     public static SeverJob? For(ToolSelection tool, Joint joint, ToolTunables tunables)
     {
         var (seconds, slag) = tool switch
         {
             { Tool: ToolKind.Driver } => (tunables.Driver.For(joint.Kind), 0),
-            { Mode: CutterMode.Precision } => (tunables.Cutter.Precision.For(joint.Kind), 0),
-            _ => (tunables.Cutter.Lance.For(joint.Kind), tunables.Cutter.LanceSlag),
+            { Tool: ToolKind.Cutter, Mode: CutterMode.Precision } => (tunables.Cutter.Precision.For(joint.Kind), 0),
+            { Tool: ToolKind.Cutter } => (tunables.Cutter.Lance.For(joint.Kind), tunables.Cutter.LanceSlag),
+            _ => (null, 0),
         };
         return seconds is { } time ? new SeverJob(joint.Id, time, slag) : null;
     }

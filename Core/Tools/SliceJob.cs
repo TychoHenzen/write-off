@@ -9,13 +9,13 @@ namespace WriteOff.Core.Tools;
 public sealed record SliceJob(PartSlice Slice, float Seconds, double Slag) : ToolJob(Seconds, Slag)
 {
     /// <summary>
-    /// The job for <paramref name="tool"/> on <paramref name="cut"/>, or null when the driver is out or the smaller
+    /// The job for <paramref name="tool"/> on <paramref name="cut"/>, or null when the cutter is not out or the smaller
     /// half would be under the minimum area. The time grows with the length of the cut; only the lance leaves slag.
     /// </summary>
     public static SliceJob? For(ToolSelection tool, PlateCut cut, ToolTunables tunables)
     {
         var slicing = tunables.Cutter.Slice;
-        if (tool.Tool == ToolKind.Driver || cut.SmallerArea < slicing.MinArea)
+        if (tool.Tool != ToolKind.Cutter || cut.SmallerArea < slicing.MinArea)
         {
             return null;
         }

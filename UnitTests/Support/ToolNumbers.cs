@@ -1,8 +1,11 @@
+using WriteOff.Core.Grappling;
 using WriteOff.Core.Tools;
 
 namespace WriteOff.UnitTests.Support;
 
-/// <summary>Tool numbers for tests, the same shape as <c>Data/tools.json</c> but fixed here.</summary>
+/// <summary>
+/// Tool numbers for tests, the same shape as <c>Data/tools.json</c> and <c>Data/grapple.json</c> but fixed here.
+/// </summary>
 internal static class ToolNumbers
 {
     public static ToolTunables Set { get; } = new()
@@ -18,4 +21,23 @@ internal static class ToolNumbers
             Slice = new SliceTunables { Precision = 2, Lance = 0.75f, MinArea = 0.05 },
         },
     };
+
+    /// <summary>
+    /// A grapple that moves up to 500 kg. Its spring swings at one radian a second and its damping ratio is a half, so
+    /// the pull asks for one m/s^2 per metre of stretch, less one per m/s of closing speed.
+    /// </summary>
+    public static GrappleTunables Grapple { get; } = new()
+    {
+        Range = 15,
+        MinLength = 1.5f,
+        ReelStep = 0.5f,
+        MaxPull = 400,
+        MinAcceleration = 0.8f,
+        Frequency = 1 / (2 * MathF.PI),
+        DampingRatio = 0.5f,
+        ThrowSpeed = 6,
+        ThrowImpulse = 600,
+    };
+
+    public static ToolHand Hand() => new(Set, Grapple);
 }

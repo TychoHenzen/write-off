@@ -17,7 +17,7 @@ public sealed class ToolReadoutTests
 
     [Fact]
     public static void Of_NothingAimed_TheToolAlone() =>
-        Assert.Equal("Driver", ToolReadout.Of(new ToolHand(ToolNumbers.Set), Grades));
+        Assert.Equal("Driver", ToolReadout.Of(ToolNumbers.Hand(), Grades));
 
     [Fact]
     public static void Of_DriverOnABolt_TheTimeItTakesAndThePiece() =>
@@ -34,7 +34,7 @@ public sealed class ToolReadoutTests
     [Fact]
     public static void Of_CutterOnAPlate_TheTimeTheSliceTakes()
     {
-        var hand = new ToolHand(ToolNumbers.Set);
+        var hand = ToolNumbers.Hand();
         hand.Press(ToolControls.SelectCutter);
 
         hand.Step(ShipFiles.Chain, new Aim(new PartId("plate"), new Vector3(0.7f, 0.6f, 0), Vector3.UnitX), 0);
@@ -45,7 +45,7 @@ public sealed class ToolReadoutTests
     [Fact]
     public static void Of_Lance_NamesTheMode()
     {
-        var hand = new ToolHand(ToolNumbers.Set);
+        var hand = ToolNumbers.Hand();
 
         hand.Press(ToolControls.SwitchCutterMode);
 
@@ -64,7 +64,7 @@ public sealed class ToolReadoutTests
 
     private static string[] Lines(StructureGraph graph, Aim aim, float held)
     {
-        var hand = new ToolHand(ToolNumbers.Set);
+        var hand = ToolNumbers.Hand();
         hand.Step(graph, aim, held);
         return ToolReadout.Of(hand, Grades).Split('\n');
     }
