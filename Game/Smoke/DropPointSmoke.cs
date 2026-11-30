@@ -11,10 +11,8 @@ using WriteOff.Game.Common;
 namespace WriteOff.Game.Smoke;
 
 /// <summary>
-/// A scripted check: five parts are cut free and put in place. Deck 1 and a port panel rest in the light alloy bin, the
-/// console and the pump in the parts rack, and the battery bank drifts at 2 m/s into the mixed chute. The chute's field
-/// brings it to rest inside, the bin grades its load by mass and names the panel, and the rack takes the console but
-/// refuses the pump until the drain kit pumps its oil into the tank farm.
+/// A scripted check: the chute's field stops a drifting piece, a bin grades its load and names the worst piece, and
+/// the rack refuses the pump until the drain kit empties it into the tank farm.
 /// </summary>
 public partial class DropPointSmoke : Node
 {
