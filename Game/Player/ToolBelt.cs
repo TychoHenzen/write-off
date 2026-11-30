@@ -52,11 +52,11 @@ public partial class ToolBelt : Node
     public override void _PhysicsProcess(double delta)
     {
         var held = Input.IsActionPressed(ToolControls.UseTool) ? (float)delta : 0;
-        var aim = ToolAim.Of(_ship!, ToolAim.Cast(Camera, Hand.Reach, Suit.GetRid()));
-        var severance = Hand.Step(_ship!.Graph, aim, held);
-        if (severance is not null)
+        var aim = ToolAim.Of(_ship!, ToolAim.Cast(Camera, Hand.Reach, Suit.GetRid()), Camera.GlobalBasis.X);
+        var cut = Hand.Step(_ship!.Graph, aim, held);
+        if (cut is not null)
         {
-            _ship.Apply(severance);
+            _ship.Apply(cut);
         }
     }
 }

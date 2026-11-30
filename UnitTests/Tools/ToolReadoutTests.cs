@@ -11,9 +11,9 @@ public sealed class ToolReadoutTests
 {
     private static readonly GradeScale Grades = new() { A = 0.98, B = 0.9, C = 0.75 };
 
-    private static readonly Aim OnTheBolt = new(new PartId("b-bracket"), new Vector3(0, 0.65f, 0));
+    private static readonly Aim OnTheBolt = new(new PartId("b-bracket"), new Vector3(0, 0.65f, 0), Vector3.UnitX);
 
-    private static readonly Aim OnThePlate = new(new PartId("plate"), new Vector3(0.3f, 0.5f, 0));
+    private static readonly Aim OnThePlate = new(new PartId("plate"), new Vector3(0.3f, 0.5f, 0), Vector3.UnitX);
 
     [Fact]
     public static void Of_NothingAimed_TheToolAlone() =>
@@ -30,6 +30,17 @@ public sealed class ToolReadoutTests
     [Fact]
     public static void Of_DriverOnAWeld_SaysItNeedsTheCutter() =>
         Assert.Equal("Weld: needs the cutter", Lines(ShipFiles.Chain, OnThePlate, 0)[1]);
+
+    [Fact]
+    public static void Of_CutterOnAPlate_TheTimeTheSliceTakes()
+    {
+        var hand = new ToolHand(ToolNumbers.Set);
+        hand.Press(ToolControls.SelectCutter);
+
+        hand.Step(ShipFiles.Chain, new Aim(new PartId("plate"), new Vector3(0.7f, 0.6f, 0), Vector3.UnitX), 0);
+
+        Assert.Equal("Slice: 4 s", ToolReadout.Of(hand, Grades).Split('\n')[1]);
+    }
 
     [Fact]
     public static void Of_Lance_NamesTheMode()

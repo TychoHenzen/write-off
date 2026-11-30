@@ -15,10 +15,15 @@ public static class PartNodes
     /// </summary>
     public static void Add(CollisionObject3D body, Part part, Material material)
     {
-        var points = part.Shape.Corners().Select(corner => corner.ToGodot()).ToArray();
-        var shape = new ConvexPolygonShape3D { Points = points };
-        body.AddChild(new CollisionShape3D { Name = part.Id.Value, Shape = shape });
+        body.AddChild(new CollisionShape3D { Name = part.Id.Value, Shape = BuildShape(part.Shape) });
         body.AddChild(new MeshInstance3D { Name = MeshName(part.Id), Mesh = BuildMesh(part.Shape, material) });
+    }
+
+    /// <summary>Gives the part's nodes on <paramref name="body"/> the part's new shape, after a slice.</summary>
+    public static void Reshape(Node body, Part part, Material material)
+    {
+        body.GetNode<CollisionShape3D>(part.Id.Value).Shape = BuildShape(part.Shape);
+        body.GetNode<MeshInstance3D>(MeshName(part.Id)).Mesh = BuildMesh(part.Shape, material);
     }
 
     /// <summary>Moves the part's shape and mesh to another body, keeping them where they are in the world.</summary>
@@ -29,6 +34,9 @@ public static class PartNodes
     }
 
     private static string MeshName(PartId part) => $"{part.Value}-mesh";
+
+    private static ConvexPolygonShape3D BuildShape(Prism shape) =>
+        new ConvexPolygonShape3D { Points = shape.Corners().Select(corner => corner.ToGodot()).ToArray() };
 
     private static ArrayMesh BuildMesh(Prism shape, Material material)
     {

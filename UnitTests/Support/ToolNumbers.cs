@@ -15,6 +15,7 @@ internal static class ToolNumbers
             Precision = new JointSeconds { Weld = 6, Bolt = 4, Clip = 3 },
             Lance = new JointSeconds { Weld = 2, Bolt = 1.5f, Clip = 1 },
             LanceSlag = 4,
+            Slice = new SliceTunables { Precision = 2, Lance = 0.75f, MinArea = 0.05 },
         },
     };
 }

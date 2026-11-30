@@ -6,11 +6,11 @@ using WriteOff.Core.Ships;
 namespace WriteOff.Core.Tools;
 
 /// <summary>
-/// The tool panel's text: the tool that is out, the work on the joint in the crosshair, and its piece.
+/// The tool panel's text: the tool that is out, the work on the joint or plate in the crosshair, and its piece.
 /// </summary>
 public static class ToolReadout
 {
-    /// <summary>One line each for the tool, the joint and the piece. A line with nothing to show is left out.</summary>
+    /// <summary>One line each for the tool, the work and the piece. A line with nothing to show is left out.</summary>
     public static string Of(ToolHand hand, GradeScale grades)
     {
         string[] lines = [Tool(hand.Selection), Work(hand), Piece(hand.AimedPiece, grades)];
@@ -27,9 +27,11 @@ public static class ToolReadout
         selection.Tool == ToolKind.Driver ? "Driver" : $"Cutter, {Words(selection.Mode)}";
 
     private static string Work(ToolHand hand) =>
-        hand.Target is null ? string.Empty : $"{hand.Target.Kind}: {Effort(hand.Job, hand.Progress)}";
+        hand.Target is not null ? $"{hand.Target.Kind}: {Effort(hand.Job, hand.Progress)}"
+        : hand.Job is SliceJob ? $"Slice: {Effort(hand.Job, hand.Progress)}"
+        : string.Empty;
 
-    private static string Effort(SeverJob? job, WorkProgress? progress) =>
+    private static string Effort(ToolJob? job, WorkProgress? progress) =>
         progress is not null ? Invariant($"{progress.Fraction * 100:0}%")
         : job is not null ? Invariant($"{job.Seconds:0.#} s")
         : "needs the cutter";

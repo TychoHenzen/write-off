@@ -13,9 +13,9 @@ public sealed class ToolHandTests
 {
     private static readonly StructureGraph Chain = ShipFiles.Chain;
 
-    private static readonly Aim OnTheBolt = new(new PartId("b-bracket"), new Vector3(0, 0.65f, 0));
+    private static readonly Aim OnTheBolt = new(new PartId("b-bracket"), new Vector3(0, 0.65f, 0), Vector3.UnitX);
 
-    private static readonly Aim OnTheWeld = new(new PartId("plate"), new Vector3(0.3f, 0.5f, 0));
+    private static readonly Aim OnTheWeld = new(new PartId("plate"), new Vector3(0.3f, 0.5f, 0), Vector3.UnitX);
 
     [Fact]
     public static void Step_NoAim_NoTargetAndNoPiece()
@@ -46,7 +46,7 @@ public sealed class ToolHandTests
         var hand = new ToolHand(ToolNumbers.Set);
 
         Assert.Null(hand.Step(Chain, OnTheBolt, 1));
-        Assert.Equal(new JointId(1), hand.Step(Chain, OnTheBolt, 0.5f)?.Severed.Id);
+        Assert.Equal(new JointId(1), Assert.IsType<Severance>(hand.Step(Chain, OnTheBolt, 0.5f)).Severed.Id);
         Assert.Null(hand.Progress);
     }
 
