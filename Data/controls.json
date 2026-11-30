@@ -1,0 +1,15 @@
+{
+  "actions": [
+    { "action": "thrust_forward", "label": "Thrust forward", "keys": ["W"] },
+    { "action": "thrust_back", "label": "Thrust back", "keys": ["S"] },
+    { "action": "thrust_left", "label": "Thrust left", "keys": ["A"] },
+    { "action": "thrust_right", "label": "Thrust right", "keys": ["D"] },
+    { "action": "thrust_up", "label": "Thrust up", "keys": ["Space"] },
+    { "action": "thrust_down", "label": "Thrust down", "keys": ["Ctrl"] },
+    { "action": "roll_left", "label": "Roll left", "keys": ["Q"] },
+    { "action": "roll_right", "label": "Roll right", "keys": ["E"] },
+    { "action": "brake", "label": "Brake", "keys": ["Shift"] },
+    { "action": "release_mouse", "label": "Release the mouse", "keys": ["Escape"] },
+    { "action": "toggle_help", "label": "Show or hide this help", "keys": ["F1"] }
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "interior_size": { "x": 60, "y": 40, "z": 90 },
+  "wall_thickness": 2,
+  "player_spawn": { "x": 0, "y": 0, "z": 35 }
+}

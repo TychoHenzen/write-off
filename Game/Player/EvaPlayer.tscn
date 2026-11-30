@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Player/EvaPlayer.cs" id="1_player"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_body"]
+radius = 0.45
+
+[node name="EvaPlayer" type="CharacterBody3D"]
+motion_mode = 1
+script = ExtResource("1_player")
+
+[node name="Body" type="CollisionShape3D" parent="."]
+shape = SubResource("SphereShape3D_body")
+
+[node name="Camera" type="Camera3D" parent="."]
+current = true
+fov = 80.0
+near = 0.05
+
+[node name="Lamp" type="SpotLight3D" parent="."]
+light_energy = 3.0
+shadow_enabled = true
+spot_range = 40.0
+spot_angle = 30.0

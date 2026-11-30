@@ -58,6 +58,8 @@ The quality-guard limits, so code is written to them from the start:
 
 - Every number a designer might change lives in `Data/<system>.json`, one file per system. Code holds no inline numbers other than 0, 1 and mathematical constants.
 - Each file maps to an `ITunables` record in Core, read through `TuningJson.Parse`. Names are `snake_case`. A missing value, an unknown name or an out-of-range number fails the load with every problem listed.
+- Plain JSON only, no comments, so Godot and any JSON tool can read the files. A vector is an object, `{ "x": 0, "y": 0, "z": 1 }`, and every component is required.
+- Input bindings are data too: `Data/controls.json` binds every action, and the help overlay lists them from that file.
 - The game and the tests read the same files. Tests never keep their own copies of real tunables.
 
 ## 5. Godot layer rules
@@ -68,6 +70,7 @@ The quality-guard limits, so code is written to them from the start:
 - **Scenes.** Keep scenes small. Build repeated geometry from data in code. Reference scripts by path. Commit every `.uid` and `.import` file.
 - **Exports.** `[Export]` wires nodes together in a scene. Tunables never go in `[Export]` fields: they go in `Data/`.
 - **Engine-only behaviour** (physics bodies, raycasts, rendering) is checked with the headless smoke run in section 8.
+- **Scripted checks.** A scene in `Game/Smoke/` drives the game with `Input.ActionPress` the way a player would, throws on a failed expectation, and prints `SMOKE OK: <scene name>` at the end. The smoke run runs every one.
 
 ## 6. Tests
 
@@ -95,7 +98,13 @@ dotnet format WriteOff.sln --verify-no-changes --exclude addons/
 dotnet test UnitTests/WriteOff.UnitTests.csproj -c Release -p:CollectCoverage=true
 ```
 
-Then scan the changed files with quality-guard, and once the game has a main scene, run the headless smoke check in a copy of the project (`CLAUDE.md` explains why a copy).
+Then scan the changed files with quality-guard, and run the headless smoke run. It works in a copy of the project, so it is safe while the editor is open:
+
+```powershell
+node tools/godot-smoke/smoke.mjs --godot=<Godot .NET console exe> --copy-sidecars
+```
+
+`--copy-sidecars` copies the `.uid` files the import made for new scripts back into the project, ready to commit.
 
 ## 9. Review checklist
 

@@ -13,6 +13,7 @@ First-person ship-salvage game: a freelance breaking yard on an asteroid in a pl
 - Godot binary: `C:\Development\Godot_v4.7.1-stable_mono_win64\Godot_v4.7.1-stable_mono_win64_console.exe`. The console build prints to the terminal.
 - Build: `dotnet build WriteOff.sln -c Release -warnaserror`. The solution holds the game, `Core/` and `UnitTests/`.
 - Test: `dotnet test UnitTests/WriteOff.UnitTests.csproj -c Release -p:CollectCoverage=true`. Without the coverage flag the run skips the coverage gate.
+- Smoke: `node tools/godot-smoke/smoke.mjs --godot=<godot console exe> --copy-sidecars`. It builds, imports and runs the main scene and every scripted check in `Game/Smoke/` in a throwaway copy, so it is safe while the editor is open, and copies new `.uid` sidecars back.
 - Headless import, which also writes the `.uid` sidecar of a new script:
   `node -e "const r=require('child_process').spawnSync('<godot console exe>',['--headless','--path','.','--import'],{stdio:'inherit',windowsHide:true});process.exit(r.status??1)"`
 - The user often has the editor open on this folder. Two Godot processes importing into the same `.godot/` can clash, so while the editor is open, run headless checks in a copy of the project.
@@ -57,7 +58,7 @@ Work moves through the GitHub Project linked to this repository:
 
 ## CI
 
-- `.github/workflows/ci.yml`: Release build of `WriteOff.sln` with analyzers and `-warnaserror`, `dotnet format --verify-no-changes` (excluding `addons/`), the unit tests with the Core coverage gate (95% line, 90% branch), the NuGet vulnerability check, the Asset Manager sync fixture, and actionlint. Run the same commands locally before pushing.
+- `.github/workflows/ci.yml`: Release build of `WriteOff.sln` with analyzers and `-warnaserror`, `dotnet format --verify-no-changes` (excluding `addons/`), the unit tests with the Core coverage gate (95% line, 90% branch), the headless Godot smoke run, the NuGet vulnerability check, the Asset Manager sync fixture, and actionlint. Run the same commands locally before pushing.
 - The `quality-guard` job runs on pull requests only. It fails when a pull request adds a medium or high finding, or removes too few of the findings already in the files it changes. `.quality-guard.json` excludes `addons/`, and the gate reads it from the merge base.
 - `.github/workflows/codeql.yml` analyses C# and JavaScript, leaving out `addons/`.
 - Dependabot updates GitHub Actions only. NuGet updates are off because Dependabot clones submodules and cannot read the private `Assets/` repo, so every nuget run fails. Once `UnitTests/` adds packages, add the nuget entry back with a `registries` entry of `type: git` that uses a Dependabot secret holding a read-only token for `write-off-assets`, and ignore `Godot.NET.Sdk`, which must match the editor version. NuGet security updates hit the same wall until then.
