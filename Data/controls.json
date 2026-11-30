@@ -14,6 +14,7 @@
     { "action": "select_cutter", "label": "Cutter", "keys": ["2"] },
     { "action": "switch_cutter_mode", "label": "Cutter: precision or lance", "keys": ["R"] },
     { "action": "select_grapple", "label": "Grapple", "keys": ["3"] },
+    { "action": "select_drain_kit", "label": "Drain kit", "keys": ["4"] },
     { "action": "throw_piece", "label": "Grapple: throw the piece", "keys": ["MouseRight"] },
     { "action": "reel_in", "label": "Grapple: reel in", "keys": ["WheelUp"] },
     { "action": "reel_out", "label": "Grapple: reel out", "keys": ["WheelDown"] },

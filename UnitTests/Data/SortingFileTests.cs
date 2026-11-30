@@ -6,7 +6,7 @@ using Xunit;
 
 namespace WriteOff.UnitTests.Data;
 
-/// <summary>The shipped sorting file loads, and fits the design's six streams and grade scale.</summary>
+/// <summary>The shipped sorting file loads, and fits the design's streams, fluids and grade scale.</summary>
 public sealed class SortingFileTests
 {
     private static readonly SortingRules Sorting = DataFile.Load<SortingRules>("sorting.json");
@@ -19,10 +19,16 @@ public sealed class SortingFileTests
             Sorting.Materials);
 
     [Fact]
+    public static void SortingJson_Fluids_TheSixTheDesignNames() =>
+        Assert.Equal(
+            ["fuel", "oxidiser", "coolant", "water", "hydraulic_oil", "breathing_gas"],
+            Sorting.Fluids.Select(fluid => fluid.Id));
+
+    [Fact]
     public static void SortingJson_Grades_TheScaleTheDesignNames() =>
         Assert.Equal(new GradeScale { A = 0.98, B = 0.9, C = 0.75 }, Sorting.Grades);
 
     [Fact]
-    public static void HaulerJson_EveryMaterial_IsAListedStream() =>
+    public static void HaulerJson_EveryMaterialAndFluid_IsListed() =>
         Assert.Empty(Sorting.Unlisted(DataFile.Load<ShipDefinition>("hauler.json")));
 }

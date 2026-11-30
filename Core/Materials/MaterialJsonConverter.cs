@@ -1,22 +1,16 @@
-using System.Text.Json;
-using System.Text.Json.Serialization;
+using WriteOff.Core.Tuning;
 
 namespace WriteOff.Core.Materials;
 
-/// <summary>
-/// Reads a <see cref="Material"/> from its id string. Whether the id names a listed stream is checked against
-/// <c>Data/sorting.json</c> once both files are loaded.
-/// </summary>
-public sealed class MaterialJsonConverter : JsonConverter<Material>
+/// <summary>Reads a <see cref="Material"/> from its id string. <c>Data/sorting.json</c> lists the known ones.</summary>
+public sealed class MaterialJsonConverter : IdJsonConverter<Material>
 {
-    public override Material Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+    public MaterialJsonConverter()
+        : base("material", "ferrous")
     {
-        var id = reader.TokenType == JsonTokenType.String ? reader.GetString() : null;
-        return string.IsNullOrWhiteSpace(id)
-            ? throw new JsonException("A material must be a non-empty string, such as \"ferrous\".")
-            : new Material(id);
     }
 
-    public override void Write(Utf8JsonWriter writer, Material value, JsonSerializerOptions options) =>
-        writer.WriteStringValue(value.Id);
+    protected override Material Create(string id) => new(id);
+
+    protected override string IdOf(Material value) => value.Id;
 }

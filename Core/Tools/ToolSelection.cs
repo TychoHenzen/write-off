@@ -13,6 +13,7 @@ public sealed record ToolSelection(ToolKind Tool, CutterMode Mode)
         ToolControls.SelectCutter => new(ToolKind.Cutter, this.Mode),
         ToolControls.SwitchCutterMode => new(ToolKind.Cutter, Switched(this.Mode)),
         ToolControls.SelectGrapple => new(ToolKind.Grapple, this.Mode),
+        ToolControls.SelectDrainKit => new(ToolKind.DrainKit, this.Mode),
         _ => this,
     };
 

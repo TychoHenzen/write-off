@@ -7,5 +7,6 @@
     "lance": { "weld": 2, "bolt": 1.5, "clip": 1 },
     "lance_slag": 4,
     "slice": { "precision": 2, "lance": 0.75, "min_area": 0.05 }
-  }
+  },
+  "drain_kit": { "hookup": 1, "rate": 50 }
 }

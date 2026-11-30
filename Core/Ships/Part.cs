@@ -21,6 +21,12 @@ public sealed record Part
     /// </summary>
     public double Slag { get; init; }
 
-    /// <summary>The part's mass in kg: its materials and its slag.</summary>
-    public double Mass => Composition.Sum(entry => entry.Mass) + Slag;
+    /// <summary>The fluids the part holds until the drain kit empties it. Only a component holds any.</summary>
+    public IReadOnlyList<FluidMass> Fluids { get; init; } = [];
+
+    /// <summary>Mass in kg that belongs to no material stream: the slag, and any fluid not yet drained.</summary>
+    public double Contamination => Slag + Fluids.Sum(entry => entry.Mass);
+
+    /// <summary>The part's mass in kg: its materials, slag and fluids.</summary>
+    public double Mass => Composition.Sum(entry => entry.Mass) + Contamination;
 }

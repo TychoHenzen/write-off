@@ -23,13 +23,17 @@ public static class ToolReadout
     public static string Words(Enum value) =>
         JsonNamingPolicy.SnakeCaseLower.ConvertName(value.ToString()).Replace('_', ' ');
 
-    private static string Tool(ToolSelection selection) =>
-        selection.Tool == ToolKind.Cutter ? $"Cutter, {Words(selection.Mode)}" : selection.Tool.ToString();
+    private static string Tool(ToolSelection selection)
+    {
+        var name = Words(selection.Tool);
+        var tool = string.Concat(name[..1].ToUpperInvariant(), name[1..]);
+        return selection.Tool == ToolKind.Cutter ? $"{tool}, {Words(selection.Mode)}" : tool;
+    }
 
     private static string Work(ToolHand hand) =>
         hand.Selection.Tool == ToolKind.Grapple ? GrappleReadout.Of(hand.Grapple)
         : hand.Target is not null ? $"{hand.Target.Kind}: {Effort(hand.Job, hand.Progress)}"
-        : hand.Job is SliceJob ? $"Slice: {Effort(hand.Job, hand.Progress)}"
+        : hand.Job is not null ? $"{(hand.Job is DrainJob ? "Drain" : "Slice")}: {Effort(hand.Job, hand.Progress)}"
         : string.Empty;
 
     private static Piece? Aimed(ToolHand hand) =>
@@ -51,7 +55,8 @@ public static class ToolReadout
         var purity = assay.Purity(assay.Main);
         var grade = grades.GradeOf(purity);
         var named = grade == Grade.MixedScrap ? Words(grade) : $"grade {grade}";
-        return Invariant($"{piece.Mass:0} kg, {assay.Main.Name} {purity * 100:0.#}%, {named}");
+        var held = piece.Fluids.Select(entry => Invariant($", holds {entry.Mass:0} kg {entry.Fluid.Name}"));
+        return Invariant($"{piece.Mass:0} kg, {assay.Main.Name} {purity * 100:0.#}%, {named}{string.Concat(held)}");
     }
 
     private static string Invariant(FormattableString text) => text.ToString(CultureInfo.InvariantCulture);

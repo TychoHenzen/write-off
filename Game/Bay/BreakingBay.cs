@@ -54,7 +54,7 @@ public partial class BreakingBay : Node3D
         Player.Position = layout.PlayerSpawn.ToGodot();
         Player.Configure(DataFiles.Load<EvaTunables>("eva.json"));
         var grapple = DataFiles.Load<GrappleTunables>("grapple.json");
-        var hand = new ToolHand(DataFiles.Load<ToolTunables>("tools.json"), grapple);
+        var hand = new ToolHand(DataFiles.Load<ToolTunables>("tools.json"), grapple, new TankFarm());
         Player.Tools.Configure(hand, sorting.Grades, Ship);
         Hud.Watch(Player, controls);
     }

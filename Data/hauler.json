@@ -45,10 +45,10 @@
     { "id": "deck-3", "kind": "plate", "center": { "x": 0, "y": -2.95, "z": 8 }, "size": { "x": 7.6, "y": 0.1, "z": 8 }, "materials": [{ "material": "light_alloy", "mass": 300 }] },
     { "id": "console", "kind": "component", "center": { "x": 0, "y": -2.4, "z": -9 }, "size": { "x": 1.6, "y": 1, "z": 0.8 }, "materials": [{ "material": "electronics", "mass": 60 },{ "material": "polymer", "mass": 25 },{ "material": "copper", "mass": 5 }] },
     { "id": "battery-bank", "kind": "component", "center": { "x": 2.4, "y": -2.5, "z": -6 }, "size": { "x": 1.2, "y": 0.8, "z": 1.2 }, "materials": [{ "material": "electronics", "mass": 90 },{ "material": "copper", "mass": 30 },{ "material": "ferrous", "mass": 20 }] },
-    { "id": "pump", "kind": "component", "center": { "x": -2, "y": -2.5, "z": 1 }, "size": { "x": 1, "y": 0.8, "z": 1.4 }, "materials": [{ "material": "ferrous", "mass": 70 },{ "material": "copper", "mass": 20 },{ "material": "polymer", "mass": 5 }] },
-    { "id": "fuel-tank", "kind": "component", "center": { "x": 2.2, "y": -2, "z": -1 }, "size": { "x": 1.4, "y": 1.8, "z": 2.4 }, "materials": [{ "material": "ferrous", "mass": 150 }] },
-    { "id": "air-handler", "kind": "component", "center": { "x": 0, "y": -2.4, "z": 8 }, "size": { "x": 1.8, "y": 1, "z": 1.2 }, "materials": [{ "material": "light_alloy", "mass": 40 },{ "material": "copper", "mass": 15 },{ "material": "polymer", "mass": 10 },{ "material": "electronics", "mass": 10 }] },
-    { "id": "drive", "kind": "component", "center": { "x": 0, "y": -2.2, "z": 14.6 }, "size": { "x": 2.4, "y": 2.4, "z": 2.4 }, "materials": [{ "material": "ferrous", "mass": 800 },{ "material": "copper", "mass": 120 }] }
+    { "id": "pump", "kind": "component", "center": { "x": -2, "y": -2.5, "z": 1 }, "size": { "x": 1, "y": 0.8, "z": 1.4 }, "materials": [{ "material": "ferrous", "mass": 70 },{ "material": "copper", "mass": 20 },{ "material": "polymer", "mass": 5 }], "fluids": [{ "fluid": "hydraulic_oil", "mass": 15 }] },
+    { "id": "fuel-tank", "kind": "component", "center": { "x": 2.2, "y": -2, "z": -1 }, "size": { "x": 1.4, "y": 1.8, "z": 2.4 }, "materials": [{ "material": "ferrous", "mass": 150 }], "fluids": [{ "fluid": "fuel", "mass": 400 }] },
+    { "id": "air-handler", "kind": "component", "center": { "x": 0, "y": -2.4, "z": 8 }, "size": { "x": 1.8, "y": 1, "z": 1.2 }, "materials": [{ "material": "light_alloy", "mass": 40 },{ "material": "copper", "mass": 15 },{ "material": "polymer", "mass": 10 },{ "material": "electronics", "mass": 10 }], "fluids": [{ "fluid": "water", "mass": 8 }] },
+    { "id": "drive", "kind": "component", "center": { "x": 0, "y": -2.2, "z": 14.6 }, "size": { "x": 2.4, "y": 2.4, "z": 2.4 }, "materials": [{ "material": "ferrous", "mass": 800 },{ "material": "copper", "mass": 120 }], "fluids": [{ "fluid": "coolant", "mass": 60 }] }
   ],
   "joints": [
     { "kind": "weld", "a": "keel", "b": "ring1-floor", "at": { "x": 0, "y": -3.4, "z": -12 } },

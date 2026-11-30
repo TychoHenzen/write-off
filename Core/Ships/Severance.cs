@@ -5,4 +5,4 @@ namespace WriteOff.Core.Ships;
 /// its two parts.
 /// </summary>
 public sealed record Severance(StructureGraph Graph, Joint Severed)
-    : Cut(Graph, PieceSplit.Between(Graph, Severed.A, Severed.B));
+    : ShipChange(Graph, PieceSplit.Between(Graph, Severed.A, Severed.B));

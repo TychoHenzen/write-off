@@ -21,16 +21,23 @@ public sealed record PartDefinition
 
     public required IReadOnlyList<MaterialMass> Materials { get; init; }
 
+    /// <summary>The fluids the part holds, which only a component may. Left out, it holds none.</summary>
+    public IReadOnlyList<FluidMass> Fluids { get; init; } = [];
+
     internal IEnumerable<string> Problems()
     {
         var materials = Materials ?? [];
+        var fluids = Fluids ?? [];
         var empty = materials.Count == 0 ? [$"{Id} has no materials"] : Array.Empty<string>();
-        var repeated = materials.GroupBy(entry => entry.Material).Where(group => group.Count() > 1)
-            .Select(group => $"{Id} lists {group.Key} more than once");
+        var held = fluids.Count > 0 && Kind != PartKind.Component
+            ? [$"{Id} holds fluid, but only a component can"]
+            : Array.Empty<string>();
         return TuningChecks.Positive($"{Id}.size", Size)
             .Concat(empty)
             .Concat(materials.SelectMany(entry => TuningChecks.Positive($"{Id}.{entry.Material}", entry.Mass)))
-            .Concat(repeated);
+            .Concat(TuningChecks.Repeated(Id, materials.Select(entry => entry.Material)))
+            .Concat(held)
+            .Concat(fluids.SelectMany(entry => TuningChecks.Positive($"{Id}.{entry.Fluid}", entry.Mass)))
+            .Concat(TuningChecks.Repeated(Id, fluids.Select(entry => entry.Fluid)));
     }
-
 }

@@ -23,6 +23,16 @@ public sealed class GrappleFileTests
         Assert.True(Grapple.MaxMass < MassOf("hull-port-1"), $"The grapple moves up to {Grapple.MaxMass} kg.");
     }
 
+    // ASSUMPTION: a full fuel tank is too heavy to tow, so the drain kit comes before the grapple.
+    [Fact]
+    public static void GrappleJson_FuelTank_TooHeavyFullButMovableDrained()
+    {
+        var tank = new PartId("fuel-tank");
+
+        Assert.True(Grapple.MaxMass < MassOf("fuel-tank"), $"The grapple moves up to {Grapple.MaxMass} kg.");
+        Assert.True(Grapple.MaxMass > Draining.Drain(Hauler, tank).Graph.Part(tank).Mass);
+    }
+
     [Fact]
     public static void GrappleJson_Range_ReachesFurtherThanTheTools() =>
         Assert.True(Grapple.Range > DataFile.Load<ToolTunables>("tools.json").Reach);

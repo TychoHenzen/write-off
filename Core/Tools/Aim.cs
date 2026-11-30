@@ -9,7 +9,9 @@ namespace WriteOff.Core.Tools;
 /// </summary>
 public sealed record Aim(PartId Part, Vector3 Point, Vector3 Right)
 {
-    // `this.` shows the quality scanner an instance read: it does not see primary-constructor properties.
-    /// <summary>The slice through the aimed part that runs straight up the view through the crosshair.</summary>
-    public PartSlice Slice => new(this.Part, new Plane(this.Right, -Vector3.Dot(this.Right, this.Point)));
+    /// <summary>
+    /// The slice the cutter would make through the aimed part. It runs straight up the view through the crosshair,
+    /// unless the tool hand holds the plane of a slice already under way.
+    /// </summary>
+    public PartSlice Slice { get; init; } = new(Part, new Plane(Right, -Vector3.Dot(Right, Point)));
 }

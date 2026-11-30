@@ -12,6 +12,8 @@ public sealed class PieceTests
 
     private static readonly Part Heavy = Part("heavy", new(4, 0, 0), 250) with { Slag = 50 };
 
+    private static readonly Part Tank = Part("tank", new(0, 4, 0), 100) with { Fluids = [Tanks.Of(Tanks.Fuel, 300)] };
+
     [Fact]
     public static void Mass_PartsWithSlag_AddsMaterialsAndSlag() => Assert.Equal(400, new Piece([Light, Heavy]).Mass);
 
@@ -22,6 +24,17 @@ public sealed class PieceTests
     [Fact]
     public static void Assay_PartWithSlag_CountsTheSlagAgainstPurity() =>
         Assert.Equal(250.0 / 300, new Piece([Heavy]).Assay.Purity(Streams.Copper), 6);
+
+    [Fact]
+    public static void Mass_TankWithFuel_AddsTheFuel() => Assert.Equal(400, new Piece([Tank]).Mass);
+
+    [Fact]
+    public static void Assay_TankWithFuel_CountsTheFuelAgainstPurity() =>
+        Assert.Equal(0.25, new Piece([Tank]).Assay.Purity(Streams.Copper), 6);
+
+    [Fact]
+    public static void Fluids_TankAndADryPart_TheTanksFluids() =>
+        Assert.Equal(Tank.Fluids, new Piece([Light, Tank]).Fluids);
 
     [Fact]
     public static void Parts_AnyOrder_InIdOrder() =>

@@ -19,6 +19,19 @@ public sealed class ShipAssemblyTests
     }
 
     [Fact]
+    public static void Assemble_TankWithFluids_PartHoldsThem() =>
+        Assert.Equal(Tanks.Tank.Fluids, Tanks.Ship.Part(Tanks.TankId).Fluids);
+
+    [Fact]
+    public static void Assemble_FluidListNull_PartHoldsNone()
+    {
+        var bolt = ShipFiles.Joint(JointKind.Bolt, ("plate", "tank"), new(0, 0.6f, 0));
+        var ship = ShipFiles.With([Tanks.Tank with { Fluids = null! }], [bolt]);
+
+        Assert.Empty(ShipFiles.Assemble(ship).Part(Tanks.TankId).Fluids);
+    }
+
+    [Fact]
     public static void Assemble_KeelAndPlate_KeepsTheJointAsWritten()
     {
         var joint = Assert.Single(ShipFiles.Assemble(ShipFiles.KeelAndPlate).Joints);

@@ -35,13 +35,15 @@ public sealed class ToolTunablesTests
         var slice = new SliceTunables { Precision = 0, Lance = 0, MinArea = 0 };
         var cutter = new CutterTunables { Precision = none, Lance = none, LanceSlag = 0, Slice = slice };
         var driver = none with { Weld = null };
-        var broken = new ToolTunables { Reach = 0, PickRadius = 0, Driver = driver, Cutter = cutter };
+        var drain = new DrainTunables { Hookup = 0, Rate = 0 };
+        var broken = new ToolTunables { Reach = 0, PickRadius = 0, Driver = driver, Cutter = cutter, DrainKit = drain };
 
         Assert.Equal(
             [
                 "reach", "pick_radius", "driver.bolt", "driver.clip", "cutter.precision.weld", "cutter.precision.bolt",
                 "cutter.precision.clip", "cutter.lance.weld", "cutter.lance.bolt", "cutter.lance.clip",
                 "cutter.lance_slag", "cutter.slice.precision", "cutter.slice.lance", "cutter.slice.min_area",
+                "drain_kit.hookup", "drain_kit.rate",
             ],
             broken.Problems().Select(problem => problem.Split(' ')[0]));
     }
