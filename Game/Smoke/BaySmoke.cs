@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Godot;
@@ -7,7 +8,9 @@ using WriteOff.Game.Common;
 
 namespace WriteOff.Game.Smoke;
 
-/// <summary>What the checks of the tools share: placing the player, and finding joints by where they sit.</summary>
+/// <summary>
+/// What the checks of the tools share: placing the player, finding joints by where they sit, and cutting them at once.
+/// </summary>
 public static class BaySmoke
 {
     private const float SamePlace = 0.001f;
@@ -36,4 +39,13 @@ public static class BaySmoke
     /// </summary>
     public static Joint? JointAt(BreakingBay bay, Vector3 position) =>
         bay.Ship.Graph.Joints.FirstOrDefault(joint => joint.Position.ToGodot().DistanceTo(position) < SamePlace);
+
+    /// <summary>Undoes each of <paramref name="joints"/> at once, as if a tool had, and leaves no slag.</summary>
+    public static void Sever(BreakingBay bay, IEnumerable<Joint> joints)
+    {
+        foreach (var joint in joints.ToList())
+        {
+            bay.Ship.Apply(Severing.Sever(bay.Ship.Graph, joint.Id, 0));
+        }
+    }
 }

@@ -23,6 +23,10 @@ public sealed class SliceJobTests
     public static void For_Driver_None() => Assert.Null(SliceJob.For(ToolSelection.Start, Across, Set));
 
     [Fact]
+    public static void For_Grapple_None() =>
+        Assert.Null(SliceJob.For(new ToolSelection(ToolKind.Grapple, CutterMode.Precision), Across, Set));
+
+    [Fact]
     public static void For_Precision_TimeByLengthAndNoSlag()
     {
         var job = SliceJob.For(Precision, Across, Set)!;

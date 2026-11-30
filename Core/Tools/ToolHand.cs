@@ -1,3 +1,4 @@
+using WriteOff.Core.Grappling;
 using WriteOff.Core.Ships;
 
 namespace WriteOff.Core.Tools;
@@ -10,9 +11,16 @@ public sealed class ToolHand
 {
     private readonly ToolTunables _tunables;
 
-    public ToolHand(ToolTunables tunables) => _tunables = tunables;
+    public ToolHand(ToolTunables tunables, GrappleTunables grapple)
+    {
+        _tunables = tunables;
+        Grapple = new Grapple(grapple);
+    }
 
     public ToolSelection Selection { get; private set; } = ToolSelection.Start;
+
+    /// <summary>The grapple, which works apart from the joint tools while it is out.</summary>
+    public Grapple Grapple { get; }
 
     /// <summary>
     /// The piece in the crosshair, or null when the crosshair is on nothing of the ship within reach.
@@ -34,17 +42,31 @@ public sealed class ToolHand
     /// <summary>How far from the suit the tools work, in metres.</summary>
     public float Reach => _tunables.Reach;
 
-    /// <summary>Changes the tool for a selection action. Other actions change nothing.</summary>
-    public void Press(string action) => Selection = Selection.After(action);
+    /// <summary>
+    /// Changes the tool for a selection action, and turns the reel for a reel action while the grapple is out. Other
+    /// actions change nothing. Putting the grapple away lets go of its piece.
+    /// </summary>
+    public void Press(string action)
+    {
+        Selection = Selection.After(action);
+        if (Selection.Tool != ToolKind.Grapple)
+        {
+            Grapple.Release();
+            return;
+        }
+
+        Grapple.Reel(ToolControls.ReelNotches(action));
+    }
 
     /// <summary>
     /// One tick with the crosshair on <paramref name="aim"/>, and the use key held for <paramref name="heldSeconds"/>
-    /// of it, 0 when the key is up. Letting go, or moving to another job or tool, loses the work so far.
+    /// of it, 0 when the key is up. Letting go, or moving to another job or tool, loses the work so far. With the
+    /// grapple out, the joint tools see nothing.
     /// </summary>
     /// <returns>The cut, once the tool has been held on the job long enough; otherwise null.</returns>
     public Cut? Step(StructureGraph graph, Aim? aim, float heldSeconds)
     {
-        Retarget(graph, aim);
+        Retarget(graph, Selection.Tool == ToolKind.Grapple ? null : aim);
         Progress = Job is null || heldSeconds <= 0 ? null : WorkProgress.Advance(Progress, Job, heldSeconds);
         return Progress is { Done: true } ? Finish(graph) : null;
     }

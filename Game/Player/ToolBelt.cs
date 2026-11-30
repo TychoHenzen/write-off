@@ -23,6 +23,9 @@ public partial class ToolBelt : Node
     [Export]
     public CollisionObject3D Suit { get; set; } = null!;
 
+    [Export]
+    public GrappleBeam Beam { get; set; } = null!;
+
     /// <summary>The tool state. Set by <see cref="Configure"/>.</summary>
     public ToolHand Hand => _hand!;
 
@@ -30,11 +33,12 @@ public partial class ToolBelt : Node
     public string Readout => ToolReadout.Of(Hand, _grades!);
 
     /// <summary>Gives the suit its tools. They stay idle until this is called.</summary>
-    public void Configure(ToolTunables tunables, GradeScale grades, ShipView ship)
+    public void Configure(ToolHand hand, GradeScale grades, ShipView ship)
     {
-        _hand = new ToolHand(tunables);
+        _hand = hand;
         _grades = grades;
         _ship = ship;
+        Beam.Configure(hand, ship);
         SetPhysicsProcess(true);
     }
 
@@ -42,7 +46,7 @@ public partial class ToolBelt : Node
 
     public override void _UnhandledInput(InputEvent @event)
     {
-        var action = ToolControls.Selections.FirstOrDefault(name => @event.IsActionPressed(name));
+        var action = ToolControls.Presses.FirstOrDefault(name => @event.IsActionPressed(name));
         if (action is not null)
         {
             _hand?.Press(action);

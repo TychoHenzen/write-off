@@ -20,7 +20,7 @@ public sealed class ToolHandTests
     [Fact]
     public static void Step_NoAim_NoTargetAndNoPiece()
     {
-        var hand = new ToolHand(ToolNumbers.Set);
+        var hand = ToolNumbers.Hand();
 
         Assert.Null(hand.Step(Chain, null, 1));
         Assert.Null(hand.Target);
@@ -31,7 +31,7 @@ public sealed class ToolHandTests
     [Fact]
     public static void Step_AimNearABolt_TargetsItWithTheDriversJob()
     {
-        var hand = new ToolHand(ToolNumbers.Set);
+        var hand = ToolNumbers.Hand();
 
         hand.Step(Chain, OnTheBolt, 0);
 
@@ -43,7 +43,7 @@ public sealed class ToolHandTests
     [Fact]
     public static void Step_HeldForTheJobsTime_ReturnsTheCutAndStartsOver()
     {
-        var hand = new ToolHand(ToolNumbers.Set);
+        var hand = ToolNumbers.Hand();
 
         Assert.Null(hand.Step(Chain, OnTheBolt, 1));
         Assert.Equal(new JointId(1), Assert.IsType<Severance>(hand.Step(Chain, OnTheBolt, 0.5f)).Severed.Id);
@@ -53,7 +53,7 @@ public sealed class ToolHandTests
     [Fact]
     public static void Step_KeyLetGo_LosesTheWork()
     {
-        var hand = new ToolHand(ToolNumbers.Set);
+        var hand = ToolNumbers.Hand();
 
         hand.Step(Chain, OnTheBolt, 1);
         hand.Step(Chain, OnTheBolt, 0);
@@ -65,7 +65,7 @@ public sealed class ToolHandTests
     [Fact]
     public static void Step_DriverOnAWeld_NoJobAndNoProgress()
     {
-        var hand = new ToolHand(ToolNumbers.Set);
+        var hand = ToolNumbers.Hand();
 
         Assert.Null(hand.Step(Chain, OnTheWeld, 100));
         Assert.Equal(JointKind.Weld, hand.Target?.Kind);
@@ -76,7 +76,7 @@ public sealed class ToolHandTests
     [Fact]
     public static void Press_SwitchCutterMode_LanceTakesTheWeldWithSlag()
     {
-        var hand = new ToolHand(ToolNumbers.Set);
+        var hand = ToolNumbers.Hand();
 
         hand.Press(ToolControls.SwitchCutterMode);
         hand.Step(Chain, OnTheWeld, 0);
@@ -85,5 +85,5 @@ public sealed class ToolHandTests
     }
 
     [Fact]
-    public static void Reach_FromTheTunables() => Assert.Equal(3, new ToolHand(ToolNumbers.Set).Reach);
+    public static void Reach_FromTheTunables() => Assert.Equal(3, ToolNumbers.Hand().Reach);
 }

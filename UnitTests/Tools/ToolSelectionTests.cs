@@ -38,6 +38,14 @@ public sealed class ToolSelectionTests
     }
 
     [Fact]
+    public static void After_SelectGrapple_KeepsTheCutterMode()
+    {
+        var lance = new ToolSelection(ToolKind.Cutter, CutterMode.Lance);
+
+        Assert.Equal(lance with { Tool = ToolKind.Grapple }, lance.After(ToolControls.SelectGrapple));
+    }
+
+    [Fact]
     public static void After_UseTool_NoChange() =>
         Assert.Same(ToolSelection.Start, ToolSelection.Start.After(ToolControls.UseTool));
 

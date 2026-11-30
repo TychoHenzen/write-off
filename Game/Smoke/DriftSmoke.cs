@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Godot;
@@ -29,7 +28,7 @@ public partial class DriftSmoke : Node
     public override async void _Ready()
     {
         var tree = GetTree();
-        CutAll(Bay.Ship.Graph.JointsOf(Deck).Where(FrameAt));
+        BaySmoke.Sever(Bay, Bay.Ship.Graph.JointsOf(Deck).Where(FrameAt));
         var whole = (RigidBody3D)Bay.Ship.BodyOf(Deck);
         await SmokeChecks.PhysicsFrames(tree, 2);
         whole.LinearVelocity = Drift;
@@ -37,7 +36,7 @@ public partial class DriftSmoke : Node
         await SmokeChecks.PhysicsFrames(tree, 2);
         var before = await Track(whole);
 
-        CutAll(Bay.Ship.Graph.JointsOf(Console));
+        BaySmoke.Sever(Bay, Bay.Ship.Graph.JointsOf(Console));
         var console = (RigidBody3D)Bay.Ship.BodyOf(Console);
         SmokeChecks.ExpectEqual(console == whole, false, "the console on the deck's body after its bolts are cut");
         await SmokeChecks.PhysicsFrames(tree, 1);
@@ -57,14 +56,6 @@ public partial class DriftSmoke : Node
 
     private static Vector3 Velocity(Transform3D[] frames, Vector3 local) =>
         ((frames[1] * local) - (frames[0] * local)) * Engine.PhysicsTicksPerSecond;
-
-    private void CutAll(IEnumerable<Joint> joints)
-    {
-        foreach (var joint in joints.ToList())
-        {
-            Bay.Ship.Apply(Severing.Sever(Bay.Ship.Graph, joint.Id, 0));
-        }
-    }
 
     private bool FrameAt(Joint joint) =>
         Bay.Ship.Graph.Part(joint.A == Deck ? joint.B : joint.A).Kind == PartKind.Frame;

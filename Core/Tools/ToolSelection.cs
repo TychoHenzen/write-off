@@ -12,6 +12,7 @@ public sealed record ToolSelection(ToolKind Tool, CutterMode Mode)
         ToolControls.SelectDriver => new(ToolKind.Driver, this.Mode),
         ToolControls.SelectCutter => new(ToolKind.Cutter, this.Mode),
         ToolControls.SwitchCutterMode => new(ToolKind.Cutter, Switched(this.Mode)),
+        ToolControls.SelectGrapple => new(ToolKind.Grapple, this.Mode),
         _ => this,
     };
 

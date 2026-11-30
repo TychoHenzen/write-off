@@ -3,6 +3,7 @@ using Godot;
 using WriteOff.Core.Bay;
 using WriteOff.Core.Controls;
 using WriteOff.Core.Eva;
+using WriteOff.Core.Grappling;
 using WriteOff.Core.Ships;
 using WriteOff.Core.Tools;
 using WriteOff.Game.Common;
@@ -50,8 +51,9 @@ public partial class BreakingBay : Node3D
         Ship.Build(hauler);
         Player.Position = layout.PlayerSpawn.ToGodot();
         Player.Configure(DataFiles.Load<EvaTunables>("eva.json"));
-        var tools = DataFiles.Load<ToolTunables>("tools.json");
-        Player.Tools.Configure(tools, DataFiles.Load<GradeScale>("grades.json"), Ship);
+        var grapple = DataFiles.Load<GrappleTunables>("grapple.json");
+        var hand = new ToolHand(DataFiles.Load<ToolTunables>("tools.json"), grapple);
+        Player.Tools.Configure(hand, DataFiles.Load<GradeScale>("grades.json"), Ship);
         Hud.Watch(Player, controls);
     }
 

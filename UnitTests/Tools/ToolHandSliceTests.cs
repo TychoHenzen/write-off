@@ -49,7 +49,7 @@ public sealed class ToolHandSliceTests
     [Fact]
     public static void Step_DriverOnAPlate_NoJob()
     {
-        var hand = new ToolHand(ToolNumbers.Set);
+        var hand = ToolNumbers.Hand();
 
         Assert.Null(hand.Step(Chain, ClearOfJoints, 100));
         Assert.Null(hand.Target);
@@ -58,7 +58,7 @@ public sealed class ToolHandSliceTests
 
     private static ToolHand Cutter()
     {
-        var hand = new ToolHand(ToolNumbers.Set);
+        var hand = ToolNumbers.Hand();
         hand.Press(ToolControls.SelectCutter);
         return hand;
     }
