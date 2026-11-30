@@ -80,5 +80,5 @@ public sealed class ToolReadoutTests
     }
 
     private static MaterialMass Mass(Material material, double mass) =>
-        new MaterialMass { Material = material, Mass = mass };
+        MaterialMass.Of(material, mass);
 }

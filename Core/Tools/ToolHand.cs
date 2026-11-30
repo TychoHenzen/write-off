@@ -76,7 +76,7 @@ public sealed class ToolHand
     private void Retarget(StructureGraph graph, Aim? aim)
     {
         AimedPiece = aim is null ? null : graph.PieceOf(aim.Part);
-        (Target, Job) = aim is null ? (null, null) : _picker.Pick(graph, Steady(aim), Selection);
+        (Target, Job) = aim is null ? ToolSight.None : _picker.Pick(graph, Steady(aim), Selection);
     }
 
     // While the use key stays down on one part, the slice keeps the plane it started on, so drifting loses no work.

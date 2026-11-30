@@ -9,14 +9,14 @@ public sealed class TankFarm
 
     /// <summary>What each tank holds, in kg, in fluid id order. An empty tank is left out.</summary>
     public IReadOnlyList<FluidMass> Contents =>
-        _tanks.Select(tank => new FluidMass { Fluid = new Fluid(tank.Key), Mass = tank.Value }).ToList();
+        _tanks.Select(tank => new FluidMass { FluidId = tank.Key, Mass = tank.Value }).ToList();
 
     /// <summary>Adds each fluid to its tank.</summary>
     public void Pump(IEnumerable<FluidMass> fluids)
     {
         foreach (var entry in fluids)
         {
-            _tanks[entry.Fluid.Id] = _tanks.GetValueOrDefault(entry.Fluid.Id) + entry.Mass;
+            _tanks[entry.FluidId] = _tanks.GetValueOrDefault(entry.FluidId) + entry.Mass;
         }
     }
 }

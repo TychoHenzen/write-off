@@ -12,7 +12,10 @@ public sealed class PieceTests
 
     private static readonly Part Heavy = Part("heavy", new(4, 0, 0), 250) with { Slag = 50 };
 
-    private static readonly Part Tank = Part("tank", new(0, 4, 0), 100) with { Fluids = [Tanks.Of(Tanks.Fuel, 300)] };
+    private static readonly Part Tank = Part("tank", new(0, 4, 0), 100) with
+    {
+        Fluids = [FluidMass.Of(Tanks.Fuel, 300)],
+    };
 
     [Fact]
     public static void Mass_PartsWithSlag_AddsMaterialsAndSlag() => Assert.Equal(400, new Piece([Light, Heavy]).Mass);
@@ -48,6 +51,6 @@ public sealed class PieceTests
         Id = new PartId(id),
         Kind = PartKind.Component,
         Shape = WriteOff.Core.Geometry.Prism.FromBox(center, Vector3.One),
-        Composition = [new MaterialMass { Material = Streams.Copper, Mass = copper }],
+        Composition = [MaterialMass.Of(Streams.Copper, copper)],
     };
 }

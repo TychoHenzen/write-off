@@ -1,3 +1,4 @@
+using WriteOff.Core.Materials;
 using WriteOff.Core.Ships;
 using WriteOff.UnitTests.Support;
 using Xunit;
@@ -23,7 +24,7 @@ public sealed class PartDefinitionFluidTests
     [Fact]
     public static void Problems_BadMassAndRepeatedFluid_NamesTheFluid()
     {
-        var tank = Tanks.Tank with { Fluids = [Tanks.Of(Tanks.Fuel, -1), Tanks.Of(Tanks.Fuel, 5)] };
+        var tank = Tanks.Tank with { Fluids = [FluidMass.Of(Tanks.Fuel, -1), FluidMass.Of(Tanks.Fuel, 5)] };
 
         Assert.Equal(
             ["tank.fuel must be above 0, was -1", "tank lists fuel more than once"],

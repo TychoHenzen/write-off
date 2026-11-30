@@ -9,8 +9,8 @@ public sealed class SortingRulesTests
 {
     private static readonly SortingRules Rules = new()
     {
-        Materials = [Streams.Ferrous, Streams.LightAlloy],
-        Fluids = [Tanks.Fuel, Tanks.Water],
+        MaterialIds = ["ferrous", "light_alloy"],
+        FluidIds = ["fuel", "water"],
         Grades = new GradeScale { A = 0.98, B = 0.9, C = 0.75 },
     };
 
@@ -19,19 +19,19 @@ public sealed class SortingRulesTests
 
     [Fact]
     public static void Problems_NoStreams_SaysSo() =>
-        Assert.Equal(["materials must list at least one stream"], (Rules with { Materials = [] }).Problems());
+        Assert.Equal(["materials must list at least one stream"], (Rules with { MaterialIds = [] }).Problems());
 
     [Fact]
     public static void Problems_StreamListedTwice_NamesIt() =>
         Assert.Equal(
             ["materials lists ferrous more than once"],
-            (Rules with { Materials = [Streams.Ferrous, Streams.Ferrous] }).Problems());
+            (Rules with { MaterialIds = ["ferrous", "ferrous"] }).Problems());
 
     [Fact]
     public static void Problems_FluidListedTwice_NamesIt() =>
         Assert.Equal(
             ["fluids lists fuel more than once"],
-            (Rules with { Fluids = [Tanks.Fuel, Tanks.Fuel] }).Problems());
+            (Rules with { FluidIds = ["fuel", "fuel"] }).Problems());
 
     [Fact]
     public static void Problems_BadScale_PrefixedWithGrades() =>
@@ -45,7 +45,7 @@ public sealed class SortingRulesTests
     [Fact]
     public static void Unlisted_PartOfAnUnlistedStream_NamesThePartAndStream()
     {
-        var lamp = ShipFiles.Cube("lamp", [new MaterialMass { Material = Streams.Copper, Mass = 2 }]);
+        var lamp = ShipFiles.Cube("lamp", [MaterialMass.Of(Streams.Copper, 2)]);
         var ship = ShipFiles.With([lamp], []);
 
         Assert.Equal(["lamp is made of copper, which is not a listed material"], Rules.Unlisted(ship));
@@ -54,7 +54,8 @@ public sealed class SortingRulesTests
     [Fact]
     public static void Unlisted_PartWithNoMaterialOrFluidList_None()
     {
-        var bare = ShipFiles.Cube("bare", null!) with { Fluids = null! };
+        var cube = ShipFiles.Cube("bare", null!);
+        var bare = cube with { Fluids = null! };
 
         Assert.Empty(Rules.Unlisted(ShipFiles.With([bare], [])));
     }
@@ -62,7 +63,7 @@ public sealed class SortingRulesTests
     [Fact]
     public static void Unlisted_TankOfAnUnlistedFluid_NamesThePartAndFluid()
     {
-        var tank = Tanks.Tank with { Fluids = [Tanks.Of(new Fluid("coolant"), 5)] };
+        var tank = Tanks.Tank with { Fluids = [FluidMass.Of(new Fluid("coolant"), 5)] };
 
         Assert.Equal(["tank holds coolant, which is not a listed fluid"], Rules.Unlisted(ShipFiles.With([tank], [])));
     }

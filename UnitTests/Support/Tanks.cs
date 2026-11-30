@@ -16,7 +16,7 @@ internal static class Tanks
     public static PartDefinition Tank { get; } = ShipFiles.Box("tank", new(0, 0.85f, 0), new(0.5f, 0.5f, 0.5f)) with
     {
         Kind = PartKind.Component,
-        Fluids = [Of(Fuel, 400), Of(Water, 20)],
+        Fluids = [FluidMass.Of(Fuel, 400), FluidMass.Of(Water, 20)],
     };
 
     /// <summary>
@@ -24,6 +24,4 @@ internal static class Tanks
     /// </summary>
     public static StructureGraph Ship { get; } = ShipFiles.Assemble(
         ShipFiles.With([Tank], [ShipFiles.Joint(JointKind.Bolt, ("plate", "tank"), new Vector3(0, 0.6f, 0))]));
-
-    public static FluidMass Of(Fluid fluid, double mass) => new FluidMass { Fluid = fluid, Mass = mass };
 }

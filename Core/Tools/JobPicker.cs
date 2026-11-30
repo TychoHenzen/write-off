@@ -14,20 +14,21 @@ internal sealed class JobPicker
     /// the pick radius; with none that near, the cutter slices the aimed plate. The drain kit takes no joint and
     /// drains the aimed part. The grapple does no job.
     /// </summary>
-    public (Joint? Target, ToolJob? Job) Pick(StructureGraph graph, Aim aim, ToolSelection selection)
+    public ToolSight Pick(StructureGraph graph, Aim aim, ToolSelection selection)
     {
         if (selection.Tool == ToolKind.DrainKit)
         {
-            return (null, DrainJob.For(graph.Part(aim.Part), _tunables.DrainKit));
+            return new ToolSight(null, DrainJob.For(graph.Part(aim.Part), _tunables.DrainKit));
         }
 
         if (selection.Tool == ToolKind.Grapple)
         {
-            return (null, null);
+            return ToolSight.None;
         }
 
         var target = JointPicker.Nearest(graph, aim, _tunables.PickRadius);
-        return (target, target is null ? SliceAt(graph, aim, selection) : SeverJob.For(selection, target, _tunables));
+        return new ToolSight(
+            target, target is null ? SliceAt(graph, aim, selection) : SeverJob.For(selection, target, _tunables));
     }
 
     private SliceJob? SliceAt(StructureGraph graph, Aim aim, ToolSelection selection)

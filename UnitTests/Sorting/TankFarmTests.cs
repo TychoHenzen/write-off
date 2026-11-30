@@ -1,3 +1,4 @@
+using WriteOff.Core.Materials;
 using WriteOff.Core.Sorting;
 using WriteOff.UnitTests.Support;
 using Xunit;
@@ -14,10 +15,10 @@ public sealed class TankFarmTests
     {
         var tanks = new TankFarm();
 
-        tanks.Pump([Tanks.Of(Tanks.Fuel, 400)]);
-        tanks.Pump([Tanks.Of(Tanks.Fuel, 100)]);
+        tanks.Pump([FluidMass.Of(Tanks.Fuel, 400)]);
+        tanks.Pump([FluidMass.Of(Tanks.Fuel, 100)]);
 
-        Assert.Equal([Tanks.Of(Tanks.Fuel, 500)], tanks.Contents);
+        Assert.Equal([FluidMass.Of(Tanks.Fuel, 500)], tanks.Contents);
     }
 
     [Fact]
@@ -25,8 +26,8 @@ public sealed class TankFarmTests
     {
         var tanks = new TankFarm();
 
-        tanks.Pump([Tanks.Of(Tanks.Water, 20), Tanks.Of(Tanks.Fuel, 400)]);
+        tanks.Pump([FluidMass.Of(Tanks.Water, 20), FluidMass.Of(Tanks.Fuel, 400)]);
 
-        Assert.Equal([Tanks.Of(Tanks.Fuel, 400), Tanks.Of(Tanks.Water, 20)], tanks.Contents);
+        Assert.Equal([FluidMass.Of(Tanks.Fuel, 400), FluidMass.Of(Tanks.Water, 20)], tanks.Contents);
     }
 }

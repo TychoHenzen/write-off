@@ -15,9 +15,8 @@ public sealed class JobPickerTests
         var onTheBolt = new Aim(new PartId("b-bracket"), new Vector3(0, 0.65f, 0), Vector3.UnitX);
         var grapple = ToolSelection.Start with { Tool = ToolKind.Grapple };
 
-        var (target, job) = picker.Pick(ShipFiles.Chain, onTheBolt, grapple);
+        var sight = picker.Pick(ShipFiles.Chain, onTheBolt, grapple);
 
-        Assert.Null(target);
-        Assert.Null(job);
+        Assert.Equal(ToolSight.None, sight);
     }
 }

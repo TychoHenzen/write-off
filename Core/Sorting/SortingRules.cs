@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using WriteOff.Core.Materials;
 using WriteOff.Core.Ships;
 using WriteOff.Core.Tuning;
@@ -7,21 +8,33 @@ namespace WriteOff.Core.Sorting;
 /// <summary>What the bay sorts into and how it grades, read from <c>Data/sorting.json</c>.</summary>
 public sealed record SortingRules : ITunables
 {
-    /// <summary>The material streams the game knows, one bin each.</summary>
-    public required IReadOnlyList<Material> Materials { get; init; }
+    /// <summary>The ids of the material streams the game knows, one bin each, such as <c>ferrous</c>.</summary>
+    [JsonPropertyName("materials")]
+    public required IReadOnlyList<string> MaterialIds { get; init; }
 
-    /// <summary>The fluids the game knows, one tank each in the tank farm.</summary>
-    public required IReadOnlyList<Fluid> Fluids { get; init; }
+    /// <summary>The ids of the fluids the game knows, one tank each in the tank farm, such as <c>fuel</c>.</summary>
+    [JsonPropertyName("fluids")]
+    public required IReadOnlyList<string> FluidIds { get; init; }
 
     /// <summary>The lowest purity each grade accepts.</summary>
     public required GradeScale Grades { get; init; }
 
+    /// <summary>The material streams the game knows, in the order the file lists them.</summary>
+    [JsonIgnore]
+    public IReadOnlyList<Material> Materials => this.MaterialIds.Select(id => new Material(id)).ToList();
+
+    /// <summary>The fluids the game knows, in the order the file lists them.</summary>
+    [JsonIgnore]
+    public IReadOnlyList<Fluid> Fluids => this.FluidIds.Select(id => new Fluid(id)).ToList();
+
     public IEnumerable<string> Problems()
     {
-        var none = Materials.Count == 0 ? ["materials must list at least one stream"] : Array.Empty<string>();
+        var none = MaterialIds.Count == 0 ? ["materials must list at least one stream"] : Array.Empty<string>();
         return none
-            .Concat(TuningChecks.Repeated("materials", Materials))
-            .Concat(TuningChecks.Repeated("fluids", Fluids))
+            .Concat(Material.Ids.Blank("materials", MaterialIds))
+            .Concat(Fluid.Ids.Blank("fluids", FluidIds))
+            .Concat(TuningChecks.Repeated("materials", MaterialIds))
+            .Concat(TuningChecks.Repeated("fluids", FluidIds))
             .Concat(Grades.Problems().Select(problem => $"grades.{problem}"));
     }
 
@@ -30,12 +43,12 @@ public sealed record SortingRules : ITunables
     {
         var materials = from part in ship.Parts
                         from entry in part.Materials ?? []
-                        where !Materials.Contains(entry.Material)
-                        select $"{part.Id} is made of {entry.Material}, which is not a listed material";
+                        where !MaterialIds.Contains(entry.MaterialId)
+                        select $"{part.Id} is made of {entry.MaterialId}, which is not a listed material";
         var fluids = from part in ship.Parts
                      from entry in part.Fluids ?? []
-                     where !Fluids.Contains(entry.Fluid)
-                     select $"{part.Id} holds {entry.Fluid}, which is not a listed fluid";
+                     where !FluidIds.Contains(entry.FluidId)
+                     select $"{part.Id} holds {entry.FluidId}, which is not a listed fluid";
         return materials.Concat(fluids);
     }
 }

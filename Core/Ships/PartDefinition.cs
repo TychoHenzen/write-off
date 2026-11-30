@@ -34,10 +34,12 @@ public sealed record PartDefinition
             : Array.Empty<string>();
         return TuningChecks.Positive($"{Id}.size", Size)
             .Concat(empty)
-            .Concat(materials.SelectMany(entry => TuningChecks.Positive($"{Id}.{entry.Material}", entry.Mass)))
-            .Concat(TuningChecks.Repeated(Id, materials.Select(entry => entry.Material)))
+            .Concat(materials.SelectMany(entry => TuningChecks.Positive($"{Id}.{entry.MaterialId}", entry.Mass)))
+            .Concat(TuningChecks.Repeated(Id, materials.Select(entry => entry.MaterialId)))
+            .Concat(Material.Ids.Blank($"{Id}.materials", materials.Select(entry => entry.MaterialId)))
             .Concat(held)
-            .Concat(fluids.SelectMany(entry => TuningChecks.Positive($"{Id}.{entry.Fluid}", entry.Mass)))
-            .Concat(TuningChecks.Repeated(Id, fluids.Select(entry => entry.Fluid)));
+            .Concat(fluids.SelectMany(entry => TuningChecks.Positive($"{Id}.{entry.FluidId}", entry.Mass)))
+            .Concat(TuningChecks.Repeated(Id, fluids.Select(entry => entry.FluidId)))
+            .Concat(Fluid.Ids.Blank($"{Id}.fluids", fluids.Select(entry => entry.FluidId)));
     }
 }
