@@ -1,0 +1,167 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build (.NET analyzers)
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 8.0.410
+
+      - name: Restore dependencies
+        run: dotnet restore WriteOff.csproj
+
+      # WriteOff.csproj turns on the .NET analyzers and code-style rules; -warnaserror makes every warning fail the build.
+      - name: Build with analyzers
+        run: dotnet build WriteOff.csproj --no-restore --configuration Release -warnaserror
+
+  format:
+    name: Format check (.NET)
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 8.0.410
+
+      - name: Restore dependencies
+        run: dotnet restore WriteOff.csproj
+
+      # addons/ is the synced Asset Manager copy, which is formatted in its own repository.
+      - name: Check formatting
+        run: dotnet format WriteOff.csproj --verify-no-changes --no-restore --exclude addons/
+
+  dependency-audit:
+    name: NuGet vulnerability check
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 8.0.410
+
+      - name: Restore dependencies
+        run: dotnet restore WriteOff.csproj
+
+      - name: Check vulnerable packages
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $output = dotnet list WriteOff.csproj package --vulnerable --include-transitive 2>&1 | Out-String
+          $exitCode = $LASTEXITCODE
+          $output | Tee-Object -FilePath dependency-audit.txt
+
+          if ($exitCode -ne 0) {
+            throw "dotnet list package failed with exit code $exitCode"
+          }
+
+          $vulnerablePackageLine = '(?im)^\s*>\s+\S+.*\b(Critical|High|Moderate|Low)\b\s+https?://'
+          if ($output -match $vulnerablePackageLine) {
+            throw 'NuGet vulnerabilities were reported. See dependency-audit.txt for details.'
+          }
+
+          Write-Host 'No vulnerable NuGet packages were reported.'
+
+  tool-fixtures:
+    name: Asset Manager sync fixture
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Run the Asset Manager sync fixture
+        run: node tools/asset-manager/sync.test.mjs
+
+  actionlint:
+    name: GitHub Actions lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Go
+        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version: 1.25.0
+
+      - name: Run actionlint
+        run: go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
+
+  quality-guard:
+    name: quality-guard
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # One gate run per pull request: a newer push cancels the older run, so an older run cannot overwrite the single
+    # quality gate comment with findings from a head that is no longer current.
+    concurrency:
+      group: quality-guard-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      # Pinned to the dod-guard commit whose scanner handles C# using lines and treats [GlobalClass] as registered.
+      - name: Check out dod-guard quality-guard gate
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: TychoHenzen/dod-guard
+          ref: 6b421116483eaf86a2bd9dc63eeed7aedff1b491
+          path: .dod-guard
+
+      # Fails when the pull request adds a medium or high finding, or removes too few of the findings already in the
+      # files it changes. .quality-guard.json (read from the merge base) excludes the synced addons/ copy.
+      - name: Block new findings in changed files
+        run: >-
+          node .dod-guard/packages/quality-guard/skills/quality-refactor/scripts/quality-pr-gate.mjs
+          --base=${{ github.event.pull_request.base.sha }}
+          --report=quality-gate-report.md --comment=quality-gate-comment.md
+          --report-link=${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+      - name: Upload the quality gate report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: quality-gate-report
+          path: quality-gate-report.md
+          if-no-files-found: ignore
+
+      # Best effort: a token that cannot comment (forks, Dependabot) only logs a warning.
+      - name: Update the quality gate comment
+        if: always() && hashFiles('quality-gate-comment.md') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          node .dod-guard/packages/quality-guard/skills/quality-refactor/scripts/quality-pr-gate-comment.mjs
+          --repo=${{ github.repository }} --pr=${{ github.event.pull_request.number }}
+          --body=quality-gate-comment.md

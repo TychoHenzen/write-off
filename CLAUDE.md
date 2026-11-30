@@ -35,3 +35,23 @@ All art, models and audio live in the private repo `TychoHenzen/write-off-assets
 - `node tools/asset-manager/sync.mjs` copies the fork's `origin/main` (or `--commit=<ref>`) from a local clone (`--source=<dir>`, by default `../asset-manager`), `.uid` sidecars included. It stages the copy and records the commit and every file's hash in `tools/asset-manager/pin.json`. It refuses while the addon here differs from the pin.
 - `node tools/asset-manager/sync.test.mjs` tests the sync script against a throwaway fork and project.
 - The plugin writes its catalog, tags and thumbnails to `.assetmanager/`, which is ignored.
+
+## Workflow (dod-guard)
+
+Work moves through the GitHub Project linked to this repository:
+
+- `dod-guard:add-backlog-idea` adds an idea as a **Backlog** issue.
+- `dod-guard:refine-backlog-item` researches it, writes its step plan, and moves the refined PBI to **Todo**.
+- `dod-guard:next-ticket` implements one issue on one issue branch and pushes it.
+- `dod-guard:submit-draft-pr` opens the draft pull request.
+- `dod-guard:review-pr` reviews it. The review stays read-only until the user explicitly accepts the findings.
+- `dod-guard:complete-pr` alone marks it ready, merges it, confirms the linked issue, and deletes the branch.
+
+`main` is protected: every change lands through a pull request whose checks pass on its current head.
+
+## CI
+
+- `.github/workflows/ci.yml`: Release build with analyzers and `-warnaserror`, `dotnet format --verify-no-changes` (excluding `addons/`), the NuGet vulnerability check, the Asset Manager sync fixture, and actionlint. Run the same commands locally before pushing.
+- The `quality-guard` job runs on pull requests only. It fails when a pull request adds a medium or high finding, or removes too few of the findings already in the files it changes. `.quality-guard.json` excludes `addons/`, and the gate reads it from the merge base.
+- `.github/workflows/codeql.yml` analyses C# and JavaScript. The C# analysis skips itself with a notice until there is C# outside `addons/`.
+- CI does not check out `Assets/`. When a test needs the assets (gdUnit4 scene tests), add a read-only deploy key and a checkout step the way CardCleaner's `.github/actions/checkout-assets` does.

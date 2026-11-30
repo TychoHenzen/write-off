@@ -22,3 +22,20 @@ obj/
 
 # The Asset Manager plugin (addons/asset_manager) writes its catalog, tags, thumbnails and legacy index.db here
 .assetmanager/
+
+# The quality-guard PR gate (CI) writes its report and comment, and checks dod-guard out, in the workspace
+quality-gate-report.md
+quality-gate-comment.md
+.dod-guard/
+
+# Local credentials and environment files
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini

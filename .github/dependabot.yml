@@ -1,0 +1,17 @@
+version: 2
+updates:
+  - package-ecosystem: nuget
+    directory: /
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    # One pull request for every action bump of the week. The github/codeql-action steps must share one version,
+    # so a separate pull request per step can never pass CodeQL.
+    groups:
+      github-actions:
+        patterns:
+          - "*"

@@ -20,7 +20,7 @@ You are building the MVP of Write-Off, a first-person ship-salvage game, in this
 ## How to work
 
 - Build in milestone order. Do not start a milestone until the user has played the previous one and said go. Each milestone ends in a question only a player can answer.
-- One branch and one pull request per milestone. Every pull request leaves the game playable. If the repo has no GitHub remote yet, ask the user before the first pull request.
+- Run each milestone through the dod-guard flow in `CLAUDE.md`: the milestone is a parent PBI, and its done-when items are its child PBIs, each on its own branch and pull request. Every pull request leaves the game playable.
 - Keep the rules out of nodes. Structure graphs, grading, generation, survival and the economy are plain C# with no Godot types, so they run and test without the engine. Nodes read and drive them.
 - Test the rules in a plain .NET test project (`UnitTests/`), and test scenes with gdUnit4 only where a behaviour exists only in the engine. `C:\Development\Projects\cardcleaner` uses this split if you want a model.
 - Everything generated is deterministic from a seed: same seed, same ship, same documents.
