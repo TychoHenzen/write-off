@@ -24,11 +24,12 @@ jobs:
           dotnet-version: 8.0.410
 
       - name: Restore dependencies
-        run: dotnet restore WriteOff.csproj
+        run: dotnet restore WriteOff.sln
 
-      # WriteOff.csproj turns on the .NET analyzers and code-style rules; -warnaserror makes every warning fail the build.
+      # Directory.Build.props turns on the .NET analyzers and code-style rules for the game, Core and the tests;
+      # -warnaserror makes every warning fail the build.
       - name: Build with analyzers
-        run: dotnet build WriteOff.csproj --no-restore --configuration Release -warnaserror
+        run: dotnet build WriteOff.sln --no-restore --configuration Release -warnaserror
 
   format:
     name: Format check (.NET)
@@ -44,11 +45,41 @@ jobs:
           dotnet-version: 8.0.410
 
       - name: Restore dependencies
-        run: dotnet restore WriteOff.csproj
+        run: dotnet restore WriteOff.sln
 
       # addons/ is the synced Asset Manager copy, which is formatted in its own repository.
       - name: Check formatting
-        run: dotnet format WriteOff.csproj --verify-no-changes --no-restore --exclude addons/
+        run: dotnet format WriteOff.sln --verify-no-changes --no-restore --exclude addons/
+
+  unit-tests:
+    name: Unit tests (.NET)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 8.0.410
+
+      - name: Restore dependencies
+        run: dotnet restore UnitTests/WriteOff.UnitTests.csproj
+
+      # The test project sets the Core coverage thresholds; CollectCoverage turns the gate on.
+      - name: Run unit tests with the coverage gate
+        run: >-
+          dotnet test UnitTests/WriteOff.UnitTests.csproj --no-restore --configuration Release
+          -p:CollectCoverage=true
+
+      - name: Upload the coverage report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: core-coverage
+          path: UnitTests/TestResults/coverage.cobertura.xml
+          if-no-files-found: ignore
 
   dependency-audit:
     name: NuGet vulnerability check
@@ -64,13 +95,13 @@ jobs:
           dotnet-version: 8.0.410
 
       - name: Restore dependencies
-        run: dotnet restore WriteOff.csproj
+        run: dotnet restore WriteOff.sln
 
       - name: Check vulnerable packages
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $output = dotnet list WriteOff.csproj package --vulnerable --include-transitive 2>&1 | Out-String
+          $output = dotnet list WriteOff.sln package --vulnerable --include-transitive 2>&1 | Out-String
           $exitCode = $LASTEXITCODE
           $output | Tee-Object -FilePath dependency-audit.txt
 

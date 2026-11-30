@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <!--
+      The rules of the game, in plain C#. This project must never reference Godot: the missing reference is what keeps
+      engine types out of the rules, so they build, run and test without the engine (docs/ARCHITECTURE.md).
+      The folder has a .gdignore, so Godot neither imports these files nor writes .uid sidecars for them.
+    -->
+    <PropertyGroup>
+        <TargetFramework>net8.0</TargetFramework>
+        <RootNamespace>WriteOff.Core</RootNamespace>
+        <AssemblyName>WriteOff.Core</AssemblyName>
+        <IsPackable>false</IsPackable>
+        <!-- Not in WriteOff.csproj: System.IO.FileAccess and System.Threading.Timer would clash with Godot types. -->
+        <ImplicitUsings>enable</ImplicitUsings>
+    </PropertyGroup>
+    <ItemGroup>
+        <InternalsVisibleTo Include="WriteOff.UnitTests" />
+    </ItemGroup>
+</Project>

@@ -8,6 +8,8 @@
 # .NET build output and per-user IDE state (dotnet build, Rider, Visual Studio)
 bin/
 obj/
+# dotnet test and its coverage gate (coverlet) write results and reports here
+TestResults/
 .vs/
 *.user
 *.DotSettings.user

@@ -148,6 +148,25 @@ dotnet_diagnostic.IDE0052.severity = warning
 dotnet_diagnostic.IDE0060.severity = suggestion
 dotnet_diagnostic.IDE0130.severity = suggestion
 
+# Our own code: the engine-free rules (Core/) and the Godot layer (Game/). docs/CODING_STANDARD.md lists the rules;
+# CI builds with -warnaserror, so each warning here fails the build.
+[{Core,Game}/**/*.cs]
+csharp_style_namespace_declarations = file_scoped:warning
+dotnet_diagnostic.IDE0161.severity = warning
+dotnet_style_require_accessibility_modifiers = always:warning
+dotnet_diagnostic.IDE0040.severity = warning
+csharp_prefer_braces = true:warning
+dotnet_diagnostic.IDE0011.severity = warning
+dotnet_naming_rule.interface_should_be_begins_with_i.severity = warning
+dotnet_naming_rule.private_field_should_be_begins_with_underscore.severity = warning
+dotnet_naming_rule.public_members_should_be_pascal_case.severity = warning
+dotnet_diagnostic.IDE1006.severity = warning
+dotnet_diagnostic.IDE0044.severity = warning
+
+# Core has no [Export] fields, so public fields are a design smell there.
+[Core/**/*.cs]
+dotnet_diagnostic.CA1051.severity = warning
+
 # Addons folder - third-party code, be lenient
 [addons/**/*.cs]
 dotnet_analyzer_diagnostic.severity = none
@@ -156,6 +175,9 @@ dotnet_diagnostic.CA1001.severity = none
 dotnet_diagnostic.CA1822.severity = none
 dotnet_diagnostic.CA1833.severity = none
 dotnet_diagnostic.CA5351.severity = none
+# Directory.Build.props parses XML comments everywhere (for IDE0005); the vendored comments are not XML-clean.
+dotnet_diagnostic.CS1570.severity = none
+dotnet_diagnostic.IDE0005.severity = none
 
 # Tests (Godot-hosted Tests/ and plain .NET UnitTests/) - allow more flexibility
 [{Tests,UnitTests}/**/*.cs]

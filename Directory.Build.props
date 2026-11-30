@@ -1,0 +1,20 @@
+<Project>
+    <!--
+      Compiler and analyzer settings shared by every project in WriteOff.sln: the Godot game (WriteOff.csproj),
+      the engine-free rules library (Core/) and its unit tests (UnitTests/). docs/CODING_STANDARD.md explains them.
+      CI builds with -warnaserror, so every warning these settings raise fails the build there.
+    -->
+    <PropertyGroup>
+        <LangVersion>12.0</LangVersion>
+        <Nullable>enable</Nullable>
+        <AnalysisLevel>8.0-recommended</AnalysisLevel>
+        <EnableNETAnalyzers>true</EnableNETAnalyzers>
+        <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+        <!-- A build reports IDE0005 (unused using) only while the compiler parses XML comments. -->
+        <GenerateDocumentationFile>true</GenerateDocumentationFile>
+        <!-- The XML file is only a by-product of that: keep it out of an export. -->
+        <PublishDocumentationFile>false</PublishDocumentationFile>
+        <!-- CS1591 (public member without a comment) is no rule of this project: comments explain why, not what. -->
+        <NoWarn>$(NoWarn);CS1591</NoWarn>
+    </PropertyGroup>
+</Project>

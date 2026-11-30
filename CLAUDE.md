@@ -2,11 +2,17 @@
 
 First-person ship-salvage game: a freelance breaking yard on an asteroid in a planetary ring. Design: `docs/GDD.md`. MVP plan: `docs/MVP_PROMPT.md`.
 
+## Code layout and standard
+
+- Game rules are plain C# in `Core/` (`WriteOff.Core.csproj`), which has no Godot reference. Godot nodes and scenes in `Game/` read and drive it. Tunables live in `Data/*.json`, one file per system. Tests of Core are in `UnitTests/`. `docs/ARCHITECTURE.md` explains the split.
+- `docs/CODING_STANDARD.md` is the coding standard for all of it: the limits the CI gates enforce, the Core and Godot layer rules, the test rules, and the review checklist. Read it before writing code.
+
 ## Stack and commands
 
 - Godot 4.7.1 .NET, C# on net8.0 (`WriteOff.csproj`; the SDK is pinned in `global.json`), Jolt physics, Direct3D 12 on Windows.
 - Godot binary: `C:\Development\Godot_v4.7.1-stable_mono_win64\Godot_v4.7.1-stable_mono_win64_console.exe`. The console build prints to the terminal.
-- Build: `dotnet build WriteOff.csproj`.
+- Build: `dotnet build WriteOff.sln -c Release -warnaserror`. The solution holds the game, `Core/` and `UnitTests/`.
+- Test: `dotnet test UnitTests/WriteOff.UnitTests.csproj -c Release -p:CollectCoverage=true`. Without the coverage flag the run skips the coverage gate.
 - Headless import, which also writes the `.uid` sidecar of a new script:
   `node -e "const r=require('child_process').spawnSync('<godot console exe>',['--headless','--path','.','--import'],{stdio:'inherit',windowsHide:true});process.exit(r.status??1)"`
 - The user often has the editor open on this folder. Two Godot processes importing into the same `.godot/` can clash, so while the editor is open, run headless checks in a copy of the project.
@@ -51,8 +57,8 @@ Work moves through the GitHub Project linked to this repository:
 
 ## CI
 
-- `.github/workflows/ci.yml`: Release build with analyzers and `-warnaserror`, `dotnet format --verify-no-changes` (excluding `addons/`), the NuGet vulnerability check, the Asset Manager sync fixture, and actionlint. Run the same commands locally before pushing.
+- `.github/workflows/ci.yml`: Release build of `WriteOff.sln` with analyzers and `-warnaserror`, `dotnet format --verify-no-changes` (excluding `addons/`), the unit tests with the Core coverage gate (95% line, 90% branch), the NuGet vulnerability check, the Asset Manager sync fixture, and actionlint. Run the same commands locally before pushing.
 - The `quality-guard` job runs on pull requests only. It fails when a pull request adds a medium or high finding, or removes too few of the findings already in the files it changes. `.quality-guard.json` excludes `addons/`, and the gate reads it from the merge base.
-- `.github/workflows/codeql.yml` analyses C# and JavaScript. The C# analysis skips itself with a notice until there is C# outside `addons/`.
+- `.github/workflows/codeql.yml` analyses C# and JavaScript, leaving out `addons/`.
 - Dependabot updates GitHub Actions only. NuGet updates are off because Dependabot clones submodules and cannot read the private `Assets/` repo, so every nuget run fails. Once `UnitTests/` adds packages, add the nuget entry back with a `registries` entry of `type: git` that uses a Dependabot secret holding a read-only token for `write-off-assets`, and ignore `Godot.NET.Sdk`, which must match the editor version. NuGet security updates hit the same wall until then.
 - CI does not check out `Assets/`. When a test needs the assets (gdUnit4 scene tests), add a read-only deploy key and a checkout step the way CardCleaner's `.github/actions/checkout-assets` does.
