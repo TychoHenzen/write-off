@@ -1,5 +1,4 @@
 using System.Numerics;
-using System.Text.Json;
 using WriteOff.Core.Materials;
 using WriteOff.Core.Tuning;
 
@@ -27,12 +26,11 @@ public sealed record PartDefinition
         var materials = Materials ?? [];
         var empty = materials.Count == 0 ? [$"{Id} has no materials"] : Array.Empty<string>();
         var repeated = materials.GroupBy(entry => entry.Material).Where(group => group.Count() > 1)
-            .Select(group => $"{Id} lists {Name(group.Key)} more than once");
+            .Select(group => $"{Id} lists {group.Key} more than once");
         return TuningChecks.Positive($"{Id}.size", Size)
             .Concat(empty)
-            .Concat(materials.SelectMany(entry => TuningChecks.Positive($"{Id}.{Name(entry.Material)}", entry.Mass)))
+            .Concat(materials.SelectMany(entry => TuningChecks.Positive($"{Id}.{entry.Material}", entry.Mass)))
             .Concat(repeated);
     }
 
-    private static string Name(Material material) => JsonNamingPolicy.SnakeCaseLower.ConvertName($"{material}");
 }

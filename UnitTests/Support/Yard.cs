@@ -43,6 +43,6 @@ internal static class Yard
         Id = new PartId(id),
         Kind = PartKind.Plate,
         Shape = Prism.FromBox(new Vector3(x, 2, 0), Vector3.One),
-        Composition = [new MaterialMass { Material = Material.Ferrous, Mass = mass }],
+        Composition = [new MaterialMass { Material = Streams.Ferrous, Mass = mass }],
     };
 }

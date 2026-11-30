@@ -60,7 +60,7 @@ public sealed class ToolReadoutTests
 
     [Fact]
     public static void Words_TwoWordEnum_LowerCaseWords() =>
-        Assert.Equal("insulation foam", ToolReadout.Words(Material.InsulationFoam));
+        Assert.Equal("mixed scrap", ToolReadout.Words(Grade.MixedScrap));
 
     private static string[] Lines(StructureGraph graph, Aim aim, float held)
     {
@@ -74,7 +74,7 @@ public sealed class ToolReadoutTests
         var parts = ShipFiles.KeelAndPlate.Parts;
         var plate = parts[1] with
         {
-            Materials = [Mass(Material.Ferrous, ferrous), Mass(Material.Copper, copper)],
+            Materials = [Mass(Streams.Ferrous, ferrous), Mass(Streams.Copper, copper)],
         };
         return ShipFiles.Assemble(ShipFiles.KeelAndPlate with { Parts = [parts[0], plate] });
     }

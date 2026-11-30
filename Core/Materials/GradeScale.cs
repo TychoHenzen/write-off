@@ -2,7 +2,7 @@ using WriteOff.Core.Tuning;
 
 namespace WriteOff.Core.Materials;
 
-/// <summary>The lowest purity each grade accepts, from 0 to 1, read from <c>Data/grades.json</c>.</summary>
+/// <summary>The lowest purity each grade accepts, from 0 to 1, read from <c>Data/sorting.json</c>.</summary>
 public sealed record GradeScale : ITunables
 {
     public required double A { get; init; }

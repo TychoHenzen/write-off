@@ -36,7 +36,7 @@ internal static class ShipFiles
         Kind = PartKind.Plate,
         Center = center,
         Size = size,
-        Materials = [new MaterialMass { Material = Material.Ferrous, Mass = 100 }],
+        Materials = [new MaterialMass { Material = Streams.Ferrous, Mass = 100 }],
     };
 
     /// <summary>A 1 m cube floating above the plate, made of <paramref name="materials"/>.</summary>

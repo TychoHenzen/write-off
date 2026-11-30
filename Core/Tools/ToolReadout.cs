@@ -51,7 +51,7 @@ public static class ToolReadout
         var purity = assay.Purity(assay.Main);
         var grade = grades.GradeOf(purity);
         var named = grade == Grade.MixedScrap ? Words(grade) : $"grade {grade}";
-        return Invariant($"{piece.Mass:0} kg, {Words(assay.Main)} {purity * 100:0.#}%, {named}");
+        return Invariant($"{piece.Mass:0} kg, {assay.Main.Name} {purity * 100:0.#}%, {named}");
     }
 
     private static string Invariant(FormattableString text) => text.ToString(CultureInfo.InvariantCulture);

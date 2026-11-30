@@ -1,4 +1,5 @@
 using WriteOff.Core.Materials;
+using WriteOff.UnitTests.Support;
 using Xunit;
 
 namespace WriteOff.UnitTests.Materials;
@@ -8,26 +9,26 @@ public sealed class AssayTests
     [Fact]
     public static void Of_RepeatedMaterial_AddsItUp()
     {
-        var assay = Assay.Of([Mass(Material.Copper, 3), Mass(Material.Polymer, 1), Mass(Material.Copper, 4)], 0);
+        var assay = Assay.Of([Mass(Streams.Copper, 3), Mass(Streams.Polymer, 1), Mass(Streams.Copper, 4)], 0);
 
-        Assert.Equal(7.0 / 8, assay.Purity(Material.Copper), 9);
+        Assert.Equal(7.0 / 8, assay.Purity(Streams.Copper), 9);
     }
 
     [Fact]
     public static void Total_WithContamination_CountsIt() =>
-        Assert.Equal(12, Assay.Of([Mass(Material.Ferrous, 10)], 2).Total);
+        Assert.Equal(12, Assay.Of([Mass(Streams.Ferrous, 10)], 2).Total);
 
     [Fact]
     public static void Purity_MaterialNotInTheLoad_Zero() =>
-        Assert.Equal(0, Assay.Of([Mass(Material.Ferrous, 10)], 0).Purity(Material.Copper));
+        Assert.Equal(0, Assay.Of([Mass(Streams.Ferrous, 10)], 0).Purity(Streams.Copper));
 
     [Fact]
     public static void Main_TwoMaterials_TheHeavierOne() =>
-        Assert.Equal(Material.Polymer, Assay.Of([Mass(Material.Copper, 1), Mass(Material.Polymer, 2)], 0).Main);
+        Assert.Equal(Streams.Polymer, Assay.Of([Mass(Streams.Copper, 1), Mass(Streams.Polymer, 2)], 0).Main);
 
     [Fact]
-    public static void Main_TwoEqualMaterials_TheFirstInMaterialOrder() =>
-        Assert.Equal(Material.Copper, Assay.Of([Mass(Material.Polymer, 2), Mass(Material.Copper, 2)], 0).Main);
+    public static void Main_TwoEqualMaterials_TheFirstById() =>
+        Assert.Equal(Streams.Copper, Assay.Of([Mass(Streams.Polymer, 2), Mass(Streams.Copper, 2)], 0).Main);
 
     [Fact]
     public static void Main_NoMaterial_Throws() =>

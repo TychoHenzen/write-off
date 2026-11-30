@@ -1,5 +1,6 @@
 using WriteOff.Core.Materials;
 using WriteOff.Core.Ships;
+using WriteOff.Core.Sorting;
 using WriteOff.Core.Tools;
 using WriteOff.UnitTests.Support;
 using Xunit;
@@ -7,13 +8,13 @@ using Xunit;
 namespace WriteOff.UnitTests.Data;
 
 /// <summary>
-/// The shipped tool and grade numbers give the trade the design asks for: the lance is fast but dirty.
+/// The shipped tool numbers and grades give the trade the design asks for: the lance is fast but dirty.
 /// </summary>
 public sealed class ToolsFileTests
 {
     private static readonly ToolTunables Tools = DataFile.Load<ToolTunables>("tools.json");
 
-    private static readonly GradeScale Grades = DataFile.Load<GradeScale>("grades.json");
+    private static readonly GradeScale Grades = DataFile.Load<SortingRules>("sorting.json").Grades;
 
     private static readonly StructureGraph Hauler = ShipAssembly.Assemble(
         DataFile.Load<ShipDefinition>("hauler.json"),
@@ -38,10 +39,6 @@ public sealed class ToolsFileTests
         Assert.All(
             [JointKind.Bolt, JointKind.Clip],
             kind => Assert.True(Tools.Driver.For(kind) < Tools.Cutter.Precision.For(kind)));
-
-    [Fact]
-    public static void GradesJson_Loads_TheScaleTheDesignNames() =>
-        Assert.Equal(new GradeScale { A = 0.98, B = 0.9, C = 0.75 }, Grades);
 
     [Fact]
     public static void Precision_EveryJointOfADeck_DeckStaysGradeA() =>

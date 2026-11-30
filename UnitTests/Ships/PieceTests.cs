@@ -21,7 +21,7 @@ public sealed class PieceTests
 
     [Fact]
     public static void Assay_PartWithSlag_CountsTheSlagAgainstPurity() =>
-        Assert.Equal(250.0 / 300, new Piece([Heavy]).Assay.Purity(Material.Copper), 6);
+        Assert.Equal(250.0 / 300, new Piece([Heavy]).Assay.Purity(Streams.Copper), 6);
 
     [Fact]
     public static void Parts_AnyOrder_InIdOrder() =>
@@ -35,6 +35,6 @@ public sealed class PieceTests
         Id = new PartId(id),
         Kind = PartKind.Component,
         Shape = WriteOff.Core.Geometry.Prism.FromBox(center, Vector3.One),
-        Composition = [new MaterialMass { Material = Material.Copper, Mass = copper }],
+        Composition = [new MaterialMass { Material = Streams.Copper, Mass = copper }],
     };
 }

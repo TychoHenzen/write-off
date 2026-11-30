@@ -1,0 +1,4 @@
+{
+  "materials": ["ferrous", "light_alloy", "copper", "electronics", "polymer", "insulation_foam"],
+  "grades": { "a": 0.98, "b": 0.9, "c": 0.75 }
+}
