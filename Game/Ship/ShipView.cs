@@ -59,15 +59,14 @@ public partial class ShipView : Node3D
     {
         Graph = cut.Graph;
         var touched = Show(cut);
-        if (cut.Split is PieceSplit split)
-        {
-            var piece = _bodies.Divide(split, Graph);
-            Overlay.Carry(split.Leaving.SelectMany(Graph.JointsOf).Select(joint => joint.Id).Distinct(), piece);
-        }
-        else
+        if (cut.Split is not PieceSplit split)
         {
             _bodies.Resettle(touched, Graph);
+            return;
         }
+
+        var piece = _bodies.Divide(split, Graph);
+        Overlay.Carry(split.Leaving.SelectMany(Graph.JointsOf).Select(joint => joint.Id).Distinct(), piece);
     }
 
     // Shows what the cut changed, and returns a part of the piece it was made on.

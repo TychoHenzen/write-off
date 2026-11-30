@@ -1,11 +1,14 @@
 namespace WriteOff.Core.Ships;
 
-/// <summary>
-/// The two halves of a piece that came apart. <see cref="Staying"/> keeps the piece's body; <see cref="Leaving"/>
-/// gets a body of its own. Both list part ids in order.
-/// </summary>
-public sealed record PieceSplit(IReadOnlyList<PartId> Staying, IReadOnlyList<PartId> Leaving)
+/// <summary>The two halves of a piece that came apart. Both list part ids in order.</summary>
+public sealed record PieceSplit
 {
+    /// <summary>The half that keeps the piece's body.</summary>
+    public required IReadOnlyList<PartId> Staying { get; init; }
+
+    /// <summary>The half that gets a body of its own.</summary>
+    public required IReadOnlyList<PartId> Leaving { get; init; }
+
     /// <summary>
     /// How <paramref name="a"/> and <paramref name="b"/> came apart, or null when they are still one piece. The half
     /// holding the keel stays in the jaws; otherwise the heavier half keeps the body, and of two equal halves the one
@@ -21,8 +24,8 @@ public sealed record PieceSplit(IReadOnlyList<PartId> Staying, IReadOnlyList<Par
 
         var second = graph.PieceOf(b);
         return Keeps(graph.Keel, first, second)
-            ? new PieceSplit(Ids(first), Ids(second))
-            : new PieceSplit(Ids(second), Ids(first));
+            ? new PieceSplit { Staying = Ids(first), Leaving = Ids(second) }
+            : new PieceSplit { Staying = Ids(second), Leaving = Ids(first) };
     }
 
     private static bool Keeps(PartId keel, Piece a, Piece b)

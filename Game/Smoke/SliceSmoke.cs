@@ -7,9 +7,8 @@ using WriteOff.Game.Bay;
 namespace WriteOff.Game.Smoke;
 
 /// <summary>
-/// A scripted check: the precision cutter slices port panel 1a top to bottom, halfway along its 4 m length. The half
-/// that keeps the panel's two clips to ring 1 stays on the clamped ship. The other half floats off on a body of its
-/// own and, with nothing to push it, stays where it was cut.
+/// A scripted check: the precision cutter slices port panel 1a top to bottom, halfway along. The half with the clips
+/// to ring 1 stays on the clamped ship; the other floats off on a body of its own and stays where it was cut.
 /// </summary>
 public partial class SliceSmoke : Node
 {
