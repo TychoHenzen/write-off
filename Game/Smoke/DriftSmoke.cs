@@ -41,16 +41,16 @@ public partial class DriftSmoke : Node
         var console = (RigidBody3D)Bay.Ship.BodyOf(Console);
         SmokeChecks.ExpectEqual(console == whole, false, "the console on the deck's body after its bolts are cut");
         await SmokeChecks.PhysicsFrames(tree, 1);
-        Expect(console, before, await Track(console), "the console");
-        Expect(whole, before, await Track(whole), "the deck");
+        await ExpectCarried(console, before, "the console");
+        await ExpectCarried(whole, before, "the deck");
         SmokeChecks.Pass(this);
     }
 
-    // The two halves' velocities, as points of the body that held both, against the velocity each centre moves at.
-    private static void Expect(RigidBody3D half, Transform3D[] before, Transform3D[] after, string name)
+    // A half's velocity, as a point of the body that held both, against the velocity its centre moves at now.
+    private static async Task ExpectCarried(RigidBody3D half, Transform3D[] before, string name)
     {
         var center = half.CenterOfMass;
-        var drift = Velocity(after, center) - Velocity(before, center);
+        var drift = Velocity(await Track(half), center) - Velocity(before, center);
         SmokeChecks.ExpectBelow(drift.Length(), Tolerance, $"the change in {name}'s velocity at the cut");
         SmokeChecks.ExpectBelow((half.AngularVelocity - Spin).Length(), Tolerance, $"the change in {name}'s spin");
     }
@@ -69,10 +69,10 @@ public partial class DriftSmoke : Node
     private bool FrameAt(Joint joint) =>
         Bay.Ship.Graph.Part(joint.A == Deck ? joint.B : joint.A).Kind == PartKind.Frame;
 
-    private async Task<Transform3D[]> Track(Node3D body)
+    private static async Task<Transform3D[]> Track(Node3D body)
     {
         var first = body.GlobalTransform;
-        await SmokeChecks.PhysicsFrames(GetTree(), 1);
+        await SmokeChecks.PhysicsFrames(body.GetTree(), 1);
         return [first, body.GlobalTransform];
     }
 }

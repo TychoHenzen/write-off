@@ -30,7 +30,7 @@ public sealed class PieceTests
     [Fact]
     public static void Constructor_NoParts_Throws() => Assert.Throws<ArgumentException>(() => new Piece([]));
 
-    private static Part Part(string id, Vector3 center, double copper) => new()
+    private static Part Part(string id, Vector3 center, double copper) => new Part
     {
         Id = new PartId(id),
         Kind = PartKind.Component,

@@ -25,15 +25,20 @@ public sealed class WorkProgressTests
         Assert.Equal(0.5f, WorkProgress.Advance(new WorkProgress(Bolt, 1), Bolt with { Slag = 4 }, 0.5f).Seconds);
 
     [Theory]
-    [InlineData(0, 0, false)]
-    [InlineData(1, 0.5f, false)]
-    [InlineData(2, 1, true)]
-    [InlineData(3, 1, true)]
-    public static void Fraction_HeldSeconds_ClampedShareOfTheJob(float held, float fraction, bool done)
-    {
-        var progress = new WorkProgress(Bolt, held);
+    [InlineData(0, 0)]
+    [InlineData(1, 0.5f)]
+    [InlineData(2, 1)]
+    [InlineData(3, 1)]
+    public static void Fraction_HeldSeconds_ClampedShareOfTheJob(float held, float fraction) =>
+        Assert.Equal(fraction, new WorkProgress(Bolt, held).Fraction);
 
-        Assert.Equal(fraction, progress.Fraction);
-        Assert.Equal(done, progress.Done);
-    }
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1.99f)]
+    public static void Done_ShortOfTheJobsTime_NotYet(float held) => Assert.False(new WorkProgress(Bolt, held).Done);
+
+    [Theory]
+    [InlineData(2)]
+    [InlineData(3)]
+    public static void Done_TheJobsTimeOrMore_Done(float held) => Assert.True(new WorkProgress(Bolt, held).Done);
 }

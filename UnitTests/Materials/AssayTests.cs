@@ -33,5 +33,6 @@ public sealed class AssayTests
     public static void Main_NoMaterial_Throws() =>
         Assert.Throws<InvalidOperationException>(() => Assay.Of([], 1).Main);
 
-    private static MaterialMass Mass(Material material, double mass) => new() { Material = material, Mass = mass };
+    private static MaterialMass Mass(Material material, double mass) =>
+        new MaterialMass { Material = material, Mass = mass };
 }

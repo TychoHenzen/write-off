@@ -1,4 +1,3 @@
-using System.Globalization;
 using WriteOff.Core.Tuning;
 
 namespace WriteOff.Core.Materials;
@@ -17,11 +16,16 @@ public sealed record GradeScale : ITunables
         purity >= A ? Grade.A : purity >= B ? Grade.B : purity >= C ? Grade.C : Grade.MixedScrap;
 
     public IEnumerable<string> Problems() =>
-        TuningChecks.Positive("c", C).Concat(Below("b", B, "a", A)).Concat(Below("c", C, "b", B)).Concat(AtMostOne());
+        TuningChecks.Positive("c", C)
+            .Concat(Below(("b", B), ("a", A)))
+            .Concat(Below(("c", C), ("b", B)))
+            .Concat(AtMostOne());
 
-    private static IEnumerable<string> Below(string lower, double low, string higher, double high) =>
-        low < high ? [] : [string.Create(CultureInfo.InvariantCulture, $"{lower} must be below {higher}, was {low}")];
+    private static IEnumerable<string> Below((string Name, double Value) lower, (string Name, double Value) higher) =>
+        lower.Value < higher.Value
+            ? []
+            : [FormattableString.Invariant($"{lower.Name} must be below {higher.Name}, was {lower.Value}")];
 
     private IEnumerable<string> AtMostOne() =>
-        A <= 1 ? [] : [string.Create(CultureInfo.InvariantCulture, $"a must be at most 1, was {A}")];
+        A <= 1 ? [] : [FormattableString.Invariant($"a must be at most 1, was {A}")];
 }

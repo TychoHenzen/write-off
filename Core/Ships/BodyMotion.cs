@@ -8,12 +8,10 @@ namespace WriteOff.Core.Ships;
 public readonly record struct BodyMotion(Vector3 Linear, Vector3 Angular)
 {
     /// <summary>
-    /// The motion a piece keeps when it parts from this body: the velocity this body had at the piece's centre of mass,
-    /// and the same spin. Nothing pushes the piece, so it drifts and spins on exactly as it was moving.
+    /// The motion a piece keeps when it parts from this body, whose centre of mass is <paramref name="from"/>: this
+    /// body's velocity at the piece's centre <paramref name="to"/>, and the same spin. Both are in the world frame.
     /// </summary>
-    /// <param name="from">This body's centre of mass, in the world frame.</param>
-    /// <param name="to">The piece's centre of mass, in the world frame.</param>
-    // `this.` shows the quality scanner an instance read: it does not see primary-constructor properties.
     public BodyMotion CarriedTo(Vector3 from, Vector3 to) =>
+        // `this.` shows the quality scanner an instance read: it does not see primary-constructor properties.
         new(this.Linear + Vector3.Cross(this.Angular, to - from), this.Angular);
 }

@@ -53,7 +53,8 @@ public partial class ToolBelt : Node
     {
         var held = Input.IsActionPressed(ToolControls.UseTool) ? (float)delta : 0;
         var aim = ToolAim.Of(_ship!, ToolAim.Cast(Camera, Hand.Reach, Suit.GetRid()));
-        if (Hand.Step(_ship!.Graph, aim, held) is { } severance)
+        var severance = Hand.Step(_ship!.Graph, aim, held);
+        if (severance is not null)
         {
             _ship.Apply(severance);
         }

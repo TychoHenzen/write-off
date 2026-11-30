@@ -68,5 +68,6 @@ public sealed class ToolReadoutTests
         return ShipFiles.Assemble(ShipFiles.KeelAndPlate with { Parts = [parts[0], plate] });
     }
 
-    private static MaterialMass Mass(Material material, double mass) => new() { Material = material, Mass = mass };
+    private static MaterialMass Mass(Material material, double mass) =>
+        new MaterialMass { Material = material, Mass = mass };
 }

@@ -31,7 +31,7 @@ public sealed class SeverJobTests
     public static void For_LanceOnAClip_LanceTimeAndSlag() =>
         Assert.Equal(new SeverJob(new JointId(5), 1, 4), SeverJob.For(Lance, Joint(JointKind.Clip), Set));
 
-    private static Joint Joint(JointKind kind) => new()
+    private static Joint Joint(JointKind kind) => new Joint
     {
         Id = new JointId(5),
         Kind = kind,
