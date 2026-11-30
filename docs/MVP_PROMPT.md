@@ -9,7 +9,7 @@ You are building the MVP of Write-Off, a first-person ship-salvage game, in this
 ## Read first
 
 1. `CLAUDE.md`: build commands, the Godot binary, the Assets submodule and the Asset Manager rules.
-2. `docs/GDD.md`, all of it, once. These sections define the MVP: Core loop; Shuttle and tractor beam; Breaking ships; Materials and sorting; Procedural ships; Survival and upkeep; Discovered story (up to and including the central mystery); Scope and risks.
+2. `docs/GDD.md`, all of it, once. These sections define the MVP: Core loop; Shuttle and tractor beam; Breaking ships; Materials and sorting; Procedural ships; Survival and upkeep; Discovered story (through "What the evidence looks like"); Scope and risks.
 
 ## Where the project stands
 
@@ -20,7 +20,7 @@ You are building the MVP of Write-Off, a first-person ship-salvage game, in this
 ## How to work
 
 - Build in milestone order. Do not start a milestone until the user has played the previous one and said go. Each milestone ends in a question only a player can answer.
-- One branch and one pull request per milestone. Every pull request leaves the game playable.
+- One branch and one pull request per milestone. Every pull request leaves the game playable. If the repo has no GitHub remote yet, ask the user before the first pull request.
 - Keep the rules out of nodes. Structure graphs, grading, generation, survival and the economy are plain C# with no Godot types, so they run and test without the engine. Nodes read and drive them.
 - Test the rules in a plain .NET test project (`UnitTests/`), and test scenes with gdUnit4 only where a behaviour exists only in the engine. `C:\Development\Projects\cardcleaner` uses this split if you want a model.
 - Everything generated is deterministic from a seed: same seed, same ship, same documents.
@@ -80,7 +80,7 @@ The GDD's MVP slice, in full. Done when:
 4. **Survival.** Food, water, air, sleep, power and fuel, with the daily needs and sources in the GDD's tables, and the choices that need no station module: quality or price, bulk or cash flow, salvage or safety, rest or push, and running lean. Health, tiredness and morale as the GDD defines them. Tiredness waves at all three levels, each announced a few seconds ahead so a careful player can let go. Falling short escalates as the GDD describes and ends in the distress call: the player loses the wreck in the jaws and 10% of stored supplies, never below 2 days of supplies.
 5. **Trade.** The Tender calls every 3 days, buys sorted stock and sells supplies. One buyer per channel. Prices update daily on the relay.
 6. **The day.** Dawn, scout, tow, break, bin and sell, night, as in the GDD's core-loop diagram, including both branch days: stripping parts in the field, and cutting on at a wreck still clamped from yesterday. The night screen's headline number is days of runway.
-7. **Story.** Procedural documents from the history layer (logs, manifests, mail, notes) that always agree with the wreck they are found in. About 10 hand-written fragments of the previous owner's thread, each with requirements the generator builds a ship around. Draft the fragments from the GDD's central-mystery section and give them to the user to review before you wire them in. The story is theirs.
+7. **Story.** Procedural documents from the history layer (logs, manifests, mail, notes) that always agree with the wreck they are found in. About 10 hand-written fragments of the previous owner's thread, each with requirements the generator builds a ship around. Draft the fragments from the GDD's sections on the previous owner, on what they found (the ring launders liability), and on what the evidence looks like, and give them to the user to review before you wire them in. The story is theirs.
 8. **Saves.** Each wreck is stored as its seed plus a record of what changed. Saving halfway through a break and loading restores the wreck as it was.
 9. **A 7-day run plays end to end** with no crash and no dead end, and a scripted test fast-forwards through one.
 
