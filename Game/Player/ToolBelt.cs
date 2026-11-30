@@ -8,7 +8,7 @@ namespace WriteOff.Game.Player;
 
 /// <summary>
 /// The suit's hand tools. Each physics tick it casts the crosshair ray and hands what it hit, and how long the use key
-/// was down, to <see cref="ToolHand"/>. When a job is done it shows the cut on the ship.
+/// was down, to <see cref="ToolHand"/>. When a job is done it shows the change on the ship.
 /// </summary>
 public partial class ToolBelt : Node
 {
@@ -57,10 +57,10 @@ public partial class ToolBelt : Node
     {
         var held = Input.IsActionPressed(ToolControls.UseTool) ? (float)delta : 0;
         var aim = ToolAim.Of(_ship!, ToolAim.Cast(Camera, Hand.Reach, Suit.GetRid()), Camera.GlobalBasis.X);
-        var cut = Hand.Step(_ship!.Graph, aim, held);
-        if (cut is not null)
+        var change = Hand.Step(_ship!.Graph, aim, held);
+        if (change is not null)
         {
-            _ship.Apply(cut);
+            _ship.Apply(change);
         }
     }
 }

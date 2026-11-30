@@ -9,5 +9,5 @@ namespace WriteOff.Core.Tools;
 public abstract record ToolJob(float Seconds, double Slag)
 {
     /// <summary>Makes the cut on <paramref name="graph"/>, the ship as it stands now.</summary>
-    public abstract Cut Perform(StructureGraph graph);
+    public abstract ShipChange Perform(StructureGraph graph);
 }

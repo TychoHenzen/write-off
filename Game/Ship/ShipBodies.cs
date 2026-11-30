@@ -1,6 +1,9 @@
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using WriteOff.Core.Ships;
+using WriteOff.Core.Sorting;
+using WriteOff.Game.Common;
 
 namespace WriteOff.Game.Ship;
 
@@ -19,6 +22,18 @@ public sealed class ShipBodies
     public CollisionObject3D Of(PartId part) => _bodies[part];
 
     public void Put(PartId part, CollisionObject3D body) => _bodies[part] = body;
+
+    /// <summary>
+    /// Each free piece, with its centre of mass in the local frame of <paramref name="frame"/>. The clamped ship is
+    /// not free.
+    /// </summary>
+    public IReadOnlyList<LoosePiece> Loose(StructureGraph graph, Node3D frame) =>
+        _bodies.Where(entry => entry.Value is RigidBody3D)
+            .GroupBy(entry => (RigidBody3D)entry.Value, entry => entry.Key)
+            .Select(group => new LoosePiece(
+                graph.PieceOf(group.First()),
+                PieceBodies.CenterIn(frame, group.Key).ToNumerics()))
+            .ToList();
 
     /// <summary>
     /// Moves the leaving half of <paramref name="split"/> onto a new rigid body and returns it. Both halves keep the

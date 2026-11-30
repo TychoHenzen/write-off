@@ -1,19 +1,23 @@
 using WriteOff.Core.Grappling;
 using WriteOff.Core.Ships;
+using WriteOff.Core.Sorting;
 
 namespace WriteOff.Core.Tools;
 
 /// <summary>
 /// The suit's tool hand: the tool that is out, what is in the crosshair, and the work done on it so far. The interface
-/// feeds it one physics tick at a time and applies the cuts it returns.
+/// feeds it one physics tick at a time and applies the changes it returns. The drain kit's hose runs to the tank farm.
 /// </summary>
 public sealed class ToolHand
 {
-    private readonly ToolTunables _tunables;
+    private readonly JobPicker _picker;
+    private readonly TankFarm _tanks;
 
-    public ToolHand(ToolTunables tunables, GrappleTunables grapple)
+    public ToolHand(ToolTunables tunables, GrappleTunables grapple, TankFarm tanks)
     {
-        _tunables = tunables;
+        Reach = tunables.Reach;
+        _picker = new JobPicker(tunables);
+        _tanks = tanks;
         Grapple = new Grapple(grapple);
     }
 
@@ -22,17 +26,15 @@ public sealed class ToolHand
     /// <summary>The grapple, which works apart from the joint tools while it is out.</summary>
     public Grapple Grapple { get; }
 
-    /// <summary>
-    /// The piece in the crosshair, or null when the crosshair is on nothing of the ship within reach.
-    /// </summary>
+    /// <summary>The piece in the crosshair, or null when nothing of the ship is there within reach.</summary>
     public Piece? AimedPiece { get; private set; }
 
     /// <summary>The joint in the crosshair, or null when none lies within the pick radius of the aim.</summary>
     public Joint? Target { get; private set; }
 
     /// <summary>
-    /// What the selected tool would do: undo the target joint or, with no joint near, slice the aimed plate. Null when
-    /// it can do neither.
+    /// What the selected tool would do: undo the target joint, slice the aimed plate when no joint is near, or drain
+    /// the aimed part. Null when it can do none of these.
     /// </summary>
     public ToolJob? Job { get; private set; }
 
@@ -40,7 +42,7 @@ public sealed class ToolHand
     public WorkProgress? Progress { get; private set; }
 
     /// <summary>How far from the suit the tools work, in metres.</summary>
-    public float Reach => _tunables.Reach;
+    public float Reach { get; }
 
     /// <summary>
     /// Changes the tool for a selection action, and turns the reel for a reel action while the grapple is out. Other
@@ -63,8 +65,8 @@ public sealed class ToolHand
     /// of it, 0 when the key is up. Letting go, or moving to another job or tool, loses the work so far. With the
     /// grapple out, the joint tools see nothing.
     /// </summary>
-    /// <returns>The cut, once the tool has been held on the job long enough; otherwise null.</returns>
-    public Cut? Step(StructureGraph graph, Aim? aim, float heldSeconds)
+    /// <returns>The change once the job is done, drained fluids already in the tanks; otherwise null.</returns>
+    public ShipChange? Step(StructureGraph graph, Aim? aim, float heldSeconds)
     {
         Retarget(graph, Selection.Tool == ToolKind.Grapple ? null : aim);
         Progress = Job is null || heldSeconds <= 0 ? null : WorkProgress.Advance(Progress, Job, heldSeconds);
@@ -74,24 +76,23 @@ public sealed class ToolHand
     private void Retarget(StructureGraph graph, Aim? aim)
     {
         AimedPiece = aim is null ? null : graph.PieceOf(aim.Part);
-        Target = aim is null ? null : JointPicker.Nearest(graph, aim, _tunables.PickRadius);
-        Job = aim is null ? null
-            : Target is null ? SliceAt(graph, aim)
-            : SeverJob.For(Selection, Target, _tunables);
+        (Target, Job) = aim is null ? ToolSight.None : _picker.Pick(graph, Steady(aim), Selection);
     }
 
     // While the use key stays down on one part, the slice keeps the plane it started on, so drifting loses no work.
-    private SliceJob? SliceAt(StructureGraph graph, Aim aim)
-    {
-        var slice = Progress?.Job is SliceJob going && going.Slice.Part == aim.Part ? going.Slice : aim.Slice;
-        var cut = Slicing.Cut(graph, slice);
-        return cut is null ? null : SliceJob.For(Selection, cut, _tunables);
-    }
+    private Aim Steady(Aim aim) =>
+        Progress?.Job is SliceJob going && going.Slice.Part == aim.Part ? aim with { Slice = going.Slice } : aim;
 
-    private Cut Finish(StructureGraph graph)
+    private ShipChange Finish(StructureGraph graph)
     {
         var job = Progress!.Job;
         Progress = null;
-        return job.Perform(graph);
+        var change = job.Perform(graph);
+        if (change is Drained drained)
+        {
+            _tanks.Pump(drained.Fluids);
+        }
+
+        return change;
     }
 }

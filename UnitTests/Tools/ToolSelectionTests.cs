@@ -18,6 +18,14 @@ public sealed class ToolSelectionTests
     }
 
     [Fact]
+    public static void After_SelectDrainKit_DrainKitOutAndTheCutterModeKept()
+    {
+        var lance = new ToolSelection(ToolKind.Cutter, CutterMode.Lance);
+
+        Assert.Equal(lance with { Tool = ToolKind.DrainKit }, lance.After(ToolControls.SelectDrainKit));
+    }
+
+    [Fact]
     public static void After_SwitchCutterMode_SelectsTheCutterInTheOtherMode() =>
         Assert.Equal(
             new ToolSelection(ToolKind.Cutter, CutterMode.Lance),

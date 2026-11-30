@@ -33,8 +33,8 @@ public sealed class ShipDefinitionTests
         var mixed = ShipFiles.Cube(
             "mixed",
             [
-                new MaterialMass { Material = Material.LightAlloy, Mass = -1 },
-                new MaterialMass { Material = Material.LightAlloy, Mass = 5 },
+                MaterialMass.Of(Streams.LightAlloy, -1),
+                MaterialMass.Of(Streams.LightAlloy, 5),
             ]);
 
         Assert.Equal(

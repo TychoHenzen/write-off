@@ -58,10 +58,6 @@ public sealed class ToolReadoutTests
     public static void Of_MixedPiece_MainMaterialPurityAndGrade(double ferrous, double copper, string expected) =>
         Assert.Equal(expected, Lines(PlateOf(ferrous, copper), OnThePlate, 0)[2]);
 
-    [Fact]
-    public static void Words_TwoWordEnum_LowerCaseWords() =>
-        Assert.Equal("insulation foam", ToolReadout.Words(Material.InsulationFoam));
-
     private static string[] Lines(StructureGraph graph, Aim aim, float held)
     {
         var hand = ToolNumbers.Hand();
@@ -74,11 +70,11 @@ public sealed class ToolReadoutTests
         var parts = ShipFiles.KeelAndPlate.Parts;
         var plate = parts[1] with
         {
-            Materials = [Mass(Material.Ferrous, ferrous), Mass(Material.Copper, copper)],
+            Materials = [Mass(Streams.Ferrous, ferrous), Mass(Streams.Copper, copper)],
         };
         return ShipFiles.Assemble(ShipFiles.KeelAndPlate with { Parts = [parts[0], plate] });
     }
 
     private static MaterialMass Mass(Material material, double mass) =>
-        new MaterialMass { Material = material, Mass = mass };
+        MaterialMass.Of(material, mass);
 }

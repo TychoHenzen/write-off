@@ -16,10 +16,13 @@ public sealed record ToolTunables : ITunables
 
     public required CutterTunables Cutter { get; init; }
 
+    public required DrainTunables DrainKit { get; init; }
+
     public IEnumerable<string> Problems() =>
         TuningChecks.Positive("reach", Reach)
             .Concat(TuningChecks.Positive("pick_radius", PickRadius))
             .Concat(Driver.Weld is null ? [] : ["driver.weld must be left out: the driver cannot undo a weld"])
             .Concat(Driver.Problems("driver"))
-            .Concat(Cutter.Problems());
+            .Concat(Cutter.Problems())
+            .Concat(DrainKit.Problems("drain_kit"));
 }

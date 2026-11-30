@@ -1,4 +1,5 @@
 using WriteOff.Core.Grappling;
+using WriteOff.Core.Sorting;
 using WriteOff.Core.Tools;
 
 namespace WriteOff.UnitTests.Support;
@@ -20,6 +21,7 @@ internal static class ToolNumbers
             LanceSlag = 4,
             Slice = new SliceTunables { Precision = 2, Lance = 0.75f, MinArea = 0.05 },
         },
+        DrainKit = new DrainTunables { Hookup = 1, Rate = 50 },
     };
 
     /// <summary>
@@ -39,5 +41,6 @@ internal static class ToolNumbers
         ThrowImpulse = 600,
     };
 
-    public static ToolHand Hand() => new(Set, Grapple);
+    /// <summary>A tool hand whose drain kit pumps into <paramref name="tanks"/>, or a tank farm of its own.</summary>
+    public static ToolHand Hand(TankFarm? tanks = null) => new(Set, Grapple, tanks ?? new TankFarm());
 }

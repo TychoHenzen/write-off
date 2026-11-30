@@ -49,7 +49,7 @@ public static class Slicing
     {
         var share = shape.Outline.Area / whole.Shape.Outline.Area;
         var composition = whole.Composition
-            .Select(entry => new MaterialMass { Material = entry.Material, Mass = entry.Mass * share })
+            .Select(entry => entry with { Mass = entry.Mass * share })
             .ToList();
         return whole with { Shape = shape, Composition = composition, Slag = whole.Slag * share };
     }
@@ -62,7 +62,7 @@ public static class Slicing
     }
 
     private static MaterialMass Less(MaterialMass all, MaterialMass taken) =>
-        new MaterialMass { Material = all.Material, Mass = all.Mass - taken.Mass };
+        all with { Mass = all.Mass - taken.Mass };
 
     private static Part Slagged(Part part, double slag) => part with { Slag = part.Slag + slag };
 

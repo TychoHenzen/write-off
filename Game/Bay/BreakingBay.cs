@@ -5,12 +5,13 @@ using WriteOff.Core.Controls;
 using WriteOff.Core.Eva;
 using WriteOff.Core.Grappling;
 using WriteOff.Core.Ships;
+using WriteOff.Core.Sorting;
 using WriteOff.Core.Tools;
+using WriteOff.Core.Tuning;
 using WriteOff.Game.Common;
 using WriteOff.Game.Hud;
 using WriteOff.Game.Player;
 using WriteOff.Game.Ship;
-using GradeScale = WriteOff.Core.Materials.GradeScale;
 
 namespace WriteOff.Game.Bay;
 
@@ -32,6 +33,9 @@ public partial class BreakingBay : Node3D
     public ShipView Ship { get; set; } = null!;
 
     [Export]
+    public DropPoints Drops { get; set; } = null!;
+
+    [Export]
     public Material WallMaterial { get; set; } = null!;
 
     [Export]
@@ -42,7 +46,8 @@ public partial class BreakingBay : Node3D
         var controls = LoadControls();
         var layout = DataFiles.Load<BayLayout>("bay.json");
         var structure = DataFiles.Load<StructureTunables>("structure.json");
-        var hauler = ShipAssembly.Assemble(DataFiles.Load<ShipDefinition>(HaulerFile), structure, HaulerFile);
+        var sorting = DataFiles.Load<SortingRules>("sorting.json");
+        var hauler = LoadShip(HaulerFile, structure, sorting);
         var keel = hauler.Part(hauler.Keel).Shape.Bounds();
 
         AddChild(BayShell.Build("Walls", layout.Walls(), WallMaterial));
@@ -52,9 +57,19 @@ public partial class BreakingBay : Node3D
         Player.Position = layout.PlayerSpawn.ToGodot();
         Player.Configure(DataFiles.Load<EvaTunables>("eva.json"));
         var grapple = DataFiles.Load<GrappleTunables>("grapple.json");
-        var hand = new ToolHand(DataFiles.Load<ToolTunables>("tools.json"), grapple);
-        Player.Tools.Configure(hand, DataFiles.Load<GradeScale>("grades.json"), Ship);
+        var tanks = new TankFarm();
+        var hand = new ToolHand(DataFiles.Load<ToolTunables>("tools.json"), grapple, tanks);
+        Player.Tools.Configure(hand, sorting.Grades, Ship);
+        Drops.Build(sorting, tanks, Ship);
         Hud.Watch(Player, controls);
+    }
+
+    // A ship file may only use the materials the sorting file lists, since each needs a bin.
+    private static StructureGraph LoadShip(string file, StructureTunables structure, SortingRules sorting)
+    {
+        var ship = DataFiles.Load<ShipDefinition>(file);
+        TuningJson.ThrowIfAny(sorting.Unlisted(ship), file);
+        return ShipAssembly.Assemble(ship, structure, file);
     }
 
     private static ControlBindings LoadControls()

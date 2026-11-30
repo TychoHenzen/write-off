@@ -1,5 +1,4 @@
 using System.Numerics;
-using System.Text.Json;
 using WriteOff.Core.Materials;
 using WriteOff.Core.Tuning;
 
@@ -22,17 +21,25 @@ public sealed record PartDefinition
 
     public required IReadOnlyList<MaterialMass> Materials { get; init; }
 
+    /// <summary>The fluids the part holds, which only a component may. Left out, it holds none.</summary>
+    public IReadOnlyList<FluidMass> Fluids { get; init; } = [];
+
     internal IEnumerable<string> Problems()
     {
         var materials = Materials ?? [];
+        var fluids = Fluids ?? [];
         var empty = materials.Count == 0 ? [$"{Id} has no materials"] : Array.Empty<string>();
-        var repeated = materials.GroupBy(entry => entry.Material).Where(group => group.Count() > 1)
-            .Select(group => $"{Id} lists {Name(group.Key)} more than once");
+        var held = fluids.Count > 0 && Kind != PartKind.Component
+            ? [$"{Id} holds fluid, but only a component can"]
+            : Array.Empty<string>();
         return TuningChecks.Positive($"{Id}.size", Size)
             .Concat(empty)
-            .Concat(materials.SelectMany(entry => TuningChecks.Positive($"{Id}.{Name(entry.Material)}", entry.Mass)))
-            .Concat(repeated);
+            .Concat(materials.SelectMany(entry => TuningChecks.Positive($"{Id}.{entry.MaterialId}", entry.Mass)))
+            .Concat(TuningChecks.Repeated(Id, materials.Select(entry => entry.MaterialId)))
+            .Concat(Material.Ids.Blank($"{Id}.materials", materials.Select(entry => entry.MaterialId)))
+            .Concat(held)
+            .Concat(fluids.SelectMany(entry => TuningChecks.Positive($"{Id}.{entry.FluidId}", entry.Mass)))
+            .Concat(TuningChecks.Repeated(Id, fluids.Select(entry => entry.FluidId)))
+            .Concat(Fluid.Ids.Blank($"{Id}.fluids", fluids.Select(entry => entry.FluidId)));
     }
-
-    private static string Name(Material material) => JsonNamingPolicy.SnakeCaseLower.ConvertName($"{material}");
 }

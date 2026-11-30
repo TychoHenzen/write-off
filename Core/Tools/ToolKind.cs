@@ -1,6 +1,6 @@
 namespace WriteOff.Core.Tools;
 
-/// <summary>The suit's hand tools. The drain kit comes later.</summary>
+/// <summary>The suit's hand tools.</summary>
 public enum ToolKind
 {
     /// <summary>Undoes bolts and clips and leaves both parts intact. It cannot undo a weld.</summary>
@@ -11,4 +11,7 @@ public enum ToolKind
 
     /// <summary>Hooks free pieces on a tether to pull, swing and throw them. It cuts nothing.</summary>
     Grapple,
+
+    /// <summary>Pumps the fluids out of the aimed part into the tank farm. It cuts nothing.</summary>
+    DrainKit,
 }

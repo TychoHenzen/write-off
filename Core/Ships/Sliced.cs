@@ -5,4 +5,4 @@ namespace WriteOff.Core.Ships;
 /// halves share no joint, so the split says whether either now floats free.
 /// </summary>
 public sealed record Sliced(StructureGraph Graph, PartId Part, PartId Offcut)
-    : Cut(Graph, PieceSplit.Between(Graph, Part, Offcut));
+    : ShipChange(Graph, PieceSplit.Between(Graph, Part, Offcut));

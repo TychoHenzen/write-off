@@ -11,9 +11,7 @@ namespace WriteOff.Game.Ship;
 /// </summary>
 public partial class ShipView : Node3D
 {
-    private readonly ShipBodies _bodies;
-
-    public ShipView() => _bodies = new ShipBodies(this);
+    public ShipView() => Bodies = new ShipBodies(this);
 
     [Export]
     public Material FrameMaterial { get; set; } = null!;
@@ -27,13 +25,13 @@ public partial class ShipView : Node3D
     [Export]
     public StructureOverlay Overlay { get; set; } = null!;
 
-    /// <summary>The ship being shown, as it stands after the last cut. Set by <see cref="Build"/>.</summary>
+    /// <summary>The ship being shown, as it stands after the last change. Set by <see cref="Build"/>.</summary>
     public StructureGraph Graph { get; private set; } = null!;
 
-    /// <summary>
-    /// Builds the ship's nodes. Assembly has checked that every part reaches the keel, so the whole ship starts as one
-    /// static body, held by the jaws.
-    /// </summary>
+    /// <summary>Which body carries each part.</summary>
+    public ShipBodies Bodies { get; }
+
+    /// <summary>Builds the ship's nodes. Every part reaches the keel, so the ship starts as one static body.</summary>
     public void Build(StructureGraph graph)
     {
         Graph = graph;
@@ -41,7 +39,7 @@ public partial class ShipView : Node3D
         foreach (var part in graph.Parts)
         {
             PartNodes.Add(clamped, part, MaterialFor(part.Kind));
-            _bodies.Put(part.Id, clamped);
+            Bodies.Put(part.Id, clamped);
         }
 
         Overlay.Mark(clamped, graph.Joints);
@@ -49,32 +47,33 @@ public partial class ShipView : Node3D
     }
 
     /// <summary>The body that carries a part: the clamped ship, or the rigid body of a free piece.</summary>
-    public CollisionObject3D BodyOf(PartId part) => _bodies.Of(part);
+    public CollisionObject3D BodyOf(PartId part) => Bodies.Of(part);
 
     /// <summary>
-    /// Shows a cut. A severed joint's marker goes; a sliced plate takes its new shape, with its offcut beside it on
-    /// the same body. A piece that split off gets a rigid body of its own.
+    /// Shows a change: a severed joint loses its marker, a sliced plate takes its new shape with its offcut on the same
+    /// body, and a drained part gets lighter. A piece that split off gets a rigid body of its own.
     /// </summary>
-    public void Apply(Cut cut)
+    public void Apply(ShipChange change)
     {
-        Graph = cut.Graph;
-        var touched = Show(cut);
-        if (cut.Split is not PieceSplit split)
+        Graph = change.Graph;
+        var touched = Show(change);
+        if (change.Split is not PieceSplit split)
         {
-            _bodies.Resettle(touched, Graph);
+            Bodies.Resettle(touched, Graph);
             return;
         }
 
-        var piece = _bodies.Divide(split, Graph);
+        var piece = Bodies.Divide(split, Graph);
         Overlay.Carry(split.Leaving.SelectMany(Graph.JointsOf).Select(joint => joint.Id).Distinct(), piece);
     }
 
-    // Shows what the cut changed, and returns a part of the piece it was made on.
-    private PartId Show(Cut cut) => cut switch
+    // Shows what the change did, and returns a part of the piece it was made on.
+    private PartId Show(ShipChange change) => change switch
     {
         Severance severance => Unmark(severance.Severed),
         Sliced sliced => Reshape(sliced),
-        _ => throw new ArgumentOutOfRangeException(nameof(cut), cut, "Unknown kind of cut."),
+        Drained drained => drained.Part,
+        _ => throw new ArgumentOutOfRangeException(nameof(change), change, "Unknown kind of change."),
     };
 
     private PartId Unmark(Joint severed)
@@ -85,12 +84,12 @@ public partial class ShipView : Node3D
 
     private PartId Reshape(Sliced sliced)
     {
-        var body = _bodies.Of(sliced.Part);
+        var body = Bodies.Of(sliced.Part);
         var part = Graph.Part(sliced.Part);
         var offcut = Graph.Part(sliced.Offcut);
         PartNodes.Reshape(body, part, MaterialFor(part.Kind));
         PartNodes.Add(body, offcut, MaterialFor(offcut.Kind));
-        _bodies.Put(offcut.Id, body);
+        Bodies.Put(offcut.Id, body);
         return part.Id;
     }
 

@@ -15,6 +15,8 @@ public static class ToolControls
 
     public const string SelectGrapple = "select_grapple";
 
+    public const string SelectDrainKit = "select_drain_kit";
+
     /// <summary>Lets the grappled piece go with a shove along the aim.</summary>
     public const string ThrowPiece = "throw_piece";
 
@@ -26,7 +28,7 @@ public static class ToolControls
 
     /// <summary>The actions that change the selected tool, each a single press.</summary>
     public static IReadOnlyList<string> Selections { get; } =
-        [SelectDriver, SelectCutter, SwitchCutterMode, SelectGrapple];
+        [SelectDriver, SelectCutter, SwitchCutterMode, SelectGrapple, SelectDrainKit];
 
     /// <summary>The single presses the tool hand takes: the selections and the grapple's reel.</summary>
     public static IReadOnlyList<string> Presses { get; } = [.. Selections, ReelIn, ReelOut];

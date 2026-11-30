@@ -27,6 +27,7 @@ public static class ShipAssembly
             Kind = part.Kind,
             Shape = Prism.FromBox(part.Center, part.Size - new Vector3(gap)),
             Composition = part.Materials,
+            Fluids = part.Fluids ?? [],
         });
         var graph = new StructureGraph(new PartId(ship.Keel), parts, ship.Joints.Select(ToJoint));
         TuningJson.ThrowIfAny(LooseJoints(graph, tunables.JointTolerance).Concat(Unreached(graph)), source);

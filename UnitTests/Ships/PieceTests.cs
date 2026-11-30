@@ -12,6 +12,11 @@ public sealed class PieceTests
 
     private static readonly Part Heavy = Part("heavy", new(4, 0, 0), 250) with { Slag = 50 };
 
+    private static readonly Part Tank = Part("tank", new(0, 4, 0), 100) with
+    {
+        Fluids = [FluidMass.Of(Tanks.Fuel, 300)],
+    };
+
     [Fact]
     public static void Mass_PartsWithSlag_AddsMaterialsAndSlag() => Assert.Equal(400, new Piece([Light, Heavy]).Mass);
 
@@ -21,11 +26,33 @@ public sealed class PieceTests
 
     [Fact]
     public static void Assay_PartWithSlag_CountsTheSlagAgainstPurity() =>
-        Assert.Equal(250.0 / 300, new Piece([Heavy]).Assay.Purity(Material.Copper), 6);
+        Assert.Equal(250.0 / 300, new Piece([Heavy]).Assay.Purity(Streams.Copper), 6);
+
+    [Fact]
+    public static void Mass_TankWithFuel_AddsTheFuel() => Assert.Equal(400, new Piece([Tank]).Mass);
+
+    [Fact]
+    public static void Assay_TankWithFuel_CountsTheFuelAgainstPurity() =>
+        Assert.Equal(0.25, new Piece([Tank]).Assay.Purity(Streams.Copper), 6);
+
+    [Fact]
+    public static void Fluids_TankAndADryPart_TheTanksFluids() =>
+        Assert.Equal(Tank.Fluids, new Piece([Light, Tank]).Fluids);
 
     [Fact]
     public static void Parts_AnyOrder_InIdOrder() =>
         Assert.Equal(["heavy", "light"], new Piece([Light, Heavy]).Parts.Select(part => part.Id.Value));
+
+    [Fact]
+    public static void Name_TwoParts_TheHeavierPartsId() => Assert.Equal("heavy", new Piece([Light, Heavy]).Name);
+
+    [Fact]
+    public static void Name_TwoEqualParts_TheFirstById()
+    {
+        var twin = Light with { Id = new PartId("a") };
+
+        Assert.Equal("a", new Piece([Light, twin]).Name);
+    }
 
     [Fact]
     public static void Constructor_NoParts_Throws() => Assert.Throws<ArgumentException>(() => new Piece([]));
@@ -35,6 +62,6 @@ public sealed class PieceTests
         Id = new PartId(id),
         Kind = PartKind.Component,
         Shape = WriteOff.Core.Geometry.Prism.FromBox(center, Vector3.One),
-        Composition = [new MaterialMass { Material = Material.Copper, Mass = copper }],
+        Composition = [MaterialMass.Of(Streams.Copper, copper)],
     };
 }
