@@ -1,18 +1,24 @@
 <Project Sdk="Godot.NET.Sdk/4.7.1">
+    <!--
+      The Godot layer: nodes, scenes and input. Game rules live in Core/ (WriteOff.Core.csproj), which this project
+      references and which cannot reference Godot. Shared compiler settings are in Directory.Build.props.
+    -->
     <PropertyGroup>
         <TargetFramework>net8.0</TargetFramework>
         <EnableDynamicLoading>true</EnableDynamicLoading>
-        <LangVersion>12.0</LangVersion>
-        <Nullable>enable</Nullable>
         <RootNamespace>WriteOff</RootNamespace>
-        <AnalysisLevel>8.0-recommended</AnalysisLevel>
-        <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
-        <EnableNETAnalyzers>true</EnableNETAnalyzers>
-        <NoWarn>$(NoWarn);EnableGenerateDocumentationFile</NoWarn>
     </PropertyGroup>
     <ItemGroup>
         <!-- tools/ holds standalone helper scripts (tools/asset-manager), not game code. -->
         <Compile Remove="tools/**" />
         <None Remove="tools/**" />
+        <!-- Core/ and UnitTests/ are their own projects; without these lines the root glob would compile them here too. -->
+        <Compile Remove="Core/**" />
+        <None Remove="Core/**" />
+        <Compile Remove="UnitTests/**" />
+        <None Remove="UnitTests/**" />
+    </ItemGroup>
+    <ItemGroup>
+        <ProjectReference Include="Core/WriteOff.Core.csproj" />
     </ItemGroup>
 </Project>
