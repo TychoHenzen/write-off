@@ -1,0 +1,69 @@
+using System.Numerics;
+using WriteOff.Core.Geometry;
+using WriteOff.Core.Materials;
+using WriteOff.Core.Ships;
+using WriteOff.Core.Sorting;
+
+namespace WriteOff.UnitTests.Support;
+
+/// <summary>
+/// A small sorting file for the drop point tests: two streams, ferrous and light alloy, and five 2 m drop points in a
+/// row along x. The ferrous bin is at 0, the light alloy bin at 4, the parts rack at 8, the mixed chute at 12 and the
+/// tank farm at 16.
+/// </summary>
+internal static class Drops
+{
+    public static readonly GradeScale Grades = new GradeScale { A = 0.98, B = 0.9, C = 0.75 };
+
+    public static readonly DropPoint FerrousBin = Bin("ferrous", 0);
+    public static readonly DropPoint AlloyBin = Bin("light_alloy", 4);
+    public static readonly DropPoint Rack = Point(DropKind.PartsRack, 8);
+    public static readonly DropPoint Chute = Point(DropKind.MixedChute, 12);
+    public static readonly DropPoint TankFarm = Point(DropKind.TankFarm, 16);
+
+    public static SortingRules Rules { get; } = new SortingRules
+    {
+        MaterialIds = ["ferrous", "light_alloy"],
+        FluidIds = ["fuel", "water"],
+        Grades = Grades,
+        PartsRack = new RackRule { Kinds = [PartKind.Component] },
+        Catch = new CatchField { LinearDamp = 3, AngularDamp = 3 },
+        DropPoints = [FerrousBin, AlloyBin, Rack, Chute, TankFarm],
+    };
+
+    /// <summary>The drop points that are not bins.</summary>
+    public static IReadOnlyList<DropPoint> Others { get; } = [Rack, Chute, TankFarm];
+
+    public static DropPoint Bin(string material, float x)
+    {
+        var point = Point(DropKind.Bin, x);
+        return point with { Id = $"{material}_bin", MaterialId = material };
+    }
+
+    public static DropPoint Point(DropKind kind, float x) => new DropPoint
+    {
+        Id = kind.ToString(),
+        Kind = kind,
+        Center = new Vector3(x, 0, 0),
+        Size = new Vector3(2, 2, 2),
+    };
+
+    /// <summary>A one-part piece: a component of ferrous and light alloy, in kg. A zero mass is left out.</summary>
+    public static Piece Lump(string id, double ferrous, double alloy) => new([Part(id, ferrous, alloy)]);
+
+    /// <summary>A 1 m component at the origin, of ferrous and light alloy, in kg. A zero mass is left out.</summary>
+    public static Part Part(string id, double ferrous, double alloy) => new Part
+    {
+        Id = new PartId(id),
+        Kind = PartKind.Component,
+        Shape = Prism.FromBox(Vector3.Zero, Vector3.One),
+        Composition = [.. Masses(ferrous, alloy)],
+    };
+
+    /// <summary><paramref name="piece"/> with its centre of mass at <paramref name="x"/> on the row.</summary>
+    public static LoosePiece At(Piece piece, float x) => new(piece, new Vector3(x, 0, 0));
+
+    private static IEnumerable<MaterialMass> Masses(double ferrous, double alloy) =>
+        new[] { MaterialMass.Of(Streams.Ferrous, ferrous), MaterialMass.Of(Streams.LightAlloy, alloy) }
+            .Where(entry => entry.Mass > 0);
+}

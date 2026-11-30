@@ -33,6 +33,9 @@ public partial class BreakingBay : Node3D
     public ShipView Ship { get; set; } = null!;
 
     [Export]
+    public DropPoints Drops { get; set; } = null!;
+
+    [Export]
     public Material WallMaterial { get; set; } = null!;
 
     [Export]
@@ -54,8 +57,10 @@ public partial class BreakingBay : Node3D
         Player.Position = layout.PlayerSpawn.ToGodot();
         Player.Configure(DataFiles.Load<EvaTunables>("eva.json"));
         var grapple = DataFiles.Load<GrappleTunables>("grapple.json");
-        var hand = new ToolHand(DataFiles.Load<ToolTunables>("tools.json"), grapple, new TankFarm());
+        var tanks = new TankFarm();
+        var hand = new ToolHand(DataFiles.Load<ToolTunables>("tools.json"), grapple, tanks);
         Player.Tools.Configure(hand, sorting.Grades, Ship);
+        Drops.Build(sorting, tanks, Ship);
         Hud.Watch(Player, controls);
     }
 

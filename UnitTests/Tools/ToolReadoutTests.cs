@@ -58,10 +58,6 @@ public sealed class ToolReadoutTests
     public static void Of_MixedPiece_MainMaterialPurityAndGrade(double ferrous, double copper, string expected) =>
         Assert.Equal(expected, Lines(PlateOf(ferrous, copper), OnThePlate, 0)[2]);
 
-    [Fact]
-    public static void Words_TwoWordEnum_LowerCaseWords() =>
-        Assert.Equal("mixed scrap", ToolReadout.Words(Grade.MixedScrap));
-
     private static string[] Lines(StructureGraph graph, Aim aim, float held)
     {
         var hand = ToolNumbers.Hand();

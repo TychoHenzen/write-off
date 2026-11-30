@@ -7,25 +7,22 @@ namespace WriteOff.UnitTests.Sorting;
 
 public sealed class SortingRulesTests
 {
-    private static readonly SortingRules Rules = new()
-    {
-        MaterialIds = ["ferrous", "light_alloy"],
-        FluidIds = ["fuel", "water"],
-        Grades = new GradeScale { A = 0.98, B = 0.9, C = 0.75 },
-    };
+    private static readonly SortingRules Rules = Drops.Rules;
 
     [Fact]
     public static void Problems_TwoStreamsAndAScale_None() => Assert.Empty(Rules.Problems());
 
     [Fact]
     public static void Problems_NoStreams_SaysSo() =>
-        Assert.Equal(["materials must list at least one stream"], (Rules with { MaterialIds = [] }).Problems());
+        Assert.Equal(
+            ["materials must list at least one stream"],
+            (Rules with { MaterialIds = [], DropPoints = Drops.Others }).Problems());
 
     [Fact]
     public static void Problems_StreamListedTwice_NamesIt() =>
         Assert.Equal(
             ["materials lists ferrous more than once"],
-            (Rules with { MaterialIds = ["ferrous", "ferrous"] }).Problems());
+            (Rules with { MaterialIds = ["ferrous", "light_alloy", "ferrous"] }).Problems());
 
     [Fact]
     public static void Problems_FluidListedTwice_NamesIt() =>
@@ -38,6 +35,19 @@ public sealed class SortingRulesTests
         Assert.Equal(
             ["grades.b must be below a, was 0.99"],
             (Rules with { Grades = Rules.Grades with { B = 0.99 } }).Problems());
+
+    [Fact]
+    public static void Problems_EmptyRackAndStillCatch_PrefixedWithTheirKeys() =>
+        Assert.Equal(
+            ["parts_rack.kinds must list at least one kind of part", "catch.angular_damp must be above 0, was 0"],
+            (Rules with { PartsRack = new RackRule { Kinds = [] }, Catch = Rules.Catch with { AngularDamp = 0 } })
+                .Problems());
+
+    [Fact]
+    public static void Problems_NoLinearDamp_SaysSo() =>
+        Assert.Equal(
+            ["catch.linear_damp must be above 0, was -1"],
+            (Rules with { Catch = Rules.Catch with { LinearDamp = -1 } }).Problems());
 
     [Fact]
     public static void Unlisted_ShipOfListedStreams_None() => Assert.Empty(Rules.Unlisted(ShipFiles.KeelAndPlate));

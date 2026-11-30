@@ -23,6 +23,14 @@ public sealed class AssayTests
         Assert.Equal(0, Assay.Of([Mass(Streams.Ferrous, 10)], 0).Purity(Streams.Copper));
 
     [Fact]
+    public static void MassOf_RepeatedMaterial_AddsItUp() =>
+        Assert.Equal(7, Assay.Of([Mass(Streams.Copper, 3), Mass(Streams.Copper, 4)], 1).MassOf(Streams.Copper));
+
+    [Fact]
+    public static void MassOf_MaterialNotInTheLoad_Zero() =>
+        Assert.Equal(0, Assay.Of([Mass(Streams.Ferrous, 10)], 0).MassOf(Streams.Copper));
+
+    [Fact]
     public static void Main_TwoMaterials_TheHeavierOne() =>
         Assert.Equal(Streams.Polymer, Assay.Of([Mass(Streams.Copper, 1), Mass(Streams.Polymer, 2)], 0).Main);
 

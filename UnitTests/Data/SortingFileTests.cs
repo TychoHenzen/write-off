@@ -29,6 +29,17 @@ public sealed class SortingFileTests
         Assert.Equal(new GradeScale { A = 0.98, B = 0.9, C = 0.75 }, Sorting.Grades);
 
     [Fact]
+    public static void SortingJson_PartsRack_TakesComponents() =>
+        Assert.Equal([PartKind.Component], Sorting.PartsRack.Kinds);
+
+    [Fact]
+    public static void SortingJson_DropPoints_ABinPerStreamThenRackChuteAndTankFarm() =>
+        Assert.Equal(
+            [DropKind.Bin, DropKind.Bin, DropKind.Bin, DropKind.Bin, DropKind.Bin, DropKind.Bin, DropKind.PartsRack,
+                DropKind.MixedChute, DropKind.TankFarm],
+            Sorting.DropPoints.Select(point => point.Kind));
+
+    [Fact]
     public static void HaulerJson_EveryMaterialAndFluid_IsListed() =>
         Assert.Empty(Sorting.Unlisted(DataFile.Load<ShipDefinition>("hauler.json")));
 }

@@ -1,6 +1,5 @@
-using System.Globalization;
-using System.Text.Json;
 using WriteOff.Core.Materials;
+using WriteOff.Core.Readouts;
 using WriteOff.Core.Ships;
 
 namespace WriteOff.Core.Tools;
@@ -17,17 +16,10 @@ public static class ToolReadout
         return string.Join('\n', lines.Where(line => line.Length > 0));
     }
 
-    /// <summary>
-    /// An enum value as the interface writes it, in lower case words: <c>LightAlloy</c> is light alloy.
-    /// </summary>
-    public static string Words(Enum value) =>
-        JsonNamingPolicy.SnakeCaseLower.ConvertName(value.ToString()).Replace('_', ' ');
-
     private static string Tool(ToolSelection selection)
     {
-        var name = Words(selection.Tool);
-        var tool = string.Concat(name[..1].ToUpperInvariant(), name[1..]);
-        return selection.Tool == ToolKind.Cutter ? $"{tool}, {Words(selection.Mode)}" : tool;
+        var tool = Wording.Capitalised(Wording.Words(selection.Tool));
+        return selection.Tool == ToolKind.Cutter ? $"{tool}, {Wording.Words(selection.Mode)}" : tool;
     }
 
     private static string Work(ToolHand hand) =>
@@ -40,8 +32,8 @@ public static class ToolReadout
         hand.Selection.Tool == ToolKind.Grapple ? hand.Grapple.Sight?.Piece : hand.AimedPiece;
 
     private static string Effort(ToolJob? job, WorkProgress? progress) =>
-        progress is not null ? Invariant($"{progress.Fraction * 100:0}%")
-        : job is not null ? Invariant($"{job.Seconds:0.#} s")
+        progress is not null ? Wording.Invariant($"{progress.Fraction * 100:0}%")
+        : job is not null ? Wording.Invariant($"{job.Seconds:0.#} s")
         : "needs the cutter";
 
     private static string Piece(Piece? piece, GradeScale grades)
@@ -54,10 +46,8 @@ public static class ToolReadout
         var assay = piece.Assay;
         var purity = assay.Purity(assay.Main);
         var grade = grades.GradeOf(purity);
-        var named = grade == Grade.MixedScrap ? Words(grade) : $"grade {grade}";
-        var held = piece.Fluids.Select(entry => Invariant($", holds {entry.Mass:0} kg {entry.Fluid.Name}"));
-        return Invariant($"{piece.Mass:0} kg, {assay.Main.Name} {purity * 100:0.#}%, {named}{string.Concat(held)}");
+        var held = piece.Fluids.Select(entry => Wording.Invariant($", holds {entry.Mass:0} kg {entry.Fluid.Name}"));
+        return Wording.Invariant(
+            $"{piece.Mass:0} kg, {assay.Main.Name} {purity * 100:0.#}%, {Wording.Of(grade)}{string.Concat(held)}");
     }
-
-    private static string Invariant(FormattableString text) => text.ToString(CultureInfo.InvariantCulture);
 }

@@ -38,5 +38,8 @@ public sealed class Assay
     }
 
     /// <summary>The share of the load's mass that is <paramref name="material"/>, from 0 to 1.</summary>
-    public double Purity(Material material) => _masses.GetValueOrDefault(material) / Total;
+    public double Purity(Material material) => MassOf(material) / Total;
+
+    /// <summary>How much of the load is <paramref name="material"/>, in kg.</summary>
+    public double MassOf(Material material) => _masses.GetValueOrDefault(material);
 }

@@ -19,6 +19,15 @@ public sealed record SortingRules : ITunables
     /// <summary>The lowest purity each grade accepts.</summary>
     public required GradeScale Grades { get; init; }
 
+    /// <summary>What the parts rack takes.</summary>
+    public required RackRule PartsRack { get; init; }
+
+    /// <summary>How each drop point slows what drifts into it.</summary>
+    public required CatchField Catch { get; init; }
+
+    /// <summary>The bins, the parts rack, the mixed chute and the tank farm, where the bay's pieces go.</summary>
+    public required IReadOnlyList<DropPoint> DropPoints { get; init; }
+
     /// <summary>The material streams the game knows, in the order the file lists them.</summary>
     [JsonIgnore]
     public IReadOnlyList<Material> Materials => this.MaterialIds.Select(id => new Material(id)).ToList();
@@ -35,7 +44,10 @@ public sealed record SortingRules : ITunables
             .Concat(Fluid.Ids.Blank("fluids", FluidIds))
             .Concat(TuningChecks.Repeated("materials", MaterialIds))
             .Concat(TuningChecks.Repeated("fluids", FluidIds))
-            .Concat(Grades.Problems().Select(problem => $"grades.{problem}"));
+            .Concat(Grades.Problems().Select(problem => $"grades.{problem}"))
+            .Concat(PartsRack.Problems())
+            .Concat(Catch.Problems())
+            .Concat(DropPointChecks.Of(this));
     }
 
     /// <summary>A problem for each material or fluid in <paramref name="ship"/> that this file does not list.</summary>

@@ -44,6 +44,17 @@ public sealed class PieceTests
         Assert.Equal(["heavy", "light"], new Piece([Light, Heavy]).Parts.Select(part => part.Id.Value));
 
     [Fact]
+    public static void Name_TwoParts_TheHeavierPartsId() => Assert.Equal("heavy", new Piece([Light, Heavy]).Name);
+
+    [Fact]
+    public static void Name_TwoEqualParts_TheFirstById()
+    {
+        var twin = Light with { Id = new PartId("a") };
+
+        Assert.Equal("a", new Piece([Light, twin]).Name);
+    }
+
+    [Fact]
     public static void Constructor_NoParts_Throws() => Assert.Throws<ArgumentException>(() => new Piece([]));
 
     private static Part Part(string id, Vector3 center, double copper) => new Part
