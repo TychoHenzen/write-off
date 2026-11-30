@@ -18,6 +18,17 @@ internal static class ShipFiles
         Joints = [Joint(JointKind.Weld, ("keel", "plate"), new(0, 0.5f, 0))],
     };
 
+    /// <summary>
+    /// <see cref="KeelAndPlate"/>, then a bracket bolted on top of the plate and a lamp clipped on top of the bracket.
+    /// Every part but the keel weighs 100 kg. Joint 0 is the weld, 1 the bolt and 2 the clip.
+    /// </summary>
+    public static StructureGraph Chain { get; } = Assemble(With(
+        [Box("b-bracket", new(0, 0.75f, 0), new(0.2f, 0.3f, 0.2f)), Box("a-lamp", new(0, 1, 0), new(0.2f, 0.2f, 0.2f))],
+        [
+            Joint(JointKind.Bolt, ("plate", "b-bracket"), new(0, 0.6f, 0)),
+            Joint(JointKind.Clip, ("b-bracket", "a-lamp"), new(0, 0.9f, 0)),
+        ]));
+
     /// <summary>A 100 kg steel plate.</summary>
     public static PartDefinition Box(string id, Vector3 center, Vector3 size) => new PartDefinition
     {

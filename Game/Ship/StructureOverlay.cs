@@ -15,6 +15,8 @@ public partial class StructureOverlay : Node
     /// <summary>The group every joint marker joins.</summary>
     public const string MarkerGroup = "joint_markers";
 
+    private readonly Dictionary<JointId, MeshInstance3D> _markers = [];
+
     [Export]
     public Mesh MarkerMesh { get; set; } = null!;
 
@@ -43,6 +45,28 @@ public partial class StructureOverlay : Node
             };
             body.AddChild(marker);
             marker.AddToGroup(MarkerGroup);
+            _markers[joint.Id] = marker;
+        }
+    }
+
+    /// <summary>Removes the marker of a joint that has been undone.</summary>
+    public void Unmark(JointId joint)
+    {
+        if (_markers.Remove(joint, out var marker))
+        {
+            marker.RemoveFromGroup(MarkerGroup);
+            marker.QueueFree();
+        }
+    }
+
+    /// <summary>
+    /// Moves the markers of <paramref name="joints"/> onto <paramref name="body"/>, so they move with it.
+    /// </summary>
+    public void Carry(IEnumerable<JointId> joints, Node3D body)
+    {
+        foreach (var joint in joints)
+        {
+            _markers[joint].Reparent(body);
         }
     }
 

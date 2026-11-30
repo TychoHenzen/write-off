@@ -1,0 +1,20 @@
+namespace WriteOff.Core.Tools;
+
+/// <summary>The tool in the player's hand, and the mode the cutter is in, kept while another tool is out.</summary>
+public sealed record ToolSelection(ToolKind Tool, CutterMode Mode)
+{
+    /// <summary>The player starts with the driver, and the cutter set to precision.</summary>
+    public static ToolSelection Start { get; } = new(ToolKind.Driver, CutterMode.Precision);
+
+    /// <summary>The selection after pressing <paramref name="action"/>. Other actions leave it as it is.</summary>
+    public ToolSelection After(string action) => action switch
+    {
+        ToolControls.SelectDriver => new(ToolKind.Driver, this.Mode),
+        ToolControls.SelectCutter => new(ToolKind.Cutter, this.Mode),
+        ToolControls.SwitchCutterMode => new(ToolKind.Cutter, Switched(this.Mode)),
+        _ => this,
+    };
+
+    private static CutterMode Switched(CutterMode mode) =>
+        mode == CutterMode.Precision ? CutterMode.Lance : CutterMode.Precision;
+}

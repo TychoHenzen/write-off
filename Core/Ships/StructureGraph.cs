@@ -37,6 +37,17 @@ public sealed class StructureGraph
     /// <exception cref="KeyNotFoundException">No part has this id.</exception>
     public Part Part(PartId id) => _parts[id.Value];
 
+    /// <exception cref="KeyNotFoundException">No joint has this id.</exception>
+    public Joint Joint(JointId id) => _joints[id.Value];
+
+    /// <summary>The joints that hold <paramref name="part"/>, in id order.</summary>
+    /// <exception cref="KeyNotFoundException">No part has this id.</exception>
+    public IReadOnlyList<Joint> JointsOf(PartId part) =>
+        _jointsByPart[part].Select(id => _joints[id.Value]).OrderBy(joint => joint.Id.Value).ToList();
+
+    /// <summary>The piece <paramref name="part"/> belongs to: every part it reaches through joints.</summary>
+    public Piece PieceOf(PartId part) => new(ConnectedTo(part).Select(Part));
+
     /// <summary>
     /// Every part that <paramref name="start"/> reaches through joints, <paramref name="start"/> included.
     /// </summary>
