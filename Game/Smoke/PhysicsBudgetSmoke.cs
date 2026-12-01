@@ -12,10 +12,8 @@ using WriteOff.Game.Stress;
 namespace WriteOff.Game.Smoke;
 
 /// <summary>
-/// A scripted check of the physics budget. The hauler floats apart into its rings, its halved plates and its
-/// components: each ring moves as one welded body, and every piece left alone goes to sleep. Then every piece is
-/// kicked awake under a cap of one, and only the piece a drop point is drawing in stays awake, though it is the
-/// furthest from the player.
+/// A scripted check of the physics budget: each ring of the broken hauler is one welded body, idle pieces sleep, and
+/// under a cap of one only the piece a drop point draws in stays awake, though it is the furthest from the player.
 /// </summary>
 public partial class PhysicsBudgetSmoke : Node
 {

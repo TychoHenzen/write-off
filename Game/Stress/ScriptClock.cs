@@ -11,7 +11,7 @@ public partial class ScriptClock : Node
     /// <summary>When the last physics frame's scripts were done, in microseconds since the engine started.</summary>
     public ulong Done { get; private set; }
 
-    public override void _Ready() => ProcessPhysicsPriority = int.MaxValue;
+    public ScriptClock() => ProcessPhysicsPriority = int.MaxValue;
 
     public override void _PhysicsProcess(double delta) => Done = Time.GetTicksUsec();
 }
