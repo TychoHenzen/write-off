@@ -6,25 +6,49 @@ using WriteOff.Game.Common;
 
 namespace WriteOff.Game.Ship;
 
-/// <summary>Builds the nodes that show a part and let it collide: a convex shape and a flat-shaded mesh.</summary>
+/// <summary>
+/// Builds the nodes that show a part and let it collide: a convex shape, a flat-shaded mesh on the hull layer, and
+/// under that mesh, so it goes wherever the mesh goes, a painted twin on the material overlay's layer.
+/// </summary>
 public static class PartNodes
 {
+    private const string OverlayName = "material-overlay";
+
     /// <summary>
     /// Adds the part's collision shape and mesh to <paramref name="body"/>. The shape is named after the part, which is
     /// how a ray hit finds the part it struck.
     /// </summary>
-    public static void Add(CollisionObject3D body, Part part, Material material)
+    public static void Add(CollisionObject3D body, Part part, PartLook look)
     {
         body.AddChild(new CollisionShape3D { Name = part.Id.Value, Shape = BuildShape(part.Shape) });
-        body.AddChild(new MeshInstance3D { Name = MeshName(part.Id), Mesh = BuildMesh(part.Shape, material) });
+        var mesh = new MeshInstance3D { Name = MeshName(part.Id), Layers = RenderLayers.Only(RenderLayers.Hull) };
+        mesh.AddChild(new MeshInstance3D
+        {
+            Name = OverlayName,
+            Layers = RenderLayers.Only(RenderLayers.MaterialOverlay),
+            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+        });
+        body.AddChild(mesh);
+        Reshape(body, part, look);
     }
 
     /// <summary>Gives the part's nodes on <paramref name="body"/> the part's new shape, after a slice.</summary>
-    public static void Reshape(Node body, Part part, Material material)
+    public static void Reshape(Node body, Part part, PartLook look)
     {
         body.GetNode<CollisionShape3D>(part.Id.Value).Shape = BuildShape(part.Shape);
-        body.GetNode<MeshInstance3D>(MeshName(part.Id)).Mesh = BuildMesh(part.Shape, material);
+        var mesh = MeshOf(body, part.Id);
+        mesh.Mesh = BuildMesh(part.Shape, look.Surface);
+        var overlay = OverlayOf(body, part.Id);
+        overlay.Mesh = mesh.Mesh;
+        overlay.MaterialOverride = look.Overlay;
     }
+
+    /// <summary>The part's mesh on <paramref name="body"/>.</summary>
+    public static MeshInstance3D MeshOf(Node body, PartId part) => body.GetNode<MeshInstance3D>(MeshName(part));
+
+    /// <summary>The part's painted twin on <paramref name="body"/>, under its mesh.</summary>
+    public static MeshInstance3D OverlayOf(Node body, PartId part) =>
+        MeshOf(body, part).GetNode<MeshInstance3D>(OverlayName);
 
     /// <summary>Moves the part's shape and mesh to another body, keeping them where they are in the world.</summary>
     public static void Move(Node from, Node to, PartId part)

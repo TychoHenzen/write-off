@@ -36,13 +36,13 @@ public sealed class ShipBodies
     }
 
     /// <summary>After a slice: the plate takes its new shape, and its offcut joins its body.</summary>
-    public void Reshape(Sliced sliced, StructureGraph graph, PartPalette palette)
+    public void Reshape(Sliced sliced, StructureGraph graph, PartLooks looks)
     {
         var body = _bodies[sliced.Part];
         var part = graph.Part(sliced.Part);
         var offcut = graph.Part(sliced.Offcut);
-        PartNodes.Reshape(body, part, palette.For(part.Kind));
-        PartNodes.Add(body, offcut, palette.For(offcut.Kind));
+        PartNodes.Reshape(body, part, looks.For(part));
+        PartNodes.Add(body, offcut, looks.For(offcut));
         _bodies[offcut.Id] = body;
     }
 

@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using Godot;
+using WriteOff.Core.Scanning;
 using WriteOff.Core.Ships;
 
 namespace WriteOff.Game.Ship;
@@ -11,6 +12,8 @@ namespace WriteOff.Game.Ship;
 /// </summary>
 public partial class ShipView : Node3D
 {
+    private PartLooks _looks = null!;
+
     public ShipView() => Bodies = new ShipBodies(this);
 
     [Export]
@@ -31,16 +34,15 @@ public partial class ShipView : Node3D
     /// <summary>Which body carries each part.</summary>
     public ShipBodies Bodies { get; }
 
-    private PartPalette Palette => new(FrameMaterial, PlateMaterial, ComponentMaterial);
-
     /// <summary>Builds the ship's nodes. Every part reaches the keel, so the ship starts as one static body.</summary>
-    public void Build(StructureGraph graph)
+    public void Build(StructureGraph graph, MaterialOverlay overlay)
     {
         Graph = graph;
+        _looks = new PartLooks(new PartPalette(FrameMaterial, PlateMaterial, ComponentMaterial), overlay);
         var clamped = new StaticBody3D { Name = "Clamped" };
         foreach (var part in graph.Parts)
         {
-            PartNodes.Add(clamped, part, Palette.For(part.Kind));
+            PartNodes.Add(clamped, part, _looks.For(part));
             Bodies.Put(part.Id, clamped);
         }
 
@@ -89,7 +91,7 @@ public partial class ShipView : Node3D
 
     private PartId Reshape(Sliced sliced)
     {
-        Bodies.Reshape(sliced, Graph, Palette);
+        Bodies.Reshape(sliced, Graph, _looks);
         return sliced.Part;
     }
 }

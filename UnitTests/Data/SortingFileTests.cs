@@ -19,6 +19,10 @@ public sealed class SortingFileTests
             Sorting.Materials);
 
     [Fact]
+    public static void SortingJson_Materials_EachADistinctOverlayColour() =>
+        Assert.Distinct(Sorting.Catalog.Select(entry => Rgb.Parse(entry.Colour)));
+
+    [Fact]
     public static void SortingJson_Fluids_TheSixTheDesignNames() =>
         Assert.Equal(
             ["fuel", "oxidiser", "coolant", "water", "hydraulic_oil", "breathing_gas"],

@@ -8,9 +8,9 @@ namespace WriteOff.Core.Sorting;
 /// <summary>What the bay sorts into and how it grades, read from <c>Data/sorting.json</c>.</summary>
 public sealed record SortingRules : ITunables
 {
-    /// <summary>The ids of the material streams the game knows, one bin each, such as <c>ferrous</c>.</summary>
+    /// <summary>The material streams the game knows, one bin each, and each one's material overlay colour.</summary>
     [JsonPropertyName("materials")]
-    public required IReadOnlyList<string> MaterialIds { get; init; }
+    public required IReadOnlyList<MaterialListing> Catalog { get; init; }
 
     /// <summary>The ids of the fluids the game knows, one tank each in the tank farm, such as <c>fuel</c>.</summary>
     [JsonPropertyName("fluids")]
@@ -31,6 +31,10 @@ public sealed record SortingRules : ITunables
     /// <summary>The bins, parts rack, mixed chute, tank farm and strip bench, where the bay's pieces go.</summary>
     public required IReadOnlyList<DropPoint> DropPoints { get; init; }
 
+    /// <summary>The ids of the material streams, such as <c>ferrous</c>, in the order the file lists them.</summary>
+    [JsonIgnore]
+    public IReadOnlyList<string> MaterialIds => this.Catalog.Select(entry => entry.Id).ToList();
+
     /// <summary>The material streams the game knows, in the order the file lists them.</summary>
     [JsonIgnore]
     public IReadOnlyList<Material> Materials => this.MaterialIds.Select(id => new Material(id)).ToList();
@@ -46,6 +50,7 @@ public sealed record SortingRules : ITunables
             .Concat(Material.Ids.Blank("materials", MaterialIds))
             .Concat(Fluid.Ids.Blank("fluids", FluidIds))
             .Concat(TuningChecks.Repeated("materials", MaterialIds))
+            .Concat(Catalog.SelectMany(entry => entry.Problems()))
             .Concat(TuningChecks.Repeated("fluids", FluidIds))
             .Concat(Grades.Problems().Select(problem => $"grades.{problem}"))
             .Concat(PartsRack.Problems())

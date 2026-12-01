@@ -20,6 +20,7 @@
     { "action": "reel_out", "label": "Grapple: reel out", "keys": ["WheelDown"] },
     { "action": "release_mouse", "label": "Release the mouse", "keys": ["Escape"] },
     { "action": "toggle_structure_overlay", "label": "Structure overlay", "keys": ["Z"] },
+    { "action": "toggle_material_overlay", "label": "Material overlay", "keys": ["X"] },
     { "action": "toggle_help", "label": "Show or hide this help", "keys": ["F1"] }
   ]
 }

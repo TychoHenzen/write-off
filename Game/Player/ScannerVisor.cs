@@ -4,21 +4,34 @@ using WriteOff.Game.Common;
 namespace WriteOff.Game.Player;
 
 /// <summary>
-/// The suit's scanner visor. Its overlay key shows or hides the structure overlay's layer in the camera.
+/// The suit's scanner visor. Its overlay keys show or hide an overlay's layer in the camera. The material overlay
+/// takes the place of the hull: each part's painted twin shows while the part itself is hidden.
 /// </summary>
 public partial class ScannerVisor : Node
 {
     [Export]
     public Camera3D Camera { get; set; } = null!;
 
-    public override void _Ready() => Camera.SetCullMaskValue(RenderLayers.StructureOverlay, false);
+    public override void _Ready()
+    {
+        Camera.SetCullMaskValue(RenderLayers.StructureOverlay, false);
+        Camera.SetCullMaskValue(RenderLayers.MaterialOverlay, false);
+        Camera.SetCullMaskValue(RenderLayers.Hull, true);
+    }
 
     public override void _UnhandledInput(InputEvent @event)
     {
         if (@event.IsActionPressed(UiActions.ToggleStructureOverlay))
         {
-            var shown = Camera.GetCullMaskValue(RenderLayers.StructureOverlay);
-            Camera.SetCullMaskValue(RenderLayers.StructureOverlay, !shown);
+            Flip(RenderLayers.StructureOverlay);
+        }
+
+        if (@event.IsActionPressed(UiActions.ToggleMaterialOverlay))
+        {
+            Flip(RenderLayers.MaterialOverlay);
+            Flip(RenderLayers.Hull);
         }
     }
+
+    private void Flip(int layer) => Camera.SetCullMaskValue(layer, !Camera.GetCullMaskValue(layer));
 }

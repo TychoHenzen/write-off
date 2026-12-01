@@ -4,6 +4,7 @@ using WriteOff.Core.Bay;
 using WriteOff.Core.Controls;
 using WriteOff.Core.Eva;
 using WriteOff.Core.Grappling;
+using WriteOff.Core.Scanning;
 using WriteOff.Core.Ships;
 using WriteOff.Core.Sorting;
 using WriteOff.Core.Tools;
@@ -53,7 +54,7 @@ public partial class BreakingBay : Node3D
         AddChild(BayShell.Build("Walls", layout.Walls(), WallMaterial));
         AddChild(BayShell.Build("Jaws", layout.JawsAround(keel), JawsMaterial));
         Ship.Position = layout.ShipOrigin.ToGodot();
-        Ship.Build(hauler);
+        Ship.Build(hauler, new MaterialOverlay(sorting.Catalog));
         Player.Position = layout.PlayerSpawn.ToGodot();
         Player.Configure(DataFiles.Load<EvaTunables>("eva.json"));
         var grapple = DataFiles.Load<GrappleTunables>("grapple.json");

@@ -1,0 +1,33 @@
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using WriteOff.Core.Scanning;
+using WriteOff.Core.Ships;
+using Stream = WriteOff.Core.Materials.Material;
+
+namespace WriteOff.Game.Ship;
+
+/// <summary>
+/// How the ship's parts are drawn: each kind of part has its surface, and each material stream one flat paint for the
+/// material overlay, so a ship of any size shares a handful of materials.
+/// </summary>
+public sealed class PartLooks
+{
+    private readonly PartPalette _surfaces;
+    private readonly Dictionary<Stream, StandardMaterial3D> _paints;
+
+    public PartLooks(PartPalette surfaces, MaterialOverlay overlay)
+    {
+        _surfaces = surfaces;
+        _paints = overlay.Materials.ToDictionary(stream => stream, stream => Paint(overlay.ColourOf(stream)));
+    }
+
+    public PartLook For(Part part) => new(_surfaces.For(part.Kind), _paints[MaterialOverlay.Shows(part)]);
+
+    // ASSUMPTION: unshaded, so a part in the bay's shadow still shows its stream's colour true.
+    private static StandardMaterial3D Paint(Core.Materials.Rgb colour) => new StandardMaterial3D
+    {
+        AlbedoColor = Color.Color8(colour.R, colour.G, colour.B),
+        ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+    };
+}
