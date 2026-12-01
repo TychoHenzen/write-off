@@ -38,6 +38,17 @@ public sealed class ToolHandSliceTests
     }
 
     [Fact]
+    public static void Step_AimMovesToTheKeelWhileHeld_TheCutIsLost()
+    {
+        var hand = Cutter();
+
+        hand.Step(Chain, ClearOfJoints, 2);
+
+        Assert.Null(hand.Step(Chain, new Aim(Chain.Keel, new Vector3(0, 0.5f, 3), Vector3.UnitX), 2));
+        Assert.Null(hand.Progress);
+    }
+
+    [Fact]
     public static void Step_CutterOnTheKeel_NoJob()
     {
         var hand = Cutter();
