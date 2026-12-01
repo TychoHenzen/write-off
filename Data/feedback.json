@@ -1,3 +1,4 @@
 {
-  "folder": "user://feedback"
+  "folder": "user://feedback",
+  "log_lines": 200
 }

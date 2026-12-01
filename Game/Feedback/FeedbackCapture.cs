@@ -11,22 +11,34 @@ namespace WriteOff.Game.Feedback;
 /// <summary>The scene as it was when the player opened the form, taken before they start typing.</summary>
 public sealed class FeedbackCapture
 {
-    private FeedbackCapture(FeedbackScene scene) => Scene = scene;
+    private FeedbackCapture(FeedbackScene scene, Image? screenshot)
+    {
+        Scene = scene;
+        Screenshot = screenshot;
+    }
 
     public FeedbackScene Scene { get; }
 
-    /// <summary>Reads the clock, the engine, the bay's viewport, the player and the ship now.</summary>
+    /// <summary>The last frame the bay's viewport drew, or null when the renderer gave none.</summary>
+    public Image? Screenshot { get; }
+
+    /// <summary>Reads the clock, the engine, the bay's viewport and last frame, the player and the ship now.</summary>
     public static FeedbackCapture Take(BreakingBay bay)
     {
+        var viewport = bay.GetViewport();
         var scene = new FeedbackScene
         {
             Taken = DateTimeOffset.UtcNow,
-            Machine = MachineOf(bay.GetViewport()),
+            Machine = MachineOf(viewport),
             Player = PlayerOf(bay.Player),
             Ship = ShipOf(bay),
         };
-        return new FeedbackCapture(scene);
+        return new FeedbackCapture(scene, LastFrame(viewport));
     }
+
+    // ASSUMPTION: a headless run has no renderer to read a frame back from, so it takes none.
+    private static Image? LastFrame(Viewport viewport) =>
+        DisplayServer.GetName() == "headless" ? null : viewport.GetTexture().GetImage();
 
     private static MachineInfo MachineOf(Viewport viewport)
     {

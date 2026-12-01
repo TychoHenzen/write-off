@@ -6,9 +6,14 @@ namespace WriteOff.Core.Feedback;
 /// <summary>Writes a feedback report as Markdown with LF line ends, the same on every machine.</summary>
 public static class FeedbackMarkdown
 {
-    /// <summary>The player's words under a heading, then the context the report was taken in, then the bay.</summary>
+    private const string Fence = "```";
+
+    /// <summary>
+    /// The player's words under a heading, then the context the report was taken in, then the bay, then the newest
+    /// lines of the log.
+    /// </summary>
     public static string Render(FeedbackReport report) =>
-        string.Join("\n", Words(report), Context(report), Bay(report.Scene));
+        string.Join("\n", Words(report), Context(report), Bay(report.Scene), Log(report.Log));
 
     private static string Words(FeedbackReport report) =>
         Lines(
@@ -34,8 +39,12 @@ public static class FeedbackMarkdown
             $"- Renderer: {machine.Renderer}",
             Wording.Invariant($"- Viewport: {machine.Width} x {machine.Height} px"),
             Wording.Invariant($"- Frame rate: {machine.FramesPerSecond:0.#} fps"),
+            $"- Screenshot: {Screenshot(report)}",
         ]);
     }
+
+    private static string Screenshot(FeedbackReport report) =>
+        report.HasScreenshot ? FeedbackReport.ScreenshotFile : "none, the renderer gave no image";
 
     private static string Bay(FeedbackScene scene)
     {
@@ -53,11 +62,14 @@ public static class FeedbackMarkdown
             string.Empty,
             "Tool panel:",
             string.Empty,
-            "```text",
-            player.Tool,
-            "```",
+            .. Fenced([player.Tool]),
         ]);
     }
+
+    private static string Log(IReadOnlyList<string> log) =>
+        Lines(["## Recent log", string.Empty, .. log.Count == 0 ? ["No log lines."] : Fenced(log)]);
+
+    private static IEnumerable<string> Fenced(IEnumerable<string> lines) => [Fence + "text", .. lines, Fence];
 
     private static string Vector(Vector3 value) =>
         Wording.Invariant($"({value.X:0.00}, {value.Y:0.00}, {value.Z:0.00})");

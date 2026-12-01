@@ -10,7 +10,10 @@ public static class FeedbackBundle
     public static string FolderOf(FeedbackCapture capture, FeedbackTunables tunables) =>
         tunables.Folder.PathJoin(capture.Scene.FolderName);
 
-    /// <summary>Writes the player's words and the capture as Markdown. Returns the first error, or Ok.</summary>
+    /// <summary>
+    /// Writes the player's words, the capture and the newest log lines as Markdown, then the capture's last frame.
+    /// Returns the first error, or Ok.
+    /// </summary>
     public static Error Save(string text, FeedbackCapture capture, FeedbackTunables tunables)
     {
         var folder = FolderOf(capture, tunables);
@@ -20,8 +23,30 @@ public static class FeedbackBundle
             return made;
         }
 
-        var report = new FeedbackReport { Text = text, Scene = capture.Scene };
-        return WriteText(folder.PathJoin(FeedbackReport.ReportFile), FeedbackMarkdown.Render(report));
+        var report = new FeedbackReport
+        {
+            Text = text,
+            Scene = capture.Scene,
+            HasScreenshot = capture.Screenshot is not null,
+            Log = RecentLog.Tail(ReadLog(), tunables.LogLines),
+        };
+        var written = WriteText(folder.PathJoin(FeedbackReport.ReportFile), FeedbackMarkdown.Render(report));
+        if (written != Error.Ok)
+        {
+            return written;
+        }
+
+        return SaveImage(capture.Screenshot, folder);
+    }
+
+    private static Error SaveImage(Image? image, string folder) =>
+        image?.SavePng(folder.PathJoin(FeedbackReport.ScreenshotFile)) ?? Error.Ok;
+
+    private static string ReadLog()
+    {
+        var path = ProjectSettings.GetSetting("debug/file_logging/log_path").AsString();
+        using var file = FileAccess.Open(path, FileAccess.ModeFlags.Read);
+        return file?.GetAsText() ?? $"(cannot read {path}: {FileAccess.GetOpenError()})";
     }
 
     private static Error MakeFolders(string parent, string folder)

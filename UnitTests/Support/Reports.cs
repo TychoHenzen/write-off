@@ -30,6 +30,16 @@ internal static class Reports
             Ship = new ShipState { Parts = 120, Joints = 1, FreePieces = 12, AwakePieces = 3, AwakeCap = 200 },
         };
 
-    /// <summary>A report whose words carry blank space around them, which the Markdown trims.</summary>
-    public static FeedbackReport Report() => new FeedbackReport { Text = "  The cutter stalled.\n", Scene = Scene() };
+    /// <summary>
+    /// A report whose words carry blank space around them, which the Markdown trims, with a screenshot and two log
+    /// lines.
+    /// </summary>
+    public static FeedbackReport Report() =>
+        new FeedbackReport
+        {
+            Text = "  The cutter stalled.\n",
+            Scene = Scene(),
+            HasScreenshot = true,
+            Log = ["first", "second"],
+        };
 }

@@ -2,7 +2,9 @@ using WriteOff.Core.Tuning;
 
 namespace WriteOff.Core.Feedback;
 
-/// <summary>Where the feedback form saves its reports, read from <c>Data/feedback.json</c>.</summary>
+/// <summary>
+/// Where the feedback form saves its reports and how much of the log they keep, read from <c>Data/feedback.json</c>.
+/// </summary>
 public sealed record FeedbackTunables : ITunables
 {
     private const string UserFolder = "user://";
@@ -13,7 +15,13 @@ public sealed record FeedbackTunables : ITunables
     /// </summary>
     public required string Folder { get; init; }
 
-    public IEnumerable<string> Problems()
+    /// <summary>How many of the newest lines of the game's log a report keeps.</summary>
+    public required int LogLines { get; init; }
+
+    public IEnumerable<string> Problems() =>
+        FolderProblems().Concat(TuningChecks.Positive("log_lines", LogLines));
+
+    private IEnumerable<string> FolderProblems()
     {
         if (!Folder.StartsWith(UserFolder, StringComparison.Ordinal))
         {
