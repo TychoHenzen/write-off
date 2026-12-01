@@ -1,5 +1,12 @@
 {
-  "materials": ["ferrous", "light_alloy", "copper", "electronics", "polymer", "insulation_foam"],
+  "materials": [
+    { "id": "ferrous", "colour": "#c8423b" },
+    { "id": "light_alloy", "colour": "#4fa3e0" },
+    { "id": "copper", "colour": "#e08a2c" },
+    { "id": "electronics", "colour": "#3fbf5f" },
+    { "id": "polymer", "colour": "#b05fd0" },
+    { "id": "insulation_foam", "colour": "#f2e35c" }
+  ],
   "fluids": ["fuel", "oxidiser", "coolant", "water", "hydraulic_oil", "breathing_gas"],
   "grades": { "a": 0.98, "b": 0.9, "c": 0.75 },
   "parts_rack": { "kinds": ["component"] },

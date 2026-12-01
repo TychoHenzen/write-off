@@ -16,13 +16,19 @@ public sealed class SortingRulesTests
     public static void Problems_NoStreams_SaysSo() =>
         Assert.Equal(
             ["materials must list at least one stream"],
-            (Rules with { MaterialIds = [], DropPoints = Drops.Others }).Problems());
+            (Rules with { Catalog = [], DropPoints = Drops.Others }).Problems());
 
     [Fact]
     public static void Problems_StreamListedTwice_NamesIt() =>
         Assert.Equal(
             ["materials lists ferrous more than once"],
-            (Rules with { MaterialIds = ["ferrous", "light_alloy", "ferrous"] }).Problems());
+            (Rules with { Catalog = [.. Rules.Catalog, Drops.Listing("ferrous", "#000000")] }).Problems());
+
+    [Fact]
+    public static void Problems_ColourNotHex_NamesTheMaterial() =>
+        Assert.Equal(
+            ["materials.light_alloy.colour must be #rrggbb, was \"blue\""],
+            (Rules with { Catalog = [Rules.Catalog[0], Drops.Listing("light_alloy", "blue")] }).Problems());
 
     [Fact]
     public static void Problems_FluidListedTwice_NamesIt() =>

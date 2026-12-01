@@ -3,12 +3,14 @@ using Godot;
 using WriteOff.Core.Ships;
 using WriteOff.Core.Tools;
 using WriteOff.Game.Bay;
+using WriteOff.Game.Ship;
 
 namespace WriteOff.Game.Smoke;
 
 /// <summary>
 /// A scripted check: the precision cutter slices port panel 1a top to bottom, halfway along. The half with the clips
-/// to ring 1 stays on the clamped ship; the other floats off on a body of its own and stays where it was cut.
+/// to ring 1 stays on the clamped ship; the other floats off on a body of its own and stays where it was cut. Each
+/// half's painted twin for the material overlay takes the half's new shape and goes with it.
 /// </summary>
 public partial class SliceSmoke : Node
 {
@@ -38,6 +40,8 @@ public partial class SliceSmoke : Node
 
         var bodies = Halves.Select(Bay.Ship.Bodies.Of).ToList();
         SmokeChecks.ExpectEqual(bodies.Count(body => body is StaticBody3D), 1, "the halves left on the clamped ship");
+        var twins = Halves.Count(half => PartNodes.OverlayOf(Bay.Ship.Bodies.Of(half), half).Mesh == Mesh(half));
+        SmokeChecks.ExpectEqual(twins, 2, "the halves whose painted twin has the half's new shape");
         var free = bodies.OfType<RigidBody3D>().ToList();
         SmokeChecks.ExpectEqual(free.Count, 1, "the halves floating free");
         await SmokeChecks.PhysicsFrames(tree, SettleFrames);
@@ -45,4 +49,6 @@ public partial class SliceSmoke : Node
         SmokeChecks.ExpectBelow(free[0].AngularVelocity.Length(), AtRest, "the free half's spin");
         SmokeChecks.Pass(this);
     }
+
+    private Mesh Mesh(PartId half) => PartNodes.MeshOf(Bay.Ship.Bodies.Of(half), half).Mesh;
 }

@@ -24,7 +24,7 @@ internal static class Drops
 
     public static SortingRules Rules { get; } = new SortingRules
     {
-        MaterialIds = ["ferrous", "light_alloy"],
+        Catalog = [Listing("ferrous", "#c8423b"), Listing("light_alloy", "#4fa3e0")],
         FluidIds = ["fuel", "water"],
         Grades = Grades,
         PartsRack = new RackRule { Kinds = [PartKind.Component] },
@@ -35,6 +35,8 @@ internal static class Drops
 
     /// <summary>The drop points that are not bins.</summary>
     public static IReadOnlyList<DropPoint> Others { get; } = [Rack, Chute, TankFarm, Bench];
+
+    public static MaterialListing Listing(string id, string colour) => new MaterialListing { Id = id, Colour = colour };
 
     public static DropPoint Bin(string material, float x)
     {
