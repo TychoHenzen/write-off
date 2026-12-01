@@ -59,7 +59,7 @@ Work moves through the GitHub Project linked to this repository:
 
 ## CI
 
-- `.github/workflows/ci.yml`: Release build of `WriteOff.sln` with analyzers and `-warnaserror`, `dotnet format --verify-no-changes` (excluding `addons/`), the unit tests with the Core coverage gate (95% line, 90% branch), the headless Godot smoke run, the NuGet vulnerability check, the Asset Manager sync fixture, and actionlint. Run the same commands locally before pushing.
+- `.github/workflows/ci.yml`: Release build of `WriteOff.sln` with analyzers and `-warnaserror`, `dotnet format --verify-no-changes` (excluding `addons/`, retried only on the SDK 8.0.4xx precheck flake by `tools/ci/retry-known-flake.mjs`), the unit tests with the Core coverage gate (95% line, 90% branch), the headless Godot smoke run, the NuGet vulnerability check, the Asset Manager sync fixture, and actionlint. Run the same commands locally before pushing.
 - The `quality-guard` job runs on pull requests only. It fails when a pull request adds a medium or high finding, or removes too few of the findings already in the files it changes. `.quality-guard.json` excludes `addons/`, and the gate reads it from the merge base.
 - `.github/workflows/codeql.yml` analyses C# and JavaScript, leaving out `addons/`.
 - Dependabot updates GitHub Actions only. NuGet updates are off because Dependabot clones submodules and cannot read the private `Assets/` repo, so every nuget run fails. Once `UnitTests/` adds packages, add the nuget entry back with a `registries` entry of `type: git` that uses a Dependabot secret holding a read-only token for `write-off-assets`, and ignore `Godot.NET.Sdk`, which must match the editor version. NuGet security updates hit the same wall until then.
