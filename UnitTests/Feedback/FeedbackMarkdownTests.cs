@@ -34,7 +34,7 @@ public sealed class FeedbackMarkdownTests
     }
 
     [Fact]
-    public static void Render_Report_ListsTheBayAfterTheContext()
+    public static void Render_Report_ListsTheBay()
     {
         var report = Reports.Report();
 
@@ -62,6 +62,15 @@ public sealed class FeedbackMarkdownTests
             """,
             markdown,
             StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public static void Render_Report_PutsTheBayAfterTheContext()
+    {
+        var report = Reports.Report();
+
+        var markdown = FeedbackMarkdown.Render(report);
+
         var context = markdown.IndexOf("## Context", StringComparison.Ordinal);
         Assert.True(context < markdown.IndexOf("## Bay", StringComparison.Ordinal));
     }
