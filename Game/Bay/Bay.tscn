@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://Game/Ship/StructureOverlay.cs" id="6_overlay"]
 [ext_resource type="Script" path="res://Game/Bay/DropPoints.cs" id="7_drops"]
 [ext_resource type="Script" path="res://Game/Bay/PieceBudget.cs" id="8_budget"]
+[ext_resource type="PackedScene" path="res://Game/Feedback/FeedbackForm.tscn" id="9_feedback"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_wall"]
 shader = ExtResource("2_grid")
@@ -110,3 +111,5 @@ Drops = NodePath("../DropPoints")
 [node name="EvaPlayer" parent="." instance=ExtResource("3_player")]
 
 [node name="Hud" parent="." instance=ExtResource("4_hud")]
+
+[node name="FeedbackForm" parent="." instance=ExtResource("9_feedback")]

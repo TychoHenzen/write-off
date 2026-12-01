@@ -10,8 +10,9 @@ public static class UiActions
     public static readonly StringName ToggleHelp = "toggle_help";
     public static readonly StringName ToggleStructureOverlay = "toggle_structure_overlay";
     public static readonly StringName ToggleMaterialOverlay = "toggle_material_overlay";
+    public static readonly StringName SendFeedback = "send_feedback";
 
     /// <summary>Every action above. The controls file must bind each one.</summary>
     public static IReadOnlyList<string> All { get; } =
-        [ReleaseMouse, ToggleHelp, ToggleStructureOverlay, ToggleMaterialOverlay];
+        [ReleaseMouse, ToggleHelp, ToggleStructureOverlay, ToggleMaterialOverlay, SendFeedback];
 }
