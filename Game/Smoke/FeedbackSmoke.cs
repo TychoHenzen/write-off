@@ -27,16 +27,13 @@ public partial class FeedbackSmoke : Node
     public override async void _Ready()
     {
         var tree = GetTree();
-        var tunables = DataFiles.Load<FeedbackTunables>("feedback.json");
-        var unwritable = tunables with { Folder = Unwritable };
-        var writable = tunables with { Folder = Root };
+        var writable = DataFiles.Load<FeedbackTunables>("feedback.json") with { Folder = Root };
         FeedbackFolders.Clear(Root);
-        Bay.Feedback.Configure(unwritable, Bay);
+        Bay.Feedback.Configure(writable, Bay);
         await CancelSavesNothing(tree);
         await RefusesBlankWords(tree);
-        KeepsWordsWhenSaveFails();
+        KeepsWordsWhenSaveFails(writable);
         GD.Print(Marker);
-        Bay.Feedback.Configure(writable, Bay);
         Press(Bay.Feedback.Send);
         ExpectSaved(tree);
         FeedbackFolders.Clear(Root);
@@ -64,11 +61,13 @@ public partial class FeedbackSmoke : Node
         Press(Bay.Feedback.Send);
         SmokeChecks.ExpectEqual(Shown(Bay.Feedback, tree), FormOpen, "what Send with blank words leaves");
         SmokeChecks.ExpectEqual(Bay.Feedback.Status.Text, "Write what happened first.", "the blank words status");
+        SmokeChecks.ExpectEqual(DirAccess.DirExistsAbsolute(Root), false, "whether a blank Send saved a folder");
     }
 
-    private void KeepsWordsWhenSaveFails()
+    private void KeepsWordsWhenSaveFails(FeedbackTunables writable)
     {
         var form = Bay.Feedback;
+        form.Configure(writable with { Folder = Unwritable }, Bay);
         form.Entry.Text = Words;
         Press(form.Send);
         SmokeChecks.ExpectEqual(Shown(form, GetTree()), FormOpen, "what a failed save leaves");
@@ -77,15 +76,16 @@ public partial class FeedbackSmoke : Node
         SmokeChecks.ExpectEqual(named, true, $"whether the failed save status, {form.Status.Text}, names the folder");
         var made = DirAccess.DirExistsAbsolute("user://smoke-feedback-missing");
         SmokeChecks.ExpectEqual(made, false, "whether a failed save made the missing parent folder");
+        form.Configure(writable, Bay);
     }
 
     private void ExpectSaved(SceneTree tree)
     {
         var form = Bay.Feedback;
         SmokeChecks.ExpectEqual(Shown(form, tree), FormClosed, "what a saved report leaves");
-        var notice = form.Notice.Text.StartsWith("Feedback saved to ", StringComparison.Ordinal);
-        SmokeChecks.ExpectEqual(notice, true, $"whether the notice, {form.Notice.Text}, says where it saved");
         var folder = FeedbackFolders.Only(Root);
+        var notice = $"Feedback saved to {ProjectSettings.GlobalizePath(folder)}";
+        SmokeChecks.ExpectEqual(form.Notice.Text, notice, "the saved notice");
         // Headless, the renderer gives no image, so the report folder holds no screenshot.
         SmokeChecks.ExpectEqual(string.Join(",", DirAccess.GetFilesAt(folder)), "report.md", "the files saved");
         var report = FileAccess.GetFileAsString(folder.PathJoin(FeedbackReport.ReportFile));
