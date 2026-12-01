@@ -11,8 +11,8 @@ using WriteOff.Game.Common;
 namespace WriteOff.Game.Smoke;
 
 /// <summary>
-/// A scripted check: the chute's field stops a drifting piece, a bin grades its load and names the worst piece, and
-/// the rack refuses the pump until the drain kit empties it into the tank farm.
+/// A scripted check: the chute's field stops a drifting piece, a bin grades its load and names the worst piece, even
+/// once the deck in it sleeps, and the rack refuses the pump until the drain kit empties it into the tank farm.
 /// </summary>
 public partial class DropPointSmoke : Node
 {
@@ -54,7 +54,7 @@ public partial class DropPointSmoke : Node
         ExpectCaught(Battery, "mixed_chute");
         ExpectCaught(Deck, "light_alloy_bin");
         SmokeChecks.ExpectEqual(DropSmoke.Report<ChuteReport>(Bay, "mixed_chute").Count, 1, "the pieces in the chute");
-        ExpectBin();
+        ExpectBin(deck);
         var refusal = "pump still holds 15 kg hydraulic oil; drain it first";
         SmokeChecks.ExpectEqual(DropSmoke.Rack(Bay), $"console | {refusal}", "the rack's parts and refusals");
         await DrainPump();
@@ -75,8 +75,9 @@ public partial class DropPointSmoke : Node
     }
 
     // Deck 1 is 300 kg of light alloy. The panel is 48 kg of it in 60 kg.
-    private void ExpectBin()
+    private void ExpectBin(RigidBody3D deck)
     {
+        SmokeChecks.ExpectEqual(deck.Sleeping, true, "whether the deck sleeps in its bin");
         var bin = DropSmoke.Report<BinReport>(Bay, "light_alloy_bin");
         var purity = (float)(bin.Graded?.Purity ?? 0);
         SmokeChecks.ExpectBelow(MathF.Abs(purity - (348f / 360)), 1e-5f, "the light alloy bin's purity's error");

@@ -1,6 +1,28 @@
 version: 2
+
+# Dependabot's nuget updater clones this repository with its submodules, so it must reach the private
+# TychoHenzen/write-off-assets, which its own token cannot read. ASSETS_READ_TOKEN is a Dependabot secret: a
+# fine-grained token with Contents read-only on write-off and write-off-assets. See CLAUDE.md, CI.
+registries:
+  github-assets:
+    type: git
+    url: https://github.com
+    username: x-access-token
+    password: ${{secrets.ASSETS_READ_TOKEN}}
+
 updates:
-  # No nuget entry: Dependabot clones submodules and cannot read the private Assets repo (see CLAUDE.md, CI).
+  - package-ecosystem: nuget
+    directory: /
+    registries:
+      - github-assets
+    schedule:
+      interval: weekly
+    # Each ignore applies to security updates too. These must match the Godot editor version CI downloads.
+    ignore:
+      - dependency-name: Godot.NET.Sdk
+      - dependency-name: GodotSharp
+      - dependency-name: Godot.SourceGenerators
+
   - package-ecosystem: github-actions
     directory: /
     schedule:

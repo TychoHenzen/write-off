@@ -1,9 +1,6 @@
 using System.Collections.Generic;
-using System.Linq;
 using Godot;
 using WriteOff.Core.Ships;
-using WriteOff.Core.Sorting;
-using WriteOff.Game.Common;
 
 namespace WriteOff.Game.Ship;
 
@@ -18,6 +15,9 @@ public sealed class ShipBodies
 
     public ShipBodies(Node3D ship) => _ship = ship;
 
+    /// <summary>The free pieces' bodies, the piece each carries, and which are awake.</summary>
+    public FreePieces Free { get; } = new();
+
     /// <exception cref="KeyNotFoundException">No body carries this part.</exception>
     public CollisionObject3D Of(PartId part) => _bodies[part];
 
@@ -29,8 +29,9 @@ public sealed class ShipBodies
     /// </summary>
     public void Remove(PartId part)
     {
-        var body = _bodies[part];
+        var body = (RigidBody3D)_bodies[part];
         _bodies.Remove(part);
+        Free.Forget(body);
         _ship.RemoveChild(body);
         body.QueueFree();
     }
@@ -45,18 +46,6 @@ public sealed class ShipBodies
         PartNodes.Add(body, offcut, looks.For(offcut));
         _bodies[offcut.Id] = body;
     }
-
-    /// <summary>The rigid body of each free piece. The clamped ship is not free.</summary>
-    public IEnumerable<RigidBody3D> Pieces() => _bodies.Values.OfType<RigidBody3D>().Distinct();
-
-    /// <summary>Each free piece, with its centre of mass in the local frame of <paramref name="frame"/>.</summary>
-    public IReadOnlyList<LoosePiece> Loose(StructureGraph graph, Node3D frame) =>
-        _bodies.Where(entry => entry.Value is RigidBody3D)
-            .GroupBy(entry => (RigidBody3D)entry.Value, entry => entry.Key)
-            .Select(group => new LoosePiece(
-                graph.PieceOf(group.First()),
-                PieceBodies.CenterIn(frame, group.Key).ToNumerics()))
-            .ToList();
 
     /// <summary>
     /// Moves the leaving half of <paramref name="split"/> onto a new rigid body and returns it. Both halves keep the
@@ -74,10 +63,10 @@ public sealed class ShipBodies
             _bodies[part] = piece;
         }
 
-        PieceBodies.Settle(piece, graph.PieceOf(split.Leaving[0]), before);
+        Settle(piece, graph.PieceOf(split.Leaving[0]), before);
         if (old is RigidBody3D staying)
         {
-            PieceBodies.Settle(staying, graph.PieceOf(split.Staying[0]), before);
+            Settle(staying, graph.PieceOf(split.Staying[0]), before);
         }
 
         return piece;
@@ -91,7 +80,14 @@ public sealed class ShipBodies
     {
         if (_bodies[part] is RigidBody3D rigid)
         {
-            PieceBodies.Settle(rigid, graph.PieceOf(part), PieceBodies.StateOf(rigid));
+            Settle(rigid, graph.PieceOf(part), PieceBodies.StateOf(rigid));
         }
+    }
+
+    // Every change to a free piece ends here, so the piece each body carries is never older than the last change.
+    private void Settle(RigidBody3D body, Piece piece, BodyState before)
+    {
+        PieceBodies.Settle(body, piece, before);
+        Free.Carry(body, piece);
     }
 }

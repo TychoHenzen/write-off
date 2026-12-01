@@ -8,8 +8,8 @@ using WriteOff.Game.Common;
 namespace WriteOff.Game.Smoke;
 
 /// <summary>
-/// A scripted check: the console, cut free of deck 1, is hooked with the grapple, reeled in, swung to starboard by
-/// turning, and thrown along the aim.
+/// A scripted check: the console, cut free of deck 1 and stopped as the piece budget stops a piece, is hooked with the
+/// grapple, which wakes it, reeled in, swung to starboard by turning, and thrown along the aim.
 /// </summary>
 public partial class GrappleSmoke : Node
 {
@@ -32,18 +32,28 @@ public partial class GrappleSmoke : Node
     {
         var tree = GetTree();
         BaySmoke.Sever(Bay, Bay.Ship.Graph.JointsOf(Console));
-        await SmokeChecks.Tap(tree, ToolControls.SelectGrapple);
-        await BaySmoke.LookFrom(Bay, Eye, ConsoleFace);
-        Input.ActionPress(ToolControls.UseTool);
-        await SmokeChecks.PhysicsFrames(tree, 2);
-        SmokeChecks.ExpectEqual(Hand.Grapple.Tether?.Part, Console, "the part on the grapple");
-
         var console = (RigidBody3D)Bay.Ship.Bodies.Of(Console);
+        await ExpectHooked(tree, console);
         await ExpectReeledIn(tree, console);
         await ExpectSwung(tree, console);
         await ExpectThrown(tree, console);
         Input.ActionRelease(ToolControls.UseTool);
         SmokeChecks.Pass(this);
+    }
+
+    // A drop point's pull leaves a stopped piece asleep, so the grapple is how a player gets one moving again. The
+    // console is stopped just before the hook: stopped any earlier, the engine wakes it again before the hook lands.
+    private async Task ExpectHooked(SceneTree tree, RigidBody3D console)
+    {
+        var free = Bay.Ship.Bodies.Free;
+        await SmokeChecks.Tap(tree, ToolControls.SelectGrapple);
+        await BaySmoke.LookFrom(Bay, Eye, ConsoleFace);
+        free.Stop(console);
+        SmokeChecks.ExpectEqual(free.Awake.Contains(console), false, "whether the stopped console counts as awake");
+        Input.ActionPress(ToolControls.UseTool);
+        await SmokeChecks.PhysicsFrames(tree, 2);
+        SmokeChecks.ExpectEqual(Hand.Grapple.Tether?.Part, Console, "the part on the grapple");
+        SmokeChecks.ExpectEqual(free.Awake.Contains(console), true, "whether the hooked console counts as awake");
     }
 
     // Three notches take the tether in 1.5 m, and the pull draws the hook after it.

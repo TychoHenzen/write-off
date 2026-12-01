@@ -40,9 +40,10 @@ public partial class PhysicsBudgetSmoke : Node
         Breakup.HalvePlates(Bay.Ship);
         await SmokeChecks.PhysicsFrames(GetTree(), SleepFrames);
 
-        var pieces = Bay.Ship.Bodies.Pieces().ToList();
+        var pieces = Bay.Ship.Bodies.Free.All.ToList();
         SmokeChecks.ExpectEqual(pieces.Count, Pieces, "the free pieces");
         SmokeChecks.ExpectEqual(pieces.Count(body => body.Sleeping), Pieces, "the free pieces asleep");
+        SmokeChecks.ExpectEqual(Bay.Ship.Bodies.Free.Awake.Count, 0, "the free pieces the budget counts awake");
         Array.ForEach([1, 2, 3, 4], ExpectWelded);
         await ExpectCapped(pieces);
         SmokeChecks.Pass(this);
@@ -61,13 +62,14 @@ public partial class PhysicsBudgetSmoke : Node
         var awake = pieces.Where(body => !body.Sleeping).ToList();
         SmokeChecks.ExpectEqual(awake.Count, 1, "the pieces awake under a cap of one");
         SmokeChecks.ExpectEqual(awake[0], caught, "the piece awake");
+        SmokeChecks.ExpectEqual(Bay.Ship.Bodies.Free.Awake.Single(), caught, "the piece the budget counts awake");
         var drifting = pieces.Count(body => body.Sleeping && body.LinearVelocity != Vector3.Zero);
         SmokeChecks.ExpectEqual(drifting, 0, "the pieces put to sleep that still move");
     }
 
-    private static void Kick(RigidBody3D body)
+    private void Kick(RigidBody3D body)
     {
-        body.Sleeping = false;
+        Bay.Ship.Bodies.Free.Wake(body);
         body.LinearVelocity = Vector3.Up;
     }
 
