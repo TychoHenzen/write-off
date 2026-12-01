@@ -23,6 +23,12 @@ First-person ship-salvage game: a freelance breaking yard on an asteroid in a pl
 
 `docs/GDD.md` is an export of the online design doc linked at its top. The online doc is the master copy: change it there, then export it here again, so the two never drift.
 
+## Player feedback
+
+- F2 in the game pauses play and opens the feedback form. Send saves one folder per report under `user://feedback/` (on Windows `%APPDATA%\Godot\app_userdata\Write-off\feedback\`), named by the UTC time the form opened.
+- Read `report.md` first: the player's words, then the machine, the bay's state and the newest lines of Godot's log. `screenshot.png` beside it is the frame the player saw; a headless run saves none.
+- `Data/feedback.json` sets the folder, how many log lines a report keeps, and how long the saved notice shows.
+
 ## Godot files in git
 
 - Commit every `.uid` and `.import` file next to its source. They hold the UIDs that scenes reference, and a missing one breaks references on a fresh clone.

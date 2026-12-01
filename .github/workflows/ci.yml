@@ -202,12 +202,13 @@ jobs:
         with:
           fetch-depth: 0
 
-      # Pinned to the dod-guard commit whose scanner handles C# using lines and treats [GlobalClass] as registered.
+      # Pinned to the dod-guard commit whose scanner handles C# using lines, treats [GlobalClass] as registered, and
+      # treats writes to inherited members, such as a Label's Text, as instance state.
       - name: Check out dod-guard quality-guard gate
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: TychoHenzen/dod-guard
-          ref: 6b421116483eaf86a2bd9dc63eeed7aedff1b491
+          ref: cd785dadc2c9a729aac2724d732d439db46cc406
           path: .dod-guard
 
       # Fails when the pull request adds a medium or high finding, or removes too few of the findings already in the

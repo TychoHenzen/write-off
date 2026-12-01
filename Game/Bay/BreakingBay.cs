@@ -3,6 +3,7 @@ using Godot;
 using WriteOff.Core.Bay;
 using WriteOff.Core.Controls;
 using WriteOff.Core.Eva;
+using WriteOff.Core.Feedback;
 using WriteOff.Core.Grappling;
 using WriteOff.Core.Physics;
 using WriteOff.Core.Scanning;
@@ -11,6 +12,7 @@ using WriteOff.Core.Sorting;
 using WriteOff.Core.Tools;
 using WriteOff.Core.Tuning;
 using WriteOff.Game.Common;
+using WriteOff.Game.Feedback;
 using WriteOff.Game.Hud;
 using WriteOff.Game.Player;
 using WriteOff.Game.Ship;
@@ -41,6 +43,9 @@ public partial class BreakingBay : Node3D
     public PieceBudget Budget { get; set; } = null!;
 
     [Export]
+    public FeedbackForm Feedback { get; set; } = null!;
+
+    [Export]
     public Material WallMaterial { get; set; } = null!;
 
     [Export]
@@ -68,6 +73,7 @@ public partial class BreakingBay : Node3D
         Drops.Build(sorting, tanks, Ship);
         Budget.Configure(new ActiveBodyBudget(DataFiles.Load<PhysicsTunables>("physics.json")));
         Hud.Watch(Player, controls);
+        Feedback.Configure(DataFiles.Load<FeedbackTunables>("feedback.json"), this);
     }
 
     // A ship file may only use the materials the sorting file lists, since each needs a bin.

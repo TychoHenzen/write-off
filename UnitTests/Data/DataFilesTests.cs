@@ -1,6 +1,7 @@
 using WriteOff.Core.Bay;
 using WriteOff.Core.Controls;
 using WriteOff.Core.Eva;
+using WriteOff.Core.Feedback;
 using WriteOff.Core.Ships;
 using WriteOff.Core.Tools;
 using WriteOff.UnitTests.Support;
@@ -41,5 +42,13 @@ public sealed class DataFilesTests
         var controls = DataFile.Load<ControlBindings>("controls.json");
 
         controls.Require([.. EvaControls.Actions, .. ToolControls.Actions], "controls.json");
+    }
+
+    [Fact]
+    public static void FeedbackJson_Loads_UnderTheUserFolder()
+    {
+        var feedback = DataFile.Load<FeedbackTunables>("feedback.json");
+
+        Assert.StartsWith("user://", feedback.Folder, StringComparison.Ordinal);
     }
 }
