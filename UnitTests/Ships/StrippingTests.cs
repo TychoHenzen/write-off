@@ -32,7 +32,9 @@ public sealed class StrippingTests
 
         var stripped = Stripping.Strip(new StructureGraph(new PartId("keel"), [Keel, mixed], []), Panel);
 
-        Assert.Equal([MaterialMass.Of(Streams.Ferrous, 12), MaterialMass.Of(Streams.LightAlloy, 48)], stripped.Materials);
+        Assert.Equal(
+            [MaterialMass.Of(Streams.Ferrous, 12), MaterialMass.Of(Streams.LightAlloy, 48)],
+            stripped.Materials);
     }
 
     [Fact]

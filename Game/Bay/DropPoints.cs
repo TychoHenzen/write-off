@@ -58,7 +58,8 @@ public partial class DropPoints : Node3D
     {
         _fields!.DrawIn(this);
         var loose = Loose();
-        if (_bench!.Step(_ship!.Graph, loose, (float)delta) is { } stripped)
+        var stripped = _bench!.Step(_ship!.Graph, loose, (float)delta);
+        if (stripped is not null)
         {
             _ship.Apply(stripped);
             loose = Loose();

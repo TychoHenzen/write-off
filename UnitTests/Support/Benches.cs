@@ -17,7 +17,7 @@ internal static class Benches
     public static StructureGraph Ship(params Part[] free) =>
         new(new PartId("keel"), [Drops.Part("keel", 500, 0), Panel, .. free], []);
 
-    /// <summary>The free piece of <paramref name="part"/> in <paramref name="ship"/>, its centre at x on the row.</summary>
+    /// <summary>The free piece of <paramref name="part"/> in <paramref name="ship"/>, centred at x.</summary>
     public static LoosePiece At(StructureGraph ship, string part, float x) =>
         new(ship.PieceOf(new PartId(part)), new Vector3(x, 0, 0));
 

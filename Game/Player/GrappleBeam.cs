@@ -7,8 +7,7 @@ using WriteOff.Game.Ship;
 namespace WriteOff.Game.Player;
 
 /// <summary>
-/// The grapple in the world. Each physics tick while it is out, it casts its ray, hands the hit and the use key to
-/// <see cref="Grapple"/>, then throws the hooked piece's body or pulls it at the hook. The tool belt passes on reels.
+/// The grapple in the world: each physics tick it casts its ray, steps <see cref="Grapple"/>, then throws or pulls.
 /// </summary>
 public partial class GrappleBeam : Node
 {
@@ -54,7 +53,8 @@ public partial class GrappleBeam : Node
         {
             Throw(_hand.Grapple);
         }
-        else if (_hand.Grapple.Tether is not null)
+
+        if (_hand.Grapple.Tether is not null)
         {
             Pull(_hand.Grapple, _hand.Grapple.Tether);
         }

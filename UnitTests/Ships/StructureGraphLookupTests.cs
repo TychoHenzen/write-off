@@ -20,11 +20,11 @@ public sealed class StructureGraphLookupTests
     public static void JointsOf_PartWithTwoJoints_BothInIdOrder() =>
         Assert.Equal([1, 2], Chain.JointsOf(new PartId("b-bracket")).Select(joint => joint.Id.Value));
 
-    [Theory]
-    [InlineData("plate", true)]
-    [InlineData("nose", false)]
-    public static void Has_PartId_WhetherTheShipHasIt(string part, bool expected) =>
-        Assert.Equal(expected, Chain.Has(new PartId(part)));
+    [Fact]
+    public static void Has_PartOfTheShip_True() => Assert.True(Chain.Has(new PartId("plate")));
+
+    [Fact]
+    public static void Has_UnknownPart_False() => Assert.False(Chain.Has(new PartId("nose")));
 
     [Fact]
     public static void PieceOf_ConnectedShip_HoldsEveryPartInIdOrder() =>
