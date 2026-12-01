@@ -67,13 +67,14 @@ ambient_light_source = 2
 ambient_light_color = Color(0.55, 0.58, 0.65, 1)
 ambient_light_energy = 0.5
 
-[node name="Bay" type="Node3D" node_paths=PackedStringArray("Player", "Hud", "Ship", "Drops", "Budget")]
+[node name="Bay" type="Node3D" node_paths=PackedStringArray("Player", "Hud", "Ship", "Drops", "Budget", "Feedback")]
 script = ExtResource("1_bay")
 Player = NodePath("EvaPlayer")
 Hud = NodePath("Hud")
 Ship = NodePath("Ship")
 Drops = NodePath("DropPoints")
 Budget = NodePath("PieceBudget")
+Feedback = NodePath("FeedbackForm")
 WallMaterial = SubResource("ShaderMaterial_wall")
 JawsMaterial = SubResource("StandardMaterial3D_jaws")
 

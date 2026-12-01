@@ -1,4 +1,6 @@
 using Godot;
+using WriteOff.Core.Feedback;
+using WriteOff.Game.Bay;
 using WriteOff.Game.Common;
 
 namespace WriteOff.Game.Feedback;
@@ -8,6 +10,10 @@ namespace WriteOff.Game.Feedback;
 /// </summary>
 public partial class FeedbackForm : CanvasLayer
 {
+    private FeedbackTunables? _tunables;
+    private BreakingBay? _bay;
+    private FeedbackCapture? _capture;
+
     [Export]
     public Control Panel { get; set; } = null!;
 
@@ -22,6 +28,13 @@ public partial class FeedbackForm : CanvasLayer
 
     [Export]
     public Label Status { get; set; } = null!;
+
+    /// <summary>Sets where reports go and which bay a capture reads.</summary>
+    public void Configure(FeedbackTunables tunables, BreakingBay bay)
+    {
+        _tunables = tunables;
+        _bay = bay;
+    }
 
     public override void _Ready()
     {
@@ -42,6 +55,7 @@ public partial class FeedbackForm : CanvasLayer
 
     private void Open()
     {
+        _capture = FeedbackCapture.Take(_bay!);
         Entry.Text = string.Empty;
         Status.Text = string.Empty;
         Panel.Visible = true;
@@ -55,6 +69,13 @@ public partial class FeedbackForm : CanvasLayer
         if (string.IsNullOrWhiteSpace(Entry.Text))
         {
             Status.Text = "Write what happened first.";
+            return;
+        }
+
+        var saved = FeedbackBundle.Save(Entry.Text, _capture!, _tunables!);
+        if (saved != Error.Ok)
+        {
+            Status.Text = $"Could not save to {FeedbackBundle.FolderOf(_capture!, _tunables!)}: {saved}";
             return;
         }
 
