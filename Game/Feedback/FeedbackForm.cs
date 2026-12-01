@@ -29,6 +29,9 @@ public partial class FeedbackForm : CanvasLayer
     [Export]
     public Label Status { get; set; } = null!;
 
+    [Export]
+    public SavedNotice Notice { get; set; } = null!;
+
     /// <summary>Sets where reports go and which bay a capture reads.</summary>
     public void Configure(FeedbackTunables tunables, BreakingBay bay)
     {
@@ -72,14 +75,16 @@ public partial class FeedbackForm : CanvasLayer
             return;
         }
 
+        var folder = FeedbackBundle.FolderOf(_capture!, _tunables!);
         var saved = FeedbackBundle.Save(Entry.Text, _capture!, _tunables!);
         if (saved != Error.Ok)
         {
-            Status.Text = $"Could not save to {FeedbackBundle.FolderOf(_capture!, _tunables!)}: {saved}";
+            Status.Text = $"Could not save to {folder}: {saved}";
             return;
         }
 
         Close();
+        Notice.Announce(folder, _tunables!.NoticeSeconds);
     }
 
     private void Close()

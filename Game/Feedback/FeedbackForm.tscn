@@ -1,8 +1,9 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://Game/Feedback/FeedbackForm.cs" id="1_form"]
+[ext_resource type="Script" path="res://Game/Feedback/SavedNotice.cs" id="2_notice"]
 
-[node name="FeedbackForm" type="CanvasLayer" node_paths=PackedStringArray("Panel", "Entry", "Send", "Cancel", "Status")]
+[node name="FeedbackForm" type="CanvasLayer" node_paths=PackedStringArray("Panel", "Entry", "Send", "Cancel", "Status", "Notice")]
 process_mode = 3
 layer = 2
 script = ExtResource("1_form")
@@ -11,6 +12,7 @@ Entry = NodePath("Panel/Rows/Entry")
 Send = NodePath("Panel/Rows/Buttons/Send")
 Cancel = NodePath("Panel/Rows/Buttons/Cancel")
 Status = NodePath("Panel/Rows/Status")
+Notice = NodePath("Notice")
 
 [node name="Panel" type="PanelContainer" parent="."]
 visible = false
@@ -53,3 +55,15 @@ text = "Cancel"
 [node name="Send" type="Button" parent="Panel/Rows/Buttons"]
 layout_mode = 2
 text = "Send"
+
+[node name="Notice" type="Label" parent="."]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -400.0
+offset_top = 48.0
+offset_right = 400.0
+offset_bottom = 80.0
+grow_horizontal = 2
+horizontal_alignment = 1
+script = ExtResource("2_notice")

@@ -18,8 +18,13 @@ public sealed record FeedbackTunables : ITunables
     /// <summary>How many of the newest lines of the game's log a report keeps.</summary>
     public required int LogLines { get; init; }
 
+    /// <summary>How many seconds the line that says where a report was saved stays on screen.</summary>
+    public required double NoticeSeconds { get; init; }
+
     public IEnumerable<string> Problems() =>
-        FolderProblems().Concat(TuningChecks.Positive("log_lines", LogLines));
+        FolderProblems()
+            .Concat(TuningChecks.Positive("log_lines", LogLines))
+            .Concat(TuningChecks.Positive("notice_seconds", NoticeSeconds));
 
     private IEnumerable<string> FolderProblems()
     {

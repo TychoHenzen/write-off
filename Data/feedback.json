@@ -1,4 +1,5 @@
 {
   "folder": "user://feedback",
-  "log_lines": 200
+  "log_lines": 200,
+  "notice_seconds": 6
 }
