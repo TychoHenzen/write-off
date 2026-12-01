@@ -32,4 +32,37 @@ public sealed class FeedbackMarkdownTests
 
         Assert.Contains(line, markdown, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public static void Render_Report_ListsTheBayAfterTheContext()
+    {
+        var report = Reports.Report();
+
+        var markdown = FeedbackMarkdown.Render(report);
+
+        // The blank first and last lines make the block start on a line of its own and end with a line end.
+        Assert.Contains(
+            """
+
+            ## Bay
+
+            - Player position: (1.00, 2.50, -3.00) m
+            - Player velocity: (0.00, 0.25, 0.00) m/s
+            - Player facing: (0.00, 0.00, -1.00)
+            - Ship: 120 parts, 1 joint
+            - Free pieces: 12, 3 awake, cap 200
+
+            Tool panel:
+
+            ```text
+            Cutter, precision
+            Weld: 40%
+            ```
+
+            """,
+            markdown,
+            StringComparison.Ordinal);
+        var context = markdown.IndexOf("## Context", StringComparison.Ordinal);
+        Assert.True(context < markdown.IndexOf("## Bay", StringComparison.Ordinal));
+    }
 }

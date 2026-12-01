@@ -1,3 +1,4 @@
+using System.Numerics;
 using WriteOff.Core.Readouts;
 
 namespace WriteOff.Core.Feedback;
@@ -5,8 +6,9 @@ namespace WriteOff.Core.Feedback;
 /// <summary>Writes a feedback report as Markdown with LF line ends, the same on every machine.</summary>
 public static class FeedbackMarkdown
 {
-    /// <summary>The player's words under a heading, then the context the report was taken in.</summary>
-    public static string Render(FeedbackReport report) => string.Join("\n", Words(report), Context(report));
+    /// <summary>The player's words under a heading, then the context the report was taken in, then the bay.</summary>
+    public static string Render(FeedbackReport report) =>
+        string.Join("\n", Words(report), Context(report), Bay(report.Scene));
 
     private static string Words(FeedbackReport report) =>
         Lines(
@@ -34,6 +36,31 @@ public static class FeedbackMarkdown
             Wording.Invariant($"- Frame rate: {machine.FramesPerSecond:0.#} fps"),
         ]);
     }
+
+    private static string Bay(FeedbackScene scene)
+    {
+        var player = scene.Player;
+        var ship = scene.Ship;
+        return Lines(
+        [
+            "## Bay",
+            string.Empty,
+            $"- Player position: {Vector(player.Position)} m",
+            $"- Player velocity: {Vector(player.Velocity)} m/s",
+            $"- Player facing: {Vector(player.Facing)}",
+            $"- Ship: {Wording.Counted(ship.Parts, "part")}, {Wording.Counted(ship.Joints, "joint")}",
+            Wording.Invariant($"- Free pieces: {ship.FreePieces}, {ship.AwakePieces} awake, cap {ship.AwakeCap}"),
+            string.Empty,
+            "Tool panel:",
+            string.Empty,
+            "```text",
+            player.Tool,
+            "```",
+        ]);
+    }
+
+    private static string Vector(Vector3 value) =>
+        Wording.Invariant($"({value.X:0.00}, {value.Y:0.00}, {value.Z:0.00})");
 
     private static string Lines(IEnumerable<string> lines) => string.Concat(lines.Select(line => line + "\n"));
 }
