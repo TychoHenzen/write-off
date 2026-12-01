@@ -67,6 +67,18 @@ public sealed class StripBenchTests
     }
 
     [Fact]
+    public static void Step_PanelLeavesWhileAnotherIsIn_StartsTheOtherFromNothing()
+    {
+        var bench = Benches.Working(3);
+        var ship = Benches.Ship(Bracket);
+
+        bench.Step(ship, [Benches.At(ship, "panel", 12), Benches.At(ship, "bracket", 20)], 1);
+
+        Assert.Equal("bracket", bench.Work?.Part.Value);
+        Assert.Equal(1, bench.Work?.Seconds);
+    }
+
+    [Fact]
     public static void Step_TwoPartsArrive_StartsOnTheFirstByName()
     {
         var bench = new StripBench(Drops.Rules);

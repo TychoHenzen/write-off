@@ -61,8 +61,9 @@ public sealed class StructureGraph
         while (frontier.Count > 0)
         {
             var part = frontier.Dequeue();
-            foreach (var next in _jointsByPart[part].Select(id => _joints[id.Value].Other(part)))
+            foreach (var joint in _jointsByPart[part])
             {
+                var next = _joints[joint.Value].Other(part);
                 if (reached.Add(next))
                 {
                     frontier.Enqueue(next);

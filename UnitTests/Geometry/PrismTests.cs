@@ -14,6 +14,7 @@ public sealed class PrismTests
         { new(0.1f, 3, 2), Vector3.UnitX },
         { new(3, 0.1f, 2), Vector3.UnitY },
         { new(3, 2, 0.1f), Vector3.UnitZ },
+        { new(2, 3, 0.1f), Vector3.UnitZ },
         { new(1, 1, 1), Vector3.UnitX },
     };
 
