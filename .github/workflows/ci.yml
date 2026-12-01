@@ -47,9 +47,18 @@ jobs:
       - name: Restore dependencies
         run: dotnet restore WriteOff.sln
 
+      - name: Test the retry wrapper
+        run: node tools/ci/retry-known-flake.test.mjs
+
       # addons/ is the synced Asset Manager copy, which is formatted in its own repository.
+      # SDK 8.0.4xx dotnet format first runs dotnet --version. A race can leave that call with no output
+      # (dotnet/format#2000), and format then fails with "Unable to locate dotnet CLI" (dotnet/sdk#44957).
+      # SDK 9.0.2xx drops the check (dotnet/sdk#44958). Until the SDK pin moves, only that message is retried.
       - name: Check formatting
-        run: dotnet format WriteOff.sln --verify-no-changes --no-restore --exclude addons/
+        shell: bash
+        run: >-
+          node tools/ci/retry-known-flake.mjs --match="Unable to locate dotnet CLI" --attempts=3 --
+          dotnet format WriteOff.sln --verify-no-changes --no-restore --exclude addons/
 
   unit-tests:
     name: Unit tests (.NET)
