@@ -71,7 +71,7 @@ The quality-guard limits, so code is written to them from the start:
 - **Exports.** `[Export]` wires nodes together in a scene. Tunables never go in `[Export]` fields: they go in `Data/`.
 - **Presentation is a scene resource.** Materials, colours, meshes and other looks live as resources in the scene and reach code through `[Export]`. They change how the game looks, never how it plays, so they are not tunables.
 - **Engine-only behaviour** (physics bodies, raycasts, rendering) is checked with the headless smoke run in section 8.
-- **Scripted checks.** A scene in `Game/Smoke/` drives the game through `Game/Smoke/SmokeChecks` the way a player would (`Hold` for held controls, `Tap` for a key press, which goes through `Input.ParseInputEvent` because `Input.ActionPress` sends no input event), throws on a failed expectation, and prints `SMOKE OK: <scene name>` at the end. The smoke run runs every one.
+- **Scripted checks.** A scene in `Game/Smoke/` drives the game through `Game/Smoke/SmokeChecks` the way a player would (`Hold` for held controls, `Tap` for a key press, which goes through `Input.ParseInputEvent` because `Input.ActionPress` sends no input event) and `Game/Smoke/SmokeGui` (`Click` for a button, `Type` for words, after `SizeWindow`, because a headless window is 64 x 64 pixels), throws on a failed expectation, and prints `SMOKE OK: <scene name>` at the end. The smoke run runs every one.
 
 ## 6. Tests
 

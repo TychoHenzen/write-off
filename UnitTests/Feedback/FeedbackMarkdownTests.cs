@@ -21,6 +21,8 @@ public sealed class FeedbackMarkdownTests
 
     [Theory]
     [InlineData("- Taken: 2026-12-01 13:30:12 UTC\n")]
+    [InlineData("- Engine: 4.7.1.stable.mono\n")]
+    [InlineData("- OS: Windows 11\n")]
     [InlineData("- Renderer: Test GPU (d3d12)\n")]
     [InlineData("- Viewport: 1152 x 648 px\n")]
     [InlineData("- Frame rate: 59.9 fps\n")]

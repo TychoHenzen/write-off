@@ -10,14 +10,14 @@ namespace WriteOff.Game.Smoke;
 
 /// <summary>
 /// A scripted check: the feedback key pauses play and opens the form, Cancel saves nothing, blank words are refused,
-/// a failed save keeps the words, and Send saves a report holding the words, the context, the bay and the log.
+/// a failed save keeps the words, Send saves a report holding the words, the context, the bay and the log, and a
+/// second report's notice outlasts the first one's. It clicks the buttons and types the words, as a player does.
 /// </summary>
 public partial class FeedbackSmoke : Node
 {
     private const string Root = "user://smoke-feedback";
     private const string Unwritable = "user://smoke-feedback-missing/feedback";
-    private const string Words = "The cutter stalled on the keel weld.";
-    private const string Marker = "FeedbackSmoke log marker";
+    private const string Blank = " \n";
     private const string FormOpen = "form True, paused True";
     private const string FormClosed = "form False, paused False";
 
@@ -27,20 +27,19 @@ public partial class FeedbackSmoke : Node
     public override async void _Ready()
     {
         var tree = GetTree();
-        var writable = DataFiles.Load<FeedbackTunables>("feedback.json") with { Folder = Root };
+        SmokeGui.SizeWindow(tree);
+        var tunables = DataFiles.Load<FeedbackTunables>("feedback.json");
+        var writable = tunables with { Folder = Root, NoticeSeconds = FeedbackSaves.NoticeSeconds };
         FeedbackFolders.Clear(Root);
         Bay.Feedback.Configure(writable, Bay);
         await CancelSavesNothing(tree);
         await RefusesBlankWords(tree);
-        KeepsWordsWhenSaveFails(writable);
-        GD.Print(Marker);
-        Press(Bay.Feedback.Send);
-        ExpectSaved(tree);
+        await KeepsWordsWhenSaveFails(tree, writable);
+        await SavesOnRetry(tree);
+        await FeedbackSaves.SecondNoticeOutlastsTheFirst(tree, Bay.Feedback, Root);
         FeedbackFolders.Clear(Root);
         SmokeChecks.Pass(this);
     }
-
-    private static void Press(BaseButton button) => button.EmitSignal(BaseButton.SignalName.Pressed);
 
     private static string Shown(FeedbackForm form, SceneTree tree) =>
         $"form {form.Panel.Visible}, paused {tree.Paused}";
@@ -49,29 +48,33 @@ public partial class FeedbackSmoke : Node
     {
         await SmokeChecks.Tap(tree, UiActions.SendFeedback);
         SmokeChecks.ExpectEqual(Shown(Bay.Feedback, tree), FormOpen, "what the feedback key shows");
-        Press(Bay.Feedback.Cancel);
+        await SmokeGui.Click(tree, Bay.Feedback.Cancel);
         SmokeChecks.ExpectEqual(Shown(Bay.Feedback, tree), FormClosed, "what Cancel leaves");
         SmokeChecks.ExpectEqual(DirAccess.DirExistsAbsolute(Root), false, "whether Cancel made a report folder");
     }
 
     private async Task RefusesBlankWords(SceneTree tree)
     {
+        var form = Bay.Feedback;
         await SmokeChecks.Tap(tree, UiActions.SendFeedback);
-        Bay.Feedback.Entry.Text = " \n";
-        Press(Bay.Feedback.Send);
-        SmokeChecks.ExpectEqual(Shown(Bay.Feedback, tree), FormOpen, "what Send with blank words leaves");
-        SmokeChecks.ExpectEqual(Bay.Feedback.Status.Text, "Write what happened first.", "the blank words status");
+        await SmokeGui.Type(tree, Blank);
+        SmokeChecks.ExpectEqual(form.Entry.Text, Blank, "the blank words typed");
+        await SmokeGui.Click(tree, form.Send);
+        SmokeChecks.ExpectEqual(Shown(form, tree), FormOpen, "what Send with blank words leaves");
+        SmokeChecks.ExpectEqual(form.Status.Text, "Write what happened first.", "the blank words status");
         SmokeChecks.ExpectEqual(DirAccess.DirExistsAbsolute(Root), false, "whether a blank Send saved a folder");
+        await SmokeGui.Click(tree, form.Cancel);
     }
 
-    private void KeepsWordsWhenSaveFails(FeedbackTunables writable)
+    private async Task KeepsWordsWhenSaveFails(SceneTree tree, FeedbackTunables writable)
     {
         var form = Bay.Feedback;
         form.Configure(writable with { Folder = Unwritable }, Bay);
-        form.Entry.Text = Words;
-        Press(form.Send);
-        SmokeChecks.ExpectEqual(Shown(form, GetTree()), FormOpen, "what a failed save leaves");
-        SmokeChecks.ExpectEqual(form.Entry.Text, Words, "the words after a failed save");
+        await SmokeChecks.Tap(tree, UiActions.SendFeedback);
+        await SmokeGui.Type(tree, FeedbackSaves.Words);
+        await SmokeGui.Click(tree, form.Send);
+        SmokeChecks.ExpectEqual(Shown(form, tree), FormOpen, "what a failed save leaves");
+        SmokeChecks.ExpectEqual(form.Entry.Text, FeedbackSaves.Words, "the words after a failed save");
         var named = form.Status.Text.StartsWith($"Could not save to {Unwritable}/", StringComparison.Ordinal);
         SmokeChecks.ExpectEqual(named, true, $"whether the failed save status, {form.Status.Text}, names the folder");
         var made = DirAccess.DirExistsAbsolute("user://smoke-feedback-missing");
@@ -79,20 +82,11 @@ public partial class FeedbackSmoke : Node
         form.Configure(writable, Bay);
     }
 
-    private void ExpectSaved(SceneTree tree)
+    private async Task SavesOnRetry(SceneTree tree)
     {
-        var form = Bay.Feedback;
-        SmokeChecks.ExpectEqual(Shown(form, tree), FormClosed, "what a saved report leaves");
-        var folder = FeedbackFolders.Only(Root);
-        var notice = $"Feedback saved to {ProjectSettings.GlobalizePath(folder)}";
-        SmokeChecks.ExpectEqual(form.Notice.Text, notice, "the saved notice");
-        // Headless, the renderer gives no image, so the report folder holds no screenshot.
-        SmokeChecks.ExpectEqual(string.Join(",", DirAccess.GetFilesAt(folder)), "report.md", "the files saved");
-        var report = FileAccess.GetFileAsString(folder.PathJoin(FeedbackReport.ReportFile));
-        foreach (var part in new[] { Words, "## Context", "## Bay", "- Screenshot: none", "## Recent log", Marker })
-        {
-            var held = report.Contains(part, StringComparison.Ordinal);
-            SmokeChecks.ExpectEqual(held, true, $"whether report.md holds {part}");
-        }
+        GD.Print(FeedbackSaves.Marker);
+        await SmokeGui.Click(tree, Bay.Feedback.Send);
+        SmokeChecks.ExpectEqual(Shown(Bay.Feedback, tree), FormClosed, "what a saved report leaves");
+        FeedbackSaves.ExpectReport(Bay.Feedback, Root);
     }
 }

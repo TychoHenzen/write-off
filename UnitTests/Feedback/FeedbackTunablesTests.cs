@@ -5,16 +5,23 @@ namespace WriteOff.UnitTests.Feedback;
 
 public sealed class FeedbackTunablesTests
 {
-    [Fact]
-    public static void Problems_UserFolder_None() =>
-        Assert.Empty(
-            new FeedbackTunables { Folder = "user://feedback", LogLines = 200, NoticeSeconds = 6 }.Problems());
+    [Theory]
+    [InlineData("user://feedback")]
+    [InlineData("user://feedback/")]
+    public static void Problems_FolderDirectlyUnderUser_None(string folder) =>
+        Assert.Empty(new FeedbackTunables { Folder = folder, LogLines = 200, NoticeSeconds = 6 }.Problems());
 
     [Fact]
     public static void Problems_FolderOutsideUser_NamesTheFolder() =>
         Assert.Equal(
             ["folder must start with user://, was res://feedback"],
             new FeedbackTunables { Folder = "res://feedback", LogLines = 200, NoticeSeconds = 6 }.Problems());
+
+    [Fact]
+    public static void Problems_FolderNestedUnderUser_NamesTheFolder() =>
+        Assert.Equal(
+            ["folder must be directly under user://, was user://reports/feedback"],
+            new FeedbackTunables { Folder = "user://reports/feedback", LogLines = 200, NoticeSeconds = 6 }.Problems());
 
     [Theory]
     [InlineData(0)]

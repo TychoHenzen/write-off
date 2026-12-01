@@ -10,8 +10,8 @@ public sealed record FeedbackTunables : ITunables
     private const string UserFolder = "user://";
 
     /// <summary>
-    /// The folder that holds one folder per report. It must be under <c>user://</c>, the one place a shipped
-    /// game may write.
+    /// The folder that holds one folder per report. It must be directly under <c>user://</c>, the one place a
+    /// shipped game may write, because the writer makes this folder but not any missing folder above it.
     /// </summary>
     public required string Folder { get; init; }
 
@@ -31,6 +31,12 @@ public sealed record FeedbackTunables : ITunables
         if (!Folder.StartsWith(UserFolder, StringComparison.Ordinal))
         {
             yield return $"folder must start with {UserFolder}, was {Folder}";
+            yield break;
+        }
+
+        if (Folder[UserFolder.Length..].TrimEnd('/').Contains('/', StringComparison.Ordinal))
+        {
+            yield return $"folder must be directly under {UserFolder}, was {Folder}";
         }
     }
 }
