@@ -25,7 +25,7 @@ public sealed class PartLooks
     public PartLook For(Part part) => new(_surfaces.For(part.Kind), _paints[MaterialOverlay.Shows(part)]);
 
     // ASSUMPTION: unshaded, so a part in the bay's shadow still shows its stream's colour true.
-    private static StandardMaterial3D Paint(Core.Materials.Rgb colour) => new()
+    private static StandardMaterial3D Paint(Core.Materials.Rgb colour) => new StandardMaterial3D
     {
         AlbedoColor = Color.Color8(colour.R, colour.G, colour.B),
         ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,

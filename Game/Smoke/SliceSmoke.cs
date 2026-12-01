@@ -8,9 +8,8 @@ using WriteOff.Game.Ship;
 namespace WriteOff.Game.Smoke;
 
 /// <summary>
-/// A scripted check: the precision cutter slices port panel 1a top to bottom, halfway along. The half with the clips
-/// to ring 1 stays on the clamped ship; the other floats off on a body of its own and stays where it was cut. Each
-/// half's painted twin for the material overlay takes the half's new shape and goes with it.
+/// A scripted check: the precision cutter slices port panel 1a in two. The half clipped to ring 1 stays on the ship,
+/// the other floats off where it was cut, and each half's painted twin takes the half's new shape and goes with it.
 /// </summary>
 public partial class SliceSmoke : Node
 {

@@ -27,8 +27,12 @@ public sealed class MaterialOverlayTests
         Assert.Equal(Streams.LightAlloy, MaterialOverlay.Shows(Drops.Part("panel", 12, 48)));
 
     [Fact]
-    public static void Shows_SlagHeavierThanAnyMaterial_StillTheMainMaterial() =>
-        Assert.Equal(Streams.Ferrous, MaterialOverlay.Shows(Drops.Part("beam", 10, 0) with { Slag = 50 }));
+    public static void Shows_SlagHeavierThanAnyMaterial_StillTheMainMaterial()
+    {
+        var beam = Drops.Part("beam", 10, 0);
+
+        Assert.Equal(Streams.Ferrous, MaterialOverlay.Shows(beam with { Slag = 50 }));
+    }
 
     [Fact]
     public static void Constructor_ColourNotHex_Throws() =>
