@@ -41,28 +41,20 @@ public partial class PieceBudget : Node
         SetPhysicsProcess(_budget is not null);
     }
 
+    // Reads only the awake pieces, so a bay full of sleeping debris costs nothing here.
     public override void _PhysicsProcess(double delta)
     {
-        var awake = Ship.Bodies.Pieces().Where(body => !body.Sleeping).ToList();
-        if (awake.Count <= InForce.Cap)
+        var free = Ship.Bodies.Free;
+        if (free.Awake.Count <= InForce.Cap)
         {
             return;
         }
 
         var inUse = InUse();
-        foreach (var body in InForce.OverCap(awake, body => Claim(body, inUse)))
+        foreach (var body in InForce.OverCap(free.Awake.ToList(), body => Claim(body, inUse)))
         {
-            Stop(body);
+            free.Stop(body);
         }
-    }
-
-    // Jolt stops a body it puts to sleep, but the node would go on reporting the old velocity, which a cut would carry
-    // to the halves.
-    private static void Stop(RigidBody3D body)
-    {
-        body.LinearVelocity = Vector3.Zero;
-        body.AngularVelocity = Vector3.Zero;
-        body.Sleeping = true;
     }
 
     private BodyClaim Claim(RigidBody3D body, HashSet<RigidBody3D> inUse) =>

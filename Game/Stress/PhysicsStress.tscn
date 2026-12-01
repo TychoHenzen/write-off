@@ -1,15 +1,20 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://Game/Stress/PhysicsStress.cs" id="1_stress"]
-[ext_resource type="Script" path="res://Game/Stress/ScriptClock.cs" id="2_clock"]
-[ext_resource type="PackedScene" path="res://Game/Bay/Bay.tscn" id="3_bay"]
+[ext_resource type="Script" path="res://Game/Stress/StressMeter.cs" id="2_meter"]
+[ext_resource type="Script" path="res://Game/Stress/ScriptClock.cs" id="3_clock"]
+[ext_resource type="PackedScene" path="res://Game/Bay/Bay.tscn" id="4_bay"]
 
-[node name="PhysicsStress" type="Node" node_paths=PackedStringArray("Bay", "Clock")]
+[node name="PhysicsStress" type="Node" node_paths=PackedStringArray("Meter")]
 script = ExtResource("1_stress")
-Bay = NodePath("Bay")
-Clock = NodePath("ScriptClock")
+Meter = NodePath("StressMeter")
 
-[node name="Bay" parent="." instance=ExtResource("3_bay")]
+[node name="Bay" parent="." instance=ExtResource("4_bay")]
+
+[node name="StressMeter" type="Node" parent="." node_paths=PackedStringArray("Bay", "Clock")]
+script = ExtResource("2_meter")
+Bay = NodePath("../Bay")
+Clock = NodePath("../ScriptClock")
 
 [node name="ScriptClock" type="Node" parent="."]
-script = ExtResource("2_clock")
+script = ExtResource("3_clock")

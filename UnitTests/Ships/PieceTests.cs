@@ -29,6 +29,14 @@ public sealed class PieceTests
         Assert.Equal(250.0 / 300, new Piece([Heavy]).Assay.Purity(Streams.Copper), 6);
 
     [Fact]
+    public static void Assay_ReadTwice_WorkedOutOnce()
+    {
+        var piece = new Piece([Light, Heavy]);
+
+        Assert.Same(piece.Assay, piece.Assay);
+    }
+
+    [Fact]
     public static void Mass_TankWithFuel_AddsTheFuel() => Assert.Equal(400, new Piece([Tank]).Mass);
 
     [Fact]

@@ -91,7 +91,7 @@ public partial class GrappleBeam : Node
     private RigidBody3D Woken(Tether tether)
     {
         var body = (RigidBody3D)_ship!.Bodies.Of(tether.Part);
-        body.Sleeping = false;
+        _ship.Bodies.Free.Wake(body);
         return body;
     }
 
