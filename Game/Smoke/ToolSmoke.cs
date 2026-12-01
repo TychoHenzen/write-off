@@ -29,14 +29,14 @@ public partial class ToolSmoke : Node
     {
         var tree = GetTree();
         await Unbolt(RightBolt);
-        var held = Bay.Ship.BodyOf(new PartId("console")) is StaticBody3D;
+        var held = Bay.Ship.Bodies.Of(new PartId("console")) is StaticBody3D;
         SmokeChecks.ExpectEqual(held, true, "whether one bolt still holds the console");
         await Unbolt(LeftBolt);
 
-        var console = Bay.Ship.BodyOf(new PartId("console"));
+        var console = Bay.Ship.Bodies.Of(new PartId("console"));
         SmokeChecks.ExpectEqual(console is RigidBody3D, true, "the console has a rigid body once its last bolt is out");
         SmokeChecks.ExpectEqual(Bay.Ship.Graph.Part(new PartId("console")).Slag, 0, "the slag the driver left");
-        var keel = Bay.Ship.BodyOf(Bay.Ship.Graph.Keel);
+        var keel = Bay.Ship.Bodies.Of(Bay.Ship.Graph.Keel);
         SmokeChecks.ExpectEqual(keel is StaticBody3D, true, "the keel is still on the clamped body");
         await SmokeChecks.PhysicsFrames(tree, SettleFrames);
         var rigid = (RigidBody3D)console;

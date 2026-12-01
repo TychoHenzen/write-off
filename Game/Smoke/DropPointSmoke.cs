@@ -67,7 +67,7 @@ public partial class DropPointSmoke : Node
 
     private void ExpectCaught(PartId part, string point)
     {
-        var speed = ((RigidBody3D)Bay.Ship.BodyOf(part)).LinearVelocity.Length();
+        var speed = ((RigidBody3D)Bay.Ship.Bodies.Of(part)).LinearVelocity.Length();
         var center = DropSmoke.CenterOf(Bay, part);
         var inside = DropSmoke.Report<DropReport>(Bay, point).Point.Box.Contains(center.ToNumerics());
         SmokeChecks.ExpectBelow(speed, AtRest, $"{part}'s speed after the {point}");

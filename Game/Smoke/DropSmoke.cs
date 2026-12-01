@@ -23,7 +23,7 @@ public static class DropSmoke
 
     /// <summary>The centre of mass of the free piece carrying <paramref name="part"/>, in the bay's frame.</summary>
     public static Vector3 CenterOf(BreakingBay bay, PartId part) =>
-        PieceBodies.CenterIn(bay.Drops, (RigidBody3D)bay.Ship.BodyOf(part));
+        PieceBodies.CenterIn(bay.Drops, (RigidBody3D)bay.Ship.Bodies.Of(part));
 
     /// <summary>
     /// Moves the free piece that carries <paramref name="part"/> so its centre of mass is at <paramref name="target"/>,
@@ -31,7 +31,7 @@ public static class DropSmoke
     /// </summary>
     public static RigidBody3D Place(BreakingBay bay, PartId part, Vector3 target)
     {
-        var body = (RigidBody3D)bay.Ship.BodyOf(part);
+        var body = (RigidBody3D)bay.Ship.Bodies.Of(part);
         body.GlobalPosition += bay.Drops.ToGlobal(target) - bay.Drops.ToGlobal(CenterOf(bay, part));
         body.LinearVelocity = Vector3.Zero;
         body.AngularVelocity = Vector3.Zero;

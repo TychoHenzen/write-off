@@ -1,6 +1,5 @@
 using WriteOff.Core.Materials;
 using WriteOff.Core.Readouts;
-using WriteOff.Core.Ships;
 
 namespace WriteOff.Core.Sorting;
 
@@ -9,8 +8,11 @@ public sealed record BinReport : DropReport
 {
     public required int Count { get; init; }
 
-    /// <summary>Everything in the bin, in kg.</summary>
+    /// <summary>Everything in the bin, in kg, stripped material included.</summary>
     public required double Mass { get; init; }
+
+    /// <summary>The clean material the strip bench sent to the bin, in kg.</summary>
+    public double Stripped { get; init; }
 
     /// <summary>The bin's purity and grade, or null while it is empty.</summary>
     public BinGrade? Graded { get; init; }
@@ -20,20 +22,21 @@ public sealed record BinReport : DropReport
 
     public override string Text => string.Join('\n', Lines());
 
-    /// <summary>The report on <paramref name="pieces"/>, the pieces in the bin at <paramref name="point"/>.</summary>
-    public static BinReport Of(DropPoint point, IReadOnlyList<Piece> pieces, GradeScale grades)
+    /// <summary>The report on <paramref name="contents"/>, what the bin at <paramref name="point"/> holds.</summary>
+    public static BinReport Of(DropPoint point, BinContents contents, GradeScale grades)
     {
-        if (pieces.Count == 0)
+        if (contents.IsEmpty)
         {
             return new BinReport { Point = point, Count = 0, Mass = 0 };
         }
 
-        var load = new BinLoad(pieces, point.Material);
+        var load = new BinLoad(contents, point.Material);
         return new BinReport
         {
             Point = point,
-            Count = pieces.Count,
+            Count = contents.Pieces.Count,
             Mass = load.Total,
+            Stripped = contents.Stripped,
             Graded = new BinGrade(load.Purity, grades.GradeOf(load.Purity)),
             Worst = load.Worst()?.Name,
         };
@@ -48,7 +51,16 @@ public sealed record BinReport : DropReport
             yield break;
         }
 
-        yield return Wording.Invariant($"{Wording.Counted(Count, "piece")}, {Mass:0} kg");
+        if (Count > 0)
+        {
+            yield return Wording.Invariant($"{Wording.Counted(Count, "piece")}, {Mass - Stripped:0} kg");
+        }
+
+        if (Stripped > 0)
+        {
+            yield return Wording.Invariant($"{Stripped:0} kg stripped");
+        }
+
         yield return Wording.Invariant($"{graded.Purity * 100:0.#}% {Point.Material.Name}, {Wording.Of(graded.Grade)}");
         if (Worst is not null)
         {

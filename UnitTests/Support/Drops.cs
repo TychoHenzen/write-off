@@ -7,9 +7,9 @@ using WriteOff.Core.Sorting;
 namespace WriteOff.UnitTests.Support;
 
 /// <summary>
-/// A small sorting file for the drop point tests: two streams, ferrous and light alloy, and five 2 m drop points in a
-/// row along x. The ferrous bin is at 0, the light alloy bin at 4, the parts rack at 8, the mixed chute at 12 and the
-/// tank farm at 16.
+/// A small sorting file for the drop point tests: two streams, ferrous and light alloy, and six 2 m drop points in a
+/// row along x. The ferrous bin is at 0, the light alloy bin at 4, the parts rack at 8, the mixed chute at 12, the
+/// tank farm at 16 and the strip bench at 20. The bench takes 1 s to set up and strips 10 kg a second.
 /// </summary>
 internal static class Drops
 {
@@ -20,6 +20,7 @@ internal static class Drops
     public static readonly DropPoint Rack = Point(DropKind.PartsRack, 8);
     public static readonly DropPoint Chute = Point(DropKind.MixedChute, 12);
     public static readonly DropPoint TankFarm = Point(DropKind.TankFarm, 16);
+    public static readonly DropPoint Bench = Point(DropKind.StripBench, 20);
 
     public static SortingRules Rules { get; } = new SortingRules
     {
@@ -27,12 +28,13 @@ internal static class Drops
         FluidIds = ["fuel", "water"],
         Grades = Grades,
         PartsRack = new RackRule { Kinds = [PartKind.Component] },
+        StripBench = new StripRule { Setup = 1, Rate = 10 },
         Catch = new CatchField { Pull = 3, LinearDamp = 3, AngularDamp = 3 },
-        DropPoints = [FerrousBin, AlloyBin, Rack, Chute, TankFarm],
+        DropPoints = [FerrousBin, AlloyBin, Rack, Chute, TankFarm, Bench],
     };
 
     /// <summary>The drop points that are not bins.</summary>
-    public static IReadOnlyList<DropPoint> Others { get; } = [Rack, Chute, TankFarm];
+    public static IReadOnlyList<DropPoint> Others { get; } = [Rack, Chute, TankFarm, Bench];
 
     public static DropPoint Bin(string material, float x)
     {

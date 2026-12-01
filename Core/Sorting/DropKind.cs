@@ -14,4 +14,7 @@ public enum DropKind
 
     /// <summary>No pieces: it shows the fluids the drain kit pumped into the station's tanks.</summary>
     TankFarm,
+
+    /// <summary>One part of several materials at a time, taken apart, with each material sent to its own bin.</summary>
+    StripBench,
 }

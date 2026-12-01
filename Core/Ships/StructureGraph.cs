@@ -34,6 +34,9 @@ public sealed class StructureGraph
 
     public IReadOnlyList<Joint> Joints => _joints.Values.ToList();
 
+    /// <summary>Whether the ship still has a part with this id. The strip bench takes parts out of it.</summary>
+    public bool Has(PartId id) => _parts.ContainsKey(id.Value);
+
     /// <exception cref="KeyNotFoundException">No part has this id.</exception>
     public Part Part(PartId id) => _parts[id.Value];
 

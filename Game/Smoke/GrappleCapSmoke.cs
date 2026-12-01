@@ -28,7 +28,7 @@ public partial class GrappleCapSmoke : Node
     {
         var tree = GetTree();
         BaySmoke.Sever(Bay, Bay.Ship.Graph.JointsOf(Hull));
-        var hull = (RigidBody3D)Bay.Ship.BodyOf(Hull);
+        var hull = (RigidBody3D)Bay.Ship.Bodies.Of(Hull);
         await SmokeChecks.Tap(tree, ToolControls.SelectGrapple);
         await BaySmoke.LookFrom(Bay, Eye, HullFace);
         Input.ActionPress(ToolControls.UseTool);

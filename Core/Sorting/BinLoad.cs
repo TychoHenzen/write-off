@@ -3,21 +3,21 @@ using WriteOff.Core.Ships;
 
 namespace WriteOff.Core.Sorting;
 
-/// <summary>The pieces in one bin, weighed for the bin's material.</summary>
+/// <summary>What one bin holds, weighed for the bin's material. Stripped material is all of it.</summary>
 internal sealed class BinLoad
 {
     private readonly IReadOnlyList<Piece> _pieces;
     private readonly Material _material;
     private readonly double _stream;
 
-    /// <param name="pieces">The pieces in the bin, at least one.</param>
+    /// <param name="contents">What the bin holds: at least a piece, or some stripped material.</param>
     /// <param name="material">The stream the bin takes.</param>
-    public BinLoad(IReadOnlyList<Piece> pieces, Material material)
+    public BinLoad(BinContents contents, Material material)
     {
-        _pieces = pieces;
+        _pieces = contents.Pieces;
         _material = material;
-        _stream = pieces.Sum(piece => piece.Assay.MassOf(material));
-        Total = pieces.Sum(piece => piece.Assay.Total);
+        _stream = contents.Stripped + _pieces.Sum(piece => piece.Assay.MassOf(material));
+        Total = contents.Stripped + _pieces.Sum(piece => piece.Assay.Total);
     }
 
     /// <summary>Everything in the bin, in kg.</summary>

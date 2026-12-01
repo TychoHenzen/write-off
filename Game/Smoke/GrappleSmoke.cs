@@ -38,7 +38,7 @@ public partial class GrappleSmoke : Node
         await SmokeChecks.PhysicsFrames(tree, 2);
         SmokeChecks.ExpectEqual(Hand.Grapple.Tether?.Part, Console, "the part on the grapple");
 
-        var console = (RigidBody3D)Bay.Ship.BodyOf(Console);
+        var console = (RigidBody3D)Bay.Ship.Bodies.Of(Console);
         await ExpectReeledIn(tree, console);
         await ExpectSwung(tree, console);
         await ExpectThrown(tree, console);

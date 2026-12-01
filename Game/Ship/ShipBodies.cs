@@ -24,6 +24,29 @@ public sealed class ShipBodies
     public void Put(PartId part, CollisionObject3D body) => _bodies[part] = body;
 
     /// <summary>
+    /// Takes away the body of <paramref name="part"/>, a free piece of one part that the strip bench took apart. The
+    /// body leaves the scene tree at once, so no ray finds it again.
+    /// </summary>
+    public void Remove(PartId part)
+    {
+        var body = _bodies[part];
+        _bodies.Remove(part);
+        _ship.RemoveChild(body);
+        body.QueueFree();
+    }
+
+    /// <summary>After a slice: the plate takes its new shape, and its offcut joins its body.</summary>
+    public void Reshape(Sliced sliced, StructureGraph graph, PartPalette palette)
+    {
+        var body = _bodies[sliced.Part];
+        var part = graph.Part(sliced.Part);
+        var offcut = graph.Part(sliced.Offcut);
+        PartNodes.Reshape(body, part, palette.For(part.Kind));
+        PartNodes.Add(body, offcut, palette.For(offcut.Kind));
+        _bodies[offcut.Id] = body;
+    }
+
+    /// <summary>
     /// Each free piece, with its centre of mass in the local frame of <paramref name="frame"/>. The clamped ship is
     /// not free.
     /// </summary>
