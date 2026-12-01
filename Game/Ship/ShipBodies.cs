@@ -46,10 +46,10 @@ public sealed class ShipBodies
         _bodies[offcut.Id] = body;
     }
 
-    /// <summary>
-    /// Each free piece, with its centre of mass in the local frame of <paramref name="frame"/>. The clamped ship is
-    /// not free.
-    /// </summary>
+    /// <summary>The rigid body of each free piece. The clamped ship is not free.</summary>
+    public IEnumerable<RigidBody3D> Pieces() => _bodies.Values.OfType<RigidBody3D>().Distinct();
+
+    /// <summary>Each free piece, with its centre of mass in the local frame of <paramref name="frame"/>.</summary>
     public IReadOnlyList<LoosePiece> Loose(StructureGraph graph, Node3D frame) =>
         _bodies.Where(entry => entry.Value is RigidBody3D)
             .GroupBy(entry => (RigidBody3D)entry.Value, entry => entry.Key)
