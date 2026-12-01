@@ -36,6 +36,7 @@ public partial class StripBenchSmoke : Node
 
         SmokeChecks.ExpectEqual(Bay.Ship.Graph.Has(Panel), false, "whether the ship still has the panel");
         SmokeChecks.ExpectEqual(IsInstanceValid(body), false, "whether the panel's body is still there");
+        DropSmoke.ExpectFieldBodies(Bay, "once the bench strips the panel");
         ExpectStripped("light_alloy_bin", 48);
         ExpectStripped("insulation_foam_bin", 6);
         ExpectStripped("copper_bin", 4);

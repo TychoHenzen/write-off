@@ -42,7 +42,7 @@ public partial class PhysicsStress : Node
         {
             var all = await Measure(Uncapped);
             var cap = await Measure(capped);
-            GD.Print(FormattableString.Invariant($"| {Bay.Ship.Bodies.Pieces().Count()} | {all} | {cap} |"));
+            GD.Print(FormattableString.Invariant($"| {Bay.Ship.Bodies.Free.All.Count} | {all} | {cap} |"));
             Breakup.HalvePlates(Bay.Ship);
         }
 
@@ -56,9 +56,10 @@ public partial class PhysicsStress : Node
     private async Task<string> Measure(ActiveBodyBudget budget)
     {
         Bay.Budget.Configure(budget);
-        foreach (var body in Bay.Ship.Bodies.Pieces())
+        var free = Bay.Ship.Bodies.Free;
+        foreach (var body in free.All)
         {
-            body.Sleeping = false;
+            free.Wake(body);
             body.LinearVelocity = Direction();
             body.AngularVelocity = Direction();
         }
@@ -77,7 +78,7 @@ public partial class PhysicsStress : Node
             last = _begun;
         }
 
-        var awake = Bay.Ship.Bodies.Pieces().Count(body => !body.Sleeping);
+        var awake = free.All.Count(body => !body.Sleeping);
         return FormattableString.Invariant($"{awake} | {times.Cells()}");
     }
 

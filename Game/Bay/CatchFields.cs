@@ -10,12 +10,13 @@ namespace WriteOff.Game.Bay;
 
 /// <summary>
 /// The drop points' catch fields. A field's own damping slows any piece that touches it; the pull here carries the
-/// piece in until its centre of mass is in the box, where the survey counts it.
+/// piece in until its centre of mass is in the box, where the survey counts it. Each field keeps the bodies that touch
+/// it from its enter and exit signals, so reading them costs nothing per frame.
 /// </summary>
 public sealed class CatchFields
 {
-    private readonly List<Area3D> _fields = [];
     private readonly List<Box> _boxes = [];
+    private readonly List<HashSet<RigidBody3D>> _bodies = [];
     private readonly CatchField _catch;
 
     public CatchFields(CatchField catchField) => _catch = catchField;
@@ -24,35 +25,56 @@ public sealed class CatchFields
     public Area3D Add(DropPoint point)
     {
         var field = DropPointNodes.Field(point, _catch);
-        _fields.Add(field);
+        var bodies = new HashSet<RigidBody3D>();
+        field.BodyEntered += body => Enter(bodies, body);
+        field.BodyExited += body => Exit(bodies, body);
         _boxes.Add(point.Box);
+        _bodies.Add(bodies);
         return field;
     }
 
-    /// <summary>Each free piece that touches a field, and so is being drawn in.</summary>
-    public IEnumerable<RigidBody3D> Caught() =>
-        _fields.SelectMany(field => field.GetOverlappingBodies()).OfType<RigidBody3D>();
+    /// <summary>Each body that touches a field, and so is being drawn in, once even if it touches two.</summary>
+    public IEnumerable<RigidBody3D> Caught() => _bodies.SelectMany(bodies => bodies).Distinct();
 
     /// <summary>
-    /// Pulls each piece in a field towards its box. The boxes are in the local frame of <paramref name="frame"/>.
+    /// Pulls each awake piece in a field towards its box. The boxes are in the local frame of <paramref name="frame"/>.
     /// </summary>
-    public void DrawIn(Node3D frame)
+    public void DrawIn(Node3D frame, IReadOnlySet<RigidBody3D> awake)
     {
-        for (var index = 0; index < _fields.Count; index++)
+        for (var index = 0; index < _boxes.Count; index++)
         {
-            DrawIn(frame, _fields[index], _boxes[index]);
+            DrawIn(frame, _boxes[index], _bodies[index].Where(awake.Contains));
         }
     }
 
-    private void DrawIn(Node3D frame, Area3D field, Box box)
+    // A push wakes a sleeping body, so pulling one would undo the piece budget, which stops pieces over its cap.
+    // ASSUMPTION: the pull over the field's damping is far above the speed at which the engine lets a body sleep, so
+    // a piece asleep in a field is in its box already, was stopped by the budget, or is held where it is.
+    private void DrawIn(Node3D frame, Box box, IEnumerable<RigidBody3D> bodies)
     {
-        foreach (var body in field.GetOverlappingBodies().OfType<RigidBody3D>())
+        foreach (var body in bodies)
         {
             var pull = _catch.PullOn(box, PieceBodies.CenterIn(frame, body).ToNumerics()).ToGodot();
             if (pull != Vector3.Zero)
             {
                 body.ApplyCentralForce(frame.GlobalBasis * pull * body.Mass);
             }
+        }
+    }
+
+    private static void Enter(HashSet<RigidBody3D> bodies, Node3D body)
+    {
+        if (body is RigidBody3D rigid)
+        {
+            bodies.Add(rigid);
+        }
+    }
+
+    private static void Exit(HashSet<RigidBody3D> bodies, Node3D body)
+    {
+        if (body is RigidBody3D rigid)
+        {
+            bodies.Remove(rigid);
         }
     }
 }
