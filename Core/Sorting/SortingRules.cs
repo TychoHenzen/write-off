@@ -22,10 +22,13 @@ public sealed record SortingRules : ITunables
     /// <summary>What the parts rack takes.</summary>
     public required RackRule PartsRack { get; init; }
 
+    /// <summary>What the strip bench takes and how long it works.</summary>
+    public required StripRule StripBench { get; init; }
+
     /// <summary>How each drop point slows what drifts into it.</summary>
     public required CatchField Catch { get; init; }
 
-    /// <summary>The bins, the parts rack, the mixed chute and the tank farm, where the bay's pieces go.</summary>
+    /// <summary>The bins, parts rack, mixed chute, tank farm and strip bench, where the bay's pieces go.</summary>
     public required IReadOnlyList<DropPoint> DropPoints { get; init; }
 
     /// <summary>The material streams the game knows, in the order the file lists them.</summary>
@@ -46,6 +49,7 @@ public sealed record SortingRules : ITunables
             .Concat(TuningChecks.Repeated("fluids", FluidIds))
             .Concat(Grades.Problems().Select(problem => $"grades.{problem}"))
             .Concat(PartsRack.Problems())
+            .Concat(StripBench.Problems())
             .Concat(Catch.Problems())
             .Concat(DropPointChecks.Of(this));
     }

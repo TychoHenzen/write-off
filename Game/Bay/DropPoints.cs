@@ -1,23 +1,21 @@
 using System.Collections.Generic;
-using System.Linq;
 using Godot;
-using WriteOff.Core.Geometry;
 using WriteOff.Core.Sorting;
-using WriteOff.Game.Common;
 using WriteOff.Game.Ship;
 
 namespace WriteOff.Game.Bay;
 
 /// <summary>
-/// The bins, parts rack, mixed chute and tank farm. Each is a translucent box, a field that draws in and stops any
-/// piece that touches it, and a sign above it that reads what it holds. All three are updated each physics frame.
+/// The bins, parts rack, mixed chute, tank farm and strip bench. Each is a translucent box, a field that draws in and
+/// stops any piece that touches it, and a sign above it that reads what it holds. Each physics frame the fields pull,
+/// the bench works on the part in its box, and the signs are read again.
 /// </summary>
 public partial class DropPoints : Node3D
 {
-    private readonly List<Area3D> _fields = [];
     private readonly List<Label3D> _signs = [];
-    private SortingRules? _rules;
+    private CatchFields? _fields;
     private DropSurvey? _survey;
+    private StripBench? _bench;
     private ShipView? _ship;
 
     [Export]
@@ -32,53 +30,49 @@ public partial class DropPoints : Node3D
     /// </summary>
     public void Build(SortingRules rules, TankFarm tanks, ShipView ship)
     {
-        _rules = rules;
-        _survey = new DropSurvey(rules, tanks);
+        _fields = new CatchFields(rules.Catch);
+        _bench = new StripBench(rules);
+        _survey = new DropSurvey(rules, tanks, _bench);
         _ship = ship;
         foreach (var point in rules.DropPoints)
         {
-            var field = DropPointNodes.Field(point, rules.Catch);
             var sign = DropPointNodes.Sign(point);
-            AddChild(field);
+            AddChild(_fields.Add(point));
             AddChild(DropPointNodes.Box(point, BoxMaterial));
             AddChild(sign);
-            _fields.Add(field);
             _signs.Add(sign);
         }
 
-        Survey();
+        Survey(Loose());
         SetPhysicsProcess(true);
     }
 
-    public override void _Ready() => SetPhysicsProcess(_survey is not null);
+    public override void _Ready()
+    {
+        // After the player's tools, so a part the bench strips is gone before the next frame's rays look for it.
+        ProcessPhysicsPriority = 1;
+        SetPhysicsProcess(_survey is not null);
+    }
 
     public override void _PhysicsProcess(double delta)
     {
-        for (var index = 0; index < _fields.Count; index++)
+        _fields!.DrawIn(this);
+        var loose = Loose();
+        if (_bench!.Step(_ship!.Graph, loose, (float)delta) is { } stripped)
         {
-            DrawIn(_fields[index], _rules!.DropPoints[index].Box);
+            _ship.Apply(stripped);
+            loose = Loose();
         }
 
-        Survey();
-    }
-
-    // The field's own damping slows a piece; this pull carries it in until the survey counts it.
-    private void DrawIn(Area3D field, Box box)
-    {
-        foreach (var body in field.GetOverlappingBodies().OfType<RigidBody3D>())
-        {
-            var pull = _rules!.Catch.PullOn(box, PieceBodies.CenterIn(this, body).ToNumerics()).ToGodot();
-            if (pull != Vector3.Zero)
-            {
-                body.ApplyCentralForce(GlobalBasis * pull * body.Mass);
-            }
-        }
+        Survey(loose);
     }
 
     // The drop points sit in this node's frame, which is the bay's.
-    private void Survey()
+    private IReadOnlyList<LoosePiece> Loose() => _ship!.Bodies.Loose(_ship.Graph, this);
+
+    private void Survey(IReadOnlyList<LoosePiece> loose)
     {
-        Reports = _survey!.Survey(_ship!.Bodies.Loose(_ship.Graph, this));
+        Reports = _survey!.Survey(loose);
         for (var index = 0; index < _signs.Count; index++)
         {
             _signs[index].Text = Reports[index].Text;

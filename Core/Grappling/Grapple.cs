@@ -32,12 +32,14 @@ public sealed class Grapple
     /// <summary>
     /// One tick with the ray on <paramref name="target"/>, and the use key held for <paramref name="heldSeconds"/> of
     /// it, 0 when the key is up. While the key is down and the grapple holds nothing, it hooks the piece in sight if
-    /// that piece is free and light enough, with the tether at the hook's distance. Letting go releases the piece.
-    /// After a throw or a release it hooks nothing more until the key has come up.
+    /// that piece is free and light enough, with the tether at the hook's distance. Letting go releases the piece,
+    /// and so does the strip bench taking the hooked part apart. After a throw or a release it hooks nothing more
+    /// until the key has come up.
     /// </summary>
     public void Step(StructureGraph graph, GrappleTarget? target, float heldSeconds)
     {
         Sight = target is null ? null : GrappleSight.Of(graph, target, _tunables);
+        LetGoOfStripped(graph);
         _waitForKeyUp = _waitForKeyUp && heldSeconds > 0;
         Tether = heldSeconds <= 0 || _waitForKeyUp ? null : Tether ?? Hooked(Sight);
     }
@@ -66,6 +68,15 @@ public sealed class Grapple
 
     /// <summary>The force on the hooked piece at the hook this tick, or zero when the grapple holds nothing.</summary>
     public Vector3 Pull(TetherEnds ends) => Tether?.Pull(ends, _tunables) ?? Vector3.Zero;
+
+    // The strip bench takes a part apart even while it is on the hook.
+    private void LetGoOfStripped(StructureGraph graph)
+    {
+        if (Tether is not null && !graph.Has(Tether.Part))
+        {
+            Release();
+        }
+    }
 
     private Tether? Hooked(GrappleSight? sight) => sight?.Verdict != HookVerdict.Hookable ? null : new Tether
     {

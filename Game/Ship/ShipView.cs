@@ -31,6 +31,8 @@ public partial class ShipView : Node3D
     /// <summary>Which body carries each part.</summary>
     public ShipBodies Bodies { get; }
 
+    private PartPalette Palette => new(FrameMaterial, PlateMaterial, ComponentMaterial);
+
     /// <summary>Builds the ship's nodes. Every part reaches the keel, so the ship starts as one static body.</summary>
     public void Build(StructureGraph graph)
     {
@@ -38,7 +40,7 @@ public partial class ShipView : Node3D
         var clamped = new StaticBody3D { Name = "Clamped" };
         foreach (var part in graph.Parts)
         {
-            PartNodes.Add(clamped, part, MaterialFor(part.Kind));
+            PartNodes.Add(clamped, part, Palette.For(part.Kind));
             Bodies.Put(part.Id, clamped);
         }
 
@@ -46,16 +48,19 @@ public partial class ShipView : Node3D
         AddChild(clamped);
     }
 
-    /// <summary>The body that carries a part: the clamped ship, or the rigid body of a free piece.</summary>
-    public CollisionObject3D BodyOf(PartId part) => Bodies.Of(part);
-
     /// <summary>
     /// Shows a change: a severed joint loses its marker, a sliced plate takes its new shape with its offcut on the same
-    /// body, and a drained part gets lighter. A piece that split off gets a rigid body of its own.
+    /// body, a drained part gets lighter, and a stripped part leaves with its body. A split-off piece gets a body.
     /// </summary>
     public void Apply(ShipChange change)
     {
         Graph = change.Graph;
+        if (change is Stripped stripped)
+        {
+            Bodies.Remove(stripped.Part);
+            return;
+        }
+
         var touched = Show(change);
         if (change.Split is not PieceSplit split)
         {
@@ -84,15 +89,7 @@ public partial class ShipView : Node3D
 
     private PartId Reshape(Sliced sliced)
     {
-        var body = Bodies.Of(sliced.Part);
-        var part = Graph.Part(sliced.Part);
-        var offcut = Graph.Part(sliced.Offcut);
-        PartNodes.Reshape(body, part, MaterialFor(part.Kind));
-        PartNodes.Add(body, offcut, MaterialFor(offcut.Kind));
-        Bodies.Put(offcut.Id, body);
-        return part.Id;
+        Bodies.Reshape(sliced, Graph, Palette);
+        return sliced.Part;
     }
-
-    private Material MaterialFor(PartKind kind) =>
-        new PartPalette(FrameMaterial, PlateMaterial, ComponentMaterial).For(kind);
 }

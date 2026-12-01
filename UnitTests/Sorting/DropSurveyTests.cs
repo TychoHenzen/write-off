@@ -5,14 +5,14 @@ using Xunit;
 
 namespace WriteOff.UnitTests.Sorting;
 
-/// <summary>The five drop points of <see cref="Drops"/>, 2 m boxes along x at 0, 4, 8, 12 and 16.</summary>
+/// <summary>The six drop points of <see cref="Drops"/>, 2 m boxes along x at 0, 4, 8, 12, 16 and 20.</summary>
 public sealed class DropSurveyTests
 {
     [Fact]
     public static void Survey_NoPieces_OneReportPerPointInFileOrder() =>
         Assert.Equal(
             Drops.Rules.DropPoints,
-            new DropSurvey(Drops.Rules, new TankFarm()).Survey([]).Select(report => report.Point));
+            Survey().Select(report => report.Point));
 
     [Fact]
     public static void Survey_PieceInEachPoint_EachReportsItsOwn()
@@ -46,7 +46,7 @@ public sealed class DropSurveyTests
         var tanks = new TankFarm();
         tanks.Pump([FluidMass.Of(Tanks.Fuel, 400)]);
 
-        var report = (TankReport)new DropSurvey(Drops.Rules, tanks).Survey([])[4];
+        var report = (TankReport)new DropSurvey(Drops.Rules, tanks, new StripBench(Drops.Rules)).Survey([])[4];
 
         Assert.Equal([FluidMass.Of(Tanks.Fuel, 400)], report.Contents);
     }
@@ -55,15 +55,26 @@ public sealed class DropSurveyTests
     public static void Survey_TankFarmText_EachFluidOrEmpty()
     {
         var tanks = new TankFarm();
-        var empty = new DropSurvey(Drops.Rules, tanks).Survey([])[4].Text;
+        var survey = new DropSurvey(Drops.Rules, tanks, new StripBench(Drops.Rules));
+        var empty = survey.Survey([])[4].Text;
         tanks.Pump([FluidMass.Of(Tanks.Water, 8), FluidMass.Of(new Fluid("hydraulic_oil"), 15)]);
 
-        var full = new DropSurvey(Drops.Rules, tanks).Survey([])[4].Text;
+        var full = survey.Survey([])[4].Text;
 
         Assert.Equal("Tank farm\nEmpty", empty);
         Assert.Equal("Tank farm\n15 kg hydraulic oil\n8 kg water", full);
     }
 
+    [Fact]
+    public static void Survey_UnknownKindOfPoint_Throws()
+    {
+        var odd = Drops.Point((DropKind)99, 24);
+        var rules = Drops.Rules with { DropPoints = [.. Drops.Rules.DropPoints, odd] };
+
+        Assert.Throws<ArgumentOutOfRangeException>(
+            () => new DropSurvey(rules, new TankFarm(), new StripBench(rules)).Survey([]));
+    }
+
     private static IReadOnlyList<DropReport> Survey(params LoosePiece[] loose) =>
-        new DropSurvey(Drops.Rules, new TankFarm()).Survey(loose);
+        new DropSurvey(Drops.Rules, new TankFarm(), new StripBench(Drops.Rules)).Survey(loose);
 }

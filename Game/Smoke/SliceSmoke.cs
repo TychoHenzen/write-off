@@ -36,7 +36,7 @@ public partial class SliceSmoke : Node
         await SmokeChecks.Hold(tree, ToolControls.UseTool, SliceFrames);
         SmokeChecks.ExpectEqual(Bay.Ship.Graph.Parts.Count, parts + 1, "the part count after the slice");
 
-        var bodies = Halves.Select(Bay.Ship.BodyOf).ToList();
+        var bodies = Halves.Select(Bay.Ship.Bodies.Of).ToList();
         SmokeChecks.ExpectEqual(bodies.Count(body => body is StaticBody3D), 1, "the halves left on the clamped ship");
         var free = bodies.OfType<RigidBody3D>().ToList();
         SmokeChecks.ExpectEqual(free.Count, 1, "the halves floating free");

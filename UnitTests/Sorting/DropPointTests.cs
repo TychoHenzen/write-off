@@ -49,6 +49,7 @@ public sealed class DropPointTests
     [InlineData(DropKind.PartsRack, "Parts rack")]
     [InlineData(DropKind.MixedChute, "Mixed chute")]
     [InlineData(DropKind.TankFarm, "Tank farm")]
+    [InlineData(DropKind.StripBench, "Strip bench")]
     public static void Title_NotABin_TheKindInWords(DropKind kind, string expected) =>
         Assert.Equal(expected, Drops.Point(kind, 0).Title);
 

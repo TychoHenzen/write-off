@@ -72,5 +72,6 @@ public sealed class BinReportTests
             "Light alloy bin\n1 piece, 12 kg\n0% light alloy, mixed scrap\nDragging it down: bracket",
             Of(Bracket).Text);
 
-    private static BinReport Of(params Piece[] pieces) => BinReport.Of(Drops.AlloyBin, pieces, Drops.Grades);
+    private static BinReport Of(params Piece[] pieces) =>
+        BinReport.Of(Drops.AlloyBin, new BinContents { Pieces = pieces }, Drops.Grades);
 }

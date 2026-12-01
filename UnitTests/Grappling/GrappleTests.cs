@@ -62,6 +62,16 @@ public sealed class GrappleTests
     }
 
     [Fact]
+    public static void Step_HookedPartStripped_LetsGoAndHooksNothingWhileTheKeyStaysDown()
+    {
+        var grapple = Yard.Hooking("light");
+
+        grapple.Step(Stripping.Strip(Yard.Graph, new PartId("light")).Graph, Yard.On("middling", 6), 0.1f);
+
+        Assert.Null(grapple.Tether);
+    }
+
+    [Fact]
     public static void Step_RayOnNothing_NoSightAndNothingHooked()
     {
         var grapple = new Grapple(ToolNumbers.Grapple);

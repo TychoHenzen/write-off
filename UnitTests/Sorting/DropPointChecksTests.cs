@@ -33,6 +33,7 @@ public sealed class DropPointChecksTests
                 "drop_points lists PartsRack more than once",
                 "drop_points must hold exactly one parts rack",
                 "drop_points must hold exactly one mixed chute",
+                "drop_points must hold exactly one strip bench",
             ],
             With([Drops.FerrousBin, Drops.AlloyBin, Drops.Rack, Drops.Rack, Drops.TankFarm]));
 
@@ -40,7 +41,7 @@ public sealed class DropPointChecksTests
     public static void Problems_BadPoint_PrefixedWithDropPoints() =>
         Assert.Equal(
             ["drop_points.PartsRack is not a bin, so it must not name a material"],
-            With([Drops.FerrousBin, Drops.AlloyBin, Named(Drops.Rack), Drops.Chute, Drops.TankFarm]));
+            With([Drops.FerrousBin, Drops.AlloyBin, Named(Drops.Rack), Drops.Chute, Drops.TankFarm, Drops.Bench]));
 
     private static DropPoint Named(DropPoint point) => point with { MaterialId = "x" };
 

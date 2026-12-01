@@ -3,6 +3,7 @@
   "fluids": ["fuel", "oxidiser", "coolant", "water", "hydraulic_oil", "breathing_gas"],
   "grades": { "a": 0.98, "b": 0.9, "c": 0.75 },
   "parts_rack": { "kinds": ["component"] },
+  "strip_bench": { "setup": 1, "rate": 15 },
   "catch": { "pull": 3, "linear_damp": 3, "angular_damp": 3 },
   "drop_points": [
     { "id": "ferrous_bin", "kind": "bin", "material": "ferrous", "center": { "x": -17, "y": -8, "z": -24 }, "size": { "x": 10, "y": 6, "z": 10 } },
@@ -13,6 +14,7 @@
     { "id": "insulation_foam_bin", "kind": "bin", "material": "insulation_foam", "center": { "x": 17, "y": -8, "z": 0 }, "size": { "x": 10, "y": 6, "z": 10 } },
     { "id": "parts_rack", "kind": "parts_rack", "center": { "x": -13, "y": -8, "z": 18 }, "size": { "x": 8, "y": 6, "z": 8 } },
     { "id": "mixed_chute", "kind": "mixed_chute", "center": { "x": 0, "y": -8, "z": 18 }, "size": { "x": 10, "y": 6, "z": 10 } },
-    { "id": "tank_farm", "kind": "tank_farm", "center": { "x": 13, "y": -8, "z": 18 }, "size": { "x": 6, "y": 6, "z": 6 } }
+    { "id": "tank_farm", "kind": "tank_farm", "center": { "x": 13, "y": -8, "z": 18 }, "size": { "x": 6, "y": 6, "z": 6 } },
+    { "id": "strip_bench", "kind": "strip_bench", "center": { "x": 22, "y": -8, "z": 18 }, "size": { "x": 6, "y": 6, "z": 6 } }
   ]
 }

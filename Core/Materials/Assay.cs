@@ -25,6 +25,10 @@ public sealed class Assay
     /// <exception cref="InvalidOperationException">The load holds no material.</exception>
     public Material Main => _masses.MaxBy(entry => entry.Value).Key;
 
+    /// <summary>Each material in the load and its mass in kg, in id order.</summary>
+    public IReadOnlyList<MaterialMass> Materials =>
+        _masses.Select(entry => MaterialMass.Of(entry.Key, entry.Value)).ToList();
+
     /// <summary>Adds up a load. The same material may appear more than once.</summary>
     public static Assay Of(IEnumerable<MaterialMass> masses, double contamination)
     {

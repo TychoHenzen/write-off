@@ -33,11 +33,20 @@ public sealed class SortingFileTests
         Assert.Equal([PartKind.Component], Sorting.PartsRack.Kinds);
 
     [Fact]
-    public static void SortingJson_DropPoints_ABinPerStreamThenRackChuteAndTankFarm() =>
+    public static void SortingJson_DropPoints_ABinPerStreamThenRackChuteTankFarmAndBench() =>
         Assert.Equal(
             [DropKind.Bin, DropKind.Bin, DropKind.Bin, DropKind.Bin, DropKind.Bin, DropKind.Bin, DropKind.PartsRack,
-                DropKind.MixedChute, DropKind.TankFarm],
+                DropKind.MixedChute, DropKind.TankFarm, DropKind.StripBench],
             Sorting.DropPoints.Select(point => point.Kind));
+
+    [Fact]
+    public static void SortingJson_StripBench_FiveSecondsForTheWallPanel()
+    {
+        var panel = DataFile.Load<ShipDefinition>("hauler.json").Parts.Single(part => part.Id == "panel-port-1a");
+        var mass = panel.Materials.Sum(entry => entry.Mass);
+
+        Assert.Equal(5, Sorting.StripBench.Setup + (mass / Sorting.StripBench.Rate), 3);
+    }
 
     [Fact]
     public static void HaulerJson_EveryMaterialAndFluid_IsListed() =>

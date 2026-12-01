@@ -29,7 +29,7 @@ public partial class DriftSmoke : Node
     {
         var tree = GetTree();
         BaySmoke.Sever(Bay, Bay.Ship.Graph.JointsOf(Deck).Where(FrameAt));
-        var whole = (RigidBody3D)Bay.Ship.BodyOf(Deck);
+        var whole = (RigidBody3D)Bay.Ship.Bodies.Of(Deck);
         await SmokeChecks.PhysicsFrames(tree, 2);
         whole.LinearVelocity = Drift;
         whole.AngularVelocity = Spin;
@@ -37,7 +37,7 @@ public partial class DriftSmoke : Node
         var before = await Track(whole);
 
         BaySmoke.Sever(Bay, Bay.Ship.Graph.JointsOf(Console));
-        var console = (RigidBody3D)Bay.Ship.BodyOf(Console);
+        var console = (RigidBody3D)Bay.Ship.Bodies.Of(Console);
         SmokeChecks.ExpectEqual(console == whole, false, "the console on the deck's body after its bolts are cut");
         await SmokeChecks.PhysicsFrames(tree, 1);
         await ExpectCarried(console, before, "the console");

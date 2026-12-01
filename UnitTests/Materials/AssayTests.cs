@@ -31,6 +31,12 @@ public sealed class AssayTests
         Assert.Equal(0, Assay.Of([Mass(Streams.Ferrous, 10)], 0).MassOf(Streams.Copper));
 
     [Fact]
+    public static void Materials_RepeatedMaterial_EachOnceInIdOrder() =>
+        Assert.Equal(
+            [Mass(Streams.Copper, 7), Mass(Streams.Polymer, 1)],
+            Assay.Of([Mass(Streams.Polymer, 1), Mass(Streams.Copper, 3), Mass(Streams.Copper, 4)], 2).Materials);
+
+    [Fact]
     public static void Main_TwoMaterials_TheHeavierOne() =>
         Assert.Equal(Streams.Polymer, Assay.Of([Mass(Streams.Copper, 1), Mass(Streams.Polymer, 2)], 0).Main);
 
