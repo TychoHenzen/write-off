@@ -47,6 +47,9 @@ public partial class DropPoints : Node3D
         SetPhysicsProcess(true);
     }
 
+    /// <summary>Each free piece that touches a drop point's field, and so is being drawn in.</summary>
+    public IEnumerable<RigidBody3D> Caught() => _fields?.Caught() ?? [];
+
     public override void _Ready()
     {
         // After the player's tools, so a part the bench strips is gone before the next frame's rays look for it.

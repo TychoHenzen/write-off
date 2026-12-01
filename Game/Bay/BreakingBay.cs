@@ -4,6 +4,7 @@ using WriteOff.Core.Bay;
 using WriteOff.Core.Controls;
 using WriteOff.Core.Eva;
 using WriteOff.Core.Grappling;
+using WriteOff.Core.Physics;
 using WriteOff.Core.Scanning;
 using WriteOff.Core.Ships;
 using WriteOff.Core.Sorting;
@@ -37,6 +38,9 @@ public partial class BreakingBay : Node3D
     public DropPoints Drops { get; set; } = null!;
 
     [Export]
+    public PieceBudget Budget { get; set; } = null!;
+
+    [Export]
     public Material WallMaterial { get; set; } = null!;
 
     [Export]
@@ -62,6 +66,7 @@ public partial class BreakingBay : Node3D
         var hand = new ToolHand(DataFiles.Load<ToolTunables>("tools.json"), grapple, tanks);
         Player.Tools.Configure(hand, sorting.Grades, Ship);
         Drops.Build(sorting, tanks, Ship);
+        Budget.Configure(new ActiveBodyBudget(DataFiles.Load<PhysicsTunables>("physics.json")));
         Hud.Watch(Player, controls);
     }
 

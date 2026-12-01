@@ -53,6 +53,7 @@ Core returns results and never calls back. A node that cut a joint gets back the
 | `Game/<Area>/` | The nodes, scenes and scripts for that area |
 | `Game/Common/` | Shared adapters: vector conversion, data-file loading, input bindings |
 | `Game/Smoke/` | Scripted checks for the headless smoke run |
+| `Game/Stress/` | The physics stress scene, and the breakup of the hauler it shares with the smoke run |
 | `Data/` | Tunables, one JSON file per system, plus hand-built content such as ship blueprints |
 | `UnitTests/<Area>/` | Tests, mirroring `Core/` |
 | `UnitTests/Support/` | Shared test builders |
@@ -63,6 +64,7 @@ Core returns results and never calls back. A node that cut a joint gets back the
 | --- | --- | --- |
 | Unit tests | Every Core rule, every data file | `dotnet test`, in CI on every pull request, with the coverage gate |
 | Headless smoke run | The main scene runs without errors, and each scripted check in `Game/Smoke/` drives the game and passes | `node tools/godot-smoke/smoke.mjs`, in a copy of the project, locally and in CI on every pull request |
+| Physics stress | Frame time against piece count, with every piece awake and under the cap | `Game/Stress/PhysicsStress.tscn`, headless at a fixed 60 fps, by hand when physics or per-frame work changes |
 | Play | Feel: is cutting and sorting fun | The owner, at each milestone gate |
 
 gdUnit4 scene tests come in only when a behaviour exists only in the engine and carries enough risk to need one.

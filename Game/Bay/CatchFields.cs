@@ -29,6 +29,10 @@ public sealed class CatchFields
         return field;
     }
 
+    /// <summary>Each free piece that touches a field, and so is being drawn in.</summary>
+    public IEnumerable<RigidBody3D> Caught() =>
+        _fields.SelectMany(field => field.GetOverlappingBodies()).OfType<RigidBody3D>();
+
     /// <summary>
     /// Pulls each piece in a field towards its box. The boxes are in the local frame of <paramref name="frame"/>.
     /// </summary>

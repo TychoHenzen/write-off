@@ -14,6 +14,7 @@ First-person ship-salvage game: a freelance breaking yard on an asteroid in a pl
 - Build: `dotnet build WriteOff.sln -c Release -warnaserror`. The solution holds the game, `Core/` and `UnitTests/`.
 - Test: `dotnet test UnitTests/WriteOff.UnitTests.csproj -c Release -p:CollectCoverage=true`. Without the coverage flag the run skips the coverage gate.
 - Smoke: `node tools/godot-smoke/smoke.mjs --godot=<godot console exe> --copy-sidecars`. It builds, imports and runs the main scene and every scripted check in `Game/Smoke/` in a throwaway copy, so it is safe while the editor is open, and copies new `.uid` sidecars back.
+- Physics stress: `<godot console exe> --headless --path . --fixed-fps 60 res://Game/Stress/PhysicsStress.tscn` halves the hauler's plates again and again and prints a table of frame times against piece count, with every piece awake and under the cap in `Data/physics.json`. It is not part of the smoke run. While the editor is open, run it in a copy of the project.
 - Headless import, which also writes the `.uid` sidecar of a new script:
   `node -e "const r=require('child_process').spawnSync('<godot console exe>',['--headless','--path','.','--import'],{stdio:'inherit',windowsHide:true});process.exit(r.status??1)"`
 - The user often has the editor open on this folder. Two Godot processes importing into the same `.godot/` can clash, so while the editor is open, run headless checks in a copy of the project.

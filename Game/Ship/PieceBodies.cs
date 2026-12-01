@@ -19,9 +19,11 @@ public static class PieceBodies
         return new BodyState(rigid.GlobalTransform * rigid.CenterOfMass, motion);
     }
 
+    /// <summary>Where the centre of mass of <paramref name="body"/> is, in world space.</summary>
+    public static Vector3 CenterOf(RigidBody3D body) => body.GlobalTransform * body.CenterOfMass;
+
     /// <summary>Where the centre of mass of <paramref name="body"/> is, in <paramref name="frame"/>'s frame.</summary>
-    public static Vector3 CenterIn(Node3D frame, RigidBody3D body) =>
-        frame.ToLocal(body.GlobalTransform * body.CenterOfMass);
+    public static Vector3 CenterIn(Node3D frame, RigidBody3D body) => frame.ToLocal(CenterOf(body));
 
     /// <summary>
     /// A rigid body placed where <paramref name="from"/> is, so part nodes moved onto it keep their place. Its centre
