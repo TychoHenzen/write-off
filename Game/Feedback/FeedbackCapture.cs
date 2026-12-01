@@ -66,7 +66,7 @@ public sealed class FeedbackCapture
 
     private static ShipState ShipOf(BreakingBay bay)
     {
-        var pieces = bay.Ship.Bodies.Pieces().ToList();
+        var pieces = bay.Ship.Bodies.Free.All;
         return new ShipState
         {
             Parts = bay.Ship.Graph.Parts.Count,
