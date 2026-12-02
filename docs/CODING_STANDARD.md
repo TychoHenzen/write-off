@@ -130,10 +130,11 @@ NuGet vulnerability check (job `dependency-audit`). Run it after the build above
 dotnet list WriteOff.sln package --vulnerable --include-transitive
 ```
 
-Asset Manager sync fixture (job `tool-fixtures`):
+Asset Manager sync fixture and stress watcher fixture (job `tool-fixtures`):
 
 ```powershell
 node tools/asset-manager/sync.test.mjs
+node tools/godot-stress/watch.test.mjs
 ```
 
 Workflow lint (job `actionlint`), which needs Go on the path:
