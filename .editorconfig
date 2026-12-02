@@ -12,7 +12,9 @@ trim_trailing_whitespace = true
 insert_final_newline = true
 
 [*.cs]
-# Column limit the project works to; quality-guard uses its own fixed threshold and does not read this.
+# Column limit the project works to. quality-guard reads it: its line-length rule judges each file at the
+# max_line_length of the section that covers it, and at 80 (medium) and 120 (high) where no section sets one.
+# Deleting this line makes the gate judge C# files at 80 columns.
 max_line_length = 120
 # C# Language version
 csharp_style_namespace_declarations = file_scoped:suggestion
