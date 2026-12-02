@@ -212,7 +212,8 @@ jobs:
           path: .dod-guard
 
       # Fails when the pull request adds a medium or high finding, or removes too few of the findings already in the
-      # files it changes. .quality-guard.json (read from the merge base) excludes the synced addons/ copy.
+      # files it changes. .quality-guard.json (read from the merge base) excludes the synced addons/ copy and
+      # .dod-guard/, the scanner checkout above, so that entry must follow the checkout's path.
       - name: Block new findings in changed files
         run: >-
           node .dod-guard/packages/quality-guard/skills/quality-refactor/scripts/quality-pr-gate.mjs
