@@ -8,8 +8,8 @@ namespace WriteOff.Game.Bay;
 /// <summary>
 /// The bins, parts rack, mixed chute, tank farm and strip bench. Each is a translucent box, a field that draws in and
 /// stops a piece that touches it, and a sign above it that reads what it holds. Each physics frame the fields pull,
-/// the survey is told of the pieces in the fields, the bench works on the part in its box, and a sign is written
-/// again only when its report changed.
+/// the survey is told of the pieces that may have moved in the fields, the bench works on the part in its box, and a
+/// sign is written again only when its report changed.
 /// </summary>
 public partial class DropPoints : Node3D
 {
@@ -35,7 +35,7 @@ public partial class DropPoints : Node3D
         _fields = new CatchFields(rules.Catch);
         _bench = new StripBench(rules);
         _survey = new DropSurvey(rules, tanks, _bench);
-        _feed = new SurveyFeed(_survey);
+        _feed = new SurveyFeed(_survey, _fields, ship.Bodies.Free);
         _ship = ship;
         foreach (var point in rules.DropPoints)
         {
@@ -46,7 +46,6 @@ public partial class DropPoints : Node3D
             _signs.Add(sign);
         }
 
-        _feed.Refresh(Loose());
         ShowReports();
         SetPhysicsProcess(true);
     }
@@ -64,23 +63,17 @@ public partial class DropPoints : Node3D
     public override void _PhysicsProcess(double delta)
     {
         _fields!.DrawIn(this, _ship!.Bodies.Free.Awake);
-        _feed!.Refresh(Loose());
+        _feed!.Refresh(this);
         var stripped = _bench!.Step(_ship!.Graph, _survey!.OnBench(), (float)delta);
         if (stripped is not null)
         {
             _ship.Apply(stripped);
-            _feed.Refresh(Loose());
+            _feed.Refresh(this);
         }
 
         // After the step, which moves the bench's work, and a strip, which changes what the bins hold.
         ShowReports();
     }
-
-    // Only what touches a field: the drop points sit in this node's frame, which is the bay's, and each field is its
-    // box. ASSUMPTION: a piece whose centre of mass is in a box touches the box's field. A hollow piece, such as a
-    // ring of frames around a box, can float with its centre inside and no frame touching; it goes uncounted, as
-    // the field does not draw it in either.
-    private IReadOnlyList<LoosePiece> Loose() => _ship!.Bodies.Free.Loose(Caught(), this);
 
     // A sign whose report is the same object as last time already reads it, so only a changed report is written.
     private void ShowReports()
