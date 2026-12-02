@@ -7,9 +7,9 @@
 //
 // The Godot path can also come from the GODOT environment variable.
 import { run } from "../godot-smoke/godot.mjs";
+import { SCRIPT_LOST, verdict } from "./verdict.mjs";
 import { watch } from "./watch.mjs";
 
-const SCRIPT_LOST = /Cannot instantiate C# script/;
 const SCENE = "res://Game/Stress/PhysicsStress.tscn";
 
 function readOptions(argv) {
@@ -20,21 +20,10 @@ function readOptions(argv) {
   };
 }
 
-function stopMessage() {
-  return [
-    "Stopped Godot: a C# script did not load, so the stress scene would",
-    "never end. Godot loads the Debug build, not the Release build of the",
-    "solution. Drop --no-build, or run dotnet build WriteOff.csproj first.",
-  ].join(" ");
-}
-
 function report(result) {
-  if (result.matched !== null) {
-    console.error(stopMessage());
-    process.exitCode = 1;
-    return;
-  }
-  process.exitCode = result.status ?? 1;
+  const { code, message } = verdict(result);
+  if (message !== null) console.error(message);
+  process.exitCode = code;
 }
 
 async function main() {

@@ -1,16 +1,16 @@
-// Runs watch.mjs against small Node scripts that stand in for Godot.
+// Runs watch.mjs against small Node scripts that stand in for Godot, and
+// checks what verdict.mjs makes of a run.
 // Usage: node tools/godot-stress/watch.test.mjs
 import assert from "node:assert/strict";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { SCRIPT_LOST, verdict } from "./verdict.mjs";
 import { watch } from "./watch.mjs";
-
-const PATTERN = /Cannot instantiate C# script/;
 
 async function runScript(script) {
   const lines = [];
   const args = ["-e", script];
-  const spec = { command: process.execPath, args, pattern: PATTERN };
+  const spec = { command: process.execPath, args, pattern: SCRIPT_LOST };
   const result = await watch(spec, (line) => lines.push(line));
   return { result, lines };
 }
@@ -49,11 +49,29 @@ async function watch_LastLineWithoutNewline_IsStillRead() {
 
 async function watch_MissingCommand_Rejects() {
   const command = join(tmpdir(), "no-such-watch-command");
-  const spec = { command, args: [], pattern: PATTERN };
+  const spec = { command, args: [], pattern: SCRIPT_LOST };
   await assert.rejects(
     watch(spec, () => {}),
     /ENOENT/,
   );
+}
+
+function verdict_ScriptLost_FailsAndNamesTheBuild() {
+  const matched = "ERROR: Cannot instantiate C# script";
+  const { code, message } = verdict({ status: 0, matched });
+  assert.equal(code, 1);
+  assert.match(message, /dotnet build WriteOff\.csproj/);
+}
+
+function verdict_NoMatch_KeepsGodotsStatus() {
+  const clean = verdict({ status: 0, matched: null });
+  const failed = verdict({ status: 3, matched: null });
+  assert.deepEqual(clean, { code: 0, message: null });
+  assert.deepEqual(failed, { code: 3, message: null });
+}
+
+function verdict_NoStatus_Fails() {
+  assert.equal(verdict({ status: null, matched: null }).code, 1);
 }
 
 await watch_ErrorLineThenHang_StopsAtTheLine();
@@ -61,4 +79,7 @@ await watch_CleanRun_PassesLinesAndStatus();
 await watch_FailingStatus_ReportsIt();
 await watch_LastLineWithoutNewline_IsStillRead();
 await watch_MissingCommand_Rejects();
+verdict_ScriptLost_FailsAndNamesTheBuild();
+verdict_NoMatch_KeepsGodotsStatus();
+verdict_NoStatus_Fails();
 console.log("watch fixture passed");
