@@ -38,12 +38,11 @@ public sealed class BenchReportTests
     }
 
     [Fact]
-    public static void Survey_PanelOnTheBench_TheBenchReportsIt()
+    public static void Reports_PanelOnTheBench_TheBenchReportsIt()
     {
         var ship = Benches.Ship();
 
-        var reports = new DropSurvey(Drops.Rules, new TankFarm(), Benches.Working(2))
-            .Survey([Benches.At(ship, "panel", 20)]);
+        var reports = Surveys.Of(new TankFarm(), Benches.Working(2), Benches.At(ship, "panel", 20)).Reports;
 
         Assert.Equal("Strip bench\nStripping panel: 29%", reports[5].Text);
     }

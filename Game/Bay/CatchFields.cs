@@ -11,12 +11,14 @@ namespace WriteOff.Game.Bay;
 /// <summary>
 /// The drop points' catch fields. A field's own damping slows any piece that touches it; the pull here carries the
 /// piece in until its centre of mass is in the box, where the survey counts it. Each field keeps the bodies that touch
-/// it from its enter and exit signals, so reading them costs nothing per frame.
+/// it from its enter and exit signals, so reading them costs nothing per frame. It also notes which bodies entered or
+/// left a field since the survey last looked, for <see cref="TakeTouched"/>.
 /// </summary>
 public sealed class CatchFields
 {
     private readonly List<Box> _boxes = [];
     private readonly List<HashSet<RigidBody3D>> _bodies = [];
+    private readonly HashSet<RigidBody3D> _touched = [];
     private readonly CatchField _catch;
 
     public CatchFields(CatchField catchField) => _catch = catchField;
@@ -35,6 +37,19 @@ public sealed class CatchFields
 
     /// <summary>Each body that touches a field, and so is being drawn in, once even if it touches two.</summary>
     public IEnumerable<RigidBody3D> Caught() => _bodies.SelectMany(bodies => bodies).Distinct();
+
+    /// <summary>Whether <paramref name="body"/> touches any field.</summary>
+    public bool Catches(RigidBody3D body) => _bodies.Exists(bodies => bodies.Contains(body));
+
+    /// <summary>
+    /// The bodies that entered or left a field since the last call. Clears the record, so each is read once.
+    /// </summary>
+    public IReadOnlyList<RigidBody3D> TakeTouched()
+    {
+        var touched = _touched.ToList();
+        _touched.Clear();
+        return touched;
+    }
 
     /// <summary>
     /// Pulls each awake piece in a field towards its box. The boxes are in the local frame of <paramref name="frame"/>.
@@ -62,19 +77,21 @@ public sealed class CatchFields
         }
     }
 
-    private static void Enter(HashSet<RigidBody3D> bodies, Node3D body)
+    private void Enter(HashSet<RigidBody3D> bodies, Node3D body)
     {
         if (body is RigidBody3D rigid)
         {
             bodies.Add(rigid);
+            _touched.Add(rigid);
         }
     }
 
-    private static void Exit(HashSet<RigidBody3D> bodies, Node3D body)
+    private void Exit(HashSet<RigidBody3D> bodies, Node3D body)
     {
         if (body is RigidBody3D rigid)
         {
             bodies.Remove(rigid);
+            _touched.Add(rigid);
         }
     }
 }

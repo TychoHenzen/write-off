@@ -2,47 +2,80 @@ using WriteOff.Core.Ships;
 
 namespace WriteOff.Core.Sorting;
 
-/// <summary>Works out what each drop point holds from where the free pieces are.</summary>
+/// <summary>
+/// Works out what each drop point holds from the free pieces noted in it. A piece is in a drop point when its centre
+/// of mass is in the box. A report is built again only when a piece comes into or leaves its box, or when what it reads
+/// besides the pieces changes: the tanks for the tank farm, the bench's work for the bench, its stock for a bin.
+/// </summary>
 public sealed class DropSurvey
 {
-    private readonly SortingRules _rules;
-    private readonly TankFarm _tanks;
-    private readonly StripBench _bench;
+    private readonly IReadOnlyList<DropPoint> _points;
+    private readonly ReportBuilder _builder;
+    private readonly BoxedPieces _noted;
+    private readonly DropReport?[] _byPoint;
+    private readonly int _benchAt;
+    private IReadOnlyList<DropReport>? _reports;
 
     /// <param name="rules">The drop points and their rules.</param>
     /// <param name="tanks">The tanks the drain kit pumps into, which the tank farm shows.</param>
     /// <param name="bench">The strip bench, which sends clean material to the bins.</param>
     public DropSurvey(SortingRules rules, TankFarm tanks, StripBench bench)
     {
-        _rules = rules;
-        _tanks = tanks;
-        _bench = bench;
+        _points = rules.DropPoints;
+        _builder = new ReportBuilder(rules, tanks, bench);
+        _noted = new BoxedPieces(_points);
+        _byPoint = new DropReport?[_points.Count];
+        _benchAt = Enumerable.Range(0, _points.Count).First(index => _points[index].Kind == DropKind.StripBench);
     }
 
     /// <summary>
-    /// One report per drop point, in the sorting file's order. A piece is in a drop point when its centre of mass
-    /// is in the box. The tank farm takes no pieces; each bin also counts what the strip bench sent it.
+    /// One report per drop point, in the sorting file's order. The same list comes back until a report changes, and a
+    /// report that did not change is the same object in the next list. The tank farm takes no pieces; each bin also
+    /// counts what the strip bench sent it.
     /// </summary>
-    public IReadOnlyList<DropReport> Survey(IReadOnlyList<LoosePiece> loose) =>
-        _rules.DropPoints.Select(point => Report(point, Inside(point, loose))).ToList();
-
-    private static IReadOnlyList<Piece> Inside(DropPoint point, IReadOnlyList<LoosePiece> loose) =>
-        // ASSUMPTION: a piece is in a drop point when its centre of mass is, wherever its edges reach.
-        loose.Where(entry => point.Box.Contains(entry.Center)).Select(entry => entry.Piece).ToList();
-
-    private DropReport Report(DropPoint point, IReadOnlyList<Piece> inside) => point.Kind switch
+    /// <exception cref="ArgumentOutOfRangeException">A drop point is of a kind the survey does not know.</exception>
+    public IReadOnlyList<DropReport> Reports
     {
-        DropKind.Bin => BinReport.Of(point, Contents(point, inside), _rules.Grades),
-        DropKind.PartsRack => RackReport.Of(point, inside, _rules.PartsRack),
-        DropKind.MixedChute => ChuteReport.Of(point, inside),
-        DropKind.TankFarm => new TankReport { Point = point, Contents = _tanks.Contents },
-        DropKind.StripBench => BenchReport.Of(point, inside, _bench),
-        _ => throw new ArgumentOutOfRangeException(nameof(point), point.Kind, "Unknown kind of drop point."),
-    };
+        get
+        {
+            for (var index = 0; index < _byPoint.Length; index++)
+            {
+                Refresh(index);
+            }
 
-    private BinContents Contents(DropPoint point, IReadOnlyList<Piece> inside)
+            return _reports ??= _byPoint.OfType<DropReport>().ToList();
+        }
+    }
+
+    /// <summary>
+    /// Notes <paramref name="loose"/> as it is now, in the drop point its centre of mass is in, if any. It replaces
+    /// what was noted of the piece before.
+    /// </summary>
+    public void Note(LoosePiece loose) => Changed(_noted.Note(loose));
+
+    /// <summary>Drops <paramref name="piece"/>, which is gone or no longer free, from every drop point.</summary>
+    public void Forget(Piece piece) => Changed(_noted.Forget(piece));
+
+    /// <summary>The noted pieces in the strip bench's box, in piece name order, for the bench to work on.</summary>
+    public IReadOnlyList<LoosePiece> OnBench() => _noted.In(_benchAt);
+
+    private void Changed(IReadOnlyList<int> indexes)
     {
-        var stripped = _bench.Stock.MassOf(point.Material);
-        return new BinContents { Pieces = inside, Stripped = stripped };
+        foreach (var index in indexes)
+        {
+            _byPoint[index] = null;
+        }
+    }
+
+    private void Refresh(int index)
+    {
+        if (_byPoint[index] is { } report && !_builder.Outdated(report))
+        {
+            return;
+        }
+
+        var inside = _noted.In(index).Select(entry => entry.Piece).ToList();
+        _byPoint[index] = _builder.Build(_points[index], inside);
+        _reports = null;
     }
 }
