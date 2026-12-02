@@ -1,6 +1,6 @@
 # Coding standard
 
-This standard covers every C# file in `Core/`, `Game/` and `UnitTests/`. `addons/` is a synced copy of another repository and is exempt. The layer split itself is described in [ARCHITECTURE.md](ARCHITECTURE.md).
+This standard covers every C# file in `Core/`, `Game/` and `UnitTests/`, and section 2 also covers the scripts under `tools/`. `addons/` is a synced copy of another repository and is exempt. The layer split itself is described in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 Most rules below are enforced by a CI gate. The rest are checked in review with the checklist at the end.
 
@@ -26,10 +26,10 @@ CI fails a pull request on any of these. Run the local checks (section 8) before
 | Coverage | Core keeps 95% line and 90% branch coverage. |
 | quality-guard | A pull request adds no medium or high finding. When the files it changes already hold findings, it also removes at least one medium or high one, or three low ones. |
 
-The quality-guard limits, so code is written to them from the start:
+The quality-guard limits for C#, so code is written to them from the start:
 
 - A line is at most 120 characters.
-- A file is at most 100 lines, test files included. Split along a real responsibility, never into `partial` files.
+- A file is at most 99 lines by `wc -l`, test files included, because the gate counts the empty line after the final newline toward its limit of 100. Split along a real responsibility, never into `partial` files.
 - A method is at most 30 lines, with cyclomatic complexity at most 5 and nesting at most 3.
 - A method takes at most 3 parameters. Bundle values that travel together into a record.
 - One top-level type per file, named like the file. Nested private types are fine.
@@ -40,6 +40,8 @@ The quality-guard limits, so code is written to them from the start:
 - No instance method that never touches instance state. Make it `static`.
 - No six-line block repeated in two places.
 - No commented-out code, no comment that restates the code, no bare `TODO`.
+
+The gate scans the `.mjs` scripts under `tools/` as well. It holds each non-C# source file it scans, here those scripts, to 80 characters a line, not 120. A script keeps the file length, function length, complexity, nesting, parameter and `else` limits above, with the same numbers.
 
 ## 3. Core rules
 
