@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -48,6 +49,9 @@ try {
   write(project, "README.md", "project\n");
   mkdirSync(join(project, "tools/asset-manager"), { recursive: true });
   copyFileSync(syncScript, join(project, "tools/asset-manager/sync.mjs"));
+  const syncDir = join(dirname(syncScript), "sync");
+  const target = join(project, "tools/asset-manager/sync");
+  cpSync(syncDir, target, { recursive: true });
   git(project, "add", "-A");
   git(project, "commit", "-q", "-m", "project");
 

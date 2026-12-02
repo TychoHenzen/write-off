@@ -10,60 +10,14 @@
 //
 // The files come from git objects at the commit, never from the clone's working tree, so whatever branch or local
 // edit the clone is on cannot leak in. Only files the old pin or git lists under the addon are ever deleted.
-import { spawnSync } from "node:child_process";
-import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, rmdirSync, writeFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
-
-const ADDON = "addons/asset_manager";
-const here = dirname(fileURLToPath(import.meta.url));
-const repoRoot = resolve(here, "..", "..");
-const pinPath = join(here, "pin.json");
-
-/** SHA-256 of a file, with CRLF read as LF in a file holding no NUL byte. AssetManagerVendorPinTest does the same. */
-function contentHash(bytes) {
-  let data = bytes;
-  if (!bytes.includes(0)) {
-    const out = Buffer.allocUnsafe(bytes.length);
-    let n = 0;
-    for (let i = 0; i < bytes.length; i++) {
-      if (bytes[i] === 13 && bytes[i + 1] === 10) continue;
-      out[n++] = bytes[i];
-    }
-    data = out.subarray(0, n);
-  }
-  return createHash("sha256").update(data).digest("hex");
-}
-
-function git(cwd, args, input) {
-  const run = spawnSync("git", ["-C", cwd, ...args], { input, maxBuffer: 1 << 30, windowsHide: true });
-  if (run.error) throw run.error;
-  return run;
-}
-
-function gitText(cwd, args) {
-  const run = git(cwd, args);
-  if (run.status !== 0) fail(`git ${args.join(" ")} failed in ${cwd}: ${run.stderr.toString().trim()}`);
-  return run.stdout.toString().trim();
-}
-
-function fail(message) {
-  console.error(`sync.mjs: ${message}`);
-  process.exit(1);
-}
-
-function parseArgs(argv) {
-  const options = { source: resolve(repoRoot, "..", "asset-manager"), commit: "origin/main", allowUnmerged: false };
-  for (const arg of argv) {
-    const [key, value] = arg.split(/=(.*)/s, 2);
-    if (key === "--source" && value) options.source = resolve(value);
-    else if (key === "--commit" && value) options.commit = value;
-    else if (key === "--allow-unmerged" && value === undefined) options.allowUnmerged = true;
-    else fail(`unknown argument ${arg}`);
-  }
-  return options;
-}
+import { dirname, join } from "node:path";
+import { parseArgs } from "./sync/args.mjs";
+import { fail } from "./sync/fail.mjs";
+import { git, gitText } from "./sync/git.mjs";
+import { contentHash } from "./sync/hash.mjs";
+import { ADDON, addonDir, addonFile, repoRoot } from "./sync/paths.mjs";
+import { readPin, trackedAddonFiles, writePin } from "./sync/pin.mjs";
 
 /** The addon's files at the commit: path below the addon folder and blob id. */
 function treeAt(source, commit) {
@@ -99,17 +53,6 @@ function readBlobs(source, blobs) {
   return contents;
 }
 
-function readPin() {
-  if (!existsSync(pinPath)) return null;
-  return JSON.parse(readFileSync(pinPath, "utf8"));
-}
-
-/** The addon's files that git tracks here, as paths below the addon folder. */
-function trackedAddonFiles() {
-  return gitText(repoRoot, ["ls-files", "-z", "--", ADDON]).split("\0").filter(Boolean)
-    .map((path) => path.slice(ADDON.length + 1));
-}
-
 /**
  * Refuses while the addon differs from the pin it was synced to: that difference is an edit that belongs in the fork.
  * A committed file the pin lacks counts too, because the removal pass below deletes every tracked file the new commit
@@ -120,7 +63,7 @@ function refuseLocalEdits(oldPin) {
   if (status) fail(`${ADDON} has uncommitted changes. Make them in the fork, then sync:\n${status}`);
   if (!oldPin) return;
   const drifted = Object.entries(oldPin.files).filter(([path, hash]) => {
-    const file = join(repoRoot, ADDON, path);
+    const file = addonFile(path);
     return !existsSync(file) || contentHash(readFileSync(file)) !== hash;
   }).map(([path]) => path);
   const unpinned = trackedAddonFiles().filter((path) => !(path in oldPin.files));
@@ -132,8 +75,7 @@ function refuseLocalEdits(oldPin) {
 }
 
 function removeEmptyParents(file) {
-  const top = join(repoRoot, ADDON);
-  for (let dir = dirname(file); dir.startsWith(top) && dir !== top; dir = dirname(dir)) {
+  for (let dir = dirname(file); dir.startsWith(addonDir) && dir !== addonDir; dir = dirname(dir)) {
     if (!existsSync(dir) || readdirSync(dir).length > 0) return;
     rmdirSync(dir);
   }
@@ -159,7 +101,7 @@ function main() {
   const contents = readBlobs(options.source, entries.map((entry) => entry.blob));
   const files = {};
   entries.forEach((entry, i) => {
-    const target = join(repoRoot, ADDON, entry.path);
+    const target = addonFile(entry.path);
     mkdirSync(dirname(target), { recursive: true });
     writeFileSync(target, contents[i]);
     files[entry.path] = contentHash(contents[i]);
@@ -168,14 +110,14 @@ function main() {
   const tracked = trackedAddonFiles();
   const removed = [...new Set([...tracked, ...Object.keys(oldPin?.files ?? {})])].filter((path) => !(path in files));
   for (const path of removed) {
-    const file = join(repoRoot, ADDON, path);
+    const file = addonFile(path);
     if (existsSync(file)) rmSync(file);
     removeEmptyParents(file);
   }
 
   const sorted = Object.fromEntries(Object.keys(files).sort().map((path) => [path, files[path]]));
   const pin = { repository, commit, path: ADDON, files: sorted };
-  writeFileSync(pinPath, JSON.stringify(pin, null, 2) + "\n");
+  writePin(pin);
 
   // The fork commits its .uid sidecars. The copy is added with -f so it is staged even where *.uid is ignored.
   const toPath = (path) => `${ADDON}/${path}`;
