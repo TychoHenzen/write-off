@@ -167,6 +167,9 @@ jobs:
       - name: Run the Asset Manager sync fixture
         run: node tools/asset-manager/sync.test.mjs
 
+      - name: Run the stress watcher fixture
+        run: node tools/godot-stress/watch.test.mjs
+
   actionlint:
     name: GitHub Actions lint
     runs-on: ubuntu-latest
