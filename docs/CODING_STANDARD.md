@@ -29,7 +29,7 @@ CI fails a pull request on any of these. Run the local checks (section 8) before
 The quality-guard limits, so code is written to them from the start:
 
 - A line is at most 120 characters.
-- A file is at most 100 lines, test files included. Split along a real responsibility, never into `partial` files.
+- A file is at most 99 lines by `wc -l`, test files included, because the gate counts the empty line after the final newline toward its limit of 100. Split along a real responsibility, never into `partial` files.
 - A method is at most 30 lines, with cyclomatic complexity at most 5 and nesting at most 3.
 - A method takes at most 3 parameters. Bundle values that travel together into a record.
 - One top-level type per file, named like the file. Nested private types are fine.
