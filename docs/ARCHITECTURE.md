@@ -64,7 +64,7 @@ Core returns results and never calls back. A node that cut a joint gets back the
 | --- | --- | --- |
 | Unit tests | Every Core rule, every data file | `dotnet test`, in CI on every pull request, with the coverage gate |
 | Headless smoke run | The main scene runs without errors, and each scripted check in `Game/Smoke/` drives the game and passes | `node tools/godot-smoke/smoke.mjs`, in a copy of the project, locally and in CI on every pull request |
-| Physics stress | Frame time against piece count, with every piece awake and under the cap | `Game/Stress/PhysicsStress.tscn`, headless at a fixed 60 fps, by hand when physics or per-frame work changes |
+| Physics stress | Frame time against piece count, with every piece awake and under the cap | `node tools/godot-stress/stress.mjs`, which runs `dotnet build WriteOff.csproj` first and then `Game/Stress/PhysicsStress.tscn` headless at a fixed 60 fps, by hand when physics or per-frame work changes |
 | Play | Feel: is cutting and sorting fun | The owner, at each milestone gate |
 
 gdUnit4 scene tests come in only when a behaviour exists only in the engine and carries enough risk to need one.

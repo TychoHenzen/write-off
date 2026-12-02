@@ -4,8 +4,9 @@ namespace WriteOff.Game.Stress;
 
 /// <summary>
 /// The physics stress test. It breaks the hauler into ever more free pieces, by halving every plate again and again,
-/// and prints a table row of frame times at each count, from <see cref="StressMeter"/>. Run it headless at a fixed
-/// 60 fps: <c>godot --headless --path . --fixed-fps 60 res://Game/Stress/PhysicsStress.tscn</c>.
+/// and prints a table row of frame times at each count, from <see cref="StressMeter"/>. Run it with
+/// <c>node tools/godot-stress/stress.mjs</c>, which builds the game first and then runs this scene headless at a
+/// fixed 60 fps.
 /// </summary>
 public partial class PhysicsStress : Node
 {
