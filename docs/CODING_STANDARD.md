@@ -23,25 +23,45 @@ CI fails a pull request on any of these. Run the local checks (section 8) before
 | --- | --- |
 | Build | No warnings. CI builds with `-warnaserror`, analyzers at `8.0-recommended`, code style enforced in the build. |
 | Format | `dotnet format` reports no changes. |
-| Coverage | Core keeps 95% line and 90% branch coverage. |
-| quality-guard | A pull request adds no medium or high finding. When the files it changes already hold findings, it also removes at least one medium or high one, or three low ones. |
+| Coverage | Core keeps the line and branch coverage in the table below. |
+| quality-guard | A pull request adds no finding that blocks, and meets the fix quota when the files it changes already hold findings. The table below gives both. |
 
-The quality-guard limits for C#, so code is written to them from the start:
+The numbers the coverage and quality-guard gates apply:
 
-- A line is at most 120 characters.
-- A file is at most 99 lines by `wc -l`, test files included, because the gate counts the empty line after the final newline toward its limit of 100. Split along a real responsibility, never into `partial` files.
-- A method is at most 30 lines, with cyclomatic complexity at most 5 and nesting at most 3.
-- A method takes at most 3 parameters. Bundle values that travel together into a record.
-- One top-level type per file, named like the file. Nested private types are fine.
+<!-- gate-limits:begin -->
+| Limit | Value |
+| --- | --- |
+| Line length, C# | at most 120 characters |
+| Line length, other scanned files | at most 80 characters |
+| File length | at most 99 lines by `wc -l` (the scanner's own limit is 100) |
+| Method length | at most 30 lines |
+| Cyclomatic complexity | at most 5 |
+| Nesting depth | at most 3 |
+| Parameters per method | at most 3 |
+| Top-level types per file | at most 1 |
+| Repeated block | a 6-line block may occur this many times: 1 |
+| Core coverage | at least 95% line, 90% branch |
+| Findings that block a pull request | new ones of severity medium or higher |
+| Fix quota, when changed files already hold findings | remove 1 medium or high, or 3 low |
+<!-- gate-limits:end -->
+
+`node tools/ci/gate-limits.mjs --scanner=<dod-guard checkout at the ci.yml pin>` checks the table above and `--write` rewrites it, so never edit it by hand. It reads the pinned scanner (thresholds, line widths from `.editorconfig`, gate defaults), the gate step in `.github/workflows/ci.yml` and `Threshold` in `UnitTests/WriteOff.UnitTests.csproj`. CI runs it on every pull request.
+
+The quality-guard rules for C#, so code is written to them from the start:
+
+- Keep lines, files and methods within the table, along with its other limits.
+- The file limit counts test files too. Its `wc -l` figure is below the scanner's own because the gate counts the empty line after the final newline. Split along a real responsibility, never into `partial` files.
+- Bundle parameters that travel together into a record.
+- Name each file like its top-level type. Nested private types are fine.
 - No `else` after an `if`. Return early with a guard clause, or use a ternary or a switch expression.
 - No boolean parameter that switches behaviour. Split the method or pass a named enum.
 - No unnamed tuple in a signature. Declare a `readonly record struct`.
 - No public member that nothing uses, and none that only tests use. Add a member together with its first production caller.
 - No instance method that never touches instance state. Make it `static`.
-- No six-line block repeated in two places.
+- Do not repeat a block of lines. The table gives the block size.
 - No commented-out code, no comment that restates the code, no bare `TODO`.
 
-The gate scans the `.mjs` scripts under `tools/` as well. It holds each non-C# source file it scans, here those scripts, to 80 characters a line, not 120. A script keeps the file length, function length, complexity, nesting, parameter and `else` limits above, with the same numbers.
+The gate scans the `.mjs` scripts under `tools/` as well. It holds each non-C# source file it scans, here those scripts, to the table's line length for other scanned files, not the C# one. A script keeps the file length, method length, complexity, nesting, parameter and `else` limits, with the same numbers.
 
 ## 3. Core rules
 

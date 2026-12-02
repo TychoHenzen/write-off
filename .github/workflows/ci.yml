@@ -170,6 +170,9 @@ jobs:
       - name: Run the stress watcher fixture
         run: node tools/godot-stress/watch.test.mjs
 
+      - name: Run the gate limits fixture
+        run: node tools/ci/gate-limits.test.mjs
+
   actionlint:
     name: GitHub Actions lint
     runs-on: ubuntu-latest
@@ -213,6 +216,10 @@ jobs:
           repository: TychoHenzen/dod-guard
           ref: cd785dadc2c9a729aac2724d732d439db46cc406
           path: .dod-guard
+
+      # Fails when a number in section 2 of the coding standard no longer matches its source.
+      - name: Check the coding standard's gate limits
+        run: node tools/ci/gate-limits.mjs --scanner=.dod-guard
 
       # Fails when the pull request adds a medium or high finding, or removes too few of the findings already in the
       # files it changes. .quality-guard.json (read from the merge base) excludes the synced addons/ copy.
