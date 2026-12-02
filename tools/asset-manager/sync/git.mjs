@@ -19,3 +19,9 @@ export function gitText(cwd, args) {
   }
   return run.stdout.toString().trim();
 }
+
+export function requireOk(run, command) {
+  if (run.status !== 0) {
+    fail(`${command} failed: ${run.stderr.toString().trim()}`);
+  }
+}

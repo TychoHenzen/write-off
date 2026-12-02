@@ -10,69 +10,17 @@
 //
 // The files come from git objects at the commit, never from the clone's working tree, so whatever branch or local
 // edit the clone is on cannot leak in. Only files the old pin or git lists under the addon are ever deleted.
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, rmdirSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { existsSync, mkdirSync, readdirSync, rmSync, rmdirSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
 import { parseArgs } from "./sync/args.mjs";
 import { fail } from "./sync/fail.mjs";
-import { git, gitText } from "./sync/git.mjs";
+import { forkRepository, resolveCommit } from "./sync/fork.mjs";
+import { git } from "./sync/git.mjs";
 import { contentHash } from "./sync/hash.mjs";
+import { refuseLocalEdits } from "./sync/local-edits.mjs";
 import { ADDON, addonDir, addonFile, repoRoot } from "./sync/paths.mjs";
 import { readPin, trackedAddonFiles, writePin } from "./sync/pin.mjs";
-
-/** The addon's files at the commit: path below the addon folder and blob id. */
-function treeAt(source, commit) {
-  const listing = git(source, ["ls-tree", "-r", "-z", "--full-tree", commit, "--", ADDON]);
-  if (listing.status !== 0) fail(`git ls-tree failed: ${listing.stderr.toString().trim()}`);
-  const entries = [];
-  for (const record of listing.stdout.toString("utf8").split("\0")) {
-    if (!record) continue;
-    const [meta, path] = record.split("\t");
-    const [mode, type, blob] = meta.split(" ");
-    if (type !== "blob" || mode === "120000") fail(`${path} is a ${type} with mode ${mode}; only plain files are copied`);
-    entries.push({ path: path.slice(ADDON.length + 1), blob });
-  }
-  if (entries.length === 0) fail(`${commit} has no ${ADDON} folder`);
-  return entries;
-}
-
-/** Reads every blob through one git cat-file process. */
-function readBlobs(source, blobs) {
-  const run = git(source, ["cat-file", "--batch"], blobs.join("\n") + "\n");
-  if (run.status !== 0) fail(`git cat-file failed: ${run.stderr.toString().trim()}`);
-  const out = run.stdout;
-  const contents = [];
-  let at = 0;
-  for (const blob of blobs) {
-    const lineEnd = out.indexOf(10, at);
-    const [id, type, size] = out.subarray(at, lineEnd).toString().split(" ");
-    if (id !== blob || type !== "blob") fail(`git cat-file returned ${id} ${type} for ${blob}`);
-    const start = lineEnd + 1;
-    contents.push(out.subarray(start, start + Number(size)));
-    at = start + Number(size) + 1;
-  }
-  return contents;
-}
-
-/**
- * Refuses while the addon differs from the pin it was synced to: that difference is an edit that belongs in the fork.
- * A committed file the pin lacks counts too, because the removal pass below deletes every tracked file the new commit
- * lacks.
- */
-function refuseLocalEdits(oldPin) {
-  const status = gitText(repoRoot, ["status", "--porcelain", "--", ADDON]);
-  if (status) fail(`${ADDON} has uncommitted changes. Make them in the fork, then sync:\n${status}`);
-  if (!oldPin) return;
-  const drifted = Object.entries(oldPin.files).filter(([path, hash]) => {
-    const file = addonFile(path);
-    return !existsSync(file) || contentHash(readFileSync(file)) !== hash;
-  }).map(([path]) => path);
-  const unpinned = trackedAddonFiles().filter((path) => !(path in oldPin.files));
-  const local = [...drifted, ...unpinned].sort();
-  if (local.length > 0) {
-    fail(`these files differ from the pinned commit ${oldPin.commit} or are not in it. Move them to the fork first:\n`
-      + local.map((path) => `  ${ADDON}/${path}`).join("\n"));
-  }
-}
+import { readAddon } from "./sync/tree.mjs";
 
 function removeEmptyParents(file) {
   for (let dir = dirname(file); dir.startsWith(addonDir) && dir !== addonDir; dir = dirname(dir)) {
@@ -83,28 +31,19 @@ function removeEmptyParents(file) {
 
 function main() {
   const options = parseArgs(process.argv.slice(2));
-  if (!existsSync(join(options.source, ".git"))) fail(`${options.source} is not a git clone of the fork; pass --source`);
-  const commit = gitText(options.source, ["rev-parse", "--verify", `${options.commit}^{commit}`]);
-  if (!options.allowUnmerged) {
-    const merged = git(options.source, ["merge-base", "--is-ancestor", commit, "origin/main"]);
-    if (merged.status !== 0) {
-      fail(`${commit} is not on origin/main of ${options.source}. Merge the fork pull request and fetch, `
-        + "or pass --allow-unmerged to try a branch.");
-    }
-  }
-  const repository = gitText(options.source, ["remote", "get-url", "origin"]).replace(/\.git$/, "");
+  const commit = resolveCommit(options);
+  const repository = forkRepository(options.source);
 
   const oldPin = readPin();
   refuseLocalEdits(oldPin);
 
-  const entries = treeAt(options.source, commit);
-  const contents = readBlobs(options.source, entries.map((entry) => entry.blob));
+  const entries = readAddon(options.source, commit);
   const files = {};
-  entries.forEach((entry, i) => {
+  entries.forEach((entry) => {
     const target = addonFile(entry.path);
     mkdirSync(dirname(target), { recursive: true });
-    writeFileSync(target, contents[i]);
-    files[entry.path] = contentHash(contents[i]);
+    writeFileSync(target, entry.bytes);
+    files[entry.path] = contentHash(entry.bytes);
   });
 
   const tracked = trackedAddonFiles();
