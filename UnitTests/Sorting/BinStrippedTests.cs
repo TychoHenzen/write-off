@@ -47,13 +47,13 @@ public sealed class BinStrippedTests
         Assert.Equal("Light alloy bin\n48 kg stripped\n100% light alloy, grade A", Of(48).Text);
 
     [Fact]
-    public static void Survey_StrippedPanel_EachMaterialInItsOwnBin()
+    public static void Reports_StrippedPanel_EachMaterialInItsOwnBin()
     {
         var bench = new StripBench(Drops.Rules);
         var ship = Benches.Ship();
         bench.Step(ship, [Benches.At(ship, "panel", 20)], 7);
 
-        var reports = new DropSurvey(Drops.Rules, new TankFarm(), bench).Survey([]);
+        var reports = Surveys.Of(new TankFarm(), bench).Reports;
 
         Assert.Equal(12, ((BinReport)reports[0]).Stripped);
         Assert.Equal(48, ((BinReport)reports[1]).Stripped);

@@ -58,10 +58,6 @@ public partial class DropPointSmoke : Node
         var refusal = "pump still holds 15 kg hydraulic oil; drain it first";
         SmokeChecks.ExpectEqual(DropSmoke.Rack(Bay), $"console | {refusal}", "the rack's parts and refusals");
         await DrainPump();
-        SmokeChecks.ExpectEqual(DropSmoke.Rack(Bay), "console, pump | ", "the rack's parts once the pump is drained");
-        var farm = DropSmoke.Report<TankReport>(Bay, "tank_farm").Text;
-        SmokeChecks.ExpectEqual(farm, "Tank farm\n15 kg hydraulic oil", "the tank farm's report");
-        SmokeChecks.ExpectEqual(Bay.Drops.GetNode<Label3D>("tank_farm_sign").Text, farm, "the tank farm's sign");
         SmokeChecks.Pass(this);
     }
 
@@ -83,9 +79,10 @@ public partial class DropPointSmoke : Node
         SmokeChecks.ExpectBelow(MathF.Abs(purity - (348f / 360)), 1e-5f, "the light alloy bin's purity's error");
         SmokeChecks.ExpectEqual(bin.Graded?.Grade, Grade.B, "the light alloy bin's grade");
         SmokeChecks.ExpectEqual(bin.Worst, Panel.Value, "the piece dragging the light alloy bin down");
+        DropSmoke.ExpectSign(Bay, "light_alloy_bin");
     }
 
-    // The drain kit, from 2 m behind the pump, in the ship's frame.
+    // The drain kit, from 2 m behind the pump, in the ship's frame; then it checks what the rack and tank farm show.
     private async Task DrainPump()
     {
         var pump = Bay.Ship.ToLocal(Bay.Drops.ToGlobal(DropSmoke.CenterOf(Bay, Pump)));
@@ -93,5 +90,10 @@ public partial class DropPointSmoke : Node
         await BaySmoke.LookFrom(Bay, pump + new Vector3(0, 0, 2), pump);
         await SmokeChecks.Hold(GetTree(), ToolControls.UseTool, DrainFrames);
         await SmokeChecks.PhysicsFrames(GetTree(), 2);
+        SmokeChecks.ExpectEqual(DropSmoke.Rack(Bay), "console, pump | ", "the rack's parts once the pump is drained");
+        DropSmoke.ExpectSign(Bay, "parts_rack");
+        var farm = DropSmoke.Report<TankReport>(Bay, "tank_farm").Text;
+        SmokeChecks.ExpectEqual(farm, "Tank farm\n15 kg hydraulic oil", "the tank farm's report");
+        SmokeChecks.ExpectEqual(Bay.Drops.GetNode<Label3D>("tank_farm_sign").Text, farm, "the tank farm's sign");
     }
 }
