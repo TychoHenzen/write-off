@@ -91,21 +91,51 @@ The quality-guard limits, so code is written to them from the start:
 
 ## 8. Local checks
 
-Run these before every push. They are the commands CI runs.
+Run these before every push. Each block below is one job of `.github/workflows/ci.yml`, in its order, so together they are every check CI runs. `ci.yml` is the source of truth: a change to a job there changes this section in the same pull request, and a version or commit a command names is the one `ci.yml` names.
+
+`.github/workflows/codeql.yml` (CodeQL) runs on GitHub only and has no local command.
+
+Build, format and unit tests (jobs `build`, `format` and `unit-tests`):
 
 ```powershell
 dotnet build WriteOff.sln -c Release -warnaserror
+node tools/ci/retry-known-flake.test.mjs
 dotnet format WriteOff.sln --verify-no-changes --exclude addons/
 dotnet test UnitTests/WriteOff.UnitTests.csproj -c Release -p:CollectCoverage=true
 ```
 
-Then scan the changed files with quality-guard, and run the headless smoke run. It works in a copy of the project, so it is safe while the editor is open:
+Run the headless smoke run (job `godot-smoke`). It works in a copy of the project, so it is safe while the editor is open:
 
 ```powershell
 node tools/godot-smoke/smoke.mjs --godot=<Godot .NET console exe> --copy-sidecars
 ```
 
 `--copy-sidecars` copies the `.uid` files the import made for new scripts back into the project, ready to commit.
+
+NuGet vulnerability check (job `dependency-audit`). Run it after the build above, which restores the packages. The command exits 0 even when it finds a vulnerable package, and CI fails when a package line carries a severity (Critical, High, Moderate or Low) and an advisory URL, so read the output for such a line:
+
+```powershell
+dotnet list WriteOff.sln package --vulnerable --include-transitive
+```
+
+Fixture and workflow lint (jobs `tool-fixtures` and `actionlint`). actionlint needs Go on the path:
+
+```powershell
+node tools/asset-manager/sync.test.mjs
+go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
+```
+
+Quality scan (job `quality-guard`, which CI runs on pull requests only). The gate scans the committed changes between `origin/main` and `HEAD`, so commit first. Exit 0 is a pass, 1 lists the findings that block, and 2 means it could not run. `.dod-guard/` is ignored by git. When the pin in `ci.yml` moves, run `git -C .dod-guard fetch origin` and the checkout line again:
+
+```powershell
+# Once: get the scanner at the commit pinned in the "Check out dod-guard quality-guard gate" step of ci.yml.
+git clone https://github.com/TychoHenzen/dod-guard .dod-guard
+$pin = (Select-String -Path .github/workflows/ci.yml -Pattern '^\s+ref: ([0-9a-f]{40})\s*$').Matches[0].Groups[1].Value
+git -C .dod-guard checkout $pin
+# Every time: commit your work, then scan it against main.
+git fetch origin main
+node .dod-guard/packages/quality-guard/skills/quality-refactor/scripts/quality-pr-gate.mjs --base=origin/main
+```
 
 ## 9. Review checklist
 
