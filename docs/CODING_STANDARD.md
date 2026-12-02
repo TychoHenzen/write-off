@@ -150,11 +150,12 @@ NuGet vulnerability check (job `dependency-audit`). Run it after the build above
 dotnet list WriteOff.sln package --vulnerable --include-transitive
 ```
 
-Asset Manager sync fixture and stress watcher fixture (job `tool-fixtures`):
+Asset Manager sync fixture, stress watcher fixture and gate limits fixture (job `tool-fixtures`):
 
 ```powershell
 node tools/asset-manager/sync.test.mjs
 node tools/godot-stress/watch.test.mjs
+node tools/ci/gate-limits.test.mjs
 ```
 
 Workflow lint (job `actionlint`), which needs Go on the path:
@@ -163,13 +164,15 @@ Workflow lint (job `actionlint`), which needs Go on the path:
 go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
 ```
 
-Quality scan (job `quality-guard`, which CI runs on pull requests only). The gate scans the committed changes between `origin/main` and `HEAD`, so commit first. Exit 0 is a pass, 1 lists the findings that block, and 2 means it could not run. `.dod-guard/` is ignored by git. When the pin in `ci.yml` moves, run `git -C .dod-guard fetch origin`, then both the `$pin` line and the checkout line again:
+Gate limits check and quality scan (job `quality-guard`, which CI runs on pull requests only). The job first checks that the gate limits table in section 2 matches its sources: exit 0 is a match, 1 names each stale row, and 2 means it could not read a source. The same command with `--write` rewrites the table. Then the gate scans the committed changes between `origin/main` and `HEAD`, so commit first. Exit 0 is a pass, 1 lists the findings that block, and 2 means it could not run. `.dod-guard/` is ignored by git. When the pin in `ci.yml` moves, run `git -C .dod-guard fetch origin`, then both the `$pin` line and the checkout line again:
 
 ```powershell
 # Once: get the scanner at the commit pinned in the "Check out dod-guard quality-guard gate" step of ci.yml.
 git clone https://github.com/TychoHenzen/dod-guard .dod-guard
 $pin = (Select-String -Path .github/workflows/ci.yml -Pattern '^\s+ref: ([0-9a-f]{40})\s*$').Matches[0].Groups[1].Value
 git -C .dod-guard checkout $pin
+# Every time: check the gate limits table in section 2.
+node tools/ci/gate-limits.mjs --scanner=.dod-guard
 # Every time: commit your work, then scan it against main.
 git fetch origin main
 node .dod-guard/packages/quality-guard/skills/quality-refactor/scripts/quality-pr-gate.mjs --base=origin/main
