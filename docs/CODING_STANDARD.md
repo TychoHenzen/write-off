@@ -91,16 +91,26 @@ The quality-guard limits, so code is written to them from the start:
 
 ## 8. Local checks
 
-Run these before every push. Each block below is one job of `.github/workflows/ci.yml`, in its order, so together they are every check CI runs. `ci.yml` is the source of truth: a change to a job there changes this section in the same pull request, and a version or commit a command names is the one `ci.yml` names.
+Run these before every push. Each block below is one job of `.github/workflows/ci.yml`, in its order, so together they are every check `ci.yml` runs. `ci.yml` is the source of truth: a change to a job there changes this section in the same pull request, and a version or commit a command names is the one `ci.yml` names.
 
 `.github/workflows/codeql.yml` (CodeQL) runs on GitHub only and has no local command.
 
-Build, format and unit tests (jobs `build`, `format` and `unit-tests`):
+Build (job `build`):
 
 ```powershell
 dotnet build WriteOff.sln -c Release -warnaserror
+```
+
+Format check (job `format`). The first line tests the retry wrapper that CI runs `dotnet format` through:
+
+```powershell
 node tools/ci/retry-known-flake.test.mjs
 dotnet format WriteOff.sln --verify-no-changes --exclude addons/
+```
+
+Unit tests with the coverage gate (job `unit-tests`):
+
+```powershell
 dotnet test UnitTests/WriteOff.UnitTests.csproj -c Release -p:CollectCoverage=true
 ```
 
@@ -118,14 +128,19 @@ NuGet vulnerability check (job `dependency-audit`). Run it after the build above
 dotnet list WriteOff.sln package --vulnerable --include-transitive
 ```
 
-Fixture and workflow lint (jobs `tool-fixtures` and `actionlint`). actionlint needs Go on the path:
+Asset Manager sync fixture (job `tool-fixtures`):
 
 ```powershell
 node tools/asset-manager/sync.test.mjs
+```
+
+Workflow lint (job `actionlint`), which needs Go on the path:
+
+```powershell
 go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
 ```
 
-Quality scan (job `quality-guard`, which CI runs on pull requests only). The gate scans the committed changes between `origin/main` and `HEAD`, so commit first. Exit 0 is a pass, 1 lists the findings that block, and 2 means it could not run. `.dod-guard/` is ignored by git. When the pin in `ci.yml` moves, run `git -C .dod-guard fetch origin` and the checkout line again:
+Quality scan (job `quality-guard`, which CI runs on pull requests only). The gate scans the committed changes between `origin/main` and `HEAD`, so commit first. Exit 0 is a pass, 1 lists the findings that block, and 2 means it could not run. `.dod-guard/` is ignored by git. When the pin in `ci.yml` moves, run `git -C .dod-guard fetch origin`, then both the `$pin` line and the checkout line again:
 
 ```powershell
 # Once: get the scanner at the commit pinned in the "Check out dod-guard quality-guard gate" step of ci.yml.
