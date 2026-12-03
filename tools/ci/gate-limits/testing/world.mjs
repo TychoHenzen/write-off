@@ -1,14 +1,18 @@
-// A throwaway project beside the fake scanner, and a runner that points
-// tools/ci/gate-limits.mjs at both.
+// A throwaway project beside the fake scanner, edits to its files, and a
+// runner that points tools/ci/gate-limits.mjs at both.
+import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync } from "node:fs";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { writeFakeScanner, writeTree } from "./fake-scanner.mjs";
 
 const TOOL = fileURLToPath(new URL("../../gate-limits.mjs", import.meta.url));
 
-const DOC = "docs/CODING_STANDARD.md";
+export const DOC = "docs/CODING_STANDARD.md";
+export const CSPROJ = "UnitTests/WriteOff.UnitTests.csproj";
+export const BEGIN = "<!-- gate-limits:begin -->";
+export const END = "<!-- gate-limits:end -->";
 
 // The second step is there so that the script can be seen to stop reading
 // at the end of the gate step.
@@ -34,13 +38,7 @@ const TEST_PROJECT = [
   "",
 ];
 
-const STANDARD = [
-  "intro",
-  "<!-- gate-limits:begin -->",
-  "<!-- gate-limits:end -->",
-  "outro",
-  "",
-];
+const STANDARD = ["intro", BEGIN, END, "outro", ""];
 
 export function createWorld(scratch) {
   const folder = mkdtempSync(join(scratch, "world-"));
@@ -49,11 +47,22 @@ export function createWorld(scratch) {
   writeFakeScanner(scanner);
   writeTree(project, {
     ".github/workflows/ci.yml": WORKFLOW,
-    "UnitTests/WriteOff.UnitTests.csproj": TEST_PROJECT,
+    [CSPROJ]: TEST_PROJECT,
     [DOC]: STANDARD,
   });
   return { project, scanner, doc: join(project, DOC) };
 }
+
+export const read = (path) => readFileSync(path, "utf8");
+
+export function edit(path, find, replacement) {
+  const text = read(path);
+  assert.ok(text.includes(find), `${path} does not hold ${find}`);
+  writeFileSync(path, text.replace(find, replacement));
+}
+
+export const editing = (name, find, replacement) => (world) =>
+  edit(join(world.project, name), find, replacement);
 
 export function runTool(world, flags) {
   const places = [`--scanner=${world.scanner}`, `--root=${world.project}`];

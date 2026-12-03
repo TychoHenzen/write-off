@@ -1,15 +1,20 @@
 // Runs gate-limits.mjs against a throwaway project and a fake scanner.
 // Usage: node tools/ci/gate-limits.test.mjs
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { createWorld, runTool } from "./gate-limits/testing/world.mjs";
-
-const BEGIN = "<!-- gate-limits:begin -->";
-const END = "<!-- gate-limits:end -->";
-const DOC = "docs/CODING_STANDARD.md";
-const LIMIT = "packages/quality-guard/skills/quality-refactor/scripts/limit";
+import { FAILURES } from "./gate-limits/testing/failures.mjs";
+import {
+  BEGIN,
+  CSPROJ,
+  END,
+  createWorld,
+  edit,
+  editing,
+  read,
+  runTool,
+} from "./gate-limits/testing/world.mjs";
 
 const TABLE = [
   "| Limit | Value |",
@@ -33,17 +38,6 @@ const TABLE = [
 
 const WRITTEN = ["intro", BEGIN, ...TABLE, END, "outro", ""].join("\n");
 
-const read = (path) => readFileSync(path, "utf8");
-
-function edit(path, find, replacement) {
-  const text = read(path);
-  assert.ok(text.includes(find), `${path} does not hold ${find}`);
-  writeFileSync(path, text.replace(find, replacement));
-}
-
-const editing = (name, find, replacement) => (world) =>
-  edit(join(world.project, name), find, replacement);
-
 function expectRun(world, flags, status) {
   const run = runTool(world, flags);
   assert.equal(run.status, status, run.output);
@@ -66,26 +60,19 @@ function renderStaleAndRecover(world) {
   expectWrite(world);
 }
 
-const FAILURES = [
-  [
-    /WriteOff\.UnitTests\.csproj/,
-    editing("UnitTests/WriteOff.UnitTests.csproj", "<Threshold>95,90", ""),
-  ],
-  [/gate-limits:begin/, editing(DOC, BEGIN, "")],
-  [/gate-limits:end/, editing(DOC, END, `${END}\n${END}`)],
-  [
-    /file probe missed/,
-    (world) => writeFileSync(join(world.scanner, LIMIT), "1000"),
-  ],
-  [
-    /ci\.yml/,
-    editing(".github/workflows/ci.yml", "quality-pr-gate", "another"),
-  ],
-];
+function skipsCommentedThreshold(world) {
+  expectWrite(world);
+  const old = "<Threshold>95,90</Threshold>";
+  const next = `<!--\n${old}\n-->\n<Threshold>80,70</Threshold>`;
+  editing(CSPROJ, old, next)(world);
+  const output = expectRun(world, [], 1);
+  assert.ok(output.includes("at least 80% line, 70% branch"), output);
+}
 
 const scratch = mkdtempSync(join(tmpdir(), "gate-limits-test-"));
 try {
   renderStaleAndRecover(createWorld(scratch));
+  skipsCommentedThreshold(createWorld(scratch));
   const missing = [`--scanner=${join(scratch, "none")}`];
   assert.match(expectRun(createWorld(scratch), missing, 2), /scanner/);
   for (const [pattern, spoil] of FAILURES) {

@@ -217,10 +217,6 @@ jobs:
           ref: cd785dadc2c9a729aac2724d732d439db46cc406
           path: .dod-guard
 
-      # Fails when a number in section 2 of the coding standard no longer matches its source.
-      - name: Check the coding standard's gate limits
-        run: node tools/ci/gate-limits.mjs --scanner=.dod-guard
-
       # Fails when the pull request adds a medium or high finding, or removes too few of the findings already in the
       # files it changes. .quality-guard.json (read from the merge base) excludes the synced addons/ copy and
       # .dod-guard/, the scanner checkout above, so that entry must follow the checkout's path.
@@ -248,3 +244,10 @@ jobs:
           node .dod-guard/packages/quality-guard/skills/quality-refactor/scripts/quality-pr-gate-comment.mjs
           --repo=${{ github.repository }} --pr=${{ github.event.pull_request.number }}
           --body=quality-gate-comment.md
+
+      # Fails when a number in section 2 of the coding standard no longer matches its source. It comes after the gate
+      # and runs even when an earlier step failed, so a stale row never hides the gate's findings or leaves its comment
+      # showing an older head.
+      - name: Check the coding standard's gate limits
+        if: ${{ !cancelled() }}
+        run: node tools/ci/gate-limits.mjs --scanner=.dod-guard
