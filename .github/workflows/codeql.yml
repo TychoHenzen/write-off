@@ -26,24 +26,8 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      # addons/ is the synced Asset Manager copy and is not analysed here. Until the game has C# of its own, the
-      # C# analysis has nothing to extract and would fail, so it is skipped with a notice.
-      - name: Find source to analyse
-        id: source
-        shell: bash
-        env:
-          LANGUAGE: ${{ matrix.language }}
-        run: |
-          set -euo pipefail
-          if [ "$LANGUAGE" = "csharp" ] && [ -z "$(git ls-files -- '*.cs' ':!:addons/**')" ]; then
-            echo "::notice::No C# outside addons/ yet; skipping the C# analysis until game code lands."
-            echo "analyse=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "analyse=true" >> "$GITHUB_OUTPUT"
-          fi
-
+      # addons/ is the synced Asset Manager copy and is not analysed here.
       - name: Initialize CodeQL
-        if: steps.source.outputs.analyse == 'true'
         uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           languages: ${{ matrix.language }}
@@ -53,7 +37,6 @@ jobs:
               - addons/**
 
       - name: Analyze
-        if: steps.source.outputs.analyse == 'true'
         uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           category: /language:${{ matrix.language }}
