@@ -29,7 +29,7 @@ jobs:
       # Directory.Build.props turns on the .NET analyzers and code-style rules for the game, Core and the tests;
       # -warnaserror makes every warning fail the build.
       - name: Build with analyzers
-        run: dotnet build WriteOff.sln --no-restore --configuration Release -warnaserror
+        run: dotnet build WriteOff.sln --no-restore -c Release -warnaserror
 
   format:
     name: Format check (.NET)
@@ -79,7 +79,7 @@ jobs:
       # The test project sets the Core coverage thresholds; CollectCoverage turns the gate on.
       - name: Run unit tests with the coverage gate
         run: >-
-          dotnet test UnitTests/WriteOff.UnitTests.csproj --no-restore --configuration Release
+          dotnet test UnitTests/WriteOff.UnitTests.csproj --no-restore -c Release
           -p:CollectCoverage=true
 
       - name: Upload the coverage report
@@ -175,6 +175,13 @@ jobs:
 
       - name: Run the gate limits fixture
         run: node tools/ci/gate-limits.test.mjs
+
+      - name: Run the listed checks fixture
+        run: node tools/ci/listed-checks.test.mjs
+
+      # Fails when section 8 of the coding standard, the one written list of CI's checks, misses a job or command here.
+      - name: Check that the coding standard lists every CI check
+        run: node tools/ci/listed-checks.mjs
 
   actionlint:
     name: GitHub Actions lint
