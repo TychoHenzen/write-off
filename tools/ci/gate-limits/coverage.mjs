@@ -3,8 +3,17 @@ import { join } from "node:path";
 
 const PROJECT = "UnitTests/WriteOff.UnitTests.csproj";
 
-// MSBuild applies nothing inside an XML comment.
-const withoutComments = (xml) => xml.replace(/<!--[\s\S]*?-->/g, "");
+// MSBuild applies nothing inside an XML comment. It repeats until nothing is
+// left to remove, since one removal can join the halves of another marker.
+function withoutComments(xml) {
+  let text = xml;
+  let before;
+  do {
+    before = text;
+    text = text.replace(/<!--[\s\S]*?-->/g, "");
+  } while (text !== before);
+  return text;
+}
 
 // Counts every opening tag, with attributes too and in any case, as MSBuild
 // reads property names, so no element it could apply goes unseen.
