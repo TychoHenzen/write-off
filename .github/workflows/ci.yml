@@ -170,6 +170,9 @@ jobs:
       - name: Run the stress watcher fixture
         run: node tools/godot-stress/watch.test.mjs
 
+      - name: Run the gate limits fixture
+        run: node tools/ci/gate-limits.test.mjs
+
   actionlint:
     name: GitHub Actions lint
     runs-on: ubuntu-latest
@@ -241,3 +244,10 @@ jobs:
           node .dod-guard/packages/quality-guard/skills/quality-refactor/scripts/quality-pr-gate-comment.mjs
           --repo=${{ github.repository }} --pr=${{ github.event.pull_request.number }}
           --body=quality-gate-comment.md
+
+      # Fails when a number in section 2 of the coding standard no longer matches its source. It comes after the gate
+      # and runs even when an earlier step failed, so a stale row never hides the gate's findings or leaves its comment
+      # showing an older head.
+      - name: Check the coding standard's gate limits
+        if: ${{ !cancelled() }}
+        run: node tools/ci/gate-limits.mjs --scanner=.dod-guard
