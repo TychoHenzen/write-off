@@ -14,6 +14,7 @@ const SKIPPED = new Set([
   ".git",
   ".godot",
   ".assetmanager",
+  ".dod-guard",
   "bin",
   "obj",
   "TestResults",
