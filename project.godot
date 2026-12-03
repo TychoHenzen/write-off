@@ -33,6 +33,10 @@ export_roots={
 "videos": "res://Assets/Videos"
 }
 
+[autoload]
+
+ShutdownFlush="*res://Game/Common/ShutdownFlush.cs"
+
 [debug]
 
 file_logging/enable_file_logging=true

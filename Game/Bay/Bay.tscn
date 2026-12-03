@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://Game/Bay/PieceBudget.cs" id="8_budget"]
 [ext_resource type="PackedScene" path="res://Game/Feedback/FeedbackForm.tscn" id="9_feedback"]
 [ext_resource type="Texture2D" path="res://Assets/Images/acasas/50 Pixel Art Textures/metal 1.png" id="10_steel"]
+[ext_resource type="Texture2D" path="res://Assets/Images/acasas/50 Pixel Art Textures/metal 4.png" id="11_aluminium"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_wall"]
 shader = ExtResource("2_grid")
@@ -41,9 +42,13 @@ metallic = 0.3
 roughness = 0.7
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_light_alloy"]
-albedo_color = Color(0.86, 0.88, 0.9, 1)
-metallic = 0.9
+albedo_color = Color(2.6, 2.5, 2.4, 1)
+albedo_texture = ExtResource("11_aluminium")
+metallic = 0.5
 roughness = 0.3
+uv1_scale = Vector3(0.5, 0.5, 0.5)
+uv1_triplanar = true
+texture_filter = 2
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ferrous"]
 albedo_texture = ExtResource("10_steel")
