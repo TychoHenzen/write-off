@@ -157,6 +157,9 @@ jobs:
           Write-Host 'No vulnerable NuGet packages were reported.'
 
   tool-fixtures:
+    # Every step of this job reports under this one check name, whichever tool it tests, and the failed step names
+    # the tool. The name stays on purpose: branch protection on main requires a check of this name. Rename the job
+    # only together with that rule, or pull requests wait for a check that never reports.
     name: Asset Manager sync fixture
     runs-on: windows-latest
     timeout-minutes: 10
