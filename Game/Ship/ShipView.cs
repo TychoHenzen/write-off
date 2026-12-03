@@ -26,6 +26,9 @@ public partial class ShipView : Node3D
     public Material ComponentMaterial { get; set; } = null!;
 
     [Export]
+    public Godot.Collections.Dictionary<string, Material> StreamMaterials { get; set; } = null!;
+
+    [Export]
     public StructureOverlay Overlay { get; set; } = null!;
 
     /// <summary>The ship being shown, as it stands after the last change. Set by <see cref="Build"/>.</summary>
@@ -38,7 +41,8 @@ public partial class ShipView : Node3D
     public void Build(StructureGraph graph, MaterialOverlay overlay)
     {
         Graph = graph;
-        _looks = new PartLooks(new PartPalette(FrameMaterial, PlateMaterial, ComponentMaterial), overlay);
+        var palette = new PartPalette(FrameMaterial, PlateMaterial, ComponentMaterial) { Streams = StreamMaterials };
+        _looks = new PartLooks(palette, overlay);
         var clamped = new StaticBody3D { Name = "Clamped" };
         foreach (var part in graph.Parts)
         {

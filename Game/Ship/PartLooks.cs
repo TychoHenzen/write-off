@@ -8,8 +8,9 @@ using Stream = WriteOff.Core.Materials.Material;
 namespace WriteOff.Game.Ship;
 
 /// <summary>
-/// How the ship's parts are drawn: each kind of part has its surface, and each material stream one flat paint for the
-/// material overlay, so a ship of any size shares a handful of materials.
+/// How the ship's parts are drawn: a part wears the surface of its main material stream, or of its kind when the
+/// stream has none, and each stream has one flat paint for the material overlay, so a ship of any size shares a
+/// handful of materials.
 /// </summary>
 public sealed class PartLooks
 {
@@ -22,7 +23,11 @@ public sealed class PartLooks
         _paints = overlay.Materials.ToDictionary(stream => stream, stream => Paint(overlay.ColourOf(stream)));
     }
 
-    public PartLook For(Part part) => new(_surfaces.For(part.Kind), _paints[MaterialOverlay.Shows(part)]);
+    public PartLook For(Part part)
+    {
+        var stream = MaterialOverlay.Shows(part);
+        return new PartLook(_surfaces.For(part.Kind, stream), _paints[stream]);
+    }
 
     // ASSUMPTION: unshaded, so a part in the bay's shadow still shows its stream's colour true.
     private static StandardMaterial3D Paint(Core.Materials.Rgb colour) => new StandardMaterial3D

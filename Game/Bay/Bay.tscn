@@ -39,6 +39,11 @@ albedo_color = Color(0.72, 0.66, 0.42, 1)
 metallic = 0.3
 roughness = 0.7
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_light_alloy"]
+albedo_color = Color(0.86, 0.88, 0.9, 1)
+metallic = 0.9
+roughness = 0.3
+
 [sub_resource type="SphereMesh" id="SphereMesh_marker"]
 radius = 0.12
 height = 0.24
@@ -90,6 +95,9 @@ script = ExtResource("5_ship")
 FrameMaterial = SubResource("StandardMaterial3D_frame")
 PlateMaterial = SubResource("StandardMaterial3D_plate")
 ComponentMaterial = SubResource("StandardMaterial3D_component")
+StreamMaterials = Dictionary[String, Material]({
+"light_alloy": SubResource("StandardMaterial3D_light_alloy")
+})
 Overlay = NodePath("StructureOverlay")
 
 [node name="StructureOverlay" type="Node" parent="Ship"]
