@@ -30,13 +30,15 @@ public static class BaySmoke
     }
 
     /// <summary>
-    /// Holds the use key down for a second of physics frames and reels the tether in one notch early on, since a tether
-    /// hooked at its resting length pulls nothing. The key is still down on return.
+    /// Holds the use key down for a second of physics frames and reels the tether in one notch early on. The key is
+    /// still down on return.
     /// </summary>
     public static async Task HoldAndReel(SceneTree tree)
     {
         Input.ActionPress(ToolControls.UseTool);
         await SmokeChecks.PhysicsFrames(tree, 2);
+        // ASSUMPTION: a player holding a piece on the grapple may work the reel meanwhile, since the tether hooks at
+        // its resting length and the use key alone pulls nothing.
         await SmokeChecks.Tap(tree, ToolControls.ReelIn);
         await SmokeChecks.PhysicsFrames(tree, SecondFrames - 4);
     }
