@@ -3,17 +3,20 @@ using System.Linq;
 using System.Threading.Tasks;
 using Godot;
 using WriteOff.Core.Ships;
+using WriteOff.Core.Tools;
 using WriteOff.Game.Bay;
 using WriteOff.Game.Common;
 
 namespace WriteOff.Game.Smoke;
 
 /// <summary>
-/// What the checks of the tools share: placing the player, finding joints by where they sit, and cutting them at once.
+/// What the checks of the tools share: placing the player, finding joints by where they sit, cutting them at once, and
+/// working the grapple.
 /// </summary>
 public static class BaySmoke
 {
     private const float SamePlace = 0.001f;
+    private const int SecondFrames = 60;
 
     /// <summary>
     /// Puts the player at <paramref name="eye"/>, looking at <paramref name="target"/>, both in the ship's frame, then
@@ -24,6 +27,18 @@ public static class BaySmoke
         bay.Player.GlobalPosition = bay.Ship.ToGlobal(eye);
         bay.Player.LookAt(bay.Ship.ToGlobal(target));
         await SmokeChecks.PhysicsFrames(bay.GetTree(), 2);
+    }
+
+    /// <summary>
+    /// Holds the use key down for a second of physics frames and reels the tether in one notch early on, since a tether
+    /// hooked at its resting length pulls nothing. The key is still down on return.
+    /// </summary>
+    public static async Task HoldAndReel(SceneTree tree)
+    {
+        Input.ActionPress(ToolControls.UseTool);
+        await SmokeChecks.PhysicsFrames(tree, 2);
+        await SmokeChecks.Tap(tree, ToolControls.ReelIn);
+        await SmokeChecks.PhysicsFrames(tree, SecondFrames - 4);
     }
 
     /// <exception cref="System.InvalidOperationException">The crosshair is not on the joint at that point.</exception>
