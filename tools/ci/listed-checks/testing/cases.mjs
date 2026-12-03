@@ -34,6 +34,19 @@ const SHELL_STEP = before("      - name: Gate", [
   "          pwsh tools/x.ps1",
 ]);
 const ACTION = before(FORMATTING, ["      - uses: some/lint-action@v1"]);
+const BARE_STEP = ["      -", "        run: node tools/bare.mjs"];
+const DOWNLOAD = "      - name: Download Godot .NET";
+
+const CALLED = "./.github/workflows/lint.yml";
+const CALL_JOB = before("  audit:", ["  lint:", `    uses: ${CALLED} # x`]);
+const lintBlock = (line) => inDoc("## 9.", `${line}\n## 9.`);
+
+const scriptLine = (line) =>
+  inWorkflow(THROW_LINE, `${THROW_LINE}\n          ${line}`);
+const RESTORE_CHAIN = "dotnet restore A.sln && node tools/chained.mjs";
+const LONG_CHAIN =
+  "dotnet restore A.sln ; node tools/a.mjs || node tools/b.mjs";
+const LISTED = "dotnet list A.sln package --vulnerable";
 
 export const CASES = [
   passes(),
@@ -57,4 +70,15 @@ export const CASES = [
     NEW_STEP,
     inDoc(FORMAT_LINE, `${FORMAT_LINE}node tools/new.test.mjs\n`),
   ),
+  gaps([before(FORMATTING, BARE_STEP)], /does not give: node tools\/bare/),
+  gaps([before(DOWNLOAD, BARE_STEP)], /does not give: node tools\/bare/),
+  gaps(
+    [CALL_JOB, lintBlock("Lint (job `lint`):")],
+    /job `lint`.*does not name the action \.\/\.github\/workflows\/lint\.yml/,
+  ),
+  passes(CALL_JOB, lintBlock(`Lint (job \`lint\`), ${CALLED}:`)),
+  gaps([scriptLine(RESTORE_CHAIN)], /does not give: node tools\/chained\.mjs/),
+  gaps([scriptLine(LONG_CHAIN)], /node tools\/a\.mjs/, /node tools\/b\.mjs/),
+  gaps([scriptLine(`${LISTED} | node tools/c.mjs`)], /node tools\/c\.mjs/),
+  passes(scriptLine(`dotnet restore A.sln && ${LISTED} > audit.txt`)),
 ];

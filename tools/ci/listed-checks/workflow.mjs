@@ -3,6 +3,11 @@ import { join } from "node:path";
 
 const WORKFLOW = ".github/workflows/ci.yml";
 
+// A step starts at its dash, which may stand alone above the step's keys.
+const STEP_START = /^ {6}-(?:\s|$)/;
+const CALL_LINE = /^ {4}uses:/;
+const CALLED = /^ {4}uses:\s*([\w.][^\s#]*)(?:\s+#.*)?$/;
+
 const isContent = (line) => !/^\s*(?:#|$)/.test(line);
 const indentOf = (line) => line.search(/\S/);
 
@@ -62,15 +67,23 @@ function readStep(chunk) {
 function readSteps(body) {
   const at = body.findIndex((line) => /^ {4}steps:\s*$/.test(line));
   if (at < 0) return [];
-  return chunks(upTo(body.slice(at + 1), 4), /^ {6}- /).map(readStep);
+  return chunks(upTo(body.slice(at + 1), 4), STEP_START).map(readStep);
+}
+
+// A job that calls a reusable workflow has its own uses: and no steps. The
+// call is read as a step, so section 8 has to name the called workflow.
+function readCall(line) {
+  const uses = line.match(CALLED)?.[1];
+  if (!uses) fail(`cannot read the called workflow: ${line.trim()}`);
+  return { uses };
 }
 
 function readJob([head, ...body]) {
   const id = head.match(/^ {2}([\w-]+):\s*$/)?.[1];
   if (!id) fail(`not a job line: ${head.trim()}`);
-  const steps = readSteps(body);
-  const calls = body.some((line) => /^ {4}uses:/.test(line));
-  if (steps.length === 0 && !calls) fail(`job ${id} has no step`);
+  const calls = body.filter((line) => CALL_LINE.test(line)).map(readCall);
+  const steps = [...calls, ...readSteps(body)];
+  if (steps.length === 0) fail(`job ${id} has no step`);
   return { id, steps };
 }
 

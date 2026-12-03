@@ -18,7 +18,9 @@ const LOCAL_PREFIXES = [
 ];
 
 const SCRIPT_COMMAND = /^(?:\$\w+\s*=\s*)?((?:dotnet|node|go)\s.*)$/;
-const AFTER_COMMAND = /\s(?:\d?>|\||;|&&)/;
+// Where one command on a script line ends and the next may start.
+const NEXT_COMMAND = /\s(?:&&|\|\|?|;)\s*/;
+const REDIRECT = /\s\d?>/;
 const WRAPPER = /^node tools\/ci\/retry-known-flake\.mjs .*? -- /;
 
 // Commands that only prepare a job or publish its result.
@@ -41,11 +43,18 @@ function scriptLines(script) {
   return script.join("\n").replace(/ \\\n/g, " ").split("\n");
 }
 
-function scriptCommands(step) {
-  const found = scriptLines(step.script).flatMap((line) => {
-    const command = line.match(SCRIPT_COMMAND)?.[1];
-    return command ? [command.split(AFTER_COMMAND)[0]] : [];
+// A line that starts with a command may chain or pipe into more of them, and
+// each one is compared on its own.
+function lineCommands(line) {
+  if (!SCRIPT_COMMAND.test(line)) return [];
+  return line.split(NEXT_COMMAND).flatMap((part) => {
+    const command = part.match(SCRIPT_COMMAND)?.[1];
+    return command ? [command.split(REDIRECT)[0]] : [];
   });
+}
+
+function scriptCommands(step) {
+  const found = scriptLines(step.script).flatMap(lineCommands);
   if (found.length > 0) return found;
   // The download step is shell only: it fetches the engine CI runs.
   return step.name === "Download Godot .NET" ? [] : undefined;
