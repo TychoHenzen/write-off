@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Smoke/AluminiumSurfaceSmoke.cs" id="1_smoke"]
+[ext_resource type="PackedScene" path="res://Game/Bay/Bay.tscn" id="2_bay"]
+
+[node name="AluminiumSurfaceSmoke" type="Node" node_paths=PackedStringArray("Bay")]
+script = ExtResource("1_smoke")
+Bay = NodePath("Bay")
+
+[node name="Bay" parent="." instance=ExtResource("2_bay")]
