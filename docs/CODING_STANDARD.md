@@ -113,7 +113,7 @@ The gate scans the `.mjs` scripts under `tools/` as well. It holds each non-C# s
 
 ## 8. Local checks
 
-Run these before every push. Each block below is one job of `.github/workflows/ci.yml`, in its order, so together they are every check `ci.yml` runs. `ci.yml` is the source of truth: a change to a job there changes this section in the same pull request, and a version or commit a command names is the one `ci.yml` names.
+Run these before every push. Each block below is one job of `.github/workflows/ci.yml`, in its order, so together they are every check `ci.yml` runs. `ci.yml` is the source of truth: a change to a job there changes this section in the same pull request, and a version or commit a command names is the one `ci.yml` names. This section is the one written list of those checks: `node tools/ci/listed-checks.mjs` fails CI when a job of `ci.yml` has no block here, or runs a command that its block does not give with the same words. The words that may differ on purpose, such as `--no-restore`, are in `tools/ci/listed-checks/commands.mjs`.
 
 `.github/workflows/codeql.yml` (CodeQL) runs on GitHub only and has no local command.
 
@@ -142,7 +142,7 @@ Run the headless smoke run (job `godot-smoke`). It works in a copy of the projec
 node tools/godot-smoke/smoke.mjs --godot=<Godot .NET console exe> --copy-sidecars
 ```
 
-`--copy-sidecars` copies the `.uid` files the import made for new scripts back into the project, ready to commit.
+`--copy-sidecars` copies the `.uid` and `.import` files the import made for new sources back into the project, ready to commit.
 
 NuGet vulnerability check (job `dependency-audit`). Run it after the build above, which restores the packages. The command exits 0 even when it finds a vulnerable package, and CI fails when a package line carries a severity (Critical, High, Moderate or Low) and an advisory URL, so read the output for such a line:
 
@@ -150,12 +150,14 @@ NuGet vulnerability check (job `dependency-audit`). Run it after the build above
 dotnet list WriteOff.sln package --vulnerable --include-transitive
 ```
 
-Asset Manager sync fixture, stress watcher fixture and gate limits fixture (job `tool-fixtures`):
+Asset Manager sync, stress watcher, gate limits and listed checks fixtures, then the check that this section gives every CI check (job `tool-fixtures`):
 
 ```powershell
 node tools/asset-manager/sync.test.mjs
 node tools/godot-stress/watch.test.mjs
 node tools/ci/gate-limits.test.mjs
+node tools/ci/listed-checks.test.mjs
+node tools/ci/listed-checks.mjs
 ```
 
 Workflow lint (job `actionlint`), which needs Go on the path:
