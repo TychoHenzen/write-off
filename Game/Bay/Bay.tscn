@@ -9,7 +9,7 @@
 [ext_resource type="Script" path="res://Game/Bay/DropPoints.cs" id="7_drops"]
 [ext_resource type="Script" path="res://Game/Bay/PieceBudget.cs" id="8_budget"]
 [ext_resource type="PackedScene" path="res://Game/Feedback/FeedbackForm.tscn" id="9_feedback"]
-[ext_resource type="Texture2D" path="res://Assets/Images/acasas/50 Pixel Art Textures/metal 1.png" id="10_steel"]
+[ext_resource type="Texture2D" path="res://Assets/Images/acasas/50 Pixel Art Textures/metal 1 rusted.png" id="10_steel"]
 [ext_resource type="Texture2D" path="res://Assets/Images/acasas/50 Pixel Art Textures/metal 4.png" id="11_aluminium"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_wall"]
