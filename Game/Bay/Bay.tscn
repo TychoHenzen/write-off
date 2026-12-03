@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://Game/Bay/DropPoints.cs" id="7_drops"]
 [ext_resource type="Script" path="res://Game/Bay/PieceBudget.cs" id="8_budget"]
 [ext_resource type="PackedScene" path="res://Game/Feedback/FeedbackForm.tscn" id="9_feedback"]
+[ext_resource type="Texture2D" path="res://Assets/Images/acasas/50 Pixel Art Textures/metal 1.png" id="10_steel"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_wall"]
 shader = ExtResource("2_grid")
@@ -43,6 +44,14 @@ roughness = 0.7
 albedo_color = Color(0.86, 0.88, 0.9, 1)
 metallic = 0.9
 roughness = 0.3
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ferrous"]
+albedo_texture = ExtResource("10_steel")
+metallic = 0.3
+roughness = 0.65
+uv1_scale = Vector3(0.5, 0.5, 0.5)
+uv1_triplanar = true
+texture_filter = 2
 
 [sub_resource type="SphereMesh" id="SphereMesh_marker"]
 radius = 0.12
@@ -96,6 +105,7 @@ FrameMaterial = SubResource("StandardMaterial3D_frame")
 PlateMaterial = SubResource("StandardMaterial3D_plate")
 ComponentMaterial = SubResource("StandardMaterial3D_component")
 StreamMaterials = Dictionary[String, Material]({
+"ferrous": SubResource("StandardMaterial3D_ferrous"),
 "light_alloy": SubResource("StandardMaterial3D_light_alloy")
 })
 Overlay = NodePath("StructureOverlay")

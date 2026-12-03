@@ -37,6 +37,9 @@ public partial class ShipView : Node3D
     /// <summary>Which body carries each part.</summary>
     public ShipBodies Bodies { get; }
 
+    // A Godot dictionary left for the engine's shutdown to release leaks its materials.
+    public override void _ExitTree() => ((Godot.Collections.Dictionary)StreamMaterials).Dispose();
+
     /// <summary>Builds the ship's nodes. Every part reaches the keel, so the ship starts as one static body.</summary>
     public void Build(StructureGraph graph, MaterialOverlay overlay)
     {

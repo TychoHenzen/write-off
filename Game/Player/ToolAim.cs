@@ -20,7 +20,8 @@ public static class ToolAim
     {
         var from = camera.GlobalPosition;
         var to = from - (camera.GlobalBasis.Z * reach);
-        var query = PhysicsRayQueryParameters3D.Create(from, to, exclude: [suit]);
+        // Released at once: a cast every frame leaves a pile of wrappers that can crash the engine as it quits.
+        using var query = PhysicsRayQueryParameters3D.Create(from, to, exclude: [suit]);
         return camera.GetWorld3D().DirectSpaceState.IntersectRay(query);
     }
 

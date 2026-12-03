@@ -64,7 +64,7 @@ public static class PartNodes
 
     private static ArrayMesh BuildMesh(Prism shape, Material material)
     {
-        var tool = new SurfaceTool();
+        using var tool = new SurfaceTool();
         tool.Begin(Mesh.PrimitiveType.Triangles);
         tool.SetMaterial(material);
         foreach (var face in shape.Faces())
