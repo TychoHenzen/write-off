@@ -12,6 +12,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Images/acasas/50 Pixel Art Textures/metal 1 rusted.png" id="10_steel"]
 [ext_resource type="Texture2D" path="res://Assets/Images/acasas/50 Pixel Art Textures/metal 4.png" id="11_aluminium"]
 [ext_resource type="Texture2D" path="res://Assets/Images/synty/Meadow Forest/WaterNormals_01.png" id="12_dents"]
+[ext_resource type="Texture2D" path="res://Assets/Images/acasas/50 Pixel Art Textures/metal 5.png" id="13_electronics"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_wall"]
 shader = ExtResource("2_grid")
@@ -58,6 +59,14 @@ texture_filter = 2
 albedo_texture = ExtResource("10_steel")
 metallic = 0.3
 roughness = 0.65
+uv1_scale = Vector3(0.5, 0.5, 0.5)
+uv1_triplanar = true
+texture_filter = 2
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_electronics"]
+albedo_texture = ExtResource("13_electronics")
+metallic = 0.2
+roughness = 0.6
 uv1_scale = Vector3(0.5, 0.5, 0.5)
 uv1_triplanar = true
 texture_filter = 2
@@ -114,6 +123,7 @@ FrameMaterial = SubResource("StandardMaterial3D_frame")
 PlateMaterial = SubResource("StandardMaterial3D_plate")
 ComponentMaterial = SubResource("StandardMaterial3D_component")
 StreamMaterials = Dictionary[String, Material]({
+"electronics": SubResource("StandardMaterial3D_electronics"),
 "ferrous": SubResource("StandardMaterial3D_ferrous"),
 "light_alloy": SubResource("StandardMaterial3D_light_alloy")
 })
