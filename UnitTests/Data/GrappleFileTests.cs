@@ -1,3 +1,4 @@
+using System.Numerics;
 using WriteOff.Core.Grappling;
 using WriteOff.Core.Ships;
 using WriteOff.Core.Tools;
@@ -17,25 +18,33 @@ public sealed class GrappleFileTests
         "hauler.json");
 
     [Fact]
-    public static void GrappleJson_Loads_MovesAPanelButNotAHullPlate()
+    public static void GrappleJson_Cap_EveryPartOfTheHaulerButTheKeelIsLightEnough()
     {
-        Assert.True(Grapple.MaxMass > MassOf("panel-port-1a"), $"The grapple moves up to {Grapple.MaxMass} kg.");
-        Assert.True(Grapple.MaxMass < MassOf("hull-port-1"), $"The grapple moves up to {Grapple.MaxMass} kg.");
+        var tooHeavy = Hauler.Parts.Where(part => new Piece([part]).Mass > Grapple.MaxMass).Select(part => part.Id);
+
+        Assert.Equal([Hauler.Keel], tooHeavy);
     }
 
-    // ASSUMPTION: a full fuel tank is too heavy to tow, so the drain kit comes before the grapple.
     [Fact]
-    public static void GrappleJson_FuelTank_TooHeavyFullButMovableDrained()
+    public static void GrappleJson_Cap_EveryPartButTheKeelStillHookableOnceLancedFree()
     {
-        var tank = new PartId("fuel-tank");
+        var refused = Hauler.Parts
+            .Select(part => part.Id)
+            .Where(part => part != Hauler.Keel && LancedFree(part).Verdict != HookVerdict.Hookable);
 
-        Assert.True(Grapple.MaxMass < MassOf("fuel-tank"), $"The grapple moves up to {Grapple.MaxMass} kg.");
-        Assert.True(Grapple.MaxMass > Draining.Drain(Hauler, tank).Graph.Part(tank).Mass);
+        Assert.Empty(refused);
     }
 
     [Fact]
     public static void GrappleJson_Range_ReachesFurtherThanTheTools() =>
         Assert.True(Grapple.Range > DataFile.Load<ToolTunables>("tools.json").Reach);
 
-    private static double MassOf(string part) => new Piece([Hauler.Part(new PartId(part))]).Mass;
+    // The sight on a part once the lance has cut every joint that held it.
+    private static GrappleSight LancedFree(PartId part)
+    {
+        var slag = DataFile.Load<ToolTunables>("tools.json").Cutter.LanceSlag;
+        var cut = Hauler.JointsOf(part)
+            .Aggregate(Hauler, (graph, joint) => Severing.Sever(graph, joint.Id, slag).Graph);
+        return GrappleSight.Of(cut, new GrappleTarget(part, Vector3.Zero, 1), Grapple);
+    }
 }
