@@ -1,23 +1,50 @@
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using WriteOff.Core.Bay;
+using WriteOff.Game.Common;
+using WriteOff.Game.Ship;
 
 namespace WriteOff.Game.Bay;
 
 /// <summary>
 /// The cluster of tractor beams round the work area. Each node under it is one emitter, and the emitter's Beam node is
-/// its beam, drawn with a mesh one metre long along Y.
+/// its beam, drawn with a mesh one metre long along Y. Each physics frame the beams push the awake loose pieces, with
+/// the point they aim at as the centre.
 /// </summary>
 public partial class TractorBeams : Node3D
 {
+    private Vector3 _centre;
+    private TractorPush _push = null!;
+    private FreePieces _pieces = null!;
+
     public IReadOnlyList<Node3D> Emitters => GetChildren().OfType<Node3D>().ToList();
 
     /// <summary>Runs each emitter's beam from the emitter to <paramref name="target"/>, in the world frame.</summary>
     public void Aim(Vector3 target)
     {
+        _centre = target;
         foreach (var emitter in Emitters)
         {
             Stretch(emitter.GetNode<Node3D>("Beam"), emitter.ToLocal(target));
+        }
+    }
+
+    /// <summary>Sets the push the beams give, and the loose <paramref name="pieces"/> they give it to.</summary>
+    public void PushLoose(TractorPush push, FreePieces pieces)
+    {
+        _push = push;
+        _pieces = pieces;
+    }
+
+    public override void _PhysicsProcess(double delta)
+    {
+        var centre = _centre.ToNumerics();
+        foreach (var body in _pieces.Awake)
+        {
+            var position = PieceBodies.CenterOf(body).ToNumerics();
+            var push = _push.PushOn(centre, position, body.LinearVelocity.ToNumerics());
+            body.ApplyCentralForce(push.ToGodot() * body.Mass);
         }
     }
 

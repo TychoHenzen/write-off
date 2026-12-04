@@ -1,17 +1,20 @@
 using System.Numerics;
+using WriteOff.Core.Tuning;
 
 namespace WriteOff.Core.Bay;
 
-/// <summary>The tractor beams' push on a loose piece of the wreck.</summary>
-public sealed record TractorPush
+/// <summary>The tractor beams' push on a loose piece of the wreck, read from <c>Data/beams.json</c>.</summary>
+public sealed record TractorPush : ITunables
 {
     /// <summary>How hard the beams push, in m/s^2.</summary>
     public required float Pull { get; init; }
 
     /// <summary>
     /// The acceleration, in m/s^2, on a loose piece at <paramref name="position"/> that moves at
-    /// <paramref name="velocity"/>: toward <paramref name="centre"/>.
+    /// <paramref name="velocity"/>: toward <paramref name="centre"/> while the piece moves away from it, else none.
     /// </summary>
     public Vector3 PushOn(Vector3 centre, Vector3 position, Vector3 velocity) =>
-        Vector3.Normalize(centre - position) * Pull;
+        Vector3.Dot(velocity, position - centre) > 0 ? Vector3.Normalize(centre - position) * Pull : Vector3.Zero;
+
+    public IEnumerable<string> Problems() => TuningChecks.Positive("pull", Pull);
 }
