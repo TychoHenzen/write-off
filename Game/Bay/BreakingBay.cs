@@ -63,7 +63,7 @@ public partial class BreakingBay : Node3D
         Ship.Position = layout.ShipOrigin.ToGodot();
         Ship.Build(hauler, new MaterialOverlay(sorting.Catalog));
         Beams.Aim(Ship.KeelCenter);
-        Beams.PushLoose(DataFiles.Load<TractorPush>("beams.json"), Ship.Bodies.Free);
+        Beams.PushLoose(DataFiles.Load<TractorPush>("beams.json"), Ship.Bodies.Free, Drops);
         Player.Position = layout.PlayerSpawn.ToGodot();
         Player.Configure(DataFiles.Load<EvaTunables>("eva.json"));
         var grapple = DataFiles.Load<GrappleTunables>("grapple.json");

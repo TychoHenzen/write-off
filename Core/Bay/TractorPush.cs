@@ -13,6 +13,12 @@ public sealed record TractorPush : ITunables
     public float RestRadius { get; init; }
 
     /// <summary>
+    /// The loose pieces the beams push: each of <paramref name="awake"/> but those in <paramref name="caught"/>, where a
+    /// drop point's field decides where they go.
+    /// </summary>
+    public static IEnumerable<T> InReach<T>(IEnumerable<T> awake, IEnumerable<T> caught) => awake.Except(caught);
+
+    /// <summary>
     /// The acceleration, in m/s^2, on a loose piece at <paramref name="position"/> that moves at
     /// <paramref name="velocity"/>: toward <paramref name="centre"/>, or none within <see cref="RestRadius"/> of it or
     /// while the piece already moves toward it.
