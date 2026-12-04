@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" path="res://Game/Feedback/FeedbackForm.tscn" id="9_feedback"]
 [ext_resource type="Script" path="res://Game/Ship/ShipArt.cs" id="10_art"]
 [ext_resource type="Script" path="res://Game/Common/BoxModel.cs" id="11_model"]
+[ext_resource type="Script" path="res://Game/Bay/DropPointArt.cs" id="12_drop_art"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_wall"]
 shader = ExtResource("2_grid")
@@ -95,6 +96,36 @@ Models = Dictionary[String, Resource]({
 })
 FrameModel = SubResource("Resource_girder")
 
+[sub_resource type="Resource" id="Resource_bin"]
+script = ExtResource("11_model")
+MeshPath = "res://Assets/Models/synty/Construction/SM_Prop_Skip_Large_01.obj"
+SkinPath = "res://Assets/Materials/write-off/construction.tres"
+
+[sub_resource type="Resource" id="Resource_chute"]
+script = ExtResource("11_model")
+MeshPath = "res://Assets/Models/synty/Construction/SM_Prop_Skip_Large_02.obj"
+SkinPath = "res://Assets/Materials/write-off/construction.tres"
+
+[sub_resource type="Resource" id="Resource_rack"]
+script = ExtResource("11_model")
+MeshPath = "res://Assets/Models/synty/Construction/SM_Prop_Pallet_01.obj"
+SkinPath = "res://Assets/Materials/write-off/construction.tres"
+
+[sub_resource type="Resource" id="Resource_tanks"]
+script = ExtResource("11_model")
+MeshPath = "res://Assets/Models/synty/Construction/SM_Bld_WaterTank_01.obj"
+SkinPath = "res://Assets/Materials/write-off/construction.tres"
+
+[sub_resource type="Resource" id="Resource_drop_art"]
+script = ExtResource("12_drop_art")
+Box = SubResource("StandardMaterial3D_drop")
+Models = Dictionary[String, Resource]({
+"Bin": SubResource("Resource_bin"),
+"MixedChute": SubResource("Resource_chute"),
+"PartsRack": SubResource("Resource_rack"),
+"TankFarm": SubResource("Resource_tanks")
+})
+
 [sub_resource type="SphereMesh" id="SphereMesh_marker"]
 radius = 0.12
 height = 0.24
@@ -155,7 +186,7 @@ ClipMaterial = SubResource("StandardMaterial3D_clip")
 
 [node name="DropPoints" type="Node3D" parent="."]
 script = ExtResource("7_drops")
-BoxMaterial = SubResource("StandardMaterial3D_drop")
+Art = SubResource("Resource_drop_art")
 
 [node name="PieceBudget" type="Node" parent="." node_paths=PackedStringArray("Ship", "Player", "Drops")]
 script = ExtResource("8_budget")

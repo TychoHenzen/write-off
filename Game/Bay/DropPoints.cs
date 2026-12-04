@@ -6,10 +6,10 @@ using WriteOff.Game.Ship;
 namespace WriteOff.Game.Bay;
 
 /// <summary>
-/// The bins, parts rack, mixed chute, tank farm and strip bench. Each is a translucent box, a field that draws in and
-/// stops a piece that touches it, and a sign above it that reads what it holds. Each physics frame the fields pull,
-/// the survey is told of the pieces that may have moved in the fields, the bench works on the part in its box, and a
-/// sign is written again only when its report changed.
+/// The bins, parts rack, mixed chute, tank farm and strip bench. Each is a translucent box with a model standing in it
+/// where the assets have one, a field that draws in and stops a piece that touches it, and a sign above it that reads
+/// what it holds. Each physics frame the fields pull, the survey is told of the pieces that may have moved in the
+/// fields, the bench works on the part in its box, and a sign is written again only when its report changed.
 /// </summary>
 public partial class DropPoints : Node3D
 {
@@ -21,7 +21,7 @@ public partial class DropPoints : Node3D
     private ShipView? _ship;
 
     [Export]
-    public Material BoxMaterial { get; set; } = null!;
+    public DropPointArt Art { get; set; } = null!;
 
     /// <summary>What each drop point held at the last physics frame, in the sorting file's order.</summary>
     public IReadOnlyList<DropReport> Reports { get; private set; } = [];
@@ -41,7 +41,8 @@ public partial class DropPoints : Node3D
         {
             var sign = DropPointNodes.Sign(point);
             AddChild(_fields.Add(point));
-            AddChild(DropPointNodes.Box(point, BoxMaterial));
+            AddChild(DropPointNodes.Box(point, Art.Box));
+            AddChild(DropPointNodes.Model(point, Art));
             AddChild(sign);
             _signs.Add(sign);
         }
