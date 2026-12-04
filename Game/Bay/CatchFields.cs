@@ -10,9 +10,9 @@ namespace WriteOff.Game.Bay;
 
 /// <summary>
 /// The drop points' catch fields. A field's own damping slows any piece that touches it; the pull here carries the
-/// piece in until its centre of mass is in the box, where the survey counts it. Each field keeps the bodies that touch
-/// it from its enter and exit signals, so reading them costs nothing per frame. It also notes which bodies entered or
-/// left a field since the survey last looked, for <see cref="TakeTouched"/>.
+/// piece in, unless the grapple holds it, until its centre of mass is in the box, where the survey counts it. Each
+/// field keeps the bodies that touch it from its enter and exit signals, so reading them costs nothing per frame. It
+/// also notes which bodies entered or left a field since the survey last looked, for <see cref="TakeTouched"/>.
 /// </summary>
 public sealed class CatchFields
 {
@@ -52,13 +52,14 @@ public sealed class CatchFields
     }
 
     /// <summary>
-    /// Pulls each awake piece in a field towards its box. The boxes are in the local frame of <paramref name="frame"/>.
+    /// Pulls each awake piece in a field towards its box, but not <paramref name="held"/>, the body on the grapple, so
+    /// the player can take it back out. The boxes are in the local frame of <paramref name="frame"/>.
     /// </summary>
-    public void DrawIn(Node3D frame, IReadOnlySet<RigidBody3D> awake)
+    public void DrawIn(Node3D frame, IReadOnlySet<RigidBody3D> awake, CollisionObject3D? held)
     {
         for (var index = 0; index < _boxes.Count; index++)
         {
-            DrawIn(frame, _boxes[index], _bodies[index].Where(awake.Contains));
+            DrawIn(frame, _boxes[index], _bodies[index].Where(body => body != held && awake.Contains(body)));
         }
     }
 

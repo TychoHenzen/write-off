@@ -99,9 +99,10 @@ WeldMaterial = SubResource("StandardMaterial3D_weld")
 BoltMaterial = SubResource("StandardMaterial3D_bolt")
 ClipMaterial = SubResource("StandardMaterial3D_clip")
 
-[node name="DropPoints" type="Node3D" parent="."]
+[node name="DropPoints" type="Node3D" parent="." node_paths=PackedStringArray("Player")]
 script = ExtResource("7_drops")
 BoxMaterial = SubResource("StandardMaterial3D_drop")
+Player = NodePath("../EvaPlayer")
 
 [node name="PieceBudget" type="Node" parent="." node_paths=PackedStringArray("Ship", "Player", "Drops")]
 script = ExtResource("8_budget")

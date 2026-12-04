@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Godot;
 using WriteOff.Core.Sorting;
+using WriteOff.Game.Player;
 using WriteOff.Game.Ship;
 
 namespace WriteOff.Game.Bay;
@@ -22,6 +23,10 @@ public partial class DropPoints : Node3D
 
     [Export]
     public Material BoxMaterial { get; set; } = null!;
+
+    /// <summary>The player, whose grapple can take a piece back out of a field.</summary>
+    [Export]
+    public EvaPlayer Player { get; set; } = null!;
 
     /// <summary>What each drop point held at the last physics frame, in the sorting file's order.</summary>
     public IReadOnlyList<DropReport> Reports { get; private set; } = [];
@@ -62,7 +67,8 @@ public partial class DropPoints : Node3D
 
     public override void _PhysicsProcess(double delta)
     {
-        _fields!.DrawIn(this, _ship!.Bodies.Free.Awake);
+        var tether = Player.Tools.Hand.Grapple.Tether;
+        _fields!.DrawIn(this, _ship!.Bodies.Free.Awake, tether is null ? null : _ship.Bodies.Of(tether.Part));
         _feed!.Refresh(this);
         var stripped = _bench!.Step(_ship!.Graph, _survey!.OnBench(), (float)delta);
         if (stripped is not null)
