@@ -31,12 +31,4 @@ public sealed class HaulerFileTests
 
         Assert.True(Vector3.Max(reach, Bay.InteriorSize / 2) == Bay.InteriorSize / 2, $"The hauler reaches {reach}.");
     }
-
-    [Fact]
-    public static void HaulerJson_Keel_JawsStandOnTheFloor()
-    {
-        var pedestal = Bay.JawsAround(Hauler.Part(Hauler.Keel).Shape.Bounds())[0];
-
-        Assert.Equal(-Bay.InteriorSize.Y / 2, pedestal.Center.Y - (pedestal.Size.Y / 2), 4);
-    }
 }

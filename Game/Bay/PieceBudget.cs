@@ -50,7 +50,7 @@ public partial class PieceBudget : Node
             return;
         }
 
-        var inUse = InUse();
+        var inUse = PiecesInUse.Of(Drops, Player, Ship.Bodies);
         foreach (var body in InForce.OverCap(free.Awake.ToList(), body => Claim(body, inUse)))
         {
             free.Stop(body);
@@ -59,17 +59,4 @@ public partial class PieceBudget : Node
 
     private BodyClaim Claim(RigidBody3D body, HashSet<RigidBody3D> inUse) =>
         new(PieceBodies.CenterOf(body).DistanceTo(Player.GlobalPosition), inUse.Contains(body));
-
-    // Each piece a drop point is drawing in, and the piece the grapple holds.
-    private HashSet<RigidBody3D> InUse()
-    {
-        var inUse = Drops.Caught().ToHashSet();
-        var tether = Player.Tools.Hand.Grapple.Tether;
-        if (tether is not null && Ship.Bodies.Of(tether.Part) is RigidBody3D held)
-        {
-            inUse.Add(held);
-        }
-
-        return inUse;
-    }
 }

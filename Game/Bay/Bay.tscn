@@ -10,31 +10,30 @@
 [ext_resource type="Script" path="res://Game/Bay/PieceBudget.cs" id="8_budget"]
 [ext_resource type="PackedScene" path="res://Game/Feedback/FeedbackForm.tscn" id="9_feedback"]
 [ext_resource type="Script" path="res://Game/Bay/TractorBeams.cs" id="10_beams"]
+[ext_resource type="PackedScene" path="res://Game/Bay/BeamEmitter.tscn" id="11_emitter"]
+[ext_resource type="Shader" path="res://Game/Bay/TractorBeam.gdshader" id="12_beam"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_wall"]
 shader = ExtResource("2_grid")
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_emitter"]
-albedo_color = Color(0.85, 0.55, 0.12, 1)
-metallic = 0.6
-roughness = 0.5
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_tow"]
+render_priority = 0
+shader = ExtResource("12_beam")
+shader_parameter/colour = Color(0.45, 0.9, 1, 1)
+shader_parameter/strength = 0.7
+shader_parameter/ring_spacing = 1.2
+shader_parameter/ring_speed = -2.0
+shader_parameter/ring_glow = 2.0
 
-[sub_resource type="CylinderMesh" id="CylinderMesh_emitter"]
-material = SubResource("StandardMaterial3D_emitter")
+[sub_resource type="CylinderMesh" id="CylinderMesh_tow"]
+material = SubResource("ShaderMaterial_tow")
 top_radius = 0.4
-bottom_radius = 0.8
-height = 2.0
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_beam"]
-transparency = 1
-shading_mode = 0
-albedo_color = Color(0.45, 0.85, 1, 0.45)
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_beam"]
-material = SubResource("StandardMaterial3D_beam")
-top_radius = 0.1
-bottom_radius = 0.1
+bottom_radius = 0.15
 height = 1.0
+radial_segments = 16
+rings = 1
+cap_top = false
+cap_bottom = false
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_drop"]
 transparency = 1
@@ -121,29 +120,13 @@ ClipMaterial = SubResource("StandardMaterial3D_clip")
 script = ExtResource("7_drops")
 BoxMaterial = SubResource("StandardMaterial3D_drop")
 
-[node name="TractorBeams" type="Node3D" parent="."]
+[node name="TractorBeams" type="Node3D" parent="." node_paths=PackedStringArray("Ship", "Player", "Drops")]
 script = ExtResource("10_beams")
-
-[node name="PortBowEmitter" type="MeshInstance3D" parent="TractorBeams"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, -19, -22)
-mesh = SubResource("CylinderMesh_emitter")
-
-[node name="Beam" type="MeshInstance3D" parent="TractorBeams/PortBowEmitter"]
-mesh = SubResource("CylinderMesh_beam")
-
-[node name="StarboardEmitter" type="MeshInstance3D" parent="TractorBeams"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, -19, -10)
-mesh = SubResource("CylinderMesh_emitter")
-
-[node name="Beam" type="MeshInstance3D" parent="TractorBeams/StarboardEmitter"]
-mesh = SubResource("CylinderMesh_beam")
-
-[node name="PortSternEmitter" type="MeshInstance3D" parent="TractorBeams"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, -19, 2)
-mesh = SubResource("CylinderMesh_emitter")
-
-[node name="Beam" type="MeshInstance3D" parent="TractorBeams/PortSternEmitter"]
-mesh = SubResource("CylinderMesh_beam")
+Emitter = ExtResource("11_emitter")
+TowBeam = SubResource("CylinderMesh_tow")
+Ship = NodePath("../Ship")
+Player = NodePath("../EvaPlayer")
+Drops = NodePath("../DropPoints")
 
 [node name="PieceBudget" type="Node" parent="." node_paths=PackedStringArray("Ship", "Player", "Drops")]
 script = ExtResource("8_budget")
