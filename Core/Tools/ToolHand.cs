@@ -79,7 +79,8 @@ public sealed class ToolHand
     private void Retarget(StructureGraph graph, Aim? aim)
     {
         AimedPiece = aim is null ? null : graph.PieceOf(aim.Part);
-        (Target, Job, SliceLine) = aim is null ? ToolSight.None : _picker.Pick(graph, aim.Holding(Progress), Selection);
+        (Target, Job, SliceLine) =
+            aim is null ? ToolSight.None : _picker.Pick(graph, aim.OnFace(graph).Holding(Progress), Selection);
     }
 
     private ShipChange Finish(StructureGraph graph)
