@@ -1,19 +1,21 @@
 using System.Collections.Generic;
 using Godot;
+using WriteOff.Core.Scanning;
 using WriteOff.Core.Sorting;
+using WriteOff.Game.Player;
 using WriteOff.Game.Ship;
 
 namespace WriteOff.Game.Bay;
 
 /// <summary>
-/// The bins, parts rack, mixed chute, tank farm and strip bench. Each is a translucent box, a field that draws in and
-/// stops a piece that touches it, and a sign above it that reads what it holds. Each physics frame the fields pull,
-/// the survey is told of the pieces that may have moved in the fields, the bench works on the part in its box, and a
-/// sign is written again only when its report changed.
+/// The bins, parts rack, mixed chute, tank farm and strip bench, each a translucent box, a field that draws in and
+/// stops a piece that touches it, and a sign that reads what it holds. Each physics frame the fields pull, the survey
+/// hears of pieces that may have moved, the bench works on its part, and a changed report rewrites its sign.
 /// </summary>
 public partial class DropPoints : Node3D
 {
     private readonly List<Label3D> _signs = [];
+    private readonly HeldPiece _held = new();
     private CatchFields? _fields;
     private DropSurvey? _survey;
     private SurveyFeed? _feed;
@@ -22,6 +24,10 @@ public partial class DropPoints : Node3D
 
     [Export]
     public Material BoxMaterial { get; set; } = null!;
+
+    /// <summary>The player, whose grapple can take a piece back out of a field.</summary>
+    [Export]
+    public EvaPlayer Player { get; set; } = null!;
 
     /// <summary>What each drop point held at the last physics frame, in the sorting file's order.</summary>
     public IReadOnlyList<DropReport> Reports { get; private set; } = [];
@@ -37,13 +43,13 @@ public partial class DropPoints : Node3D
         _survey = new DropSurvey(rules, tanks, _bench);
         _feed = new SurveyFeed(_survey, _fields, ship.Bodies.Free);
         _ship = ship;
+        var overlay = new MaterialOverlay(rules.Catalog);
         foreach (var point in rules.DropPoints)
         {
-            var sign = DropPointNodes.Sign(point);
             AddChild(_fields.Add(point));
-            AddChild(DropPointNodes.Box(point, BoxMaterial));
-            AddChild(sign);
-            _signs.Add(sign);
+            AddChild(DropPointNodes.Box(point, BoxMaterial, overlay));
+            _signs.Add(DropPointNodes.Sign(point));
+            AddChild(_signs[^1]);
         }
 
         ShowReports();
@@ -62,7 +68,8 @@ public partial class DropPoints : Node3D
 
     public override void _PhysicsProcess(double delta)
     {
-        _fields!.DrawIn(this, _ship!.Bodies.Free.Awake);
+        var held = _held.Follow(_ship!.Bodies.HeldBy(Player.Tools.Hand.Grapple));
+        _fields!.DrawIn(this, _ship.Bodies.Free.Awake, held);
         _feed!.Refresh(this);
         var stripped = _bench!.Step(_ship!.Graph, _survey!.OnBench(), (float)delta);
         if (stripped is not null)
