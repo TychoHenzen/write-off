@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Godot;
+using WriteOff.Core.Scanning;
 using WriteOff.Core.Sorting;
 using WriteOff.Game.Player;
 using WriteOff.Game.Ship;
@@ -42,11 +43,12 @@ public partial class DropPoints : Node3D
         _survey = new DropSurvey(rules, tanks, _bench);
         _feed = new SurveyFeed(_survey, _fields, ship.Bodies.Free);
         _ship = ship;
+        var overlay = new MaterialOverlay(rules.Catalog);
         foreach (var point in rules.DropPoints)
         {
             var sign = DropPointNodes.Sign(point);
             AddChild(_fields.Add(point));
-            AddChild(DropPointNodes.Box(point, BoxMaterial));
+            AddChild(DropPointNodes.Box(point, BoxMaterial, overlay));
             AddChild(sign);
             _signs.Add(sign);
         }
