@@ -10,8 +10,8 @@ namespace WriteOff.UnitTests.Grappling;
 public sealed class GrappleSightTests
 {
     [Theory]
-    [InlineData("keel", HookVerdict.HeldByJaws)]
-    [InlineData("plate", HookVerdict.HeldByJaws)]
+    [InlineData("keel", HookVerdict.HeldByBeams)]
+    [InlineData("plate", HookVerdict.HeldByBeams)]
     [InlineData("light", HookVerdict.Hookable)]
     [InlineData("at-cap", HookVerdict.Hookable)]
     [InlineData("heavy", HookVerdict.TooHeavy)]

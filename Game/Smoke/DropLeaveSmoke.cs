@@ -15,15 +15,15 @@ public partial class DropLeaveSmoke : Node
     private const int SleepFrames = 90;
     private const int LaterFrames = 30;
 
-    // 1.5 s for the deck to go to sleep again, 16 m up in the open bay.
+    // 1.5 s for the deck to go to sleep again, above the hull.
     private const int LeaveFrames = 90;
     private const string Bin = "light_alloy_bin";
 
     private static readonly PartId Deck = new("deck-1");
 
-    // 16 m above the bin is inside the bay (40 m high), clear of every field (the bin box tops out 3 m above its
-    // centre) and of the hull.
-    private static readonly Vector3 Away = new(0, 16, 0);
+    // Just above the hull's roof, in the bay's frame: clear of every field and of the hull, and inside the work area,
+    // where the tractor beams leave a piece alone, so the deck can rest there.
+    private static readonly Vector3 Away = new(0, 0, -10);
 
     [Export]
     public BreakingBay Bay { get; set; } = null!;
@@ -44,7 +44,7 @@ public partial class DropLeaveSmoke : Node
 
         // The survey follows a sleeping body only through a change the free pieces report, so wake it like the grapple.
         Bay.Ship.Bodies.Free.Wake(deck);
-        DropSmoke.Place(Bay, Deck, bin + Away);
+        DropSmoke.Place(Bay, Deck, Away);
         await SmokeChecks.PhysicsFrames(GetTree(), LeaveFrames);
 
         SmokeChecks.ExpectEqual(DropSmoke.Report<BinReport>(Bay, Bin).Count, 0, "the pieces left in the bin");

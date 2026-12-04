@@ -12,14 +12,31 @@
 [ext_resource type="Script" path="res://Game/Bay/DropPoints.cs" id="7_drops"]
 [ext_resource type="Script" path="res://Game/Bay/PieceBudget.cs" id="8_budget"]
 [ext_resource type="PackedScene" path="res://Game/Feedback/FeedbackForm.tscn" id="9_feedback"]
+[ext_resource type="Script" path="res://Game/Bay/TractorBeams.cs" id="10_beams"]
+[ext_resource type="PackedScene" path="res://Game/Bay/BeamEmitter.tscn" id="11_emitter"]
+[ext_resource type="Shader" path="res://Game/Bay/TractorBeam.gdshader" id="12_beam"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_wall"]
 shader = ExtResource("2_grid")
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jaws"]
-albedo_color = Color(0.85, 0.55, 0.12, 1)
-metallic = 0.6
-roughness = 0.5
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_tow"]
+render_priority = 0
+shader = ExtResource("12_beam")
+shader_parameter/colour = Color(0.45, 0.9, 1, 1)
+shader_parameter/strength = 0.7
+shader_parameter/ring_spacing = 1.2
+shader_parameter/ring_speed = -2.0
+shader_parameter/ring_glow = 2.0
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_tow"]
+material = SubResource("ShaderMaterial_tow")
+top_radius = 0.4
+bottom_radius = 0.15
+height = 1.0
+radial_segments = 16
+rings = 1
+cap_top = false
+cap_bottom = false
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_drop"]
 transparency = 1
@@ -144,16 +161,16 @@ ambient_light_source = 2
 ambient_light_color = Color(0.55, 0.58, 0.65, 1)
 ambient_light_energy = 0.5
 
-[node name="Bay" type="Node3D" node_paths=PackedStringArray("Player", "Hud", "Ship", "Drops", "Budget", "Feedback")]
+[node name="Bay" type="Node3D" node_paths=PackedStringArray("Player", "Hud", "Ship", "Drops", "Beams", "Budget", "Feedback")]
 script = ExtResource("1_bay")
 Player = NodePath("EvaPlayer")
 Hud = NodePath("Hud")
 Ship = NodePath("Ship")
 Drops = NodePath("DropPoints")
+Beams = NodePath("TractorBeams")
 Budget = NodePath("PieceBudget")
 Feedback = NodePath("FeedbackForm")
 WallMaterial = SubResource("ShaderMaterial_wall")
-JawsMaterial = SubResource("StandardMaterial3D_jaws")
 
 [node name="Environment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_bay")
@@ -178,6 +195,14 @@ ClipMaterial = SubResource("StandardMaterial3D_clip")
 script = ExtResource("7_drops")
 BoxMaterial = SubResource("StandardMaterial3D_drop")
 Player = NodePath("../EvaPlayer")
+
+[node name="TractorBeams" type="Node3D" parent="." node_paths=PackedStringArray("Ship", "Player", "Drops")]
+script = ExtResource("10_beams")
+Emitter = ExtResource("11_emitter")
+TowBeam = SubResource("CylinderMesh_tow")
+Ship = NodePath("../Ship")
+Player = NodePath("../EvaPlayer")
+Drops = NodePath("../DropPoints")
 
 [node name="PieceBudget" type="Node" parent="." node_paths=PackedStringArray("Ship", "Player", "Drops")]
 script = ExtResource("8_budget")

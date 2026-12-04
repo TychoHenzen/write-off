@@ -60,13 +60,7 @@ public sealed record Prism
     }
 
     /// <summary>The smallest axis-aligned box that holds the prism.</summary>
-    public Box Bounds()
-    {
-        var corners = Corners();
-        var min = corners.Aggregate(Vector3.Min);
-        var max = corners.Aggregate(Vector3.Max);
-        return new Box((min + max) / 2, max - min);
-    }
+    public Box Bounds() => Box.Around(Corners());
 
     /// <summary>How far <paramref name="point"/> lies outside the prism, in metres, or 0 when it is inside.</summary>
     public float DistanceTo(Vector3 point)

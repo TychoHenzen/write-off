@@ -72,6 +72,6 @@ public partial class GrappleCapSmoke : Node
         await BaySmoke.LookFrom(Bay, KeelEye, KeelFace);
 
         SmokeChecks.ExpectEqual(Grapple.Sight?.Target.Part, Bay.Ship.Graph.Keel, "the part in the grapple's sight");
-        SmokeChecks.ExpectEqual(GrappleLine, "Held by the jaws", "the grapple's line, aimed at the keel");
+        SmokeChecks.ExpectEqual(GrappleLine, "Held by the beams", "the grapple's line, aimed at the keel");
     }
 }

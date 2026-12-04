@@ -6,8 +6,8 @@ public enum HookVerdict
     /// <summary>A free piece light enough to move.</summary>
     Hookable,
 
-    /// <summary>The ship itself, or a piece still joined to it. The jaws hold it.</summary>
-    HeldByJaws,
+    /// <summary>The ship itself, or a piece still joined to it. The tractor beams hold it.</summary>
+    HeldByBeams,
 
     /// <summary>A free piece heavier than the grapple can move.</summary>
     TooHeavy,

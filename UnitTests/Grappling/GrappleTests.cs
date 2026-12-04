@@ -30,7 +30,7 @@ public sealed class GrappleTests
     }
 
     [Theory]
-    [InlineData("plate", HookVerdict.HeldByJaws)]
+    [InlineData("plate", HookVerdict.HeldByBeams)]
     [InlineData("heavy", HookVerdict.TooHeavy)]
     public static void Step_KeyDownOnAPieceItCannotTake_HoldsNothing(string part, HookVerdict verdict)
     {

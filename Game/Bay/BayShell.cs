@@ -5,7 +5,7 @@ using WriteOff.Game.Common;
 
 namespace WriteOff.Game.Bay;
 
-/// <summary>Builds fixed bay structure, such as the walls or the jaws: one static body with a box per slab.</summary>
+/// <summary>Builds fixed bay structure, such as the walls: one static body with a box per slab.</summary>
 public static class BayShell
 {
     public static StaticBody3D Build(string name, IEnumerable<Box> slabs, Material material)

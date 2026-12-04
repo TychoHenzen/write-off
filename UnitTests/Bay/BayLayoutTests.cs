@@ -1,6 +1,7 @@
 using System.Numerics;
 using WriteOff.Core.Bay;
 using WriteOff.Core.Geometry;
+using WriteOff.UnitTests.Support;
 using Xunit;
 
 namespace WriteOff.UnitTests.Bay;
@@ -13,7 +14,6 @@ public sealed class BayLayoutTests
         WallThickness = 1,
         PlayerSpawn = new(0, 0, 5),
         ShipOrigin = new(1, 0, -2),
-        Jaws = new JawsLayout { Width = 1, Length = 2, CheekThickness = 0.5f },
     };
 
     [Fact]
@@ -41,22 +41,18 @@ public sealed class BayLayoutTests
         Assert.Equal(["interior_size.y", "wall_thickness", "player_spawn"], names);
     }
 
+    // The ship's keel is 1 by 1 by 10 m at its origin, and a 2 m square plate 0.1 m thick rests on top of it. The
+    // assembly trims every part by the 0.01 m clearance on each side.
     [Fact]
-    public static void Problems_FlatJaws_NamesEachJawsValue()
+    public static void BeamSiteFor_Ship_ItsKeelAndBoundsInTheBayFrameAndTheFloor()
     {
-        var flat = Layout with { Jaws = new JawsLayout { Width = 0, Length = -1, CheekThickness = 0 } };
+        var site = Layout.BeamSiteFor(ShipFiles.Assemble(ShipFiles.KeelAndPlate));
 
-        var names = flat.Problems().Select(problem => problem.Split(' ')[0]).ToList();
-
-        Assert.Equal(["jaws.width", "jaws.length", "jaws.cheek_thickness"], names);
-    }
-
-    [Fact]
-    public static void JawsAround_KeelInShipFrame_ClampsItInTheBayFrameAboveTheFloor()
-    {
-        var pedestal = Layout.JawsAround(new Box(new(0, 0, 0), new(1, 1, 4)))[0];
-
-        Assert.Equal(new Box(new(1, -1.75f, -2), new(1, 2.5f, 2)), pedestal);
+        AssertVector.Near(new(1, 0, -2), site.Clamp.Center);
+        AssertVector.Near(new(0.98f, 0.98f, 9.98f), site.Clamp.Size);
+        AssertVector.Near(new(1, 0.05f, -2), site.Wreck.Center);
+        AssertVector.Near(new(1.98f, 1.08f, 9.98f), site.Wreck.Size);
+        Assert.Equal(-3, site.Floor);
     }
 
     [Fact]
