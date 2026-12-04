@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://Game/Player/ToolBelt.cs" id="3_tools"]
 [ext_resource type="Script" path="res://Game/Player/GrappleBeam.cs" id="4_grapple"]
 [ext_resource type="Script" path="res://Game/Player/TetherLine.cs" id="5_tether"]
+[ext_resource type="Script" path="res://Game/Player/CutMark.cs" id="6_mark"]
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_body"]
 radius = 0.45
@@ -12,6 +13,13 @@ radius = 0.45
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tether"]
 shading_mode = 0
 albedo_color = Color(1, 0.8, 0.2, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cut"]
+shading_mode = 0
+albedo_color = Color(0.6, 0.95, 1, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_cut"]
+size = Vector3(0.01, 0.01, 1)
 
 [node name="EvaPlayer" type="CharacterBody3D" node_paths=PackedStringArray("Tools")]
 motion_mode = 1
@@ -30,11 +38,12 @@ near = 0.05
 script = ExtResource("2_visor")
 Camera = NodePath("../Camera")
 
-[node name="ToolBelt" type="Node" parent="." node_paths=PackedStringArray("Camera", "Suit", "Beam")]
+[node name="ToolBelt" type="Node" parent="." node_paths=PackedStringArray("Camera", "Suit", "Beam", "Mark")]
 script = ExtResource("3_tools")
 Camera = NodePath("../Camera")
 Suit = NodePath("..")
 Beam = NodePath("../GrappleBeam")
+Mark = NodePath("../CutMark")
 
 [node name="GrappleBeam" type="Node" parent="." node_paths=PackedStringArray("Camera", "Suit", "Line")]
 script = ExtResource("4_grapple")
@@ -47,6 +56,13 @@ material_override = SubResource("StandardMaterial3D_tether")
 cast_shadow = 0
 script = ExtResource("5_tether")
 Camera = NodePath("../Camera")
+
+[node name="CutMark" type="MeshInstance3D" parent="."]
+visible = false
+material_override = SubResource("StandardMaterial3D_cut")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_cut")
+script = ExtResource("6_mark")
 
 [node name="Lamp" type="SpotLight3D" parent="."]
 light_energy = 3.0
