@@ -14,13 +14,13 @@ public static class ToolAim
 {
     /// <summary>
     /// Casts the crosshair ray <paramref name="reach"/> metres ahead of <paramref name="camera"/>, past the suit's own
-    /// body. The result is empty when the ray hits nothing.
+    /// body and through the bay's invisible fence. The result is empty when the ray hits nothing solid.
     /// </summary>
     public static Godot.Collections.Dictionary Cast(Camera3D camera, float reach, Rid suit)
     {
         var from = camera.GlobalPosition;
         var to = from - (camera.GlobalBasis.Z * reach);
-        var query = PhysicsRayQueryParameters3D.Create(from, to, exclude: [suit]);
+        var query = PhysicsRayQueryParameters3D.Create(from, to, collisionMask: PhysicsLayers.Solid, exclude: [suit]);
         return camera.GetWorld3D().DirectSpaceState.IntersectRay(query);
     }
 

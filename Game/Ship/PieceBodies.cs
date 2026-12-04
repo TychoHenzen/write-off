@@ -27,13 +27,15 @@ public static class PieceBodies
 
     /// <summary>
     /// A rigid body placed where <paramref name="from"/> is, so part nodes moved onto it keep their place. Its centre
-    /// of mass is set by hand, from the parts' masses rather than from the shapes' volumes.
+    /// of mass is set by hand, from the parts' masses rather than from the shapes' volumes. It bumps into the bay's
+    /// invisible fence as well as into everything solid, so it cannot drift off into space.
     /// </summary>
     public static RigidBody3D Create(CollisionObject3D from) => new RigidBody3D
     {
         Name = "Piece",
         Transform = from.Transform,
         CenterOfMassMode = RigidBody3D.CenterOfMassModeEnum.Custom,
+        CollisionMask = PhysicsLayers.Solid | PhysicsLayers.Fence,
     };
 
     /// <summary>
