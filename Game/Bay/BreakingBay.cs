@@ -48,9 +48,6 @@ public partial class BreakingBay : Node3D
     [Export]
     public Material WallMaterial { get; set; } = null!;
 
-    [Export]
-    public Material JawsMaterial { get; set; } = null!;
-
     public override void _Ready()
     {
         var controls = LoadControls();
@@ -58,10 +55,8 @@ public partial class BreakingBay : Node3D
         var structure = DataFiles.Load<StructureTunables>("structure.json");
         var sorting = DataFiles.Load<SortingRules>("sorting.json");
         var hauler = LoadShip(HaulerFile, structure, sorting);
-        var keel = hauler.Part(hauler.Keel).Shape.Bounds();
 
         AddChild(BayShell.Build("Walls", layout.Walls(), WallMaterial));
-        AddChild(BayShell.Build("Jaws", layout.JawsAround(keel), JawsMaterial));
         Ship.Position = layout.ShipOrigin.ToGodot();
         Ship.Build(hauler, new MaterialOverlay(sorting.Catalog));
         Player.Position = layout.PlayerSpawn.ToGodot();
