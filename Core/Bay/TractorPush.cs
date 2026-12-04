@@ -11,10 +11,10 @@ public sealed record TractorPush : ITunables
 
     /// <summary>
     /// The acceleration, in m/s^2, on a loose piece at <paramref name="position"/> that moves at
-    /// <paramref name="velocity"/>: toward <paramref name="centre"/> while the piece moves away from it, else none.
+    /// <paramref name="velocity"/>: toward <paramref name="centre"/>, or none while the piece already moves toward it.
     /// </summary>
     public Vector3 PushOn(Vector3 centre, Vector3 position, Vector3 velocity) =>
-        Vector3.Dot(velocity, position - centre) > 0 ? Vector3.Normalize(centre - position) * Pull : Vector3.Zero;
+        Vector3.Dot(velocity, position - centre) >= 0 ? Vector3.Normalize(centre - position) * Pull : Vector3.Zero;
 
     public IEnumerable<string> Problems() => TuningChecks.Positive("pull", Pull);
 }
