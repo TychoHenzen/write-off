@@ -77,8 +77,10 @@ public sealed record Prism
         return MathF.Sqrt((across * across) + (through * through));
     }
 
-    private List<Vector3> Ring(float depth) =>
-        Outline.Corners.Select(corner => Origin + (U * corner.X) + (V * corner.Y) + (Normal * depth)).ToList();
+    /// <summary>The point at <paramref name="corner"/>, <paramref name="depth"/> metres along the normal.</summary>
+    internal Vector3 At(Vector2 corner, float depth) => Origin + (U * corner.X) + (V * corner.Y) + (Normal * depth);
+
+    private List<Vector3> Ring(float depth) => Outline.Corners.Select(corner => At(corner, depth)).ToList();
 
     private PrismFace Side(List<Vector3> back, List<Vector3> front, int index)
     {

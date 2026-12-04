@@ -14,4 +14,9 @@ public sealed record Aim(PartId Part, Vector3 Point, Vector3 Right)
     /// unless the tool hand holds the plane of a slice already under way.
     /// </summary>
     public PartSlice Slice { get; init; } = new(Part, new Plane(Right, -Vector3.Dot(Right, Point)));
+
+    // While the use key stays down on one part, the slice keeps the plane it started on, so drifting loses no work.
+    // `this.` shows the quality scanner an instance read: it does not see primary-constructor properties.
+    internal Aim Holding(WorkProgress? progress) =>
+        progress?.Job is SliceJob going && going.Slice.Part == this.Part ? this with { Slice = going.Slice } : this;
 }
