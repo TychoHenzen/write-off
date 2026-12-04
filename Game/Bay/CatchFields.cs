@@ -55,7 +55,7 @@ public sealed class CatchFields
     /// Pulls each awake piece in a field towards its box, but not <paramref name="held"/>, the body on the grapple, so
     /// the player can take it back out. The boxes are in the local frame of <paramref name="frame"/>.
     /// </summary>
-    public void DrawIn(Node3D frame, IReadOnlySet<RigidBody3D> awake, CollisionObject3D? held)
+    public void DrawIn(Node3D frame, IReadOnlySet<RigidBody3D> awake, RigidBody3D? held)
     {
         for (var index = 0; index < _boxes.Count; index++)
         {

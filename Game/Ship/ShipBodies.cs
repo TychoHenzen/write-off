@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Godot;
+using WriteOff.Core.Grappling;
 using WriteOff.Core.Ships;
 
 namespace WriteOff.Game.Ship;
@@ -20,6 +21,10 @@ public sealed class ShipBodies
 
     /// <exception cref="KeyNotFoundException">No body carries this part.</exception>
     public CollisionObject3D Of(PartId part) => _bodies[part];
+
+    /// <summary>The free piece <paramref name="grapple"/> holds, or null when it holds nothing.</summary>
+    public RigidBody3D? HeldBy(Grapple grapple) =>
+        grapple.Tether is { } tether ? _bodies[tether.Part] as RigidBody3D : null;
 
     public void Put(PartId part, CollisionObject3D body) => _bodies[part] = body;
 

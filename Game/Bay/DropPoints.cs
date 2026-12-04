@@ -67,8 +67,7 @@ public partial class DropPoints : Node3D
 
     public override void _PhysicsProcess(double delta)
     {
-        var tether = Player.Tools.Hand.Grapple.Tether;
-        _fields!.DrawIn(this, _ship!.Bodies.Free.Awake, tether is null ? null : _ship.Bodies.Of(tether.Part));
+        _fields!.DrawIn(this, _ship!.Bodies.Free.Awake, _ship.Bodies.HeldBy(Player.Tools.Hand.Grapple));
         _feed!.Refresh(this);
         var stripped = _bench!.Step(_ship!.Graph, _survey!.OnBench(), (float)delta);
         if (stripped is not null)
