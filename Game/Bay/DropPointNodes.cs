@@ -1,5 +1,4 @@
 using Godot;
-using WriteOff.Core.Geometry;
 using WriteOff.Core.Sorting;
 using WriteOff.Game.Common;
 
@@ -46,27 +45,6 @@ public static class DropPointNodes
             Mesh = mesh,
             CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
         };
-    }
-
-    /// <summary>
-    /// The model that stands in the box, grown evenly until it meets the box and resting on its floor. It is an empty
-    /// node when the drop point's kind has no model or the model's files are missing.
-    /// </summary>
-    public static MeshInstance3D Model(DropPoint point, DropPointArt art)
-    {
-        var model = art.Model(point.Kind);
-        var node = new MeshInstance3D
-        {
-            Name = $"{point.Id}_model",
-            Mesh = model?.Mesh,
-            MaterialOverride = model?.Skin,
-        };
-        if (model is not null)
-        {
-            node.Transform = ModelFit.Upright(model.Mesh.GetAabb().ToNumerics(), point.Box).ToGodot();
-        }
-
-        return node;
     }
 
     /// <summary>A sign above the box that always faces the camera and grows upwards as lines are added.</summary>
