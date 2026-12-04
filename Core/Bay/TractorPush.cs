@@ -37,11 +37,16 @@ public sealed record TractorPush : ITunables
     {
         var outward = position - centre;
         var inward = -Vector3.Normalize(outward);
+        var pushed = BetweenRestAndReach(outward) && Vector3.Dot(velocity, inward) < MaxSpeed;
+        return pushed ? inward * Pull : Vector3.Zero;
+    }
 
+    // Whether a piece offset by outward from the centre lies beyond RestRadius of the keel's line and within Reach of it.
+    private bool BetweenRestAndReach(Vector3 outward)
+    {
         // ASSUMPTION: the keel runs along Z, as the hauler's does, so a piece's distance from its line leaves out Z.
         var fromKeel = new Vector2(outward.X, outward.Y).Length();
-        var straying = fromKeel > RestRadius && fromKeel <= Reach && Vector3.Dot(velocity, inward) < MaxSpeed;
-        return straying ? inward * Pull : Vector3.Zero;
+        return fromKeel > RestRadius && fromKeel <= Reach;
     }
 
     public IEnumerable<string> Problems() =>
