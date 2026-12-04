@@ -80,4 +80,14 @@ public sealed class TractorPushTests
 
         AssertVector.Near(-Vector3.UnitY, Vector3.Normalize(push));
     }
+
+    // The push never drives a piece faster than 1 m/s.
+    [Fact]
+    [Trait("Example", "E3")]
+    public static void PushOn_PieceBeyondTheRestRadiusDriftingInAtOneMetrePerSecond_None()
+    {
+        var push = (Push with { RestRadius = 5 }).PushOn(Centre, new Vector3(0, 6, 0), -Vector3.UnitY);
+
+        Assert.Equal(Vector3.Zero, push);
+    }
 }
