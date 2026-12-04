@@ -43,7 +43,8 @@ public partial class SliceLineSmoke : Node
         var to = body.ToGlobal(line.To.ToGodot());
         var drawn = marks[0].GlobalTransform * marks[0].GetAabb();
         var around = drawn.Grow(Slack);
-        SmokeChecks.ExpectEqual(around.HasPoint(from) && around.HasPoint(to), true, "whether the mark reaches both ends");
+        var reaches = around.HasPoint(from) && around.HasPoint(to);
+        SmokeChecks.ExpectEqual(reaches, true, "whether the mark reaches both ends");
         var longest = drawn.Size[(int)drawn.GetLongestAxisIndex()];
         SmokeChecks.ExpectBelow(longest, from.DistanceTo(to) + Slack, "the mark's longest extent");
         SmokeChecks.Pass(this);
