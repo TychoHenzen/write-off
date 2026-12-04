@@ -29,4 +29,20 @@ public sealed class ToolHandSliceLineTests
         AssertVector.Near(new Vector3(0.7f, 0.59f, -0.99f), ends[0]);
         AssertVector.Near(new Vector3(0.7f, 0.59f, 0.99f), ends[1]);
     }
+
+    // The view's right-hand side tips 45 degrees out of the plate, as when the player looks at it from an angle.
+    [Fact]
+    [Trait("Example", "E1")]
+    public static void Step_ViewTippedAgainstThePlate_LineStillRunsThroughTheCrosshair()
+    {
+        var hand = ToolNumbers.Hand();
+        hand.Press(ToolControls.SelectCutter);
+        var tipped = new Aim(new PartId("plate"), new Vector3(0.7f, 0.59f, 0), Vector3.Normalize(new Vector3(1, 1, 0)));
+
+        hand.Step(Chain, tipped, 0);
+
+        var ends = new[] { hand.SliceLine!.From, hand.SliceLine.To }.OrderBy(end => end.Z).ToList();
+        AssertVector.Near(new Vector3(0.7f, 0.59f, -0.99f), ends[0]);
+        AssertVector.Near(new Vector3(0.7f, 0.59f, 0.99f), ends[1]);
+    }
 }
