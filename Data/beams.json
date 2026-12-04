@@ -1,4 +1,5 @@
 {
   "pull": 0.1,
-  "rest_radius": 5
+  "rest_radius": 5,
+  "reach": 18
 }

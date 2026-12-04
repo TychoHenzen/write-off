@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Text.Json.Serialization;
 using WriteOff.Core.Tuning;
 
 namespace WriteOff.Core.Bay;
@@ -12,6 +13,10 @@ public sealed record TractorPush : ITunables
     /// <summary>How near the keel's line the beams leave a piece alone, in metres.</summary>
     public float RestRadius { get; init; }
 
+    /// <summary>How far from the keel's line the beams reach, in metres. The data file must give it.</summary>
+    [JsonRequired]
+    public float Reach { get; init; } = float.PositiveInfinity;
+
     /// <summary>
     /// The loose pieces the beams push: each of <paramref name="awake"/> but those in <paramref name="caught"/>, where a
     /// drop point's field decides where they go.
@@ -21,7 +26,7 @@ public sealed record TractorPush : ITunables
     /// <summary>
     /// The acceleration, in m/s^2, on a loose piece at <paramref name="position"/> that moves at
     /// <paramref name="velocity"/>: toward <paramref name="centre"/>, or none within <see cref="RestRadius"/> of the
-    /// keel's line through it or while the piece already moves toward it.
+    /// keel's line through it, beyond <see cref="Reach"/> of that line, or while the piece already moves toward it.
     /// </summary>
     public Vector3 PushOn(Vector3 centre, Vector3 position, Vector3 velocity)
     {
@@ -29,10 +34,12 @@ public sealed record TractorPush : ITunables
 
         // ASSUMPTION: the keel runs along Z, as the hauler's does, so a piece's distance from its line leaves out Z.
         var fromKeel = new Vector2(outward.X, outward.Y).Length();
-        var straying = fromKeel > RestRadius && Vector3.Dot(velocity, outward) >= 0;
+        var straying = fromKeel > RestRadius && fromKeel <= Reach && Vector3.Dot(velocity, outward) >= 0;
         return straying ? -Vector3.Normalize(outward) * Pull : Vector3.Zero;
     }
 
     public IEnumerable<string> Problems() =>
-        TuningChecks.Positive("pull", Pull).Concat(TuningChecks.Positive("rest_radius", RestRadius));
+        TuningChecks.Positive("pull", Pull)
+            .Concat(TuningChecks.Positive("rest_radius", RestRadius))
+            .Concat(TuningChecks.Positive("reach", Reach));
 }
