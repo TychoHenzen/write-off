@@ -17,13 +17,7 @@ public partial class ShipView : Node3D
     public ShipView() => Bodies = new ShipBodies(this);
 
     [Export]
-    public Material FrameMaterial { get; set; } = null!;
-
-    [Export]
-    public Material PlateMaterial { get; set; } = null!;
-
-    [Export]
-    public Material ComponentMaterial { get; set; } = null!;
+    public ShipArt Art { get; set; } = null!;
 
     [Export]
     public StructureOverlay Overlay { get; set; } = null!;
@@ -38,7 +32,7 @@ public partial class ShipView : Node3D
     public void Build(StructureGraph graph, MaterialOverlay overlay)
     {
         Graph = graph;
-        _looks = new PartLooks(new PartPalette(FrameMaterial, PlateMaterial, ComponentMaterial), overlay);
+        _looks = new PartLooks(new PartPalette(Art), overlay);
         var clamped = new StaticBody3D { Name = "Clamped" };
         foreach (var part in graph.Parts)
         {

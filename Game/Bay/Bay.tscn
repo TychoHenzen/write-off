@@ -1,5 +1,8 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://Game/Ship/ShipArt.cs" id="art_ship"]
+[ext_resource type="Script" path="res://Game/Common/BoxModel.cs" id="art_model"]
+[ext_resource type="Script" path="res://Game/Bay/DropPointModels.cs" id="art_drops"]
 [ext_resource type="Script" path="res://Game/Bay/BreakingBay.cs" id="1_bay"]
 [ext_resource type="Shader" path="res://Game/Bay/BayGrid.gdshader" id="2_grid"]
 [ext_resource type="PackedScene" path="res://Game/Player/EvaPlayer.tscn" id="3_player"]
@@ -38,6 +41,80 @@ roughness = 0.6
 albedo_color = Color(0.72, 0.66, 0.42, 1)
 metallic = 0.3
 roughness = 0.7
+
+[sub_resource type="Resource" id="Resource_console"]
+script = ExtResource("art_model")
+MeshPath = "res://Assets/Models/synty/Sci-Fi Space/SM_Prop_ControllPanel_04.obj"
+SkinPath = "res://Assets/Materials/write-off/sci-fi-space.tres"
+
+[sub_resource type="Resource" id="Resource_battery_bank"]
+script = ExtResource("art_model")
+MeshPath = "res://Assets/Models/synty/Sci-Fi Space/SM_Prop_Battery_03.obj"
+SkinPath = "res://Assets/Materials/write-off/sci-fi-space.tres"
+
+[sub_resource type="Resource" id="Resource_pump"]
+script = ExtResource("art_model")
+MeshPath = "res://Assets/Models/synty/Sci-Fi Space/SM_Prop_Detail_Tank_01.obj"
+SkinPath = "res://Assets/Materials/write-off/sci-fi-space.tres"
+
+[sub_resource type="Resource" id="Resource_fuel_tank"]
+script = ExtResource("art_model")
+MeshPath = "res://Assets/Models/synty/Construction/SM_Prop_Fuel_Tank_01.obj"
+SkinPath = "res://Assets/Materials/write-off/construction.tres"
+
+[sub_resource type="Resource" id="Resource_air_handler"]
+script = ExtResource("art_model")
+MeshPath = "res://Assets/Models/synty/Sci-Fi Space/SM_Prop_Medical_Machine_01.obj"
+SkinPath = "res://Assets/Materials/write-off/sci-fi-space.tres"
+
+[sub_resource type="Resource" id="Resource_drive"]
+script = ExtResource("art_model")
+MeshPath = "res://Assets/Models/synty/Sci-Fi Space/SM_Veh_Part_Engine_03.obj"
+SkinPath = "res://Assets/Materials/write-off/sci-fi-space.tres"
+
+[sub_resource type="Resource" id="Resource_girder"]
+script = ExtResource("art_model")
+MeshPath = "res://Assets/Models/synty/Construction/SM_Prop_I_Beam_01.obj"
+
+[sub_resource type="Resource" id="Resource_art"]
+script = ExtResource("art_ship")
+Frame = SubResource("StandardMaterial3D_frame")
+Plate = SubResource("StandardMaterial3D_plate")
+Component = SubResource("StandardMaterial3D_component")
+Surfaces = Dictionary[String, String]({
+"electronics": "res://Assets/Materials/write-off/electronics.tres",
+"ferrous": "res://Assets/Materials/write-off/steel.tres",
+"light_alloy": "res://Assets/Materials/write-off/aluminium.tres"
+})
+Models = Dictionary[String, Resource]({
+"console": SubResource("Resource_console"),
+"battery-bank": SubResource("Resource_battery_bank"),
+"pump": SubResource("Resource_pump"),
+"fuel-tank": SubResource("Resource_fuel_tank"),
+"air-handler": SubResource("Resource_air_handler"),
+"drive": SubResource("Resource_drive")
+})
+FrameModel = SubResource("Resource_girder")
+
+[sub_resource type="Resource" id="Resource_bin"]
+script = ExtResource("art_model")
+MeshPath = "res://Assets/Models/synty/Construction/SM_Prop_Skip_Large_01.obj"
+SkinPath = "res://Assets/Materials/write-off/construction.tres"
+
+[sub_resource type="Resource" id="Resource_chute"]
+script = ExtResource("art_model")
+MeshPath = "res://Assets/Models/synty/Construction/SM_Prop_Skip_Large_02.obj"
+SkinPath = "res://Assets/Materials/write-off/construction.tres"
+
+[sub_resource type="Resource" id="Resource_rack"]
+script = ExtResource("art_model")
+MeshPath = "res://Assets/Models/synty/Construction/SM_Prop_Pallet_01.obj"
+SkinPath = "res://Assets/Materials/write-off/construction.tres"
+
+[sub_resource type="Resource" id="Resource_tanks"]
+script = ExtResource("art_model")
+MeshPath = "res://Assets/Models/synty/Construction/SM_Bld_WaterTank_01.obj"
+SkinPath = "res://Assets/Materials/write-off/construction.tres"
 
 [sub_resource type="SphereMesh" id="SphereMesh_marker"]
 radius = 0.12
@@ -87,9 +164,7 @@ light_energy = 0.7
 
 [node name="Ship" type="Node3D" parent="." node_paths=PackedStringArray("Overlay")]
 script = ExtResource("5_ship")
-FrameMaterial = SubResource("StandardMaterial3D_frame")
-PlateMaterial = SubResource("StandardMaterial3D_plate")
-ComponentMaterial = SubResource("StandardMaterial3D_component")
+Art = SubResource("Resource_art")
 Overlay = NodePath("StructureOverlay")
 
 [node name="StructureOverlay" type="Node" parent="Ship"]
@@ -115,3 +190,12 @@ Drops = NodePath("../DropPoints")
 [node name="Hud" parent="." instance=ExtResource("4_hud")]
 
 [node name="FeedbackForm" parent="." instance=ExtResource("9_feedback")]
+
+[node name="DropPointModels" type="Node3D" parent="."]
+script = ExtResource("art_drops")
+Models = Dictionary[String, Resource]({
+"Bin": SubResource("Resource_bin"),
+"MixedChute": SubResource("Resource_chute"),
+"PartsRack": SubResource("Resource_rack"),
+"TankFarm": SubResource("Resource_tanks")
+})

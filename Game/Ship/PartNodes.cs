@@ -7,8 +7,9 @@ using WriteOff.Game.Common;
 namespace WriteOff.Game.Ship;
 
 /// <summary>
-/// Builds the nodes that show a part and let it collide: a convex shape, a flat-shaded mesh on the hull layer, and
-/// under that mesh, so it goes wherever the mesh goes, a painted twin on the material overlay's layer.
+/// Builds the nodes that show a part and let it collide: a convex shape, a mesh on the hull layer, which is the part's
+/// box or its model, and under that mesh, so it goes wherever the mesh goes, a painted twin on the material overlay's
+/// layer.
 /// </summary>
 public static class PartNodes
 {
@@ -37,7 +38,9 @@ public static class PartNodes
     {
         body.GetNode<CollisionShape3D>(part.Id.Value).Shape = BuildShape(part.Shape);
         var mesh = MeshOf(body, part.Id);
-        mesh.Mesh = BuildMesh(part.Shape, look.Surface);
+        mesh.Mesh = look.Model is { } model
+            ? ModelMeshes.Fit(model, part, look.Surface)
+            : BuildMesh(part.Shape, look.Surface);
         var overlay = OverlayOf(body, part.Id);
         overlay.Mesh = mesh.Mesh;
         overlay.MaterialOverride = look.Overlay;
@@ -64,7 +67,7 @@ public static class PartNodes
 
     private static ArrayMesh BuildMesh(Prism shape, Material material)
     {
-        var tool = new SurfaceTool();
+        using var tool = new SurfaceTool();
         tool.Begin(Mesh.PrimitiveType.Triangles);
         tool.SetMaterial(material);
         foreach (var face in shape.Faces())
