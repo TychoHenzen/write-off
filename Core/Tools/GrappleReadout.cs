@@ -17,7 +17,7 @@ public static class GrappleReadout
         return grapple.Sight?.Verdict switch
         {
             HookVerdict.Hookable => "Hold to hook",
-            HookVerdict.HeldByJaws => "Held by the jaws",
+            HookVerdict.HeldByBeams => "Held by the beams",
             HookVerdict.TooHeavy => Invariant($"Too heavy: the grapple moves up to {grapple.MaxMass:0} kg"),
             _ => string.Empty,
         };
