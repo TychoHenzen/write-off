@@ -1,0 +1,46 @@
+using Godot;
+using WriteOff.Core.Bay;
+using WriteOff.Core.Geometry;
+using WriteOff.Game.Common;
+
+namespace WriteOff.Game.Bay;
+
+/// <summary>
+/// The asteroid the bay is dug into, built as one solid: the asteroid's rock, minus the crater bitten out of it above
+/// the bay's floor, minus the chamber dug into the crater's back wall. The suit and loose pieces bump into the rock.
+/// </summary>
+public partial class Crater : CsgCombiner3D
+{
+    [Export]
+    public Material RockMaterial { get; set; } = null!;
+
+    [Export]
+    public Material FloorMaterial { get; set; } = null!;
+
+    [Export]
+    public Material ChamberMaterial { get; set; } = null!;
+
+    [Export]
+    public Node3D ChamberLight { get; set; } = null!;
+
+    /// <summary>Builds the rock from <paramref name="layout"/>, with the crater's floor at height
+    /// <paramref name="floor"/>.</summary>
+    public void Build(CraterLayout layout, float floor)
+    {
+        AddChild(new CsgMesh3D { Name = "Asteroid", Mesh = layout.Asteroid.Mesh().ToGodot(), Material = RockMaterial });
+        var bite = new CsgCombiner3D { Name = "Bite", Operation = OperationEnum.Subtraction };
+        bite.AddChild(new CsgMesh3D { Name = "Hollow", Mesh = layout.Bite.Mesh().ToGodot(), Material = RockMaterial });
+        bite.AddChild(Shape(layout.AboveFloor(floor), FloorMaterial, OperationEnum.Intersection));
+        AddChild(bite);
+        AddChild(Shape(layout.Chamber, ChamberMaterial, OperationEnum.Subtraction));
+        ChamberLight.Position = layout.ChamberCenter.ToGodot();
+    }
+
+    private static CsgBox3D Shape(Box box, Material material, OperationEnum operation) => new CsgBox3D
+    {
+        Position = box.Center.ToGodot(),
+        Size = box.Size.ToGodot(),
+        Material = material,
+        Operation = operation,
+    };
+}

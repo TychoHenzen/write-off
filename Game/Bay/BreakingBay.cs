@@ -46,7 +46,7 @@ public partial class BreakingBay : Node3D
     public FeedbackForm Feedback { get; set; } = null!;
 
     [Export]
-    public Material WallMaterial { get; set; } = null!;
+    public Crater Crater { get; set; } = null!;
 
     [Export]
     public Material JawsMaterial { get; set; } = null!;
@@ -60,7 +60,8 @@ public partial class BreakingBay : Node3D
         var hauler = LoadShip(HaulerFile, structure, sorting);
         var keel = hauler.Part(hauler.Keel).Shape.Bounds();
 
-        AddChild(BayShell.Build("Walls", layout.Walls(), WallMaterial));
+        AddChild(BayFence.Build(layout.Walls()));
+        Crater.Build(DataFiles.Load<CraterLayout>("crater.json"), layout.Floor);
         AddChild(BayShell.Build("Jaws", layout.JawsAround(keel), JawsMaterial));
         Ship.Position = layout.ShipOrigin.ToGodot();
         Ship.Build(hauler, new MaterialOverlay(sorting.Catalog));
