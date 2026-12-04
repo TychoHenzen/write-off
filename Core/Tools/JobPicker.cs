@@ -18,7 +18,7 @@ internal sealed class JobPicker
     {
         if (selection.Tool == ToolKind.DrainKit)
         {
-            return new ToolSight(null, DrainJob.For(graph.Part(aim.Part), _tunables.DrainKit), null);
+            return ToolSight.Doing(DrainJob.For(graph.Part(aim.Part), _tunables.DrainKit));
         }
 
         if (selection.Tool == ToolKind.Grapple)
@@ -29,14 +29,14 @@ internal sealed class JobPicker
         var target = JointPicker.Nearest(graph, aim, _tunables.PickRadius);
         return target is null
             ? SliceAt(graph, aim, selection)
-            : new ToolSight(target, SeverJob.For(selection, target, _tunables), null);
+            : ToolSight.Taking(target, SeverJob.For(selection, target, _tunables));
     }
 
     private ToolSight SliceAt(StructureGraph graph, Aim aim, ToolSelection selection)
     {
         var cut = Slicing.Cut(graph, aim.Slice);
         return cut is not null && SliceJob.For(selection, cut, _tunables) is { } job
-            ? new ToolSight(null, job, SliceLine.On(cut, aim.Point))
+            ? ToolSight.SliceAlong(job, SliceLine.On(cut, aim.Point))
             : ToolSight.None;
     }
 }
