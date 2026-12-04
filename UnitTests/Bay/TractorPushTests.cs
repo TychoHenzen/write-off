@@ -50,4 +50,15 @@ public sealed class TractorPushTests
 
         Assert.Equal(["roof plate"], pushed);
     }
+
+    // The hauler's keel runs along Z through the centre, so a piece freed near a bow or stern end rests far from the
+    // centre but close to the keel.
+    [Fact]
+    [Trait("Example", "E3")]
+    public static void PushOn_PieceAtRestNearTheKeelLineFarAlongIt_None()
+    {
+        var push = (Push with { RestRadius = 10 }).PushOn(Centre, new Vector3(2, -4, 15), Vector3.Zero);
+
+        Assert.Equal(Vector3.Zero, push);
+    }
 }
