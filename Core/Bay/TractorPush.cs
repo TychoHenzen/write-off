@@ -17,10 +17,12 @@ public sealed record TractorPush : ITunables
     /// <paramref name="velocity"/>: toward <paramref name="centre"/>, or none within <see cref="RestRadius"/> of it or
     /// while the piece already moves toward it.
     /// </summary>
-    public Vector3 PushOn(Vector3 centre, Vector3 position, Vector3 velocity) =>
-        Vector3.Distance(centre, position) > RestRadius && Vector3.Dot(velocity, position - centre) >= 0
-            ? Vector3.Normalize(centre - position) * Pull
-            : Vector3.Zero;
+    public Vector3 PushOn(Vector3 centre, Vector3 position, Vector3 velocity)
+    {
+        var outward = position - centre;
+        var straying = outward.Length() > RestRadius && Vector3.Dot(velocity, outward) >= 0;
+        return straying ? -Vector3.Normalize(outward) * Pull : Vector3.Zero;
+    }
 
     public IEnumerable<string> Problems() =>
         TuningChecks.Positive("pull", Pull).Concat(TuningChecks.Positive("rest_radius", RestRadius));
