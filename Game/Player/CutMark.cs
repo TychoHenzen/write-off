@@ -4,7 +4,8 @@ namespace WriteOff.Game.Player;
 
 /// <summary>
 /// The cutter's mark on the hull, which shows a cut to come. A slice takes the line mesh, one metre long along its Z
-/// axis, stretched along the cut. A joint takes the joint mesh, set on the joint.
+/// axis, stretched along the cut. A joint takes the joint mesh, set on the joint. The scene has one mark for each
+/// cutter mode, and its meshes give that mode its look.
 /// </summary>
 public partial class CutMark : MeshInstance3D
 {

@@ -31,6 +31,23 @@ albedo_color = Color(0.6, 0.95, 1, 1)
 material = SubResource("StandardMaterial3D_cut_joint")
 size = Vector3(0.1, 0.1, 0.1)
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lance"]
+shading_mode = 0
+albedo_color = Color(1, 0.4, 0.05, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_lance"]
+material = SubResource("StandardMaterial3D_lance")
+size = Vector3(0.04, 0.04, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lance_joint"]
+shading_mode = 0
+no_depth_test = true
+albedo_color = Color(1, 0.4, 0.05, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_lance_joint"]
+material = SubResource("StandardMaterial3D_lance_joint")
+size = Vector3(0.16, 0.16, 0.16)
+
 [node name="EvaPlayer" type="CharacterBody3D" node_paths=PackedStringArray("Tools")]
 motion_mode = 1
 script = ExtResource("1_player")
@@ -48,12 +65,13 @@ near = 0.05
 script = ExtResource("2_visor")
 Camera = NodePath("../Camera")
 
-[node name="ToolBelt" type="Node" parent="." node_paths=PackedStringArray("Camera", "Suit", "Beam", "Mark")]
+[node name="ToolBelt" type="Node" parent="." node_paths=PackedStringArray("Camera", "Suit", "Beam", "PrecisionMark", "LanceMark")]
 script = ExtResource("3_tools")
 Camera = NodePath("../Camera")
 Suit = NodePath("..")
 Beam = NodePath("../GrappleBeam")
-Mark = NodePath("../CutMark")
+PrecisionMark = NodePath("../PrecisionMark")
+LanceMark = NodePath("../LanceMark")
 
 [node name="GrappleBeam" type="Node" parent="." node_paths=PackedStringArray("Camera", "Suit", "Line")]
 script = ExtResource("4_grapple")
@@ -67,12 +85,19 @@ cast_shadow = 0
 script = ExtResource("5_tether")
 Camera = NodePath("../Camera")
 
-[node name="CutMark" type="MeshInstance3D" parent="."]
+[node name="PrecisionMark" type="MeshInstance3D" parent="."]
 visible = false
 cast_shadow = 0
 script = ExtResource("6_mark")
 LineMesh = SubResource("BoxMesh_cut")
 JointMesh = SubResource("BoxMesh_cut_joint")
+
+[node name="LanceMark" type="MeshInstance3D" parent="."]
+visible = false
+cast_shadow = 0
+script = ExtResource("6_mark")
+LineMesh = SubResource("BoxMesh_lance")
+JointMesh = SubResource("BoxMesh_lance_joint")
 
 [node name="Lamp" type="SpotLight3D" parent="."]
 light_energy = 3.0

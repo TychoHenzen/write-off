@@ -29,7 +29,10 @@ public partial class ToolBelt : Node
     public GrappleBeam Beam { get; set; } = null!;
 
     [Export]
-    public CutMark Mark { get; set; } = null!;
+    public CutMark PrecisionMark { get; set; } = null!;
+
+    [Export]
+    public CutMark LanceMark { get; set; } = null!;
 
     /// <summary>The tool state. Set by <see cref="Configure"/>.</summary>
     public ToolHand Hand => _hand!;
@@ -72,15 +75,17 @@ public partial class ToolBelt : Node
 
     private void ShowCut(Aim? aim)
     {
-        Mark.Hide();
+        PrecisionMark.Hide();
+        LanceMark.Hide();
+        var mark = Hand.Selection.Mode == CutterMode.Lance ? LanceMark : PrecisionMark;
         if (Hand.Selection.MarkedJoint(Hand.Target) is { } joint)
         {
-            Mark.Pin(InWorld(joint.A, joint.Position));
+            mark.Pin(InWorld(joint.A, joint.Position));
         }
 
         if (aim is not null && Hand.SliceLine is { } line)
         {
-            Mark.Span(InWorld(aim.Part, line.From), InWorld(aim.Part, line.To));
+            mark.Span(InWorld(aim.Part, line.From), InWorld(aim.Part, line.To));
         }
     }
 
