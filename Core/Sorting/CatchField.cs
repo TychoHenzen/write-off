@@ -5,8 +5,8 @@ using WriteOff.Core.Tuning;
 namespace WriteOff.Core.Sorting;
 
 /// <summary>
-/// The field in each drop point. It draws in any piece that touches it until the piece's centre of mass is inside,
-/// where the survey counts it, and slows what drifts in until it comes to rest.
+/// The field in each drop point. It draws in any piece that touches it, other than one the grapple holds, until the
+/// piece's centre of mass is inside, where the survey counts it, and slows what drifts in until it comes to rest.
 /// </summary>
 public sealed record CatchField
 {

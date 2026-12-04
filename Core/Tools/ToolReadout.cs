@@ -24,8 +24,9 @@ public static class ToolReadout
 
     private static string Work(ToolHand hand) =>
         hand.Selection.Tool == ToolKind.Grapple ? GrappleReadout.Of(hand.Grapple)
-        : hand.Target is not null ? $"{hand.Target.Kind}: {Effort(hand.Job, hand.Progress)}"
-        : hand.Job is not null ? $"{(hand.Job is DrainJob ? "Drain" : "Slice")}: {Effort(hand.Job, hand.Progress)}"
+        : hand.Target is not null ? $"{hand.Target.Kind}: {Effort(hand.Job, hand.Progress)}{Slag(hand.Job)}"
+        : hand.Job is not null
+            ? $"{(hand.Job is DrainJob ? "Drain" : "Slice")}: {Effort(hand.Job, hand.Progress)}{Slag(hand.Job)}"
         : string.Empty;
 
     private static Piece? Aimed(ToolHand hand) =>
@@ -35,6 +36,10 @@ public static class ToolReadout
         progress is not null ? Wording.Invariant($"{progress.Fraction * 100:0}%")
         : job is not null ? Wording.Invariant($"{job.Seconds:0.#} s")
         : "needs the cutter";
+
+    // Only the lance leaves slag, and it lowers the grade, so the panel says so before the cut is made.
+    private static string Slag(ToolJob? job) =>
+        job is { Slag: > 0 } ? Wording.Invariant($", leaves {job.Slag:0} kg slag") : string.Empty;
 
     private static string Piece(Piece? piece, GradeScale grades)
     {

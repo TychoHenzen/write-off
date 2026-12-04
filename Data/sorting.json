@@ -13,15 +13,15 @@
   "strip_bench": { "setup": 1, "rate": 15 },
   "catch": { "pull": 3, "linear_damp": 3, "angular_damp": 3 },
   "drop_points": [
-    { "id": "ferrous_bin", "kind": "bin", "material": "ferrous", "center": { "x": -17, "y": -8, "z": -24 }, "size": { "x": 10, "y": 6, "z": 10 } },
-    { "id": "light_alloy_bin", "kind": "bin", "material": "light_alloy", "center": { "x": -17, "y": -8, "z": -12 }, "size": { "x": 10, "y": 6, "z": 10 } },
+    { "id": "ferrous_bin", "kind": "bin", "material": "ferrous", "center": { "x": -17, "y": -8, "z": -32 }, "size": { "x": 10, "y": 6, "z": 10 } },
+    { "id": "light_alloy_bin", "kind": "bin", "material": "light_alloy", "center": { "x": -17, "y": -8, "z": -16 }, "size": { "x": 10, "y": 6, "z": 10 } },
     { "id": "copper_bin", "kind": "bin", "material": "copper", "center": { "x": -17, "y": -8, "z": 0 }, "size": { "x": 10, "y": 6, "z": 10 } },
-    { "id": "electronics_bin", "kind": "bin", "material": "electronics", "center": { "x": 17, "y": -8, "z": -24 }, "size": { "x": 10, "y": 6, "z": 10 } },
-    { "id": "polymer_bin", "kind": "bin", "material": "polymer", "center": { "x": 17, "y": -8, "z": -12 }, "size": { "x": 10, "y": 6, "z": 10 } },
+    { "id": "electronics_bin", "kind": "bin", "material": "electronics", "center": { "x": 17, "y": -8, "z": -32 }, "size": { "x": 10, "y": 6, "z": 10 } },
+    { "id": "polymer_bin", "kind": "bin", "material": "polymer", "center": { "x": 17, "y": -8, "z": -16 }, "size": { "x": 10, "y": 6, "z": 10 } },
     { "id": "insulation_foam_bin", "kind": "bin", "material": "insulation_foam", "center": { "x": 17, "y": -8, "z": 0 }, "size": { "x": 10, "y": 6, "z": 10 } },
-    { "id": "parts_rack", "kind": "parts_rack", "center": { "x": -13, "y": -8, "z": 18 }, "size": { "x": 8, "y": 6, "z": 8 } },
-    { "id": "mixed_chute", "kind": "mixed_chute", "center": { "x": 0, "y": -8, "z": 18 }, "size": { "x": 10, "y": 6, "z": 10 } },
-    { "id": "tank_farm", "kind": "tank_farm", "center": { "x": 13, "y": -8, "z": 18 }, "size": { "x": 6, "y": 6, "z": 6 } },
-    { "id": "strip_bench", "kind": "strip_bench", "center": { "x": 22, "y": -8, "z": 18 }, "size": { "x": 6, "y": 6, "z": 6 } }
+    { "id": "parts_rack", "kind": "parts_rack", "center": { "x": 17, "y": -8, "z": 14 }, "size": { "x": 6, "y": 6, "z": 6 } },
+    { "id": "mixed_chute", "kind": "mixed_chute", "center": { "x": -17, "y": -8, "z": 15 }, "size": { "x": 8, "y": 6, "z": 8 } },
+    { "id": "tank_farm", "kind": "tank_farm", "center": { "x": 17, "y": -8, "z": 28 }, "size": { "x": 6, "y": 6, "z": 6 } },
+    { "id": "strip_bench", "kind": "strip_bench", "center": { "x": -17, "y": -8, "z": 28 }, "size": { "x": 6, "y": 6, "z": 6 } }
   ]
 }
