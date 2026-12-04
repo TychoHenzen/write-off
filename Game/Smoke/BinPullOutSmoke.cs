@@ -70,28 +70,21 @@ public partial class BinPullOutSmoke : Node
         Bay.Ship.Bodies.Free.Wake((RigidBody3D)Bay.Ship.Bodies.Of(Frame));
         var frame = DropSmoke.Place(Bay, Frame, bin + DropFrom);
         frame.LinearVelocity = Bay.Drops.GlobalBasis * DropVelocity;
-        for (var tick = 0; tick < SettleFrames; tick++)
+        for (var tick = 0; tick < SettleFrames && !Settled(frame); tick++)
         {
             await SmokeChecks.PhysicsFrames(GetTree(), 1);
-            if (Sign().Contains(Counted) && frame.LinearVelocity.Length() < AtRest)
-            {
-                break;
-            }
         }
 
         return frame;
     }
 
+    private bool Settled(RigidBody3D frame) => Sign().Contains(Counted) && frame.LinearVelocity.Length() < AtRest;
+
     // Holds the frame on the grapple until it is wholly out of the bin and the sign reads empty, or 60 seconds pass.
     private async Task PullOut(RigidBody3D frame)
     {
-        for (var tick = 0; tick < PullOutFrames; tick++)
+        for (var tick = 0; tick < PullOutFrames && (Field.OverlapsBody(frame) || Sign() != Empty); tick++)
         {
-            if (!Field.OverlapsBody(frame) && Sign() == Empty)
-            {
-                return;
-            }
-
             await SmokeChecks.PhysicsFrames(GetTree(), 1);
         }
     }
