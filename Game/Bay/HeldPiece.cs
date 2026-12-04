@@ -19,6 +19,9 @@ public sealed class HeldPiece
         if (held != _body)
         {
             Damp(_body, RigidBody3D.DampMode.Combine);
+
+            // ASSUMPTION: part bodies have no damping of their own, as the bay sets none, so Replace leaves the held
+            // piece undamped. A part given damping of its own would slow on the grapple in a field again.
             Damp(held, RigidBody3D.DampMode.Replace);
             _body = held;
         }

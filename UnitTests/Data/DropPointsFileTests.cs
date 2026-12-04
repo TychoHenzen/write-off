@@ -8,7 +8,7 @@ using Xunit;
 
 namespace WriteOff.UnitTests.Data;
 
-/// <summary>The shipped drop points sit in the bay, well apart, clear of the hauler, its jaws and the spawn.</summary>
+/// <summary>The shipped drop points sit in the bay, clear of each other, the hauler, its jaws and the spawn.</summary>
 public sealed class DropPointsFileTests
 {
     // The open space, in metres, between any two drop points, so each box reads on its own from across the bay and

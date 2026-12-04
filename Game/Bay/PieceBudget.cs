@@ -64,7 +64,8 @@ public partial class PieceBudget : Node
     private HashSet<RigidBody3D> InUse()
     {
         var inUse = Drops.Caught().ToHashSet();
-        if (Ship.Bodies.HeldBy(Player.Tools.Hand.Grapple) is { } held)
+        var tether = Player.Tools.Hand.Grapple.Tether;
+        if (tether is not null && Ship.Bodies.Of(tether.Part) is RigidBody3D held)
         {
             inUse.Add(held);
         }
