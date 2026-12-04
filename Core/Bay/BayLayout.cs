@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Numerics;
+using System.Text.Json.Serialization;
 using WriteOff.Core.Geometry;
 using WriteOff.Core.Tuning;
 
@@ -25,19 +26,26 @@ public sealed record BayLayout : ITunables
 
     public required JawsLayout Jaws { get; init; }
 
+    /// <summary>The height of the bay's floor, in metres from its center.</summary>
+    [JsonIgnore]
+    public float Floor => -InteriorSize.Y / 2;
+
     public IEnumerable<string> Problems() =>
         TuningChecks.Positive("interior_size", InteriorSize)
             .Concat(TuningChecks.Positive("wall_thickness", WallThickness))
             .Concat(SpawnProblems())
             .Concat(Jaws.Problems());
 
-    /// <summary>The six wall slabs. Each spans the full outer size across its face, so corners have no gaps.</summary>
+    /// <summary>
+    /// The six slabs of the invisible fence that keeps loose pieces in the bay. Each spans the full outer size across
+    /// its face, so corners have no gaps.
+    /// </summary>
     public IReadOnlyList<Box> Walls() => WallNormals.Select(Wall).ToList();
 
     /// <summary>The jaws around the keel, in the bay's frame.</summary>
     /// <param name="keel">The keel's bounds, in metres in the ship's frame.</param>
     public IReadOnlyList<Box> JawsAround(Box keel) =>
-        Jaws.Clamp(keel with { Center = keel.Center + ShipOrigin }, -InteriorSize.Y / 2);
+        Jaws.Clamp(keel with { Center = keel.Center + ShipOrigin }, Floor);
 
     private Box Wall(Vector3 normal)
     {
