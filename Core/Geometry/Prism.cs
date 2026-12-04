@@ -77,6 +77,10 @@ public sealed record Prism
         return MathF.Sqrt((across * across) + (through * through));
     }
 
+    // ASSUMPTION: a point on the rim, which is on neither face, takes the face it lies nearer to.
+    /// <summary>The depth along the normal, in metres, of the face toward <paramref name="point"/>.</summary>
+    internal float FaceDepthToward(Vector3 point) => MathF.CopySign(Thickness / 2, Vector3.Dot(point - Origin, Normal));
+
     /// <summary>The point at <paramref name="corner"/>, <paramref name="depth"/> metres along the normal.</summary>
     internal Vector3 At(Vector2 corner, float depth) => Origin + (U * corner.X) + (V * corner.Y) + (Normal * depth);
 

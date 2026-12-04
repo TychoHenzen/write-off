@@ -10,8 +10,7 @@ public sealed record SliceLine(Vector3 From, Vector3 To)
     internal static SliceLine On(PlateCut cut, Vector3 aimed)
     {
         var half = cut.Halves.Front;
-        // ASSUMPTION: a crosshair on the plate's rim, which is on neither face, marks the face it lands nearer to.
-        var depth = MathF.CopySign(half.Thickness / 2, Vector3.Dot(aimed - half.Origin, half.Normal));
+        var depth = half.FaceDepthToward(aimed);
         // The half's two corners nearest the cut's line are the ones on it.
         var ends = half.Outline.Corners
             .OrderBy(corner => MathF.Abs(cut.Halves.Line.Depth(corner)))
