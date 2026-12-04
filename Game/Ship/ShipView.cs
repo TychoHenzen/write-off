@@ -3,6 +3,7 @@ using System.Linq;
 using Godot;
 using WriteOff.Core.Scanning;
 using WriteOff.Core.Ships;
+using WriteOff.Game.Common;
 
 namespace WriteOff.Game.Ship;
 
@@ -33,6 +34,9 @@ public partial class ShipView : Node3D
 
     /// <summary>Which body carries each part.</summary>
     public ShipBodies Bodies { get; }
+
+    /// <summary>The centre of the keel's shape in the world frame.</summary>
+    public Vector3 KeelCenter => ToGlobal(Graph.Part(Graph.Keel).Shape.Bounds().Center.ToGodot());
 
     /// <summary>Builds the ship's nodes. Every part reaches the keel, so the ship starts as one static body.</summary>
     public void Build(StructureGraph graph, MaterialOverlay overlay)
