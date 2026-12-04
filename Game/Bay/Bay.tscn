@@ -64,7 +64,7 @@ SkinPath = "res://Assets/Materials/write-off/construction.tres"
 
 [sub_resource type="Resource" id="Resource_air_handler"]
 script = ExtResource("art_model")
-MeshPath = "res://Assets/Models/synty/Sci-Fi Space/SM_Prop_Detail_Airvent_01.obj"
+MeshPath = "res://Assets/Models/synty/Sci-Fi Space/SM_Prop_Medical_Machine_01.obj"
 SkinPath = "res://Assets/Materials/write-off/sci-fi-space.tres"
 
 [sub_resource type="Resource" id="Resource_drive"]
