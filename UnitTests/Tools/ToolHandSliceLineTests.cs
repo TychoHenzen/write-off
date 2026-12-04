@@ -30,6 +30,18 @@ public sealed class ToolHandSliceLineTests
         AssertVector.Near(new Vector3(0.7f, 0.59f, 0.99f), ends[1]);
     }
 
+    [Fact]
+    [Trait("Example", "E1")]
+    public static void Step_CutterUnderAPlate_LineFacesOutOfTheBottomFace()
+    {
+        var hand = ToolNumbers.Hand();
+        hand.Press(ToolControls.SelectCutter);
+
+        hand.Step(Chain, new Aim(new PartId("plate"), new Vector3(0.7f, 0.51f, 0), Vector3.UnitX), 0);
+
+        AssertVector.Near(-Vector3.UnitY, hand.SliceLine!.Facing);
+    }
+
     // The view's right-hand side tips 45 degrees out of the plate, as when the player looks at it from an angle.
     [Fact]
     [Trait("Example", "E1")]

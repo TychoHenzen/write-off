@@ -3,8 +3,11 @@ using WriteOff.Core.Ships;
 
 namespace WriteOff.Core.Tools;
 
-/// <summary>Where a slice will run across a plate's face, from edge to edge, in metres in the ship's frame.</summary>
-public sealed record SliceLine(Vector3 From, Vector3 To)
+/// <summary>
+/// Where a slice will run across a plate's face, from edge to edge, in metres in the ship's frame. <see cref="Facing"/>
+/// is the unit direction out of that face, so a mark can lie flat on it.
+/// </summary>
+public sealed record SliceLine(Vector3 From, Vector3 To, Vector3 Facing)
 {
     /// <summary>The line of <paramref name="cut"/> on the face of the plate toward <paramref name="aimed"/>.</summary>
     internal static SliceLine On(PlateCut cut, Vector3 aimed)
@@ -17,6 +20,6 @@ public sealed record SliceLine(Vector3 From, Vector3 To)
             .Take(2)
             .Select(corner => half.At(corner, depth))
             .ToList();
-        return new SliceLine(ends[0], ends[1]);
+        return new SliceLine(ends[0], ends[1], half.Normal * MathF.Sign(depth));
     }
 }
