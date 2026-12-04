@@ -17,8 +17,7 @@ public static class PiecesInUse
     public static HashSet<RigidBody3D> Of(DropPoints drops, EvaPlayer player, ShipBodies bodies)
     {
         var inUse = drops.Caught().ToHashSet();
-        var tether = player.Tools.Hand.Grapple.Tether;
-        if (tether is not null && bodies.Of(tether.Part) is RigidBody3D held)
+        if (bodies.HeldBy(player.Tools.Hand.Grapple) is { } held)
         {
             inUse.Add(held);
         }
