@@ -9,7 +9,7 @@ public sealed record TractorPush : ITunables
     /// <summary>How hard the beams push, in m/s^2.</summary>
     public required float Pull { get; init; }
 
-    /// <summary>How near the centre the beams leave a piece alone, in metres.</summary>
+    /// <summary>How near the keel's line the beams leave a piece alone, in metres.</summary>
     public float RestRadius { get; init; }
 
     /// <summary>
@@ -20,13 +20,16 @@ public sealed record TractorPush : ITunables
 
     /// <summary>
     /// The acceleration, in m/s^2, on a loose piece at <paramref name="position"/> that moves at
-    /// <paramref name="velocity"/>: toward <paramref name="centre"/>, or none within <see cref="RestRadius"/> of it or
-    /// while the piece already moves toward it.
+    /// <paramref name="velocity"/>: toward <paramref name="centre"/>, or none within <see cref="RestRadius"/> of the
+    /// keel's line through it or while the piece already moves toward it.
     /// </summary>
     public Vector3 PushOn(Vector3 centre, Vector3 position, Vector3 velocity)
     {
         var outward = position - centre;
-        var straying = outward.Length() > RestRadius && Vector3.Dot(velocity, outward) >= 0;
+
+        // ASSUMPTION: the keel runs along Z, as the hauler's does, so a piece's distance from its line leaves out Z.
+        var fromKeel = new Vector2(outward.X, outward.Y).Length();
+        var straying = fromKeel > RestRadius && Vector3.Dot(velocity, outward) >= 0;
         return straying ? -Vector3.Normalize(outward) * Pull : Vector3.Zero;
     }
 
