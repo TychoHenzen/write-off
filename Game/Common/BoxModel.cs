@@ -1,0 +1,23 @@
+using Godot;
+
+namespace WriteOff.Game.Common;
+
+/// <summary>
+/// A model that stands for a box in the bay, such as a ship's part or a drop point. Both files live in the assets
+/// repository and are named by path, so the bay still loads, with plain boxes, when that repository is missing.
+/// </summary>
+[GlobalClass]
+public partial class BoxModel : Resource
+{
+    /// <summary>The model's mesh, such as an OBJ file under <c>res://Assets/Models/</c>.</summary>
+    [Export(PropertyHint.File, "*.obj")]
+    public string MeshPath { get; set; } = "";
+
+    /// <summary>The material the model wears, or empty to wear the material of what it stands for.</summary>
+    [Export(PropertyHint.File, "*.tres")]
+    public string SkinPath { get; set; } = "";
+
+    /// <summary>The model as loaded, or null when its mesh is missing.</summary>
+    public ModelLook? Load() =>
+        ArtFiles.Load<Mesh>(MeshPath) is { } mesh ? new ModelLook(mesh, ArtFiles.Load<Material>(SkinPath)) : null;
+}
