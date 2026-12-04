@@ -40,6 +40,9 @@ public partial class BreakingBay : Node3D
     public DropPoints Drops { get; set; } = null!;
 
     [Export]
+    public TractorBeams Beams { get; set; } = null!;
+
+    [Export]
     public PieceBudget Budget { get; set; } = null!;
 
     [Export]
