@@ -1,0 +1,23 @@
+using System.Numerics;
+using WriteOff.Core.Bay;
+using WriteOff.UnitTests.Support;
+using Xunit;
+
+namespace WriteOff.UnitTests.Bay;
+
+/// <summary>The test beams push at 0.5 m/s^2, toward a centre at (0, -4, 0).</summary>
+public sealed class TractorPushTests
+{
+    private static readonly TractorPush Push = new() { Pull = 0.5f };
+
+    private static readonly Vector3 Centre = new(0, -4, 0);
+
+    [Fact]
+    [Trait("Example", "E3")]
+    public static void PushOn_PieceAboveTheCentreRising_PushesItBackDown()
+    {
+        var push = Push.PushOn(Centre, new Vector3(0, 6, 0), Vector3.UnitY);
+
+        AssertVector.Near(-Vector3.UnitY, Vector3.Normalize(push));
+    }
+}
