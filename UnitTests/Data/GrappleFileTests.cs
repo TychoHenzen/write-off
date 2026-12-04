@@ -1,3 +1,4 @@
+using System.Numerics;
 using WriteOff.Core.Grappling;
 using WriteOff.Core.Ships;
 using WriteOff.Core.Tools;
@@ -25,6 +26,25 @@ public sealed class GrappleFileTests
     }
 
     [Fact]
+    public static void GrappleJson_Cap_EveryPartButTheKeelStillHookableOnceLancedFree()
+    {
+        var refused = Hauler.Parts
+            .Select(part => part.Id)
+            .Where(part => part != Hauler.Keel && LancedFree(part).Verdict != HookVerdict.Hookable);
+
+        Assert.Empty(refused);
+    }
+
+    [Fact]
     public static void GrappleJson_Range_ReachesFurtherThanTheTools() =>
         Assert.True(Grapple.Range > DataFile.Load<ToolTunables>("tools.json").Reach);
+
+    // The sight on a part once the lance has cut every joint that held it.
+    private static GrappleSight LancedFree(PartId part)
+    {
+        var slag = DataFile.Load<ToolTunables>("tools.json").Cutter.LanceSlag;
+        var cut = Hauler.JointsOf(part)
+            .Aggregate(Hauler, (graph, joint) => Severing.Sever(graph, joint.Id, slag).Graph);
+        return GrappleSight.Of(cut, new GrappleTarget(part, Vector3.Zero, 1), Grapple);
+    }
 }

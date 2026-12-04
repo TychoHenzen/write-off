@@ -34,6 +34,7 @@ public sealed record GrappleTunables : ITunables
 
     /// <summary>
     /// The heaviest piece the grapple moves, in kg: the one the full pull speeds up at <see cref="MinAcceleration"/>.
+    /// Lance slag is not counted against it, so a slagged piece may speed up a little slower than that.
     /// </summary>
     public double MaxMass => MaxPull / MinAcceleration;
 
