@@ -8,7 +8,7 @@ using Xunit;
 
 namespace WriteOff.UnitTests.Data;
 
-/// <summary>The shipped beams file loads, and its emitters and push fit the bay and the hauler it starts with.</summary>
+/// <summary>The shipped beams file loads, and its emitters and push fit the bay and its hauler.</summary>
 public sealed class BeamsFileTests
 {
     private const float Frame = 1f / 60;
