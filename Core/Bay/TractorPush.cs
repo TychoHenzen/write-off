@@ -25,8 +25,8 @@ public sealed record TractorPush : ITunables
 
     /// <summary>
     /// The acceleration, in m/s^2, on a loose piece at <paramref name="position"/> that moves at
-    /// <paramref name="velocity"/>: toward <paramref name="centre"/>, or none within <see cref="RestRadius"/> of the
-    /// keel's line through it, beyond <see cref="Reach"/> of that line, or while the piece already moves toward it.
+    /// <paramref name="velocity"/>: toward <paramref name="centre"/> whichever way the piece moves, or none within
+    /// <see cref="RestRadius"/> of the keel's line through it or beyond <see cref="Reach"/> of that line.
     /// </summary>
     public Vector3 PushOn(Vector3 centre, Vector3 position, Vector3 velocity)
     {
@@ -34,7 +34,7 @@ public sealed record TractorPush : ITunables
 
         // ASSUMPTION: the keel runs along Z, as the hauler's does, so a piece's distance from its line leaves out Z.
         var fromKeel = new Vector2(outward.X, outward.Y).Length();
-        var straying = fromKeel > RestRadius && fromKeel <= Reach && Vector3.Dot(velocity, outward) >= 0;
+        var straying = fromKeel > RestRadius && fromKeel <= Reach;
         return straying ? -Vector3.Normalize(outward) * Pull : Vector3.Zero;
     }
 
