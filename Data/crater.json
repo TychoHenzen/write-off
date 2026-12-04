@@ -1,6 +1,6 @@
 {
   "asteroid": {
-    "center": { "x": 0, "y": -25, "z": -57 },
+    "center": { "x": 0, "y": -25, "z": -53 },
     "radius": 90,
     "stretch": { "x": 2, "y": 1, "z": 1 },
     "seed": 69,
