@@ -18,6 +18,9 @@ public partial class MarkModeSmoke : Node
     private const float Strong = 0.7f;
     private const float Bright = 0.8f;
 
+    // The mark shader's parameter for the colour of the cut still to come.
+    private static readonly StringName Colour = "color";
+
     // In the ship's frame: an eye inside the hull, and the inner face of the panel at its middle.
     private static readonly Vector3 Eye = new(-2.5f, 0.4f, -10);
     private static readonly Vector3 PanelFace = new(-3.7f, 0.4f, -10);
@@ -37,7 +40,7 @@ public partial class MarkModeSmoke : Node
             .Where(mark => mark.IsVisibleInTree())
             .ToList();
         SmokeChecks.ExpectEqual(marks.Count, 1, "the cut marks showing");
-        var colour = ((BaseMaterial3D)marks[0].GetActiveMaterial(0)).AlbedoColor;
+        var colour = ((ShaderMaterial)marks[0].GetActiveMaterial(0)).GetShaderParameter(Colour).AsColor();
         var orange = colour.H >= HueFrom && colour.H <= HueTo && colour.S > Strong && colour.V > Bright;
         SmokeChecks.ExpectEqual(orange, true, $"whether the lance's mark, {colour}, is hot orange");
         SmokeChecks.Pass(this);

@@ -6,6 +6,8 @@
 [ext_resource type="Script" path="res://Game/Player/GrappleBeam.cs" id="4_grapple"]
 [ext_resource type="Script" path="res://Game/Player/TetherLine.cs" id="5_tether"]
 [ext_resource type="Script" path="res://Game/Player/CutMark.cs" id="6_mark"]
+[ext_resource type="Shader" path="res://Game/Player/CutLine.gdshader" id="7_line"]
+[ext_resource type="Shader" path="res://Game/Player/CutRing.gdshader" id="8_ring"]
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_body"]
 radius = 0.45
@@ -14,39 +16,51 @@ radius = 0.45
 shading_mode = 0
 albedo_color = Color(1, 0.8, 0.2, 1)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cut"]
-shading_mode = 0
-albedo_color = Color(0.6, 0.95, 1, 1)
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_precision_line"]
+render_priority = 0
+shader = ExtResource("7_line")
+shader_parameter/color = Color(0.15, 0.85, 1, 1)
+shader_parameter/cut_color = Color(1, 1, 1, 1)
 
-[sub_resource type="BoxMesh" id="BoxMesh_cut"]
-material = SubResource("StandardMaterial3D_cut")
-size = Vector3(0.01, 0.01, 1)
+[sub_resource type="QuadMesh" id="QuadMesh_precision_line"]
+material = SubResource("ShaderMaterial_precision_line")
+size = Vector2(1, 0.045)
+center_offset = Vector3(0, 0, 0.004)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cut_joint"]
-shading_mode = 0
-no_depth_test = true
-albedo_color = Color(0.6, 0.95, 1, 1)
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_precision_ring"]
+render_priority = 0
+shader = ExtResource("8_ring")
+shader_parameter/color = Color(0.15, 0.85, 1, 1)
+shader_parameter/cut_color = Color(1, 1, 1, 1)
+shader_parameter/inner = 0.8
 
-[sub_resource type="BoxMesh" id="BoxMesh_cut_joint"]
-material = SubResource("StandardMaterial3D_cut_joint")
-size = Vector3(0.1, 0.1, 0.1)
+[sub_resource type="QuadMesh" id="QuadMesh_precision_ring"]
+material = SubResource("ShaderMaterial_precision_ring")
+size = Vector2(0.4, 0.4)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lance"]
-shading_mode = 0
-albedo_color = Color(1, 0.4, 0.05, 1)
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_lance_line"]
+render_priority = 0
+shader = ExtResource("7_line")
+shader_parameter/color = Color(1, 0.42, 0.05, 1)
+shader_parameter/cut_color = Color(1, 0.92, 0.55, 1)
+shader_parameter/edge = 0.2
 
-[sub_resource type="BoxMesh" id="BoxMesh_lance"]
-material = SubResource("StandardMaterial3D_lance")
-size = Vector3(0.04, 0.04, 1)
+[sub_resource type="QuadMesh" id="QuadMesh_lance_line"]
+material = SubResource("ShaderMaterial_lance_line")
+size = Vector2(1, 0.12)
+center_offset = Vector3(0, 0, 0.004)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lance_joint"]
-shading_mode = 0
-no_depth_test = true
-albedo_color = Color(1, 0.4, 0.05, 1)
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_lance_ring"]
+render_priority = 0
+shader = ExtResource("8_ring")
+shader_parameter/color = Color(1, 0.42, 0.05, 1)
+shader_parameter/cut_color = Color(1, 0.92, 0.55, 1)
+shader_parameter/inner = 0.6
+shader_parameter/edge = 0.15
 
-[sub_resource type="BoxMesh" id="BoxMesh_lance_joint"]
-material = SubResource("StandardMaterial3D_lance_joint")
-size = Vector3(0.16, 0.16, 0.16)
+[sub_resource type="QuadMesh" id="QuadMesh_lance_ring"]
+material = SubResource("ShaderMaterial_lance_ring")
+size = Vector2(0.5, 0.5)
 
 [node name="EvaPlayer" type="CharacterBody3D" node_paths=PackedStringArray("Tools")]
 motion_mode = 1
@@ -88,16 +102,18 @@ Camera = NodePath("../Camera")
 [node name="PrecisionMark" type="MeshInstance3D" parent="."]
 visible = false
 cast_shadow = 0
+extra_cull_margin = 0.5
 script = ExtResource("6_mark")
-LineMesh = SubResource("BoxMesh_cut")
-JointMesh = SubResource("BoxMesh_cut_joint")
+LineMesh = SubResource("QuadMesh_precision_line")
+RingMesh = SubResource("QuadMesh_precision_ring")
 
 [node name="LanceMark" type="MeshInstance3D" parent="."]
 visible = false
 cast_shadow = 0
+extra_cull_margin = 0.5
 script = ExtResource("6_mark")
-LineMesh = SubResource("BoxMesh_lance")
-JointMesh = SubResource("BoxMesh_lance_joint")
+LineMesh = SubResource("QuadMesh_lance_line")
+RingMesh = SubResource("QuadMesh_lance_ring")
 
 [node name="Lamp" type="SpotLight3D" parent="."]
 light_energy = 3.0

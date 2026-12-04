@@ -1,9 +1,7 @@
 using System.Linq;
 using Godot;
 using WriteOff.Core.Materials;
-using WriteOff.Core.Ships;
 using WriteOff.Core.Tools;
-using WriteOff.Game.Common;
 using WriteOff.Game.Ship;
 
 namespace WriteOff.Game.Player;
@@ -66,30 +64,18 @@ public partial class ToolBelt : Node
         var held = Input.IsActionPressed(ToolControls.UseTool) ? (float)delta : 0;
         var aim = ToolAim.Of(_ship!, ToolAim.Cast(Camera, Hand.Reach, Suit.GetRid()), Camera.GlobalBasis.X);
         var change = Hand.Step(_ship!.Graph, aim, held);
-        ShowCut(aim);
+        ShowCut();
         if (change is not null)
         {
             _ship.Apply(change);
         }
     }
 
-    private void ShowCut(Aim? aim)
+    // Each cutter mode has its own mark, so only the mark of the mode in hand shows.
+    private void ShowCut()
     {
-        PrecisionMark.Hide();
-        LanceMark.Hide();
-        var mark = Hand.Selection.Mode == CutterMode.Lance ? LanceMark : PrecisionMark;
-        if (Hand.Selection.MarkedJoint(Hand.Target) is { } joint)
-        {
-            mark.Pin(InWorld(joint.A, joint.Position));
-        }
-
-        if (aim is not null && Hand.SliceLine is { } line)
-        {
-            mark.Span(InWorld(aim.Part, line.From), InWorld(aim.Part, line.To));
-        }
+        var lance = Hand.Selection.Mode == CutterMode.Lance;
+        (lance ? PrecisionMark : LanceMark).Hide();
+        (lance ? LanceMark : PrecisionMark).Track(Hand, _ship!);
     }
-
-    // A body's local frame is the ship's frame, so a part's body carries a point in the ship's frame into the world.
-    private Vector3 InWorld(PartId part, System.Numerics.Vector3 point) =>
-        _ship!.Bodies.Of(part).ToGlobal(point.ToGodot());
 }
