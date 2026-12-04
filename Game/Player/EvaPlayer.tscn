@@ -19,7 +19,17 @@ shading_mode = 0
 albedo_color = Color(0.6, 0.95, 1, 1)
 
 [sub_resource type="BoxMesh" id="BoxMesh_cut"]
+material = SubResource("StandardMaterial3D_cut")
 size = Vector3(0.01, 0.01, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cut_joint"]
+shading_mode = 0
+no_depth_test = true
+albedo_color = Color(0.6, 0.95, 1, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_cut_joint"]
+material = SubResource("StandardMaterial3D_cut_joint")
+size = Vector3(0.1, 0.1, 0.1)
 
 [node name="EvaPlayer" type="CharacterBody3D" node_paths=PackedStringArray("Tools")]
 motion_mode = 1
@@ -59,10 +69,10 @@ Camera = NodePath("../Camera")
 
 [node name="CutMark" type="MeshInstance3D" parent="."]
 visible = false
-material_override = SubResource("StandardMaterial3D_cut")
 cast_shadow = 0
-mesh = SubResource("BoxMesh_cut")
 script = ExtResource("6_mark")
+LineMesh = SubResource("BoxMesh_cut")
+JointMesh = SubResource("BoxMesh_cut_joint")
 
 [node name="Lamp" type="SpotLight3D" parent="."]
 light_energy = 3.0

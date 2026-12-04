@@ -9,7 +9,7 @@ namespace WriteOff.Game.Player;
 
 /// <summary>
 /// The suit's hand tools. Each physics tick it casts the crosshair ray and hands what it hit, and how long the use key
-/// was down, to <see cref="ToolHand"/>. It marks where a slice would run and shows a finished job's change on the ship.
+/// was down, to <see cref="ToolHand"/>. It marks what the cutter will cut, and shows each finished job on the ship.
 /// </summary>
 public partial class ToolBelt : Node
 {
@@ -69,16 +69,19 @@ public partial class ToolBelt : Node
         }
     }
 
-    // A body's local frame is the ship's frame, so the aimed part's body carries the line into the world.
+    // A body's local frame is the ship's frame, so a part's body carries a mark's points into the world.
     private void ShowCut(Aim? aim)
     {
-        if (aim is null || Hand.SliceLine is not { } line)
+        Mark.Hide();
+        if (Hand.Selection.MarkedJoint(Hand.Target) is { } joint)
         {
-            Mark.Hide();
-            return;
+            Mark.Pin(_ship!.Bodies.Of(joint.A).ToGlobal(joint.Position.ToGodot()));
         }
 
-        var body = _ship!.Bodies.Of(aim.Part);
-        Mark.Span(body.ToGlobal(line.From.ToGodot()), body.ToGlobal(line.To.ToGodot()));
+        if (aim is not null && Hand.SliceLine is { } line)
+        {
+            var body = _ship!.Bodies.Of(aim.Part);
+            Mark.Span(body.ToGlobal(line.From.ToGodot()), body.ToGlobal(line.To.ToGodot()));
+        }
     }
 }
