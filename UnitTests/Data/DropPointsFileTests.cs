@@ -8,9 +8,13 @@ using Xunit;
 
 namespace WriteOff.UnitTests.Data;
 
-/// <summary>The shipped drop points sit in the bay, clear of each other, the hauler, its jaws and the spawn.</summary>
+/// <summary>The shipped drop points sit in the bay, clear of each other, the hauler and the spawn.</summary>
 public sealed class DropPointsFileTests
 {
+    // The open space, in metres, between any two drop points, so each box reads on its own from across the bay and
+    // the player can fly between any two of them.
+    private const float OpenSpace = 6;
+
     private static readonly IReadOnlyList<DropPoint> Points = DataFile.Load<SortingRules>("sorting.json").DropPoints;
 
     private static readonly BayLayout Bay = DataFile.Load<BayLayout>("bay.json");
@@ -31,22 +35,21 @@ public sealed class DropPointsFileTests
     }
 
     [Fact]
-    public static void SortingJson_DropPoints_ClearOfEachOther()
+    public static void SortingJson_DropPoints_OpenSpaceBetweenEachPair()
     {
-        var pairs = Points.SelectMany((point, index) => Points.Skip(index + 1)
-            .Where(other => Overlap(point.Box, other.Box))
+        var crowded = Points.SelectMany((point, index) => Points.Skip(index + 1)
+            .Where(other => Gap(point.Box, other.Box) < OpenSpace)
             .Select(other => $"{point.Id} and {other.Id}"));
 
-        Assert.Empty(pairs);
+        Assert.Empty(crowded);
     }
 
     [Fact]
-    public static void SortingJson_DropPoints_ClearOfTheHaulerAndItsJaws()
+    public static void SortingJson_DropPoints_ClearOfTheHauler()
     {
-        var keel = Hauler.Part(Hauler.Keel).Shape.Bounds();
-        var blockers = Bay.JawsAround(keel).Append(Hull()).ToList();
+        var hull = Hull();
 
-        var blocked = Points.Where(point => blockers.Any(box => Overlap(point.Box, box))).Select(point => point.Id);
+        var blocked = Points.Where(point => Overlap(point.Box, hull)).Select(point => point.Id);
 
         Assert.Empty(blocked);
     }
@@ -56,20 +59,21 @@ public sealed class DropPointsFileTests
         Assert.DoesNotContain(Points, point => point.Box.Contains(Bay.PlayerSpawn));
 
     /// <summary>The box round the hauler at the ship origin, in the bay frame.</summary>
-    private static Box Hull()
-    {
-        var corners = Hauler.Parts.SelectMany(part => part.Shape.Corners()).Select(corner => corner + Bay.ShipOrigin);
-        var min = corners.Aggregate(Vector3.Min);
-        var max = corners.Aggregate(Vector3.Max);
-        return new Box((min + max) / 2, max - min);
-    }
+    private static Box Hull() =>
+        Box.Around(Hauler.Parts.SelectMany(part => part.Shape.Corners()).Select(corner => corner + Bay.ShipOrigin));
 
     /// <summary>How far the box reaches from the bay's centre along each axis.</summary>
     private static Vector3 Reach(Box box) => Vector3.Abs(box.Center) + (box.Size / 2);
 
-    private static bool Overlap(Box first, Box second)
+    private static bool Overlap(Box first, Box second) => Gap(first, second) < 0;
+
+    /// <summary>
+    /// The widest gap between the boxes along any one axis, negative when they overlap. The true distance between them
+    /// is never less.
+    /// </summary>
+    private static float Gap(Box first, Box second)
     {
-        var gap = Vector3.Abs(first.Center - second.Center) - ((first.Size + second.Size) / 2);
-        return gap.X < 0 && gap.Y < 0 && gap.Z < 0;
+        var gaps = Vector3.Abs(first.Center - second.Center) - ((first.Size + second.Size) / 2);
+        return MathF.Max(gaps.X, MathF.Max(gaps.Y, gaps.Z));
     }
 }

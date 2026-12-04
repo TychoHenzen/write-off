@@ -1,6 +1,8 @@
 using Godot;
+using WriteOff.Core.Scanning;
 using WriteOff.Core.Sorting;
 using WriteOff.Game.Common;
+using Rgb = WriteOff.Core.Materials.Rgb;
 
 namespace WriteOff.Game.Bay;
 
@@ -34,10 +36,14 @@ public static class DropPointNodes
         return field;
     }
 
-    /// <summary>The box the player sees, which casts no shadow.</summary>
-    public static MeshInstance3D Box(DropPoint point, Material material)
+    /// <summary>
+    /// The box the player sees, which casts no shadow. A bin's box takes its stream's colour on
+    /// <paramref name="overlay"/>, so each bin stands apart from its neighbours and matches the pieces it takes.
+    /// </summary>
+    public static MeshInstance3D Box(DropPoint point, Material material, MaterialOverlay overlay)
     {
-        var mesh = new BoxMesh { Size = point.Size.ToGodot(), Material = material };
+        var look = point.Kind == DropKind.Bin ? Tinted(material, overlay.ColourOf(point.Material)) : material;
+        var mesh = new BoxMesh { Size = point.Size.ToGodot(), Material = look };
         return new MeshInstance3D
         {
             Name = $"{point.Id}_box",
@@ -62,5 +68,17 @@ public static class DropPointNodes
             OutlineSize = SignOutlineSize,
             Text = point.Title,
         };
+    }
+
+    // A copy of the box material in the stream's colour, at the material's own opacity, so the box stays see-through.
+    private static Material Tinted(Material material, Rgb colour)
+    {
+        if (material.Duplicate() is not BaseMaterial3D tinted)
+        {
+            return material;
+        }
+
+        tinted.AlbedoColor = new Color(Color.Color8(colour.R, colour.G, colour.B), tinted.AlbedoColor.A);
+        return tinted;
     }
 }

@@ -21,4 +21,16 @@ public sealed class BoxTests
     [InlineData(10, 0, 3.1f)]
     public static void Contains_PastAnyFace_False(float x, float y, float z) =>
         Assert.False(Box.Contains(new Vector3(x, y, z)));
+
+    [Fact]
+    public static void Around_Points_TheSmallestBoxThatHoldsThem() =>
+        Assert.Equal(Box, Box.Around([new(9, 2, 0), new(11, -2, -3), new(10, 0, 3)]));
+
+    [Fact]
+    public static void ClosestPoint_Inside_ThePointItself() =>
+        Assert.Equal(new Vector3(10.5f, 1, -2), Box.ClosestPoint(new Vector3(10.5f, 1, -2)));
+
+    [Fact]
+    public static void ClosestPoint_Outside_ThePointOnTheBoxNearestIt() =>
+        Assert.Equal(new Vector3(11, 2, 1), Box.ClosestPoint(new Vector3(20, 5, 1)));
 }

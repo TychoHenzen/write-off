@@ -40,6 +40,9 @@ public partial class BreakingBay : Node3D
     public DropPoints Drops { get; set; } = null!;
 
     [Export]
+    public TractorBeams Beams { get; set; } = null!;
+
+    [Export]
     public PieceBudget Budget { get; set; } = null!;
 
     [Export]
@@ -48,9 +51,6 @@ public partial class BreakingBay : Node3D
     [Export]
     public Crater Crater { get; set; } = null!;
 
-    [Export]
-    public Material JawsMaterial { get; set; } = null!;
-
     public override void _Ready()
     {
         var controls = LoadControls();
@@ -58,13 +58,12 @@ public partial class BreakingBay : Node3D
         var structure = DataFiles.Load<StructureTunables>("structure.json");
         var sorting = DataFiles.Load<SortingRules>("sorting.json");
         var hauler = LoadShip(HaulerFile, structure, sorting);
-        var keel = hauler.Part(hauler.Keel).Shape.Bounds();
 
         AddChild(BayFence.Build(layout.Walls()));
         Crater.Build(DataFiles.Load<CraterLayout>("crater.json"), layout.Floor);
-        AddChild(BayShell.Build("Jaws", layout.JawsAround(keel), JawsMaterial));
         Ship.Position = layout.ShipOrigin.ToGodot();
         Ship.Build(hauler, new MaterialOverlay(sorting.Catalog));
+        Beams.Build(DataFiles.Load<BeamTunables>("beams.json"), layout.BeamSiteFor(hauler));
         Player.Position = layout.PlayerSpawn.ToGodot();
         Player.Configure(DataFiles.Load<EvaTunables>("eva.json"));
         var grapple = DataFiles.Load<GrappleTunables>("grapple.json");

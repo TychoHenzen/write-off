@@ -16,7 +16,7 @@ public sealed class GrappleReadoutTests
 
     [Theory]
     [InlineData("light", "Hold to hook")]
-    [InlineData("plate", "Held by the jaws")]
+    [InlineData("plate", "Held by the beams")]
     [InlineData("heavy", "Too heavy: the grapple moves up to 500 kg")]
     public static void Of_RayOnAPiece_WhatTheGrappleCanDo(string part, string expected)
     {

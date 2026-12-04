@@ -1,4 +1,5 @@
 using Godot;
+using WriteOff.Core.Geometry;
 
 namespace WriteOff.Game.Common;
 
@@ -15,4 +16,14 @@ public static class Numerics
         new(value.X, value.Y, value.Z, value.W);
 
     public static Quaternion ToGodot(this System.Numerics.Quaternion value) => new(value.X, value.Y, value.Z, value.W);
+
+    public static Box ToNumerics(this Aabb value) => new(value.GetCenter().ToNumerics(), value.Size.ToNumerics());
+
+    /// <summary>An affine transform. <c>System.Numerics</c> keeps each axis in a row, and Godot in a column.</summary>
+    public static Transform3D ToGodot(this System.Numerics.Matrix4x4 value) => new(
+        new Basis(
+            new Vector3(value.M11, value.M12, value.M13),
+            new Vector3(value.M21, value.M22, value.M23),
+            new Vector3(value.M31, value.M32, value.M33)),
+        new Vector3(value.M41, value.M42, value.M43));
 }
