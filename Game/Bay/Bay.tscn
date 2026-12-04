@@ -25,6 +25,17 @@ top_radius = 0.4
 bottom_radius = 0.8
 height = 2.0
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_beam"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.45, 0.85, 1, 0.45)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_beam"]
+material = SubResource("StandardMaterial3D_beam")
+top_radius = 0.1
+bottom_radius = 0.1
+height = 1.0
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_drop"]
 transparency = 1
 shading_mode = 0
@@ -117,13 +128,22 @@ script = ExtResource("10_beams")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, -19, -22)
 mesh = SubResource("CylinderMesh_emitter")
 
+[node name="Beam" type="MeshInstance3D" parent="TractorBeams/PortBowEmitter"]
+mesh = SubResource("CylinderMesh_beam")
+
 [node name="StarboardEmitter" type="MeshInstance3D" parent="TractorBeams"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, -19, -10)
 mesh = SubResource("CylinderMesh_emitter")
 
+[node name="Beam" type="MeshInstance3D" parent="TractorBeams/StarboardEmitter"]
+mesh = SubResource("CylinderMesh_beam")
+
 [node name="PortSternEmitter" type="MeshInstance3D" parent="TractorBeams"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, -19, 2)
 mesh = SubResource("CylinderMesh_emitter")
+
+[node name="Beam" type="MeshInstance3D" parent="TractorBeams/PortSternEmitter"]
+mesh = SubResource("CylinderMesh_beam")
 
 [node name="PieceBudget" type="Node" parent="." node_paths=PackedStringArray("Ship", "Player", "Drops")]
 script = ExtResource("8_budget")
