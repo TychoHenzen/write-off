@@ -1,6 +1,7 @@
 using System.Linq;
 using Godot;
 using WriteOff.Core.Materials;
+using WriteOff.Core.Ships;
 using WriteOff.Core.Tools;
 using WriteOff.Game.Common;
 using WriteOff.Game.Ship;
@@ -69,19 +70,21 @@ public partial class ToolBelt : Node
         }
     }
 
-    // A body's local frame is the ship's frame, so a part's body carries a mark's points into the world.
     private void ShowCut(Aim? aim)
     {
         Mark.Hide();
         if (Hand.Selection.MarkedJoint(Hand.Target) is { } joint)
         {
-            Mark.Pin(_ship!.Bodies.Of(joint.A).ToGlobal(joint.Position.ToGodot()));
+            Mark.Pin(InWorld(joint.A, joint.Position));
         }
 
         if (aim is not null && Hand.SliceLine is { } line)
         {
-            var body = _ship!.Bodies.Of(aim.Part);
-            Mark.Span(body.ToGlobal(line.From.ToGodot()), body.ToGlobal(line.To.ToGodot()));
+            Mark.Span(InWorld(aim.Part, line.From), InWorld(aim.Part, line.To));
         }
     }
+
+    // A body's local frame is the ship's frame, so a part's body carries a point in the ship's frame into the world.
+    private Vector3 InWorld(PartId part, System.Numerics.Vector3 point) =>
+        _ship!.Bodies.Of(part).ToGlobal(point.ToGodot());
 }
