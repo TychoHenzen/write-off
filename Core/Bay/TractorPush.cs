@@ -17,6 +17,10 @@ public sealed record TractorPush : ITunables
     [JsonRequired]
     public float Reach { get; init; } = float.PositiveInfinity;
 
+    /// <summary>The speed toward the centre from which the beams push no more, in m/s. The data file must give it.</summary>
+    [JsonRequired]
+    public float MaxSpeed { get; init; } = 1;
+
     /// <summary>
     /// The loose pieces the beams push: each of <paramref name="awake"/> but those in <paramref name="caught"/>, where a
     /// drop point's field decides where they go.
@@ -25,21 +29,24 @@ public sealed record TractorPush : ITunables
 
     /// <summary>
     /// The acceleration, in m/s^2, on a loose piece at <paramref name="position"/> that moves at
-    /// <paramref name="velocity"/>: toward <paramref name="centre"/> whichever way the piece moves, or none within
-    /// <see cref="RestRadius"/> of the keel's line through it or beyond <see cref="Reach"/> of that line.
+    /// <paramref name="velocity"/>: toward <paramref name="centre"/>, or none within <see cref="RestRadius"/> of the
+    /// keel's line through it, beyond <see cref="Reach"/> of that line, or while the piece moves toward the centre at
+    /// <see cref="MaxSpeed"/> or faster.
     /// </summary>
     public Vector3 PushOn(Vector3 centre, Vector3 position, Vector3 velocity)
     {
         var outward = position - centre;
+        var inward = -Vector3.Normalize(outward);
 
         // ASSUMPTION: the keel runs along Z, as the hauler's does, so a piece's distance from its line leaves out Z.
         var fromKeel = new Vector2(outward.X, outward.Y).Length();
-        var straying = fromKeel > RestRadius && fromKeel <= Reach;
-        return straying ? -Vector3.Normalize(outward) * Pull : Vector3.Zero;
+        var straying = fromKeel > RestRadius && fromKeel <= Reach && Vector3.Dot(velocity, inward) < MaxSpeed;
+        return straying ? inward * Pull : Vector3.Zero;
     }
 
     public IEnumerable<string> Problems() =>
         TuningChecks.Positive("pull", Pull)
             .Concat(TuningChecks.Positive("rest_radius", RestRadius))
-            .Concat(TuningChecks.Positive("reach", Reach));
+            .Concat(TuningChecks.Positive("reach", Reach))
+            .Concat(TuningChecks.Positive("max_speed", MaxSpeed));
 }
