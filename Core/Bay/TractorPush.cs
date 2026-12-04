@@ -9,12 +9,19 @@ public sealed record TractorPush : ITunables
     /// <summary>How hard the beams push, in m/s^2.</summary>
     public required float Pull { get; init; }
 
+    /// <summary>How near the centre the beams leave a piece alone, in metres.</summary>
+    public float RestRadius { get; init; }
+
     /// <summary>
     /// The acceleration, in m/s^2, on a loose piece at <paramref name="position"/> that moves at
-    /// <paramref name="velocity"/>: toward <paramref name="centre"/>, or none while the piece already moves toward it.
+    /// <paramref name="velocity"/>: toward <paramref name="centre"/>, or none within <see cref="RestRadius"/> of it or
+    /// while the piece already moves toward it.
     /// </summary>
     public Vector3 PushOn(Vector3 centre, Vector3 position, Vector3 velocity) =>
-        Vector3.Dot(velocity, position - centre) >= 0 ? Vector3.Normalize(centre - position) * Pull : Vector3.Zero;
+        Vector3.Distance(centre, position) > RestRadius && Vector3.Dot(velocity, position - centre) >= 0
+            ? Vector3.Normalize(centre - position) * Pull
+            : Vector3.Zero;
 
-    public IEnumerable<string> Problems() => TuningChecks.Positive("pull", Pull);
+    public IEnumerable<string> Problems() =>
+        TuningChecks.Positive("pull", Pull).Concat(TuningChecks.Positive("rest_radius", RestRadius));
 }
