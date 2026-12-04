@@ -61,4 +61,14 @@ public sealed class TractorPushTests
 
         Assert.Equal(Vector3.Zero, push);
     }
+
+    // Like the deck plate left still 16 m above the light alloy bin, 22 to 25 m from the keel's line.
+    [Fact]
+    [Trait("Example", "E3")]
+    public static void PushOn_PieceAtRestBeyondTheReach_None()
+    {
+        var push = (Push with { RestRadius = 5, Reach = 18 }).PushOn(Centre, new Vector3(0, 20, 0), Vector3.Zero);
+
+        Assert.Equal(Vector3.Zero, push);
+    }
 }
