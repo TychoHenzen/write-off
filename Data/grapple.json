@@ -3,7 +3,7 @@
   "min_length": 1.5,
   "reel_step": 0.5,
   "max_pull": 400,
-  "min_acceleration": 0.8,
+  "min_acceleration": 0.4,
   "frequency": 0.8,
   "damping_ratio": 1.0,
   "throw_speed": 6,
