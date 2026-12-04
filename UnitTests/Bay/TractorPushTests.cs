@@ -29,4 +29,13 @@ public sealed class TractorPushTests
 
         AssertVector.Near(-Vector3.UnitY, Vector3.Normalize(push));
     }
+
+    [Fact]
+    [Trait("Example", "E3")]
+    public static void PushOn_PieceAtRestWithinTheRestRadius_None()
+    {
+        var push = (Push with { RestRadius = 5 }).PushOn(Centre, new Vector3(0, -1, 0), Vector3.Zero);
+
+        Assert.Equal(Vector3.Zero, push);
+    }
 }
