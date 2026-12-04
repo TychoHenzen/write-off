@@ -71,4 +71,13 @@ public sealed class TractorPushTests
 
         Assert.Equal(Vector3.Zero, push);
     }
+
+    [Fact]
+    [Trait("Example", "E3")]
+    public static void PushOn_PieceBeyondTheRestRadiusDriftingInSlowly_KeepsPushingItIn()
+    {
+        var push = (Push with { RestRadius = 5 }).PushOn(Centre, new Vector3(0, 6, 0), new Vector3(0, -0.1f, 0));
+
+        AssertVector.Near(-Vector3.UnitY, Vector3.Normalize(push));
+    }
 }
