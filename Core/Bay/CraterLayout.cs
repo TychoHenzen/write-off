@@ -38,8 +38,8 @@ public sealed record CraterLayout : ITunables
     public Box AboveFloor(float floor)
     {
         var reach = Bite.Reach;
-        var top = Bite.Center.Y + reach;
+        var top = Bite.Center.Y + reach.Y;
         var center = new Vector3(Bite.Center.X, (top + floor) / 2, Bite.Center.Z);
-        return new Box(center, new Vector3(2 * reach, top - floor, 2 * reach));
+        return new Box(center, new Vector3(2 * reach.X, top - floor, 2 * reach.Z));
     }
 }

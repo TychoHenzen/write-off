@@ -67,11 +67,15 @@ public sealed class CraterFileTests
     }
 
     private static bool DugOut(Vector3 point) =>
-        point.Y > Bay.Floor && Vector3.Distance(point, Crater.Bite.Center) < Crater.Bite.Radius - Rise(Crater.Bite);
+        point.Y > Bay.Floor && Spread(Crater.Bite, point) < Crater.Bite.Radius - Rise(Crater.Bite);
 
     private static bool SolidRock(Vector3 point) =>
-        Vector3.Distance(point, Crater.Asteroid.Center) < Crater.Asteroid.Radius - Rise(Crater.Asteroid)
-        && Vector3.Distance(point, Crater.Bite.Center) > Crater.Bite.Reach;
+        Spread(Crater.Asteroid, point) < Crater.Asteroid.Radius - Rise(Crater.Asteroid)
+        && Spread(Crater.Bite, point) > Crater.Bite.Radius + Rise(Crater.Bite);
+
+    // How far the point is from the ball's centre once the ball's stretch is undone, which a lump moves by at most its
+    // height.
+    private static float Spread(RockBall ball, Vector3 point) => ((point - ball.Center) / ball.Stretch).Length();
 
     private static float Rise(RockBall ball) => ball.Lumps.Sum(layer => layer.Height);
 

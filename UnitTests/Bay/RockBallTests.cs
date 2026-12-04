@@ -15,6 +15,16 @@ public sealed class RockBallTests
             vertex => Assert.InRange(Vector3.Distance(vertex, Rocks.Ball.Center), 8, 12));
 
     [Fact]
+    public static void Mesh_StretchedTwiceAlongX_KeepsEveryPointWithinTheLumpsOnceTheStretchIsUndone()
+    {
+        var stretched = Rocks.Ball with { Stretch = new(2, 1, 1) };
+
+        Assert.All(
+            stretched.Mesh().Vertices,
+            vertex => Assert.InRange(((vertex - stretched.Center) / stretched.Stretch).Length(), 8, 12));
+    }
+
+    [Fact]
     public static void Mesh_LumpyBall_IsNotASmoothSphere()
     {
         var distances = Rocks.Ball.Mesh().Vertices.Select(vertex => Vector3.Distance(vertex, Rocks.Ball.Center));
@@ -57,6 +67,12 @@ public sealed class RockBallTests
             ],
             names);
     }
+
+    [Fact]
+    public static void Problems_FlatStretch_NamesTheAxis() =>
+        Assert.Equal(
+            ["ball.stretch.y"],
+            (Rocks.Ball with { Stretch = new(1, 0, 1) }).Problems("ball").Select(problem => problem.Split(' ')[0]));
 
     [Fact]
     public static void Problems_LumpsAsTallAsTheRadius_SaysTheBallTurnsInsideOut() =>

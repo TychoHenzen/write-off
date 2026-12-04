@@ -13,6 +13,12 @@ public sealed class CraterLayoutTests
         Assert.Equal(new Box(new(1, 4, 3), new(24, 20, 24)), Rocks.Crater.AboveFloor(-6));
 
     [Fact]
+    public static void AboveFloor_BiteStretchedAlongX_WidensTheBoxAlongX() =>
+        Assert.Equal(
+            new Box(new(1, 4, 3), new(48, 20, 24)),
+            (Rocks.Crater with { Bite = Rocks.Ball with { Stretch = new(2, 1, 1) } }).AboveFloor(-6));
+
+    [Fact]
     public static void Chamber_ReadAsCentreAndSize_IsThatBox() =>
         Assert.Equal(new Box(new(1, 2, -10), new(4, 4, 4)), Rocks.Crater.Chamber);
 
