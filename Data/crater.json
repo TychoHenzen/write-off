@@ -1,15 +1,16 @@
 {
   "asteroid": {
-    "center": { "x": 0, "y": -175, "z": -170 },
-    "radius": 260,
+    "center": { "x": 0, "y": -25, "z": -57 },
+    "radius": 90,
+    "stretch": { "x": 2, "y": 1, "z": 1 },
     "seed": 69,
     "lumps": [
-      { "height": 22, "spacing": 130 },
-      { "height": 7, "spacing": 45 },
-      { "height": 2, "spacing": 14 }
+      { "height": 5, "spacing": 45 },
+      { "height": 2, "spacing": 18 },
+      { "height": 0.8, "spacing": 7 }
     ],
-    "rings": 96,
-    "segments": 192
+    "rings": 64,
+    "segments": 128
   },
   "bite": {
     "center": { "x": 0, "y": 20, "z": -10 },
