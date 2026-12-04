@@ -8,7 +8,7 @@ namespace WriteOff.Game.Player;
 
 /// <summary>
 /// The suit's hand tools. Each physics tick it casts the crosshair ray and hands what it hit, and how long the use key
-/// was down, to <see cref="ToolHand"/>. When a job is done it shows the change on the ship.
+/// was down, to <see cref="ToolHand"/>. It marks what the cutter will cut, and shows each finished job on the ship.
 /// </summary>
 public partial class ToolBelt : Node
 {
@@ -25,6 +25,12 @@ public partial class ToolBelt : Node
 
     [Export]
     public GrappleBeam Beam { get; set; } = null!;
+
+    [Export]
+    public CutMark PrecisionMark { get; set; } = null!;
+
+    [Export]
+    public CutMark LanceMark { get; set; } = null!;
 
     /// <summary>The tool state. Set by <see cref="Configure"/>.</summary>
     public ToolHand Hand => _hand!;
@@ -58,9 +64,18 @@ public partial class ToolBelt : Node
         var held = Input.IsActionPressed(ToolControls.UseTool) ? (float)delta : 0;
         var aim = ToolAim.Of(_ship!, ToolAim.Cast(Camera, Hand.Reach, Suit.GetRid()), Camera.GlobalBasis.X);
         var change = Hand.Step(_ship!.Graph, aim, held);
+        ShowCut();
         if (change is not null)
         {
             _ship.Apply(change);
         }
+    }
+
+    // Each cutter mode has its own mark, so only the mark of the mode in hand shows.
+    private void ShowCut()
+    {
+        var lance = Hand.Selection.Mode == CutterMode.Lance;
+        (lance ? PrecisionMark : LanceMark).Hide();
+        (lance ? LanceMark : PrecisionMark).Track(Hand, _ship!);
     }
 }

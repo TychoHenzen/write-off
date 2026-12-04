@@ -38,6 +38,9 @@ public sealed class ToolHand
     /// </summary>
     public ToolJob? Job { get; private set; }
 
+    /// <summary>Where the job would slice the aimed plate, or null when the job is no slice.</summary>
+    public SliceLine? SliceLine { get; private set; }
+
     /// <summary>The work on the job so far, or null while the use key is up.</summary>
     public WorkProgress? Progress { get; private set; }
 
@@ -76,12 +79,9 @@ public sealed class ToolHand
     private void Retarget(StructureGraph graph, Aim? aim)
     {
         AimedPiece = aim is null ? null : graph.PieceOf(aim.Part);
-        (Target, Job) = aim is null ? ToolSight.None : _picker.Pick(graph, Steady(aim), Selection);
+        (Target, Job, SliceLine) =
+            aim is null ? ToolSight.None : _picker.Pick(graph, aim.OnFace(graph).Holding(Progress), Selection);
     }
-
-    // While the use key stays down on one part, the slice keeps the plane it started on, so drifting loses no work.
-    private Aim Steady(Aim aim) =>
-        Progress?.Job is SliceJob going && going.Slice.Part == aim.Part ? aim with { Slice = going.Slice } : aim;
 
     private ShipChange Finish(StructureGraph graph)
     {
