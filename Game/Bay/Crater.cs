@@ -27,14 +27,17 @@ public partial class Crater : CsgCombiner3D
     /// <paramref name="floor"/>.</summary>
     public void Build(CraterLayout layout, float floor)
     {
-        AddChild(new CsgMesh3D { Name = "Asteroid", Mesh = layout.Asteroid.Mesh().ToGodot(), Material = RockMaterial });
+        AddChild(Rock("Asteroid", layout.Asteroid));
         var bite = new CsgCombiner3D { Name = "Bite", Operation = OperationEnum.Subtraction };
-        bite.AddChild(new CsgMesh3D { Name = "Hollow", Mesh = layout.Bite.Mesh().ToGodot(), Material = RockMaterial });
+        bite.AddChild(Rock("Hollow", layout.Bite));
         bite.AddChild(Shape(layout.AboveFloor(floor), FloorMaterial, OperationEnum.Intersection));
         AddChild(bite);
         AddChild(Shape(layout.Chamber, ChamberMaterial, OperationEnum.Subtraction));
         ChamberLight.Position = layout.ChamberCenter.ToGodot();
     }
+
+    private CsgMesh3D Rock(string name, RockBall ball) =>
+        new CsgMesh3D { Name = name, Mesh = Meshes.ToGodot(ball.Mesh()), Material = RockMaterial };
 
     private static CsgBox3D Shape(Box box, Material material, OperationEnum operation) => new CsgBox3D
     {

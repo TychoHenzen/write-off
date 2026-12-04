@@ -11,7 +11,7 @@ public static class Meshes
     /// A mesh with the points and triangles of <paramref name="mesh"/>, shaded smoothly across its edges. A CSG node
     /// shades a face flat when all three of its normals match, which they do when a mesh has none.
     /// </summary>
-    public static ArrayMesh ToGodot(this IndexedMesh mesh)
+    public static ArrayMesh ToGodot(IndexedMesh mesh)
     {
         var arrays = new Godot.Collections.Array();
         arrays.Resize((int)Mesh.ArrayType.Max);

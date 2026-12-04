@@ -7,7 +7,9 @@ namespace WriteOff.Core.Geometry;
 /// </summary>
 public static class SphereGrid
 {
-    /// <summary>The mesh over <paramref name="surface"/>. It is closed: every edge joins exactly two triangles.</summary>
+    /// <summary>
+    /// The mesh over <paramref name="surface"/>. It is closed: every edge joins exactly two triangles.
+    /// </summary>
     /// <param name="rings">The number of rings of points between the poles, at least 1.</param>
     /// <param name="segments">The number of points around each ring, at least 3.</param>
     /// <param name="surface">Maps a unit direction from the ball's centre to the surface's point that way.</param>
