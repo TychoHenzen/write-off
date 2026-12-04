@@ -38,4 +38,16 @@ public sealed class TractorPushTests
 
         Assert.Equal(Vector3.Zero, push);
     }
+
+    [Fact]
+    [Trait("Example", "E3")]
+    public static void InReach_PieceCaughtByADropPointsField_LeftToTheField()
+    {
+        string[] awake = ["roof plate", "deck in the ferrous bin"];
+        var caught = new HashSet<string> { "deck in the ferrous bin" };
+
+        var pushed = TractorPush.InReach(awake, caught);
+
+        Assert.Equal(["roof plate"], pushed);
+    }
 }
