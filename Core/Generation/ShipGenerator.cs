@@ -3,6 +3,14 @@ namespace WriteOff.Core.Generation;
 /// <summary>Turns a seed into one ship.</summary>
 public static class ShipGenerator
 {
-    // ASSUMPTION: every hauler is 55 m long, because nothing yet says how a seed picks a length from 30 to 80 m.
-    public static GeneratedShip Generate(int seed) => new(new ShipStats(ShipRole.Hauler, 55f));
+    // ASSUMPTION: every hauler is a 55 m early ship from Halvorsen Yards, because nothing yet says how a seed
+    // picks a length from 30 to 80 m or one of the two makers.
+    public static GeneratedShip Generate(int seed) =>
+        new(new ShipStats
+        {
+            Role = ShipRole.Hauler,
+            Length = 55f,
+            Maker = ShipMaker.HalvorsenYards,
+            Era = ShipEra.Early,
+        });
 }

@@ -1,6 +1,17 @@
 namespace WriteOff.Core.Generation;
 
 /// <summary>The facts that describe a generated ship.</summary>
-/// <param name="Role">The job the ship was built for.</param>
-/// <param name="Length">The ship's length from bow to stern, in metres.</param>
-public sealed record ShipStats(ShipRole Role, float Length);
+public sealed record ShipStats
+{
+    /// <summary>The job the ship was built for.</summary>
+    public required ShipRole Role { get; init; }
+
+    /// <summary>The ship's length from bow to stern, in metres.</summary>
+    public required float Length { get; init; }
+
+    /// <summary>The company that built the ship.</summary>
+    public required ShipMaker Maker { get; init; }
+
+    /// <summary>The period the ship was built in.</summary>
+    public required ShipEra Era { get; init; }
+}
