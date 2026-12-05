@@ -9,4 +9,9 @@ public sealed class ShipGeneratorTests
     [Trait("Example", "E1")]
     public static void Generate_SeedOne_IsAHauler() =>
         Assert.Equal(ShipRole.Hauler, ShipGenerator.Generate(1).Stats.Role);
+
+    [Fact]
+    [Trait("Example", "E1")]
+    public static void Generate_SeedOne_IsThirtyToEightyMetresLong() =>
+        Assert.InRange(ShipGenerator.Generate(1).Stats.Length, 30f, 80f);
 }
