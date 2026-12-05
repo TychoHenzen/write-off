@@ -41,13 +41,12 @@ public sealed record BayLayout : ITunables
     public IReadOnlyList<Box> Walls() => WallNormals.Select(Wall).ToList();
 
     /// <summary>
-    /// Where the tractor beams work on <paramref name="ship"/> docked at the ship origin: they hold its keel, and the
-    /// emitters stand on the floor.
+    /// Where the tractor beams work on <paramref name="ship"/> docked at the ship origin: they hold its keel.
     /// </summary>
     public BeamSite BeamSiteFor(StructureGraph ship)
     {
         var wreck = Box.Around(ship.Parts.SelectMany(part => part.Shape.Corners()));
-        return new BeamSite(InBay(ship.Part(ship.Keel).Shape.Bounds()), InBay(wreck), Floor);
+        return new BeamSite(InBay(ship.Part(ship.Keel).Shape.Bounds()), InBay(wreck));
     }
 
     private Box InBay(Box inShip) => new(inShip.Center + ShipOrigin, inShip.Size);

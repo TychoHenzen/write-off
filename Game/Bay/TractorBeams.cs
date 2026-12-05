@@ -10,7 +10,7 @@ using WriteOff.Game.Ship;
 namespace WriteOff.Game.Bay;
 
 /// <summary>
-/// The jaws: a cluster of tractor beam emitters round the work area, standing where the beams file says. Each
+/// The jaws: a cluster of tractor beam emitters held out from the rock on arms where the beams file says. Each
 /// emitter's beam holds the clamp point. Each physics frame the beams push the awake loose pieces that nothing else
 /// moves back toward the work area, and a tow beam runs from the nearest emitter to each piece outside it.
 /// </summary>
@@ -22,8 +22,8 @@ public partial class TractorBeams : Node3D
     private TowBeams _tows = null!;
 
     /// <summary>
-    /// One emitter: a mount whose Mount node is a post one metre long down from the head, a Foot node at the post's
-    /// foot, a Head node that turns its Y axis toward the clamp point, and the Beam, a beam mesh.
+    /// One emitter: a Mount node whose arm runs one metre down its Y axis from the head, stretched back to the foot,
+    /// a Head node that turns its Y axis toward the clamp point, and the Beam, a beam mesh.
     /// </summary>
     [Export]
     public PackedScene Emitter { get; set; } = null!;
@@ -54,7 +54,7 @@ public partial class TractorBeams : Node3D
         var holds = beams.HoldPoints(site.Clamp);
         for (var index = 0; index < holds.Count; index++)
         {
-            _emitters.Add(Stand(beams.Emitters[index].ToGodot(), holds[index].ToGodot(), site.Floor));
+            _emitters.Add(Stand(beams.Emitters[index], holds[index].ToGodot()));
         }
 
         _tows = new TowBeams(this, TowBeam);
@@ -83,15 +83,15 @@ public partial class TractorBeams : Node3D
         _tows.Show(outside, _emitters);
     }
 
-    // The emitter's head at head, its beam running to hold, and its mount reaching down to the floor.
-    private Node3D Stand(Vector3 head, Vector3 hold, float floor)
+    // The emitter's head where the arm holds it, its beam running to hold, and its arm reaching back to its foot.
+    private Node3D Stand(EmitterArm arm, Vector3 hold)
     {
+        var head = arm.Head.ToGodot();
         var emitter = Emitter.Instantiate<Node3D>();
         emitter.Name = $"Emitter{_emitters.Count + 1}";
         emitter.Position = head;
         AddChild(emitter);
-        emitter.GetNode<Node3D>("Mount").Scale = new Vector3(1, head.Y - floor, 1);
-        emitter.GetNode<Node3D>("Foot").Position = new Vector3(0, floor - head.Y, 0);
+        emitter.GetNode<Node3D>("Mount").Basis = BeamLines.Over(head - arm.Foot.ToGodot());
         emitter.GetNode<Node3D>("Head").Basis = BeamLines.Along(hold - head);
         BeamLines.Run(emitter.GetNode<GeometryInstance3D>("Beam"), Vector3.Zero, hold - head);
         return emitter;

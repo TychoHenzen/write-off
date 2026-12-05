@@ -19,7 +19,11 @@ public sealed class BeamTunablesTests
         Pull = 0.5f,
         MaxSpeed = 1,
         RestMargin = 2,
-        Emitters = [new(-10, -10, 0), new(10, 5, 0)],
+        Emitters =
+        [
+            new EmitterArm { Head = new(-10, -10, 0), Foot = new(-12, -10, 0) },
+            new EmitterArm { Head = new(10, 5, 0), Foot = new(12, 6, 0) },
+        ],
     };
 
     private static readonly Box Area = new(Vector3.Zero, new(10, 10, 10));
@@ -55,6 +59,14 @@ public sealed class BeamTunablesTests
         var names = flat.Problems().Select(problem => problem.Split(' ')[0]);
 
         Assert.Equal(["pull", "max_speed", "rest_margin", "emitters"], names);
+    }
+
+    [Fact]
+    public static void Problems_ArmWithItsFootOnItsHead_NamesThatEmitter()
+    {
+        var stub = Beams with { Emitters = [Beams.Emitters[0], Beams.Emitters[1] with { Foot = new(10, 5, 0) }] };
+
+        Assert.Equal(["emitters[1] has its foot on its head, so it has no arm"], stub.Problems());
     }
 
     [Fact]

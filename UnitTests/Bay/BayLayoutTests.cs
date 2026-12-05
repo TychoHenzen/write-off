@@ -44,7 +44,7 @@ public sealed class BayLayoutTests
     // The ship's keel is 1 by 1 by 10 m at its origin, and a 2 m square plate 0.1 m thick rests on top of it. The
     // assembly trims every part by the 0.01 m clearance on each side.
     [Fact]
-    public static void BeamSiteFor_Ship_ItsKeelAndBoundsInTheBayFrameAndTheFloor()
+    public static void BeamSiteFor_Ship_ItsKeelAndBoundsInTheBayFrame()
     {
         var site = Layout.BeamSiteFor(ShipFiles.Assemble(ShipFiles.KeelAndPlate));
 
@@ -52,7 +52,6 @@ public sealed class BayLayoutTests
         AssertVector.Near(new(0.98f, 0.98f, 9.98f), site.Clamp.Size);
         AssertVector.Near(new(1, 0.05f, -2), site.Wreck.Center);
         AssertVector.Near(new(1.98f, 1.08f, 9.98f), site.Wreck.Size);
-        Assert.Equal(-3, site.Floor);
     }
 
     [Fact]
