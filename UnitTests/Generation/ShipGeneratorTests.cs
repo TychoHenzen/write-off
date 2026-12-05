@@ -25,4 +25,16 @@ public sealed class ShipGeneratorTests
             (stats.Maker, stats.Era),
             new[] { (ShipMaker.HalvorsenYards, ShipEra.Early), (ShipMaker.MeridianKinetic, ShipEra.Middle) });
     }
+
+    [Fact]
+    [Trait("Example", "E2")]
+    public static void Generate_SeedsOneTo200_BridgeAndQuartersForwardCargoMidshipsReactorAndDriveAft() =>
+        Assert.All(Enumerable.Range(1, 200), seed =>
+        {
+            var kinds = ShipGenerator.Generate(seed).Modules.Select(module => module.Kind).ToArray();
+
+            Assert.Equal([ModuleKind.Bridge, ModuleKind.Quarters], kinds[..2]);
+            Assert.Contains(ModuleKind.Cargo, kinds[2..^2]);
+            Assert.Equal([ModuleKind.Reactor, ModuleKind.Drive], kinds[^2..]);
+        });
 }
