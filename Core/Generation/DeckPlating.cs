@@ -2,6 +2,7 @@ using WriteOff.Core.Ships;
 
 namespace WriteOff.Core.Generation;
 
+// ASSUMPTION: the cargo deck has open channels over the pipes, so the fuel main under it shows from inside.
 /// <summary>Floors a bay: one deck plate, or three with an open channel between them on each side.</summary>
 internal static class DeckPlating
 {

@@ -3,6 +3,7 @@ using WriteOff.Core.Ships;
 
 namespace WriteOff.Core.Generation;
 
+// ASSUMPTION: rooms carry their names on signs, because without them a player cannot tell which room is which.
 /// <summary>
 /// The signs a ring's roof beam carries: the room's name over its roof, the name of the next room over each doorway,
 /// and over an airlock its name.

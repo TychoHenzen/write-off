@@ -4,6 +4,8 @@ using WriteOff.Core.Ships;
 
 namespace WriteOff.Core.Generation;
 
+// ASSUMPTION: rooms are walled off from one another and the ship is closed at both ends, because nothing says
+// how one module ends and the next begins.
 /// <summary>Closes the bow and the stern, and puts a wall with a doorway between every two rooms.</summary>
 internal static class Walls
 {
