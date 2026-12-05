@@ -14,7 +14,7 @@ public static class ShipGenerator
     public static GeneratedShip Generate(int seed)
     {
         var modules = HaulerLayout();
-        return new(HaulerStats(seed), modules, [FuelMain(modules)]);
+        return new(HaulerStats(seed), modules, [FuelMain(modules)]) { Fittings = HaulerFittings() };
     }
 
     // ASSUMPTION: an odd seed gives a Halvorsen hauler and an even seed a Meridian one, because nothing yet says
@@ -50,6 +50,11 @@ public static class ShipGenerator
         var cargo = Array.FindIndex(modules, module => module.Kind == ModuleKind.Cargo);
         return new(NetworkKind.Fuel, [new(cargo, RunPlace.UnderDeck)]);
     }
+
+    // ASSUMPTION: every hauler has one breaker and one valve where the first two modules join, because only
+    // Meridian's joints are stated and nothing yet says how many fittings a ship has or which lines they shut.
+    private static ShipFitting[] HaulerFittings() =>
+        [new(FittingKind.Breaker, 0, 1), new(FittingKind.Valve, 0, 1)];
 
     /// <summary>What a maker always builds the same way: its era and the metal of its frames and plates.</summary>
     private sealed record MakerStyle(ShipMaker Maker, ShipEra Era, Material Hull);
