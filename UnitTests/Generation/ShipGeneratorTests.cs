@@ -67,4 +67,25 @@ public sealed class ShipGeneratorTests
             [(ShipMaker.HalvorsenYards, steel, steel), (ShipMaker.MeridianKinetic, aluminium, aluminium)],
             looks);
     }
+
+    [Fact]
+    [Trait("Example", "E3")]
+    public static void Generate_HalvorsenSeedsOneTo200_FuelMainRunsUnderTheCargoDeck()
+    {
+        var halvorsens = Enumerable.Range(1, 200)
+            .Select(ShipGenerator.Generate)
+            .Where(ship => ship.Stats.Maker == ShipMaker.HalvorsenYards);
+
+        Assert.All(halvorsens, ship =>
+        {
+            var cargoRuns = ship.Lines
+                .Where(line => line.Network == NetworkKind.Fuel)
+                .SelectMany(line => line.Runs)
+                .Where(run => ship.Modules[run.Module].Kind == ModuleKind.Cargo)
+                .ToArray();
+
+            Assert.NotEmpty(cargoRuns);
+            Assert.All(cargoRuns, run => Assert.Equal(RunPlace.UnderDeck, run.Place));
+        });
+    }
 }
