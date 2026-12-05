@@ -37,4 +37,15 @@ public sealed class ShipGeneratorTests
             Assert.Contains(ModuleKind.Cargo, kinds[2..^2]);
             Assert.Equal([ModuleKind.Reactor, ModuleKind.Drive], kinds[^2..]);
         });
+
+    [Fact]
+    [Trait("Example", "E2")]
+    public static void Generate_SeedsOneTo200_BridgeAndQuartersHaveAnAirlock() =>
+        Assert.All(Enumerable.Range(1, 200), seed =>
+        {
+            var modules = ShipGenerator.Generate(seed).Modules;
+
+            Assert.True(modules[0].HasAirlock, $"seed {seed}: the bridge has no airlock");
+            Assert.True(modules[1].HasAirlock, $"seed {seed}: the quarters have no airlock");
+        });
 }
