@@ -8,7 +8,7 @@ using Xunit;
 
 namespace WriteOff.UnitTests.Data;
 
-/// <summary>The shipped beams file loads, and its emitters and push fit the bay and its hauler.</summary>
+/// <summary>The shipped beams file loads, and its emitters and push fit the crater and its hauler.</summary>
 public sealed class BeamsFileTests
 {
     private const float Frame = 1f / 60;
@@ -48,21 +48,34 @@ public sealed class BeamsFileTests
         Assert.True(piece.Velocity.Length() < 0.01f, $"The plate still moves at {piece.Velocity}.");
     }
 
-    // A piece comes to rest at the work area's edge, so an emitter, or the post below it, inside the area or a drop
-    // point would stand in the way.
+    // The keel the beams hold is dug out too, and the dug-out space is a ball cut off by the floor, so a beam from a
+    // dug-out head runs through open space all the way to the keel.
     [Fact]
-    public static void BeamsJson_Emitters_InTheBayClearOfTheWorkAreaAndTheDropPoints()
+    public static void BeamsJson_Emitters_ReachOutOfSolidRockIntoTheDugOutCrater()
     {
-        var half = Bay.InteriorSize / 2;
-
-        var misplaced = Beams.Emitters.Where(head => Vector3.Max(Vector3.Abs(head), half) != half
-            || WorkArea.Contains(head)
-            || Points.Any(point => Crosses(point.Box, head)));
+        var misplaced = Beams.Emitters.Where(arm => !CraterRock.Solid(arm.Foot) || !CraterRock.DugOut(arm.Head));
 
         Assert.Empty(misplaced);
     }
 
-    // Whether the box stands across the emitter's post, which runs straight down from its head to the floor.
-    private static bool Crosses(Box box, Vector3 head) =>
-        box.Contains(new Vector3(head.X, Math.Clamp(box.Center.Y, Site.Floor, head.Y), head.Z));
+    // A piece comes to rest at the work area's edge, so an arm inside the area, or an arm or a beam across a drop
+    // point, would stand in the way.
+    [Fact]
+    public static void BeamsJson_ArmsAndBeams_ClearOfTheWorkAreaAndTheDropPoints()
+    {
+        var holds = Beams.HoldPoints(Site.Clamp);
+
+        var misplaced = Beams.Emitters.Where((arm, index) => Crosses(WorkArea, arm.Foot, arm.Head)
+            || Points.Any(point => Crosses(point.Box, arm.Foot, arm.Head))
+            || Points.Any(point => Crosses(point.Box, arm.Head, holds[index])));
+
+        Assert.Empty(misplaced);
+    }
+
+    // Whether the box holds any point of the line, tried every quarter of a metre or closer.
+    private static bool Crosses(Box box, Vector3 from, Vector3 to)
+    {
+        var steps = (int)MathF.Ceiling(Vector3.Distance(from, to) * 4);
+        return Enumerable.Range(0, steps + 1).Any(step => box.Contains(Vector3.Lerp(from, to, step / (float)steps)));
+    }
 }

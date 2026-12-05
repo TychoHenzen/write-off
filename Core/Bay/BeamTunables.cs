@@ -23,17 +23,18 @@ public sealed record BeamTunables : ITunables
     /// </summary>
     public required float RestMargin { get; init; }
 
-    /// <summary>Where each emitter's head is, in metres in the bay's frame.</summary>
-    public required IReadOnlyList<Vector3> Emitters { get; init; }
+    /// <summary>Where each emitter stands: its head, and the foot of its arm in the rock.</summary>
+    public required IReadOnlyList<EmitterArm> Emitters { get; init; }
 
     /// <summary>The work area round <paramref name="wreck"/>, the wreck's bounds as it docked.</summary>
     public Box WorkArea(Box wreck) => new(wreck.Center, wreck.Size + new Vector3(2 * RestMargin));
 
     /// <summary>
     /// Where each emitter's beam meets <paramref name="clamp"/>, the clamp point's bounds, at the point nearest
-    /// the emitter.
+    /// the emitter's head.
     /// </summary>
-    public IReadOnlyList<Vector3> HoldPoints(Box clamp) => Emitters.Select(clamp.ClosestPoint).ToList();
+    public IReadOnlyList<Vector3> HoldPoints(Box clamp) =>
+        Emitters.Select(arm => clamp.ClosestPoint(arm.Head)).ToList();
 
     /// <summary>
     /// The acceleration, in m/s^2, the beams give a loose piece that moves as <paramref name="piece"/> says, for the
@@ -57,7 +58,8 @@ public sealed record BeamTunables : ITunables
         TuningChecks.Positive("pull", Pull)
             .Concat(TuningChecks.Positive("max_speed", MaxSpeed))
             .Concat(TuningChecks.Positive("rest_margin", RestMargin))
-            .Concat(Emitters.Count > 0 ? [] : ["emitters must list at least one emitter"]);
+            .Concat(Emitters.Count > 0 ? [] : ["emitters must list at least one emitter"])
+            .Concat(Emitters.SelectMany((arm, index) => arm.Problems($"emitters[{index}]")));
 
     // Braking at half the pull from this speed stops a piece at the edge, which leaves the other half to turn it.
     private float ReturnSpeed(float distance) => MathF.Min(MaxSpeed, MathF.Sqrt(Pull * distance));

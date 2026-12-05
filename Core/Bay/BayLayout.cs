@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Numerics;
+using System.Text.Json.Serialization;
 using WriteOff.Core.Geometry;
 using WriteOff.Core.Ships;
 using WriteOff.Core.Tuning;
@@ -24,22 +25,28 @@ public sealed record BayLayout : ITunables
     /// <summary>Where the ship's frame sits, in metres from the bay's center.</summary>
     public required Vector3 ShipOrigin { get; init; }
 
+    /// <summary>The height of the bay's floor, in metres from its center.</summary>
+    [JsonIgnore]
+    public float Floor => -InteriorSize.Y / 2;
+
     public IEnumerable<string> Problems() =>
         TuningChecks.Positive("interior_size", InteriorSize)
             .Concat(TuningChecks.Positive("wall_thickness", WallThickness))
             .Concat(SpawnProblems());
 
-    /// <summary>The six wall slabs. Each spans the full outer size across its face, so corners have no gaps.</summary>
+    /// <summary>
+    /// The six slabs of the invisible fence that keeps loose pieces in the bay. Each spans the full outer size across
+    /// its face, so corners have no gaps.
+    /// </summary>
     public IReadOnlyList<Box> Walls() => WallNormals.Select(Wall).ToList();
 
     /// <summary>
-    /// Where the tractor beams work on <paramref name="ship"/> docked at the ship origin: they hold its keel, and the
-    /// emitters stand on the floor.
+    /// Where the tractor beams work on <paramref name="ship"/> docked at the ship origin: they hold its keel.
     /// </summary>
     public BeamSite BeamSiteFor(StructureGraph ship)
     {
         var wreck = Box.Around(ship.Parts.SelectMany(part => part.Shape.Corners()));
-        return new BeamSite(InBay(ship.Part(ship.Keel).Shape.Bounds()), InBay(wreck), -InteriorSize.Y / 2);
+        return new BeamSite(InBay(ship.Part(ship.Keel).Shape.Bounds()), InBay(wreck));
     }
 
     private Box InBay(Box inShip) => new(inShip.Center + ShipOrigin, inShip.Size);

@@ -49,7 +49,7 @@ public partial class BreakingBay : Node3D
     public FeedbackForm Feedback { get; set; } = null!;
 
     [Export]
-    public Material WallMaterial { get; set; } = null!;
+    public Crater Crater { get; set; } = null!;
 
     public override void _Ready()
     {
@@ -59,7 +59,8 @@ public partial class BreakingBay : Node3D
         var sorting = DataFiles.Load<SortingRules>("sorting.json");
         var hauler = LoadShip(HaulerFile, structure, sorting);
 
-        AddChild(BayShell.Build("Walls", layout.Walls(), WallMaterial));
+        AddChild(BayFence.Build(layout.Walls()));
+        Crater.Build(DataFiles.Load<CraterLayout>("crater.json"), layout.Floor);
         Ship.Position = layout.ShipOrigin.ToGodot();
         Ship.Build(hauler, new MaterialOverlay(sorting.Catalog));
         Beams.Build(DataFiles.Load<BeamTunables>("beams.json"), layout.BeamSiteFor(hauler));
