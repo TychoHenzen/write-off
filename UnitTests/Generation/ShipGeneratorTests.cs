@@ -1,0 +1,12 @@
+using WriteOff.Core.Generation;
+using Xunit;
+
+namespace WriteOff.UnitTests.Generation;
+
+public sealed class ShipGeneratorTests
+{
+    [Fact]
+    [Trait("Example", "E1")]
+    public static void Generate_SeedOne_IsAHauler() =>
+        Assert.Equal(ShipRole.Hauler, ShipGenerator.Generate(1).Stats.Role);
+}
