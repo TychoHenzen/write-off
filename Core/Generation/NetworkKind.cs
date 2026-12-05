@@ -5,4 +5,7 @@ public enum NetworkKind
 {
     /// <summary>The pipes that move fuel.</summary>
     Fuel,
+
+    /// <summary>The cables that carry electricity.</summary>
+    Power,
 }

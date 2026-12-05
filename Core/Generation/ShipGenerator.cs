@@ -18,7 +18,7 @@ public static class ShipGenerator
         {
             Stats = HaulerStats(seed),
             Modules = modules,
-            Lines = [FuelMain(modules)],
+            Lines = [FuelMain(modules), PowerMain(modules)],
             Fittings = HaulerFittings(),
         };
     }
@@ -55,6 +55,14 @@ public static class ShipGenerator
     {
         var cargo = Array.FindIndex(modules, module => module.Kind == ModuleKind.Cargo);
         return new(NetworkKind.Fuel, [new(cargo, RunPlace.UnderDeck)]);
+    }
+
+    // ASSUMPTION: one power cable runs under the deck of every module, because nothing yet says how power is
+    // routed and under the deck is the only place a run can be.
+    private static ShipLine PowerMain(ShipModule[] modules)
+    {
+        var runs = modules.Select((_, at) => new LineRun(at, RunPlace.UnderDeck));
+        return new(NetworkKind.Power, [.. runs]);
     }
 
     // ASSUMPTION: every hauler has one breaker and one valve where the first two modules join, because only
