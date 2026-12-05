@@ -14,7 +14,13 @@ public static class ShipGenerator
     public static GeneratedShip Generate(int seed)
     {
         var modules = HaulerLayout();
-        return new(HaulerStats(seed), modules, [FuelMain(modules)]) { Fittings = HaulerFittings() };
+        return new()
+        {
+            Stats = HaulerStats(seed),
+            Modules = modules,
+            Lines = [FuelMain(modules)],
+            Fittings = HaulerFittings(),
+        };
     }
 
     // ASSUMPTION: an odd seed gives a Halvorsen hauler and an even seed a Meridian one, because nothing yet says
