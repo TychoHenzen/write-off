@@ -30,9 +30,11 @@ public sealed class ToolHandSliceTests
     public static void Step_AimDriftsWhileHeld_CutStaysWhereItStarted()
     {
         var hand = Cutter();
+        // Built anew: a `with` copy would keep the first aim's slice plane.
+        var drifted = new Aim(ClearOfJoints.Part, new Vector3(0.75f, 0.6f, 0), ClearOfJoints.Right);
 
         hand.Step(Chain, ClearOfJoints, 2);
-        var sliced = (Sliced)hand.Step(Chain, ClearOfJoints with { Point = new Vector3(0.75f, 0.6f, 0) }, 2)!;
+        var sliced = Assert.IsType<Sliced>(hand.Step(Chain, drifted, 2));
 
         Assert.Equal(0.29 * 1.98, sliced.Graph.Part(sliced.Offcut).Shape.Outline.Area, 4);
     }
