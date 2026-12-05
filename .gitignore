@@ -13,14 +13,10 @@ TestResults/
 .vs/
 *.user
 *.DotSettings.user
-.idea/**/workspace.xml
-.idea/**/tasks.xml
-.idea/**/usage.statistics.xml
-.idea/**/dictionaries
-.idea/**/shelf
-.idea/**/contentModel.xml
-.idea/**/dataSources/
-.idea/**/libraries
+# Rider writes its per-user project state here, none of which is shared
+.idea/
+# The Godot editor backs the csproj up here when it upgrades the project to a newer Godot SDK
+*.csproj.old
 
 # The Asset Manager plugin (addons/asset_manager) writes its catalog, tags, thumbnails and legacy index.db here
 .assetmanager/
