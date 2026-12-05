@@ -44,15 +44,21 @@ function passScene() {
   if (check) console.log(`SMOKE OK: ${check}`);
 }
 
+const WORK = {
+  build: () => {},
+  import: () => writeUids(process.cwd()),
+  scene: passScene,
+};
+
+function fail(phase) {
+  process.exitCode = phase === "build" ? 1 : 0;
+}
+
 function act(phase) {
   if (process.env.FAKE_HANG === phase) return stayBusy();
-  if (process.env.FAKE_FAIL === phase) {
-    process.exitCode = phase === "build" ? 1 : 0;
-    return;
-  }
+  if (process.env.FAKE_FAIL === phase) return fail(phase);
   if (process.env.FAKE_LINGER === phase) linger();
-  if (phase === "import") writeUids(process.cwd());
-  if (phase === "scene") passScene();
+  return WORK[phase]();
 }
 
 act(phaseOf());
