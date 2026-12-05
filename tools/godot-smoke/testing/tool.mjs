@@ -1,0 +1,58 @@
+// Stands in for dotnet and Godot in the smoke fixture. A phase is build,
+// import or scene. FAKE_FAIL names the phase that fails: a build exits 1 and
+// a scene never says it passed. FAKE_HANG names the phase that stays busy
+// until something ends it, and writes the FAKE_BUSY file once it is.
+// FAKE_LINGER names the phase that leaves a process behind in its folder.
+import { spawn } from "node:child_process";
+import { existsSync, readdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+
+const [tool, ...args] = process.argv.slice(2);
+
+function phaseOf() {
+  if (tool === "dotnet") return "build";
+  return args.includes("--import") ? "import" : "scene";
+}
+
+// Godot's import writes a .uid file beside each script that has none.
+function writeUids(folder) {
+  for (const entry of readdirSync(folder, { withFileTypes: true })) {
+    const path = join(folder, entry.name);
+    if (entry.isDirectory()) writeUids(path);
+    if (!path.endsWith(".cs") || existsSync(`${path}.uid`)) continue;
+    writeFileSync(`${path}.uid`, "uid://new\n");
+  }
+}
+
+// Like an MSBuild worker node, a child of its own works in the same folder and
+// holds the same output pipes.
+function stayBusy() {
+  const wait = ["-e", "setTimeout(() => {}, 60000)"];
+  const helper = spawn(process.execPath, wait, { stdio: "inherit" });
+  helper.on("spawn", () => writeFileSync(process.env.FAKE_BUSY, "busy"));
+}
+
+// Out of reach of any stop, and working in the same folder for a few more
+// seconds, as a process that is still ending does.
+function linger() {
+  const hold = ["-e", "setTimeout(() => {}, 3000)"];
+  spawn(process.execPath, hold, { detached: true, stdio: "ignore" }).unref();
+}
+
+function passScene() {
+  const check = args.at(-1).match(/Smoke\/(\w+)\.tscn$/)?.[1];
+  if (check) console.log(`SMOKE OK: ${check}`);
+}
+
+function act(phase) {
+  if (process.env.FAKE_HANG === phase) return stayBusy();
+  if (process.env.FAKE_FAIL === phase) {
+    process.exitCode = phase === "build" ? 1 : 0;
+    return;
+  }
+  if (process.env.FAKE_LINGER === phase) linger();
+  if (phase === "import") writeUids(process.cwd());
+  if (phase === "scene") passScene();
+}
+
+act(phaseOf());

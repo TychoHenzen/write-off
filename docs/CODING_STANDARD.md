@@ -136,13 +136,14 @@ Unit tests with the coverage gate (job `unit-tests`):
 dotnet test UnitTests/WriteOff.UnitTests.csproj -c Release -p:CollectCoverage=true
 ```
 
-Run the headless smoke run (job `godot-smoke`). It works in a copy of the project, so it is safe while the editor is open:
+Smoke script fixture and the headless smoke run (job `godot-smoke`). The fixture runs the smoke script against stand-ins for dotnet and Godot. The run works in a copy of the project, so it is safe while the editor is open:
 
 ```powershell
+node tools/godot-smoke/smoke.test.mjs
 node tools/godot-smoke/smoke.mjs --godot=<Godot .NET console exe> --copy-sidecars
 ```
 
-`--copy-sidecars` copies the `.uid` and `.import` files the import made for new sources back into the project, ready to commit.
+`--copy-sidecars` copies the `.uid` and `.import` files the import made for new sources back into the project, ready to commit. CI runs without it, so there the run fails on each such file the commit lacks.
 
 NuGet vulnerability check (job `dependency-audit`). Run it after the build above, which restores the packages. The command exits 0 even when it finds a vulnerable package, and CI fails when a package line carries a severity (Critical, High, Moderate or Low) and an advisory URL, so read the output for such a line:
 
@@ -150,10 +151,11 @@ NuGet vulnerability check (job `dependency-audit`). Run it after the build above
 dotnet list WriteOff.sln package --vulnerable --include-transitive
 ```
 
-Asset Manager sync, stress watcher, gate limits and listed checks fixtures, then the check that this section gives every CI check (job `tool-fixtures`):
+Asset Manager sync, smoke script, stress watcher, gate limits and listed checks fixtures, then the check that this section gives every CI check (job `tool-fixtures`):
 
 ```powershell
 node tools/asset-manager/sync.test.mjs
+node tools/godot-smoke/smoke.test.mjs
 node tools/godot-stress/watch.test.mjs
 node tools/ci/gate-limits.test.mjs
 node tools/ci/listed-checks.test.mjs

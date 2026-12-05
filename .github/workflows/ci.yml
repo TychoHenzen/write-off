@@ -117,7 +117,12 @@ jobs:
           folder="$RUNNER_TEMP/Godot_v${GODOT_VERSION}_mono_linux_x86_64"
           echo "GODOT=$folder/Godot_v${GODOT_VERSION}_mono_linux.x86_64" >> "$GITHUB_ENV"
 
-      # Runs the main scene and every scripted check in Game/Smoke/, and fails on any engine or script error.
+      # The Linux half of the smoke script's own checks, such as its stop on Ctrl+C. Job tool-fixtures runs them on Windows.
+      - name: Run the smoke script fixture
+        run: node tools/godot-smoke/smoke.test.mjs
+
+      # Runs the main scene and every scripted check in Game/Smoke/, and fails on any engine or script error, and on any
+      # .uid or .import file the commit lacks.
       - name: Run the smoke run
         run: node tools/godot-smoke/smoke.mjs
 
@@ -169,6 +174,9 @@ jobs:
 
       - name: Run the Asset Manager sync fixture
         run: node tools/asset-manager/sync.test.mjs
+
+      - name: Run the smoke script fixture
+        run: node tools/godot-smoke/smoke.test.mjs
 
       - name: Run the stress watcher fixture
         run: node tools/godot-stress/watch.test.mjs
