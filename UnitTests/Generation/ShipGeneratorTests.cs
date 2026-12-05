@@ -125,6 +125,26 @@ public sealed class ShipGeneratorTests
                 line => line.Network == NetworkKind.Power && RunsThroughEveryModuleBetween(line, drawer, feeder)));
         });
 
+    [Fact]
+    [Trait("Example", "E4")]
+    public static void Generate_SeedsOneTo200_EveryModuleDrawingDataFuelOrCoolantHasOneLineToTheModuleFeedingIt()
+    {
+        var networks = new[] { NetworkKind.Data, NetworkKind.Fuel, NetworkKind.Coolant };
+
+        Assert.All(Enumerable.Range(1, 200).Select(ShipGenerator.Generate), ship =>
+            Assert.All(networks, network =>
+            {
+                var positions = Enumerable.Range(0, ship.Modules.Count).ToArray();
+                var feeder = Assert.Single(positions.Where(at => ship.Modules[at].Feeds.Contains(network)).ToArray());
+                var drawers = positions.Where(at => ship.Modules[at].Draws.Contains(network)).ToArray();
+
+                Assert.NotEmpty(drawers);
+                Assert.All(drawers, drawer => Assert.Contains(
+                    ship.Lines,
+                    line => line.Network == network && RunsThroughEveryModuleBetween(line, drawer, feeder)));
+            }));
+    }
+
     private static bool RunsThroughEveryModuleBetween(ShipLine line, int from, int to)
     {
         var reached = line.Runs.Select(run => run.Module).ToHashSet();
