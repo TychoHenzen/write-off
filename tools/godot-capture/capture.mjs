@@ -13,7 +13,13 @@
 // defaults to the current folder. The Godot path can also come from the GODOT
 // environment variable. --fixed-fps steps one physics tick per frame, so the
 // same commit and shots give the same frames.
-import { copyFileSync, mkdirSync, readFileSync, readdirSync, rmSync } from "node:fs";
+import {
+  copyFileSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+} from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { copyProject } from "../godot-smoke/copy.mjs";
@@ -27,7 +33,8 @@ function flagsOf(argv) {
   return new Map(
     argv.map((arg) => {
       const at = arg.indexOf("=");
-      return at < 0 ? [arg.replace(/^--/, ""), ""] : [arg.slice(2, at), arg.slice(at + 1)];
+      if (at < 0) return [arg.replace(/^--/, ""), ""];
+      return [arg.slice(2, at), arg.slice(at + 1)];
     }),
   );
 }
@@ -43,7 +50,8 @@ export function readOptions(argv, cwd = process.cwd()) {
   for (const name of ["godot", "shots", "out"]) {
     if (!options[name]) throw new Error(`Pass --${name}=<value>.`);
   }
-  return { ...options, shots: resolve(cwd, options.shots), out: resolve(cwd, options.out) };
+  const shots = resolve(cwd, options.shots);
+  return { ...options, shots, out: resolve(cwd, options.out) };
 }
 
 export function shotCount(shotsFile) {
@@ -65,7 +73,9 @@ function clearPngs(folder) {
 
 function capture(copy, options) {
   mkdirSync(join(copy, "_capture"), { recursive: true });
-  for (const file of SCENE_FILES) copyFileSync(join(HERE, file), join(copy, "_capture", file));
+  for (const file of SCENE_FILES) {
+    copyFileSync(join(HERE, file), join(copy, "_capture", file));
+  }
   run("dotnet", ["build", "WriteOff.csproj", "-nologo", "-v:q"], copy);
   run(options.godot, ["--headless", "--path", ".", "--import"], copy);
   const scene = ["--path", ".", ...WINDOW, "res://_capture/capture.tscn"];
@@ -89,6 +99,5 @@ function main() {
   }
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  main();
-}
+const entry = process.argv[1] && resolve(process.argv[1]);
+if (entry === fileURLToPath(import.meta.url)) main();
