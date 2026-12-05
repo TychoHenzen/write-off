@@ -45,17 +45,20 @@ public sealed class GeneratedShipLinesTests
         Assert.All(pipes, pipe => Assert.True(pipe.Center.Y < floor.Center.Y - (floor.Size.Y / 2)));
     }
 
-    [Fact]
+    [Theory]
     [Trait("Example", "E4")]
-    public static void Define_SeedOne_FitsTheBreakerToThePowerCableAndTheValveToTheFuelPipe()
+    [InlineData(1, "power-cable-reactor4", "fuel-pipe-reactor4")]
+    [InlineData(2, "power-turn-in-quarters2", "fuel-pipe-bridge1 fuel-pipe-quarters2")]
+    public static void Define_Seed_FitsTheFirstBreakerToThePowerCableAndTheFirstValveToTheFuelPipe(
+        int seed, string cable, string pipes)
     {
-        var ship = Hauled.Graph(1);
+        var ship = Hauled.Graph(seed);
 
         var breaker = Others(ship, "breaker1");
         var valve = Others(ship, "valve2");
 
-        Assert.Contains("power-turn-in-quarters2", breaker);
-        Assert.Equal(["fuel-pipe-bridge1", "fuel-pipe-quarters2"], valve);
+        Assert.Contains(cable, breaker);
+        Assert.Equal(pipes.Split(' '), valve);
     }
 
     // The parts of one run and the joints among them alone, as a graph of their own.

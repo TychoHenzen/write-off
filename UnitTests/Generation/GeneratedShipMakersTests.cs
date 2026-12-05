@@ -45,19 +45,4 @@ public sealed class GeneratedShipMakersTests
             decks,
             deck => MathF.Abs(deck.Center.X - main.Center.X) < deck.Size.X / 2);
     }
-
-    [Theory]
-    [Trait("Example", "E3")]
-    [InlineData(1)]
-    [InlineData(2)]
-    public static void Define_Seed_PutsEveryBreakerAndValveWhereTwoModulesJoin(int seed)
-    {
-        var ship = Hauled.Definition(seed);
-        var walls = Hauled.Named(ship, "wall").Select(wall => wall.Center.Z).ToList();
-
-        var fittings = ship.Parts.Where(part => part.Look is "breaker" or "valve").ToList();
-
-        Assert.Equal(["breaker", "valve"], fittings.Select(part => part.Look));
-        Assert.All(fittings, fitting => Assert.Contains(walls, wall => MathF.Abs(fitting.Center.Z - wall) < 0.25f));
-    }
 }

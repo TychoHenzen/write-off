@@ -16,19 +16,28 @@ internal static class Pipes
     {
         foreach (var run in line.Runs.Where(run => run.Place == RunPlace.UnderDeck).OrderBy(run => run.Module))
         {
-            Hang(draft, plan, new LineStretch(line.Network, plan.Rooms[run.Module]));
+            var stretch = new LineStretch(line.Network, plan.Rooms[run.Module]);
+            draft.Add(Pipe(plan, stretch) with { Signs = Stencils.On(plan, stretch, run.Stencil) });
+            Hang(draft, plan, stretch);
         }
     }
 
-    private static void Hang(ShipDraft draft, HullPlan plan, LineStretch stretch)
+    private static PartDefinition Pipe(HullPlan plan, LineStretch stretch)
     {
         var (network, room) = (stretch.Network, stretch.Room);
         var line = plan.Tunables.Lines.For(network);
         var low = new Vector3(line.Offset - (line.Size / 2), plan.FloorBottom - line.Size, room.Start);
         var high = new Vector3(line.Offset + (line.Size / 2), plan.FloorBottom, room.End);
-        var id = Id(network, room);
         var look = string.Concat("pipe-", network.ToString().ToLowerInvariant());
-        draft.Add(Stock.Run(line, id, Box.Around([low, high])) with { Look = look });
+        var part = Stock.Run(line, Id(network, room), Box.Around([low, high]));
+        return part with { Look = look };
+    }
+
+    // Clips the pipe under every floor beam of its room, and bolts it to the pipe of the room in front.
+    private static void Hang(ShipDraft draft, HullPlan plan, LineStretch stretch)
+    {
+        var (network, room) = (stretch.Network, stretch.Room);
+        var id = Id(network, room);
         foreach (var ring in room.Rings)
         {
             draft.Join(JointKind.Clip, ring.Floor, id);

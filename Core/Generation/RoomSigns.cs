@@ -43,9 +43,8 @@ internal static class RoomSigns
     {
         var room = ring.Room;
         var space = new AirlockSpace(plan, room.Bays[^1]);
-        var middle = (space.Bay.From + space.Bay.To) / 2;
         // Over the airlock's outer end, so the sign keeps clear of the module's side wall.
-        var at = new Vector3(space.Outboard, space.Top + plan.Tunables.SignLift, middle);
+        var at = new Vector3(space.Outboard, space.Top + plan.Tunables.SignLift, space.Bay.Middle);
         return ring.IsLast && room.Module.HasAirlock ? [new PartSign("Airlock", at, SignFacing.Up)] : [];
     }
 

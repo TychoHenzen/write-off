@@ -42,5 +42,8 @@ internal sealed record Room
     public IReadOnlyList<RoomBay> Bays =>
         Enumerable.Range(0, this.Shape.Bays).Select(at => new RoomBay(this, at)).ToList();
 
+    /// <summary>The bay halfway along the room, or just behind halfway when it has an even number.</summary>
+    public RoomBay MiddleBay => new(this, this.Shape.Bays / 2);
+
     public RingFrame Ring(int number) => new(this, number);
 }

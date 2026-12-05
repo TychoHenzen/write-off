@@ -13,6 +13,9 @@ internal readonly record struct RoomBay(Room Room, int Number)
 
     public float To => this.Number + 1 == this.Room.Shape.Bays ? this.Room.Aft : this.Room.Ring(this.Number + 1).Z;
 
+    /// <summary>Where along Z its middle is.</summary>
+    public float Middle => (From + To) / 2;
+
     // ASSUMPTION: an airlock takes the starboard side of a crewed module's rear bay, because nothing says where on a
     // module it sits.
     /// <summary>Whether a starboard airlock takes this bay's side: the rear bay of a crewed module.</summary>

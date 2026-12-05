@@ -69,7 +69,7 @@ public sealed class GeneratedShipRoomsTests
         var intoBridge = Part(ship, "quarters2-ring0-roof").Signs.Single(sign => sign.Facing == SignFacing.Aft);
 
         Assert.Equal(("Quarters", "Bridge"), (intoQuarters.Text, intoBridge.Text));
-        Assert.Equal(8, Signs(ship).Count(sign => sign.Facing != SignFacing.Up));
+        Assert.Equal(8, Signs(ship).Count(sign => sign.Facing is SignFacing.Fore or SignFacing.Aft));
     }
 
     [Theory]

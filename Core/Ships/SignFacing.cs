@@ -11,4 +11,13 @@ public enum SignFacing
 
     /// <summary>Flat, read from the stern side.</summary>
     Aft,
+
+    /// <summary>A small mark by a fitting that turns to face whoever looks at it.</summary>
+    Tag,
+
+    /// <summary>Flat, read from above, the words running from bow to stern.</summary>
+    Topside,
+
+    /// <summary>Flat, read from below, the words running from stern to bow.</summary>
+    Underside,
 }
