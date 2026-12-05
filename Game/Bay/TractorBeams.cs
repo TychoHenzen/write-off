@@ -50,7 +50,7 @@ public partial class TractorBeams : Node3D
     /// </summary>
     public void Build(BeamTunables beams, BeamSite site)
     {
-        GetChildren().Discard();
+        Nodes.Discard(GetChildren());
         _emitters.Clear();
         _beams = beams;
         _workArea = beams.WorkArea(site.Wreck);

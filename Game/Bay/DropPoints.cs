@@ -40,7 +40,7 @@ public partial class DropPoints : Node3D
     /// </summary>
     public void Build(SortingRules rules, TankFarm tanks, ShipView ship)
     {
-        GetChildren().Discard();
+        Nodes.Discard(GetChildren());
         _signs = new DropSigns();
         _held = new HeldPiece();
         _fields = new CatchFields(rules.Catch);

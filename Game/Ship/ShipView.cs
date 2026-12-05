@@ -35,7 +35,7 @@ public partial class ShipView : Node3D
     /// </summary>
     public void Build(StructureGraph graph, MaterialOverlay overlay)
     {
-        GetChildren().OfType<CollisionObject3D>().Discard();
+        Nodes.Discard(GetChildren().OfType<CollisionObject3D>());
         Overlay.Forget();
         Bodies = new ShipBodies(this);
         Graph = graph;
