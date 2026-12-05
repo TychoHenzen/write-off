@@ -1,0 +1,75 @@
+using System.Linq;
+using System.Threading.Tasks;
+using Godot;
+using WriteOff.Core.Ships;
+using WriteOff.Game.Bay;
+using WriteOff.Game.Common;
+using WriteOff.Game.Ship;
+using WriteOff.Game.Stress;
+
+namespace WriteOff.Game.Smoke;
+
+/// <summary>
+/// A scripted check of the next hauler key, which the help lists: with pieces of the first hauler adrift, a tap docks
+/// the aluminium Meridian hauler of the next seed on the same node, with nothing of the first one left and its own
+/// pieces free to break, and another tap docks the Halvorsen hauler after it.
+/// </summary>
+public partial class NextHaulerSmoke : Node
+{
+    private const int SettleFrames = 60;
+
+    [Export]
+    public BreakingBay Bay { get; set; } = null!;
+
+    public override async void _Ready()
+    {
+        var listed = Bay.Hud.Help.Text.Contains("N    Dock the next hauler");
+        SmokeChecks.ExpectEqual(listed, true, "whether the help lists the next hauler key");
+        var (pose, beams, reports) = (Bay.Ship.Transform, Bay.Beams.Emitters.Count, Bay.Drops.Reports.Count);
+        ExpectLabels(("FUEL", 6), ("BREAKER", 0));
+        Breakup.Unbolt(Bay.Ship);
+        await SmokeChecks.PhysicsFrames(GetTree(), SettleFrames);
+
+        await Dock("Meridian Kinetic, middle, 55 m");
+        SmokeChecks.ExpectEqual(Bay.Ship.Transform, pose, "the pose of the node Ship");
+        SmokeChecks.ExpectEqual(Bay.Beams.Emitters.Count, beams, "the beam emitters");
+        SmokeChecks.ExpectEqual(Bay.Drops.Reports.Count, reports, "the drop points' reports");
+        ExpectLabels(("FUEL", 0), ("BREAKER", 4), ("VALVE", 4));
+        ExpectAluminium(new PartId("cargo3-hull-port-0"));
+        Breakup.Unbolt(Bay.Ship);
+        await SmokeChecks.PhysicsFrames(GetTree(), SettleFrames);
+        var free = Bay.Ship.Bodies.Free.All.Count;
+        SmokeChecks.ExpectAbove(free, Bay.Ship.Graph.Parts.Count / 2, "the free pieces of the second hauler");
+
+        await Dock("Halvorsen Yards, early, 55 m");
+        SmokeChecks.Pass(this);
+    }
+
+    // Taps the key and expects the named hauler, whole, with no body of the ship before it.
+    private async Task Dock(string nameplate)
+    {
+        await SmokeChecks.Tap(GetTree(), UiActions.NextHauler);
+        await SmokeChecks.PhysicsFrames(GetTree(), SettleFrames);
+        SmokeChecks.ExpectEqual(Bay.Hud.Nameplate.Text, nameplate, "the HUD's nameplate");
+        SmokeChecks.ExpectEqual(Bay.Ship.Bodies.Free.All.Count, 0, "the free pieces just docked");
+        var bodies = Bay.Ship.GetChildren().OfType<CollisionObject3D>().Count();
+        SmokeChecks.ExpectEqual(bodies, 1, "the bodies of the docked ship");
+    }
+
+    private void ExpectLabels(params (string Text, int Count)[] expected)
+    {
+        var texts = Bay.Ship.FindChildren("*", nameof(Label3D), true, false).Cast<Label3D>().Select(l => l.Text)
+            .ToList();
+        foreach (var (text, count) in expected)
+        {
+            SmokeChecks.ExpectEqual(texts.Count(found => found == text), count, $"the signs reading {text}");
+        }
+    }
+
+    private void ExpectAluminium(PartId plate)
+    {
+        var mesh = PartNodes.MeshOf(Bay.Ship.Bodies.Of(plate), plate).Mesh;
+        var worn = mesh.SurfaceGetMaterial(0) == Bay.Ship.Art.Finishes["light_alloy"];
+        SmokeChecks.ExpectEqual(worn, true, "whether a Meridian plate wears the aluminium finish");
+    }
+}
