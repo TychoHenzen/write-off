@@ -13,13 +13,8 @@
 // defaults to the current folder. The Godot path can also come from the GODOT
 // environment variable. --fixed-fps steps one physics tick per frame, so the
 // same commit and shots give the same frames.
-import {
-  copyFileSync,
-  mkdirSync,
-  readFileSync,
-  readdirSync,
-  rmSync,
-} from "node:fs";
+import { copyFileSync, mkdirSync, readFileSync } from "node:fs";
+import { readdirSync, rmSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { copyProject } from "../godot-smoke/copy.mjs";
