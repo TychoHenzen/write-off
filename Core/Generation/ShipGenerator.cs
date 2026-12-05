@@ -49,11 +49,12 @@ public static class ShipGenerator
             new(ModuleKind.Drive),
         ];
 
-    // ASSUMPTION: each network has one main under the deck of every module, whatever the maker, because only
-    // Halvorsen's fuel route is stated and under the deck is the only place a run can be.
+    // ASSUMPTION: each network has one main through every module, whatever the maker, with the power and data cables
+    // along the walls and the fuel and coolant pipes under the deck, because only Halvorsen's fuel route is stated.
     private static ShipLine Main(NetworkKind network, int moduleCount)
     {
-        var runs = Enumerable.Range(0, moduleCount).Select(at => new LineRun(at, RunPlace.UnderDeck));
+        var place = network is NetworkKind.Fuel or NetworkKind.Coolant ? RunPlace.UnderDeck : RunPlace.AlongWall;
+        var runs = Enumerable.Range(0, moduleCount).Select(at => new LineRun(at, place));
         return new(network, [.. runs]);
     }
 
