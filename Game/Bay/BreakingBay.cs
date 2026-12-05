@@ -10,7 +10,6 @@ using WriteOff.Core.Scanning;
 using WriteOff.Core.Ships;
 using WriteOff.Core.Sorting;
 using WriteOff.Core.Tools;
-using WriteOff.Core.Tuning;
 using WriteOff.Game.Common;
 using WriteOff.Game.Feedback;
 using WriteOff.Game.Hud;
@@ -25,7 +24,6 @@ namespace WriteOff.Game.Bay;
 public partial class BreakingBay : Node3D
 {
     private const string ControlsFile = "controls.json";
-    private const string HaulerFile = "hauler.json";
 
     [Export]
     public EvaPlayer Player { get; set; } = null!;
@@ -51,19 +49,23 @@ public partial class BreakingBay : Node3D
     [Export]
     public Crater Crater { get; set; } = null!;
 
+    /// <summary>A hand-built ship file to break instead of the generated hauler, as the smoke checks do.</summary>
+    [Export]
+    public string ShipFile { get; set; } = "";
+
     public override void _Ready()
     {
         var controls = LoadControls();
         var layout = DataFiles.Load<BayLayout>("bay.json");
         var structure = DataFiles.Load<StructureTunables>("structure.json");
         var sorting = DataFiles.Load<SortingRules>("sorting.json");
-        var hauler = LoadShip(HaulerFile, structure, sorting);
+        var docked = DockedShip.Load(ShipFile, structure, sorting);
 
         AddChild(BayFence.Build(layout.Walls()));
         Crater.Build(DataFiles.Load<CraterLayout>("crater.json"), layout.Floor);
         Ship.Position = layout.ShipOrigin.ToGodot();
-        Ship.Build(hauler, new MaterialOverlay(sorting.Catalog));
-        Beams.Build(DataFiles.Load<BeamTunables>("beams.json"), layout.BeamSiteFor(hauler));
+        Ship.Build(docked.Graph, new MaterialOverlay(sorting.Catalog));
+        Beams.Build(DataFiles.Load<BeamTunables>("beams.json"), layout.BeamSiteFor(docked.Graph));
         Player.Position = layout.PlayerSpawn.ToGodot();
         Player.Configure(DataFiles.Load<EvaTunables>("eva.json"));
         var grapple = DataFiles.Load<GrappleTunables>("grapple.json");
@@ -73,15 +75,8 @@ public partial class BreakingBay : Node3D
         Drops.Build(sorting, tanks, Ship);
         Budget.Configure(new ActiveBodyBudget(DataFiles.Load<PhysicsTunables>("physics.json")));
         Hud.Watch(Player, controls);
+        Hud.ShowShip(docked.Name);
         Feedback.Configure(DataFiles.Load<FeedbackTunables>("feedback.json"), this);
-    }
-
-    // A ship file may only use the materials the sorting file lists, since each needs a bin.
-    private static StructureGraph LoadShip(string file, StructureTunables structure, SortingRules sorting)
-    {
-        var ship = DataFiles.Load<ShipDefinition>(file);
-        TuningJson.ThrowIfAny(sorting.Unlisted(ship), file);
-        return ShipAssembly.Assemble(ship, structure, file);
     }
 
     private static ControlBindings LoadControls()
