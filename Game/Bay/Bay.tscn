@@ -61,6 +61,14 @@ albedo_color = Color(0.72, 0.66, 0.42, 1)
 metallic = 0.3
 roughness = 0.7
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_aluminium"]
+albedo_color = Color(0.93, 0.95, 0.97, 1)
+metallic = 0.2
+roughness = 0.3
+emission_enabled = true
+emission = Color(0.8, 0.83, 0.88, 1)
+emission_energy_multiplier = 0.08
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_look_power"]
 albedo_color = Color(1, 0.8, 0.08, 1)
 roughness = 0.55
@@ -174,10 +182,12 @@ Plate = SubResource("StandardMaterial3D_plate")
 Component = SubResource("StandardMaterial3D_component")
 Surfaces = Dictionary[String, String]({
 "electronics": "res://Assets/Materials/write-off/electronics.tres",
-"ferrous": "res://Assets/Materials/write-off/steel.tres",
-"light_alloy": "res://Assets/Materials/write-off/aluminium.tres"
+"ferrous": "res://Assets/Materials/write-off/steel.tres"
 })
-Looks = Dictionary[String, Material]({
+Finishes = Dictionary[String, Material]({
+"light_alloy": SubResource("StandardMaterial3D_aluminium")
+})
+Looks =Dictionary[String, Material]({
 "cable-power": SubResource("StandardMaterial3D_look_power"),
 "cable-data": SubResource("StandardMaterial3D_look_data"),
 "pipe-fuel": SubResource("StandardMaterial3D_look_fuel"),

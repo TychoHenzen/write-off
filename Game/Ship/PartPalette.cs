@@ -10,8 +10,8 @@ namespace WriteOff.Game.Ship;
 
 /// <summary>
 /// The ship's art as loaded. A part wears the material of its look when it has one, else the surface of its main
-/// material stream, or its kind's graybox when the stream has none, and may be drawn as a model. Art missing from the
-/// assets repository is left out.
+/// material stream, which the scene finishes itself or the assets repository holds, or its kind's graybox when the
+/// stream has neither, and may be drawn as a model. Art missing from the assets repository is left out.
 /// </summary>
 public sealed class PartPalette
 {
@@ -41,8 +41,15 @@ public sealed class PartPalette
 
     private static string ModelKey(Part part) => part.Look.Length > 0 ? part.Look : part.Id.Value;
 
-    private Material StreamSurface(PartKind kind, Stream stream) =>
-        _surfaces.TryGetValue(stream.Id, out var own) ? own : Graybox(kind);
+    private Material StreamSurface(PartKind kind, Stream stream)
+    {
+        if (_art.Finishes.TryGetValue(stream.Id, out var finish))
+        {
+            return finish;
+        }
+
+        return _surfaces.TryGetValue(stream.Id, out var own) ? own : Graybox(kind);
+    }
 
     private static Material? Surface(string path) => ArtFiles.Load<Material>(path);
 
