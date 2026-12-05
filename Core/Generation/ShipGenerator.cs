@@ -18,7 +18,7 @@ public static class ShipGenerator
         {
             Stats = HaulerStats(seed),
             Modules = modules,
-            Lines = [FuelMain(modules), PowerMain(modules)],
+            Lines = [.. Enum.GetValues<NetworkKind>().Select(network => Main(network, modules.Length))],
             Fittings = HaulerFittings(),
         };
     }
@@ -49,20 +49,12 @@ public static class ShipGenerator
             new(ModuleKind.Drive),
         ];
 
-    // ASSUMPTION: every hauler's fuel main runs under the cargo deck and through no other module yet, because
-    // only Halvorsen's route is stated and nothing yet says what the main connects.
-    private static ShipLine FuelMain(ShipModule[] modules)
+    // ASSUMPTION: each network has one main under the deck of every module, whatever the maker, because only
+    // Halvorsen's fuel route is stated and under the deck is the only place a run can be.
+    private static ShipLine Main(NetworkKind network, int moduleCount)
     {
-        var cargo = Array.FindIndex(modules, module => module.Kind == ModuleKind.Cargo);
-        return new(NetworkKind.Fuel, [new(cargo, RunPlace.UnderDeck)]);
-    }
-
-    // ASSUMPTION: one power cable runs under the deck of every module, because nothing yet says how power is
-    // routed and under the deck is the only place a run can be.
-    private static ShipLine PowerMain(ShipModule[] modules)
-    {
-        var runs = modules.Select((_, at) => new LineRun(at, RunPlace.UnderDeck));
-        return new(NetworkKind.Power, [.. runs]);
+        var runs = Enumerable.Range(0, moduleCount).Select(at => new LineRun(at, RunPlace.UnderDeck));
+        return new(network, [.. runs]);
     }
 
     // ASSUMPTION: every hauler has one breaker and one valve where the first two modules join, because only

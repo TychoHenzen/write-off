@@ -8,4 +8,10 @@ public enum NetworkKind
 
     /// <summary>The cables that carry electricity.</summary>
     Power,
+
+    /// <summary>The cables that carry signals between the ship's systems.</summary>
+    Data,
+
+    /// <summary>The pipes that carry heat away.</summary>
+    Coolant,
 }
