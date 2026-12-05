@@ -11,7 +11,11 @@ public static class ShipGenerator
     private static readonly MakerStyle Meridian =
         new(ShipMaker.MeridianKinetic, ShipEra.Middle, new Material("light_alloy"));
 
-    public static GeneratedShip Generate(int seed) => new(HaulerStats(seed), HaulerLayout());
+    public static GeneratedShip Generate(int seed)
+    {
+        var modules = HaulerLayout();
+        return new(HaulerStats(seed), modules, [FuelMain(modules)]);
+    }
 
     // ASSUMPTION: an odd seed gives a Halvorsen hauler and an even seed a Meridian one, because nothing yet says
     // how a seed picks its maker.
@@ -38,6 +42,14 @@ public static class ShipGenerator
             new(ModuleKind.Reactor),
             new(ModuleKind.Drive),
         ];
+
+    // ASSUMPTION: every hauler's fuel main runs under the cargo deck and through no other module yet, because
+    // only Halvorsen's route is stated and nothing yet says what the main connects.
+    private static ShipLine FuelMain(ShipModule[] modules)
+    {
+        var cargo = Array.FindIndex(modules, module => module.Kind == ModuleKind.Cargo);
+        return new(NetworkKind.Fuel, [new(cargo, RunPlace.UnderDeck)]);
+    }
 
     /// <summary>What a maker always builds the same way: its era and the metal of its frames and plates.</summary>
     private sealed record MakerStyle(ShipMaker Maker, ShipEra Era, Material Hull);
