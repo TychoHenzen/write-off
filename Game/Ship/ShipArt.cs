@@ -23,7 +23,11 @@ public partial class ShipArt : Resource
     [Export]
     public Godot.Collections.Dictionary<string, string> Surfaces { get; set; } = [];
 
-    /// <summary>The model of each component that has one, by part id, as <see cref="BoxModel"/> resources.</summary>
+    /// <summary>The material of each part drawn in a look of its own, by look, such as <c>pipe-fuel</c>.</summary>
+    [Export]
+    public Godot.Collections.Dictionary<string, Material> Looks { get; set; } = [];
+
+    /// <summary>The model of each component that has one, by look or part id, as <see cref="BoxModel"/>s.</summary>
     [Export]
     public Godot.Collections.Dictionary<string, Resource> Models { get; set; } = [];
 

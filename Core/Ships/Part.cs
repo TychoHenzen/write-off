@@ -24,6 +24,12 @@ public sealed record Part
     /// <summary>The fluids the part holds until the drain kit empties it. Only a component holds any.</summary>
     public IReadOnlyList<FluidMass> Fluids { get; init; } = [];
 
+    /// <summary>The name of how the part is drawn, or empty when its id and materials decide.</summary>
+    public string Look { get; init; } = "";
+
+    /// <summary>The words painted on the part. Only frames carry any, so a slice never has to share them out.</summary>
+    public IReadOnlyList<PartSign> Signs { get; init; } = [];
+
     /// <summary>Mass in kg that belongs to no material stream: the slag, and any fluid not yet drained.</summary>
     public double Contamination => Slag + Fluids.Sum(entry => entry.Mass);
 

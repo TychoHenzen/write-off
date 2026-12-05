@@ -9,8 +9,9 @@ using Stream = WriteOff.Core.Materials.Material;
 namespace WriteOff.Game.Ship;
 
 /// <summary>
-/// The ship's art as loaded. A part wears the surface of its main material stream, or its kind's graybox when the
-/// stream has none, and may be drawn as a model. Art missing from the assets repository is left out.
+/// The ship's art as loaded. A part wears the material of its look when it has one, else the surface of its main
+/// material stream, or its kind's graybox when the stream has none, and may be drawn as a model. Art missing from the
+/// assets repository is left out.
 /// </summary>
 public sealed class PartPalette
 {
@@ -28,15 +29,20 @@ public sealed class PartPalette
         _frameModel = art.FrameModel?.Load();
     }
 
-    public Material Surface(PartKind kind, Stream stream) =>
-        _surfaces.TryGetValue(stream.Id, out var own) ? own : Graybox(kind);
+    public Material Surface(Part part, Stream stream) =>
+        _art.Looks.TryGetValue(part.Look, out var look) ? look : StreamSurface(part.Kind, stream);
 
     /// <summary>The model <paramref name="part"/> is drawn as, or null to draw its box.</summary>
-    // ASSUMPTION: a component's model is found by its part id, because the hand-built hauler names each component
-    // once and a part has no type of its own yet.
-    public ModelLook? Model(Part part) => _models.TryGetValue(part.Id.Value, out var model)
+    // ASSUMPTION: a component's model is found by its look, or else by its part id, because the hand-built hauler
+    // names each component once and its parts have no look.
+    public ModelLook? Model(Part part) => _models.TryGetValue(ModelKey(part), out var model)
         ? model
         : part.Kind == PartKind.Frame ? _frameModel : null;
+
+    private static string ModelKey(Part part) => part.Look.Length > 0 ? part.Look : part.Id.Value;
+
+    private Material StreamSurface(PartKind kind, Stream stream) =>
+        _surfaces.TryGetValue(stream.Id, out var own) ? own : Graybox(kind);
 
     private static Material? Surface(string path) => ArtFiles.Load<Material>(path);
 
