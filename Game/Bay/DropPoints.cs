@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Godot;
 using WriteOff.Core.Scanning;
 using WriteOff.Core.Sorting;
+using WriteOff.Game.Common;
 using WriteOff.Game.Player;
 using WriteOff.Game.Ship;
 
@@ -14,8 +15,8 @@ namespace WriteOff.Game.Bay;
 /// </summary>
 public partial class DropPoints : Node3D
 {
-    private readonly List<Label3D> _signs = [];
-    private readonly HeldPiece _held = new();
+    private DropSigns _signs = new();
+    private HeldPiece _held = new();
     private CatchFields? _fields;
     private DropSurvey? _survey;
     private SurveyFeed? _feed;
@@ -30,14 +31,18 @@ public partial class DropPoints : Node3D
     public EvaPlayer Player { get; set; } = null!;
 
     /// <summary>What each drop point held at the last physics frame, in the sorting file's order.</summary>
-    public IReadOnlyList<DropReport> Reports { get; private set; } = [];
+    public IReadOnlyList<DropReport> Reports => _signs.Reports;
 
     /// <summary>
-    /// Builds each drop point of <paramref name="rules"/>, then reads the free pieces of <paramref name="ship"/> in the
-    /// fields each physics frame. The tank farm shows what <paramref name="tanks"/> holds.
+    /// Builds each drop point of <paramref name="rules"/>, empty and in place of any built before, then reads the free
+    /// pieces of <paramref name="ship"/> in the fields each physics frame. The tank farm shows what
+    /// <paramref name="tanks"/> holds.
     /// </summary>
     public void Build(SortingRules rules, TankFarm tanks, ShipView ship)
     {
+        Nodes.Discard(GetChildren());
+        _signs = new DropSigns();
+        _held = new HeldPiece();
         _fields = new CatchFields(rules.Catch);
         _bench = new StripBench(rules);
         _survey = new DropSurvey(rules, tanks, _bench);
@@ -48,11 +53,10 @@ public partial class DropPoints : Node3D
         {
             AddChild(_fields.Add(point));
             AddChild(DropPointNodes.Box(point, BoxMaterial, overlay));
-            _signs.Add(DropPointNodes.Sign(point));
-            AddChild(_signs[^1]);
+            AddChild(_signs.Add(point));
         }
 
-        ShowReports();
+        _signs.Show(_survey.Reports);
         SetPhysicsProcess(true);
     }
 
@@ -79,21 +83,6 @@ public partial class DropPoints : Node3D
         }
 
         // After the step, which moves the bench's work, and a strip, which changes what the bins hold.
-        ShowReports();
-    }
-
-    // A sign whose report is the same object as last time already reads it, so only a changed report is written.
-    private void ShowReports()
-    {
-        var reports = _survey!.Reports;
-        for (var index = 0; index < _signs.Count; index++)
-        {
-            if (index >= Reports.Count || !ReferenceEquals(Reports[index], reports[index]))
-            {
-                _signs[index].Text = reports[index].Text;
-            }
-        }
-
-        Reports = reports;
+        _signs.Show(_survey.Reports);
     }
 }

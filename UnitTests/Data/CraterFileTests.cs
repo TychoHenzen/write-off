@@ -1,7 +1,6 @@
 using System.Numerics;
 using WriteOff.Core.Bay;
 using WriteOff.Core.Geometry;
-using WriteOff.Core.Ships;
 using WriteOff.Core.Sorting;
 using WriteOff.UnitTests.Support;
 using Xunit;
@@ -27,13 +26,11 @@ public sealed class CraterFileTests
     [Fact]
     public static void CraterJson_Spawn_IsDugOut() => Assert.True(CraterRock.DugOut(Bay.PlayerSpawn));
 
-    [Fact]
-    public static void CraterJson_Hauler_IsDugOut()
+    [Theory]
+    [MemberData(nameof(Haulers.All), MemberType = typeof(Haulers))]
+    public static void CraterJson_Hauler_IsDugOut(string name)
     {
-        var hauler = ShipAssembly.Assemble(
-            DataFile.Load<ShipDefinition>("hauler.json"),
-            DataFile.Load<StructureTunables>("structure.json"),
-            "hauler.json");
+        var hauler = Haulers.Graph(name);
 
         var corners = hauler.Parts.SelectMany(part => part.Shape.Corners()).Select(corner => corner + Bay.ShipOrigin);
 

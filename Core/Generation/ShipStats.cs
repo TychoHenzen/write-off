@@ -1,0 +1,35 @@
+using System.Globalization;
+using WriteOff.Core.Materials;
+
+namespace WriteOff.Core.Generation;
+
+/// <summary>The facts that describe a generated ship.</summary>
+public sealed record ShipStats
+{
+    /// <summary>The job the ship was built for.</summary>
+    public required ShipRole Role { get; init; }
+
+    /// <summary>The ship's length from bow to stern, in metres.</summary>
+    public required float Length { get; init; }
+
+    /// <summary>The company that built the ship.</summary>
+    public required ShipMaker Maker { get; init; }
+
+    /// <summary>The period the ship was built in.</summary>
+    public required ShipEra Era { get; init; }
+
+    /// <summary>What the ship's frames are made of.</summary>
+    public required Material FrameMaterial { get; init; }
+
+    /// <summary>What the ship's plates are made of.</summary>
+    public required Material PlateMaterial { get; init; }
+
+    /// <summary>The maker, era and length in words, such as "Halvorsen Yards, early, 55 m".</summary>
+    public string Nameplate => string.Create(
+        CultureInfo.InvariantCulture,
+        $"{MakerName}, {EraName}, {this.Length:0} m");
+
+    private string MakerName => this.Maker == ShipMaker.HalvorsenYards ? "Halvorsen Yards" : "Meridian Kinetic";
+
+    private string EraName => this.Era == ShipEra.Early ? "early" : "middle";
+}

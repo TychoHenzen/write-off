@@ -3,6 +3,7 @@ using System.Linq;
 using Godot;
 using WriteOff.Core.Scanning;
 using WriteOff.Core.Ships;
+using WriteOff.Game.Common;
 
 namespace WriteOff.Game.Ship;
 
@@ -26,11 +27,17 @@ public partial class ShipView : Node3D
     public StructureGraph Graph { get; private set; } = null!;
 
     /// <summary>Which body carries each part.</summary>
-    public ShipBodies Bodies { get; }
+    public ShipBodies Bodies { get; private set; }
 
-    /// <summary>Builds the ship's nodes. Every part reaches the keel, so the ship starts as one static body.</summary>
+    /// <summary>
+    /// Builds the ship's nodes in place of those of any ship shown before. Every part reaches the keel, so the ship
+    /// starts as one static body.
+    /// </summary>
     public void Build(StructureGraph graph, MaterialOverlay overlay)
     {
+        Nodes.Discard(GetChildren().OfType<CollisionObject3D>());
+        Overlay.Forget();
+        Bodies = new ShipBodies(this);
         Graph = graph;
         _looks = new PartLooks(new PartPalette(Art), overlay);
         var clamped = new StaticBody3D { Name = "Clamped" };
