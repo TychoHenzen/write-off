@@ -28,10 +28,11 @@ public sealed class GeneratorTunablesTests
     public static void Parse_UnusableValue_FailsNamingIt(string find, string replace, string problem)
     {
         var json = DataFile.Text("generator.json");
-        Assert.Contains(find, json, StringComparison.Ordinal);
+        var broken = json.Replace(find, replace, StringComparison.Ordinal);
+        Assert.NotEqual(json, broken);
 
         var error = Assert.Throws<InvalidDataException>(() =>
-            TuningJson.Parse<GeneratorTunables>(json.Replace(find, replace, StringComparison.Ordinal), "generator.json"));
+            TuningJson.Parse<GeneratorTunables>(broken, "generator.json"));
 
         Assert.Contains(problem, error.Message, StringComparison.Ordinal);
     }

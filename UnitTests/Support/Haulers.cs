@@ -3,8 +3,8 @@ using Xunit;
 
 namespace WriteOff.UnitTests.Support;
 
-/// <summary>The haulers the bay's data files have to fit: the hand-built one, and a generated one of each maker.</summary>
-public static class Haulers
+/// <summary>The haulers the bay's data files must fit: the hand-built one, and a generated one of each maker.</summary>
+internal static class Haulers
 {
     private static readonly Dictionary<string, Func<StructureGraph>> Built = new(StringComparer.Ordinal)
     {
