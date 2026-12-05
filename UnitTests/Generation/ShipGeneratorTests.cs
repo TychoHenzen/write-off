@@ -14,4 +14,15 @@ public sealed class ShipGeneratorTests
     [Trait("Example", "E1")]
     public static void Generate_SeedOne_IsThirtyToEightyMetresLong() =>
         Assert.InRange(ShipGenerator.Generate(1).Stats.Length, 30f, 80f);
+
+    [Fact]
+    [Trait("Example", "E1")]
+    public static void Generate_SeedOne_NamesHalvorsenEarlyOrMeridianMiddle()
+    {
+        var stats = ShipGenerator.Generate(1).Stats;
+
+        Assert.Contains(
+            (stats.Maker, stats.Era),
+            new[] { (ShipMaker.HalvorsenYards, ShipEra.Early), (ShipMaker.MeridianKinetic, ShipEra.Middle) });
+    }
 }
