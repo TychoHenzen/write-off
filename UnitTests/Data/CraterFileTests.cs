@@ -8,10 +8,7 @@ using Xunit;
 
 namespace WriteOff.UnitTests.Data;
 
-/// <summary>
-/// The shipped crater holds the work area in open space and has a chamber the suit fits in. A point counts as dug
-/// out only when even the lowest lumps of the bite reach past it, so these checks hold whatever the noise does.
-/// </summary>
+/// <summary>The shipped crater holds the work area in open space and has a chamber the suit fits in.</summary>
 public sealed class CraterFileTests
 {
     // The chamber is meant to be big enough for the suit to fly in and turn round.
@@ -28,7 +25,7 @@ public sealed class CraterFileTests
     ];
 
     [Fact]
-    public static void CraterJson_Spawn_IsDugOut() => Assert.True(DugOut(Bay.PlayerSpawn));
+    public static void CraterJson_Spawn_IsDugOut() => Assert.True(CraterRock.DugOut(Bay.PlayerSpawn));
 
     [Fact]
     public static void CraterJson_Hauler_IsDugOut()
@@ -40,14 +37,14 @@ public sealed class CraterFileTests
 
         var corners = hauler.Parts.SelectMany(part => part.Shape.Corners()).Select(corner => corner + Bay.ShipOrigin);
 
-        Assert.All(corners, corner => Assert.True(DugOut(corner), $"{corner} may be in rock."));
+        Assert.All(corners, corner => Assert.True(CraterRock.DugOut(corner), $"{corner} may be in rock."));
     }
 
     [Fact]
     public static void CraterJson_DropPoints_AreDugOut()
     {
         var buried = DataFile.Load<SortingRules>("sorting.json").DropPoints
-            .Where(point => !Corners(point.Box).All(DugOut))
+            .Where(point => !Corners(point.Box).All(CraterRock.DugOut))
             .Select(point => point.Id);
 
         Assert.Empty(buried);
@@ -62,22 +59,9 @@ public sealed class CraterFileTests
     {
         var half = new Vector3(0, 0, Crater.ChamberSize.Z / 2);
 
-        Assert.True(DugOut(Crater.ChamberCenter + half));
-        Assert.True(SolidRock(Crater.ChamberCenter - half));
+        Assert.True(CraterRock.DugOut(Crater.ChamberCenter + half));
+        Assert.True(CraterRock.Solid(Crater.ChamberCenter - half));
     }
-
-    private static bool DugOut(Vector3 point) =>
-        point.Y > Bay.Floor && Spread(Crater.Bite, point) < Crater.Bite.Radius - Rise(Crater.Bite);
-
-    private static bool SolidRock(Vector3 point) =>
-        Spread(Crater.Asteroid, point) < Crater.Asteroid.Radius - Rise(Crater.Asteroid)
-        && Spread(Crater.Bite, point) > Crater.Bite.Radius + Rise(Crater.Bite);
-
-    // How far the point is from the ball's centre once the ball's stretch is undone, which a lump moves by at most its
-    // height.
-    private static float Spread(RockBall ball, Vector3 point) => ((point - ball.Center) / ball.Stretch).Length();
-
-    private static float Rise(RockBall ball) => ball.Lumps.Sum(layer => layer.Height);
 
     private static IEnumerable<Vector3> Corners(Box box) => Signs.Select(sign => box.Center + (sign * box.Size / 2));
 }
