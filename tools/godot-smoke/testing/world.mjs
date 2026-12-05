@@ -1,8 +1,8 @@
 // A tiny stand-in project, with a temp folder of its own, that the smoke
 // fixture runs smoke.mjs on with stand-ins for dotnet and Godot.
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
-import { readdirSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, writeFileSync } from "node:fs";
+import { rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -44,7 +44,9 @@ export function copiesLeft(world) {
   return names.filter((name) => name.startsWith("write-off-smoke-"));
 }
 
+// Waits for a folder still held after a case failed, so that the removal does
+// not hide the failure.
 export function removeWorld(world) {
   const retries = { maxRetries: 10, retryDelay: 200 };
-  rmSync(world.root, { recursive: true, force: true, ...retries });
+  return rm(world.root, { recursive: true, force: true, ...retries });
 }

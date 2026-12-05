@@ -13,7 +13,7 @@ async function runCase(name, check) {
     assert.deepEqual(copiesLeft(world), [], `${name} left a copy`);
     console.log(`ok ${name}`);
   } finally {
-    removeWorld(world);
+    await removeWorld(world);
   }
 }
 
