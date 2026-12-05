@@ -88,4 +88,24 @@ public sealed class ShipGeneratorTests
             Assert.All(cargoRuns, run => Assert.Equal(RunPlace.UnderDeck, run.Place));
         });
     }
+
+    [Fact]
+    [Trait("Example", "E3")]
+    public static void Generate_MeridianSeedsOneTo200_EveryBreakerAndValveSitsWhereTwoModulesJoin()
+    {
+        var meridians = Enumerable.Range(1, 200)
+            .Select(ShipGenerator.Generate)
+            .Where(ship => ship.Stats.Maker == ShipMaker.MeridianKinetic);
+
+        Assert.All(meridians, ship =>
+        {
+            var fittings = ship.Fittings
+                .Where(fitting => fitting.Kind is FittingKind.Breaker or FittingKind.Valve)
+                .ToArray();
+
+            Assert.Contains(fittings, fitting => fitting.Kind == FittingKind.Breaker);
+            Assert.Contains(fittings, fitting => fitting.Kind == FittingKind.Valve);
+            Assert.All(fittings, fitting => Assert.Equal(fitting.Fore + 1, fitting.Aft));
+        });
+    }
 }
