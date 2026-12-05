@@ -5,25 +5,28 @@ namespace WriteOff.Core.Generation;
 /// <summary>Turns a seed into one ship.</summary>
 public static class ShipGenerator
 {
+    private static readonly MakerStyle Halvorsen =
+        new(ShipMaker.HalvorsenYards, ShipEra.Early, new Material("ferrous"));
+
+    private static readonly MakerStyle Meridian =
+        new(ShipMaker.MeridianKinetic, ShipEra.Middle, new Material("light_alloy"));
+
     public static GeneratedShip Generate(int seed) => new(HaulerStats(seed), HaulerLayout());
 
     // ASSUMPTION: an odd seed gives a Halvorsen hauler and an even seed a Meridian one, because nothing yet says
     // how a seed picks its maker.
-    private static ShipStats HaulerStats(int seed) =>
-        int.IsOddInteger(seed)
-            ? HaulerBy(ShipMaker.HalvorsenYards, ShipEra.Early, new Material("ferrous"))
-            : HaulerBy(ShipMaker.MeridianKinetic, ShipEra.Middle, new Material("light_alloy"));
+    private static ShipStats HaulerStats(int seed) => HaulerBy(int.IsOddInteger(seed) ? Halvorsen : Meridian);
 
     // ASSUMPTION: every hauler is 55 m long, because nothing yet says how a seed picks a length from 30 to 80 m.
-    private static ShipStats HaulerBy(ShipMaker maker, ShipEra era, Material hull) =>
+    private static ShipStats HaulerBy(MakerStyle style) =>
         new()
         {
             Role = ShipRole.Hauler,
             Length = 55f,
-            Maker = maker,
-            Era = era,
-            FrameMaterial = hull,
-            PlateMaterial = hull,
+            Maker = style.Maker,
+            Era = style.Era,
+            FrameMaterial = style.Hull,
+            PlateMaterial = style.Hull,
         };
 
     // ASSUMPTION: every hauler has one cargo module, because nothing yet says how a seed picks how many.
@@ -35,4 +38,7 @@ public static class ShipGenerator
             new(ModuleKind.Reactor),
             new(ModuleKind.Drive),
         ];
+
+    /// <summary>What a maker always builds the same way: its era and the metal of its frames and plates.</summary>
+    private sealed record MakerStyle(ShipMaker Maker, ShipEra Era, Material Hull);
 }
