@@ -1,4 +1,5 @@
 using WriteOff.Core.Generation;
+using WriteOff.Core.Materials;
 using Xunit;
 
 namespace WriteOff.UnitTests.Generation;
@@ -48,4 +49,22 @@ public sealed class ShipGeneratorTests
             Assert.True(modules[0].HasAirlock, $"seed {seed}: the bridge has no airlock");
             Assert.True(modules[1].HasAirlock, $"seed {seed}: the quarters have no airlock");
         });
+
+    [Fact]
+    [Trait("Example", "E3")]
+    public static void Generate_SeedsOneTo200_HalvorsenBuildsInSteelAndMeridianInAluminium()
+    {
+        var (steel, aluminium) = (new Material("ferrous"), new Material("light_alloy"));
+
+        var looks = Enumerable.Range(1, 200)
+            .Select(seed => ShipGenerator.Generate(seed).Stats)
+            .Select(stats => (stats.Maker, stats.FrameMaterial, stats.PlateMaterial))
+            .Distinct()
+            .OrderBy(look => look.Maker)
+            .ToArray();
+
+        Assert.Equal(
+            [(ShipMaker.HalvorsenYards, steel, steel), (ShipMaker.MeridianKinetic, aluminium, aluminium)],
+            looks);
+    }
 }
