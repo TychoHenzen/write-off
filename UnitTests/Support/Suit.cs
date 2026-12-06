@@ -13,6 +13,7 @@ internal static class Suit
         BrakeDeceleration = 6,
         RollRate = 2,
         RollAcceleration = 4,
+        RollBrakeDeceleration = 6,
         LookSensitivity = 0.01f,
     };
 
