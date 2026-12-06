@@ -5,4 +5,7 @@ internal enum ShipRule
 {
     /// <summary>Some part holds every other part through joints, so the jaws can hold the whole ship by it.</summary>
     Clamp,
+
+    /// <summary>Every room can be reached, by a door or by cutting through plates.</summary>
+    Reach,
 }
