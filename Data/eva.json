@@ -3,5 +3,7 @@
   "top_speed": 6.0,
   "brake_deceleration": 6.0,
   "roll_rate": 1.5,
+  "roll_acceleration": 1.0,
+  "roll_brake_deceleration": 1.5,
   "look_sensitivity": 0.0025
 }

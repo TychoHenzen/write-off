@@ -28,6 +28,10 @@ public sealed class EvaSuitTurnTests
         AssertVector.Near(new(MathF.Sin(1), MathF.Cos(1), 0), Suit.Up(Suit.Step(Still, new() { Roll = 1 }, 0.5f)));
 
     [Fact]
+    public static void Step_RollLeft_TiltsUpTowardMinusXAtTheRollRate() =>
+        AssertVector.Near(new(-MathF.Sin(1), MathF.Cos(1), 0), Suit.Up(Suit.Step(Still, new() { Roll = -1 }, 0.5f)));
+
+    [Fact]
     public static void Step_MouseRightAfterRollingRight_YawsAboutTheSuitUp()
     {
         var rolled = new EvaPose(Quaternion.CreateFromAxisAngle(Vector3.UnitZ, -MathF.PI / 2), Vector3.Zero);
