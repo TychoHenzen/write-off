@@ -34,11 +34,9 @@ public sealed class EvaSuit
         return Math.Clamp(next, -_tunables.RollRate, _tunables.RollRate);
     }
 
-    // ASSUMPTION: the brake slows the roll at the same rate number as it slows the drift, until a case needs the roll
-    // to have a rate of its own.
     private float SlowRoll(float rollRate, float deltaSeconds)
     {
-        return MathF.CopySign(Braked(MathF.Abs(rollRate), deltaSeconds), rollRate);
+        return MathF.CopySign(Braked(MathF.Abs(rollRate), _tunables.RollBrakeDeceleration, deltaSeconds), rollRate);
     }
 
     private Quaternion Turn(Quaternion orientation, Vector2 look, float rollAngle)
@@ -60,12 +58,15 @@ public sealed class EvaSuit
     private Vector3 Brake(Vector3 velocity, float deltaSeconds)
     {
         var speed = velocity.Length();
-        return speed > 0 ? velocity * (Braked(speed, deltaSeconds) / speed) : Vector3.Zero;
+        return speed > 0 ? velocity * (Braked(speed, _tunables.BrakeDeceleration, deltaSeconds) / speed) : Vector3.Zero;
     }
 
-    /// <summary>What one tick of the brake leaves of a non-negative <paramref name="magnitude"/>, never below zero.</summary>
-    private float Braked(float magnitude, float deltaSeconds) =>
-        MathF.Max(0, magnitude - (_tunables.BrakeDeceleration * deltaSeconds));
+    /// <summary>
+    /// What one tick of braking at <paramref name="deceleration"/> leaves of a non-negative
+    /// <paramref name="magnitude"/>, never below zero.
+    /// </summary>
+    private static float Braked(float magnitude, float deceleration, float deltaSeconds) =>
+        MathF.Max(0, magnitude - (deceleration * deltaSeconds));
 
     private static Vector3 ClampLength(Vector3 value, float maxLength)
     {
