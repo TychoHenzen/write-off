@@ -4,7 +4,8 @@ namespace WriteOff.Core.Eva;
 
 /// <summary>
 /// Zero-g suit motion: thrusters push along the player's own axes, nothing slows the player's drift but the brake,
-/// a roll carries on after the roll keys are let go, and the mouse turns the player about their own axes.
+/// the roll keys build up a roll that carries on after they are let go, and the mouse turns the player about their
+/// own axes.
 /// </summary>
 public sealed class EvaSuit
 {
@@ -15,12 +16,20 @@ public sealed class EvaSuit
     /// <summary>Advances the pose by one tick of <paramref name="deltaSeconds"/>.</summary>
     public EvaPose Step(EvaPose pose, EvaInput input, float deltaSeconds)
     {
-        var rollRate = input.Roll == 0 ? pose.RollRate : input.Roll * _tunables.RollRate;
+        var rollRate = SpinUp(pose.RollRate, input.Roll, deltaSeconds);
         var orientation = Turn(pose.Orientation, input.Look, rollRate * deltaSeconds);
         var velocity = input.Brake
             ? Brake(pose.Velocity, deltaSeconds)
             : Thrust(pose.Velocity, Vector3.Transform(ClampLength(input.Thrust, 1), orientation), deltaSeconds);
         return new EvaPose(orientation, velocity) { RollRate = rollRate };
+    }
+
+    // ASSUMPTION: a part-pressed roll input builds the roll up more slowly toward the same full rate, as part thrust
+    // does. The roll keys only give -1, 0 or 1.
+    private float SpinUp(float rollRate, float input, float deltaSeconds)
+    {
+        var next = rollRate + (input * _tunables.RollAcceleration * deltaSeconds);
+        return Math.Clamp(next, -_tunables.RollRate, _tunables.RollRate);
     }
 
     private Quaternion Turn(Quaternion orientation, Vector2 look, float rollRight)

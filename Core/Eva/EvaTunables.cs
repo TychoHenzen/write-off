@@ -14,8 +14,11 @@ public sealed record EvaTunables : ITunables
     /// <summary>Deceleration while the brake is held, in m/s^2.</summary>
     public required float BrakeDeceleration { get; init; }
 
-    /// <summary>Roll rate at full roll input, in rad/s.</summary>
+    /// <summary>The roll rate past which a held roll key stops speeding the roll up, in rad/s.</summary>
     public required float RollRate { get; init; }
+
+    /// <summary>How fast a held roll key changes the roll rate, in rad/s^2.</summary>
+    public required float RollAcceleration { get; init; }
 
     /// <summary>Turn per pixel of mouse travel, in radians.</summary>
     public required float LookSensitivity { get; init; }
@@ -25,5 +28,6 @@ public sealed record EvaTunables : ITunables
             .Concat(TuningChecks.Positive("top_speed", TopSpeed))
             .Concat(TuningChecks.Positive("brake_deceleration", BrakeDeceleration))
             .Concat(TuningChecks.Positive("roll_rate", RollRate))
+            .Concat(TuningChecks.Positive("roll_acceleration", RollAcceleration))
             .Concat(TuningChecks.Positive("look_sensitivity", LookSensitivity));
 }
