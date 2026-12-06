@@ -6,7 +6,9 @@ import {
   existsSync,
   mkdtempSync,
   readdirSync,
+  rmSync,
 } from "node:fs";
+import { rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, join, relative } from "node:path";
 
@@ -21,10 +23,22 @@ const SKIPPED = new Set([
 ]);
 const SIDECAR = /\.(uid|import)$/;
 
+// Retries, because Windows can hold the folder for a moment after a process
+// that worked in it was ended. rmSync does not wait for that.
+export function removeCopy(copy) {
+  const retries = { maxRetries: 10, retryDelay: 200 };
+  return rm(copy, { recursive: true, force: true, ...retries });
+}
+
 export function copyProject(project) {
   const copy = mkdtempSync(join(tmpdir(), "write-off-smoke-"));
   const filter = (path) => !SKIPPED.has(basename(path));
-  cpSync(project, copy, { recursive: true, filter });
+  try {
+    cpSync(project, copy, { recursive: true, filter });
+  } catch (error) {
+    rmSync(copy, { recursive: true, force: true });
+    throw error;
+  }
   return copy;
 }
 
@@ -40,13 +54,17 @@ function newSidecars(copy, project, dir = copy) {
   });
 }
 
-// Lists the sidecars the project lacks, and copies them in when asked to.
-export function reportSidecars(copy, options) {
-  const verb = options.copySidecars ? "copied" : "not in the project";
-  for (const file of newSidecars(copy, options.project)) {
-    if (options.copySidecars) {
-      copyFileSync(join(copy, file), join(options.project, file));
-    }
-    console.log(`${verb}: ${file}`);
+// Copies the sidecars the project lacks into it when asked to. Otherwise each
+// one is an error line, because a commit without it breaks references.
+export function checkSidecars(copy, options) {
+  const missing = newSidecars(copy, options.project);
+  if (!options.copySidecars) {
+    const hint = "run with --copy-sidecars and commit it";
+    return missing.map((file) => `ERROR: no ${file} in the project, ${hint}`);
   }
+  for (const file of missing) {
+    copyFileSync(join(copy, file), join(options.project, file));
+    console.log(`copied: ${file}`);
+  }
+  return [];
 }

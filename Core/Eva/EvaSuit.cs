@@ -3,8 +3,9 @@ using System.Numerics;
 namespace WriteOff.Core.Eva;
 
 /// <summary>
-/// Zero-g suit motion: thrusters push along the player's own axes, nothing slows the player but the brake,
-/// and the mouse and roll keys turn the player about their own axes.
+/// Zero-g suit motion: thrusters push along the player's own axes, nothing slows the player's drift but the brake,
+/// the roll keys build up a roll that carries on after they are let go until the brake slows it, and the mouse turns
+/// the player about their own axes.
 /// </summary>
 public sealed class EvaSuit
 {
@@ -15,18 +16,34 @@ public sealed class EvaSuit
     /// <summary>Advances the pose by one tick of <paramref name="deltaSeconds"/>.</summary>
     public EvaPose Step(EvaPose pose, EvaInput input, float deltaSeconds)
     {
-        var orientation = Turn(pose.Orientation, input, deltaSeconds);
+        var rollRate = input.Brake
+            ? SlowRoll(pose.RollRate, deltaSeconds)
+            : SpinUp(pose.RollRate, input.Roll, deltaSeconds);
+        var orientation = Turn(pose.Orientation, input.Look, rollRate * deltaSeconds);
         var velocity = input.Brake
             ? Brake(pose.Velocity, deltaSeconds)
             : Thrust(pose.Velocity, Vector3.Transform(ClampLength(input.Thrust, 1), orientation), deltaSeconds);
-        return new EvaPose(orientation, velocity);
+        return new EvaPose(orientation, velocity) { RollRate = rollRate };
     }
 
-    private Quaternion Turn(Quaternion orientation, EvaInput input, float deltaSeconds)
+    // ASSUMPTION: a part-pressed roll input builds the roll up more slowly toward the same full rate, as part thrust
+    // does. The roll keys only give -1, 0 or 1.
+    private float SpinUp(float rollRate, float input, float deltaSeconds)
     {
-        var yaw = Quaternion.CreateFromAxisAngle(Vector3.UnitY, -input.Look.X * _tunables.LookSensitivity);
-        var pitch = Quaternion.CreateFromAxisAngle(Vector3.UnitX, -input.Look.Y * _tunables.LookSensitivity);
-        var roll = Quaternion.CreateFromAxisAngle(Vector3.UnitZ, -input.Roll * _tunables.RollRate * deltaSeconds);
+        var next = rollRate + (input * _tunables.RollAcceleration * deltaSeconds);
+        return Math.Clamp(next, -_tunables.RollRate, _tunables.RollRate);
+    }
+
+    private float SlowRoll(float rollRate, float deltaSeconds)
+    {
+        return MathF.CopySign(Braked(MathF.Abs(rollRate), _tunables.RollBrakeDeceleration, deltaSeconds), rollRate);
+    }
+
+    private Quaternion Turn(Quaternion orientation, Vector2 look, float rollAngle)
+    {
+        var yaw = Quaternion.CreateFromAxisAngle(Vector3.UnitY, -look.X * _tunables.LookSensitivity);
+        var pitch = Quaternion.CreateFromAxisAngle(Vector3.UnitX, -look.Y * _tunables.LookSensitivity);
+        var roll = Quaternion.CreateFromAxisAngle(Vector3.UnitZ, -rollAngle);
         return Quaternion.Normalize(orientation * yaw * pitch * roll);
     }
 
@@ -41,9 +58,15 @@ public sealed class EvaSuit
     private Vector3 Brake(Vector3 velocity, float deltaSeconds)
     {
         var speed = velocity.Length();
-        var slower = MathF.Max(0, speed - (_tunables.BrakeDeceleration * deltaSeconds));
-        return speed > 0 ? velocity * (slower / speed) : Vector3.Zero;
+        return speed > 0 ? velocity * (Braked(speed, _tunables.BrakeDeceleration, deltaSeconds) / speed) : Vector3.Zero;
     }
+
+    /// <summary>
+    /// What one tick of braking at <paramref name="deceleration"/> leaves of a non-negative
+    /// <paramref name="magnitude"/>, never below zero.
+    /// </summary>
+    private static float Braked(float magnitude, float deceleration, float deltaSeconds) =>
+        MathF.Max(0, magnitude - (deceleration * deltaSeconds));
 
     private static Vector3 ClampLength(Vector3 value, float maxLength)
     {

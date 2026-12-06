@@ -49,6 +49,9 @@ public partial class StructureOverlay : Node
         }
     }
 
+    /// <summary>Forgets every marker, once the bodies that carry them are gone.</summary>
+    public void Forget() => _markers.Clear();
+
     /// <summary>Removes the marker of a joint that has been undone.</summary>
     public void Unmark(JointId joint)
     {

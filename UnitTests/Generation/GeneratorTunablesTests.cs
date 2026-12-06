@@ -1,0 +1,39 @@
+using WriteOff.Core.Generation;
+using WriteOff.Core.Tuning;
+using WriteOff.UnitTests.Support;
+using Xunit;
+
+namespace WriteOff.UnitTests.Generation;
+
+public sealed class GeneratorTunablesTests
+{
+    [Theory]
+    [InlineData("\"plate_thickness\": 0.1", "\"plate_thickness\": 0", "plate_thickness must be above 0")]
+    [InlineData("\"bolt_inset\": 0.6", "\"bolt_inset\": 0", "bolt_inset must be above 0")]
+    [InlineData("\"sign_lift\": 0.9", "\"sign_lift\": -1", "sign_lift must be above 0")]
+    [InlineData("\"mass_per_metre\": 280", "\"mass_per_metre\": 0", "keel.mass_per_metre must be above 0")]
+    [InlineData("\"width\": 3, \"height\"", "\"width\": 0, \"height\"", "door.width must be above 0")]
+    [InlineData("\"width\": 3, \"height\"", "\"width\": 30, \"height\"", "modules.bridge is too small for the door")]
+    [InlineData("\"depth\": 2.4", "\"depth\": 0", "airlock.depth must be above 0")]
+    [InlineData("\"frame_size\": 0.5", "\"frame_size\": 0", "makers.halvorsen_yards.frame_size must be above 0")]
+    [InlineData("\"length_share\": 20", "\"length_share\": 0", "modules.cargo.length_share must be above 0")]
+    [InlineData("\"to\": 2.1", "\"to\": 5", "modules.cargo.trench reaches the wall")]
+    [InlineData("\"to\": 2.1", "\"to\": 0.5", "modules.cargo.trench width must be above 0")]
+    [InlineData("\"along\": 0.32", "\"along\": 2", "modules.bridge.props[1].along must be from 0 to 1")]
+    [InlineData("\"look\": \"chair\"", "\"look\": \"\"", "modules.bridge.props[1].look is empty")]
+    [InlineData("[{ \"material\": \"ferrous\", \"mass\": 60 }]", "[]", "has no materials")]
+    [InlineData("\"mass\": 8 }, { \"material\": \"polymer\", \"mass\": 4 }", "\"mass\": 0 }", "fittings.breaker")]
+    [InlineData("\"size\": 0.2, \"offset\": -1", "\"size\": 0.4, \"offset\": -1", "lines.power.size must be below")]
+    [InlineData("\"x\": 0.7, \"y\": 0.6", "\"x\": 0, \"y\": 0.6", "fittings.valve.size.x must be above 0")]
+    public static void Parse_UnusableValue_FailsNamingIt(string find, string replace, string problem)
+    {
+        var json = DataFile.Text("generator.json");
+        var broken = json.Replace(find, replace, StringComparison.Ordinal);
+        Assert.NotEqual(json, broken);
+
+        var error = Assert.Throws<InvalidDataException>(() =>
+            TuningJson.Parse<GeneratorTunables>(broken, "generator.json"));
+
+        Assert.Contains(problem, error.Message, StringComparison.Ordinal);
+    }
+}

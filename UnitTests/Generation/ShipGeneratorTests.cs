@@ -1,0 +1,51 @@
+using WriteOff.Core.Generation;
+using Xunit;
+
+namespace WriteOff.UnitTests.Generation;
+
+public sealed class ShipGeneratorTests
+{
+    [Fact]
+    [Trait("Example", "E1")]
+    public static void Generate_SeedOne_IsAHauler() =>
+        Assert.Equal(ShipRole.Hauler, ShipGenerator.Generate(1).Stats.Role);
+
+    [Fact]
+    [Trait("Example", "E1")]
+    public static void Generate_SeedOne_IsThirtyToEightyMetresLong() =>
+        Assert.InRange(ShipGenerator.Generate(1).Stats.Length, 30f, 80f);
+
+    [Fact]
+    [Trait("Example", "E1")]
+    public static void Generate_SeedOne_NamesHalvorsenEarlyOrMeridianMiddle()
+    {
+        var stats = ShipGenerator.Generate(1).Stats;
+
+        Assert.Contains(
+            (stats.Maker, stats.Era),
+            new[] { (ShipMaker.HalvorsenYards, ShipEra.Early), (ShipMaker.MeridianKinetic, ShipEra.Middle) });
+    }
+
+    [Fact]
+    [Trait("Example", "E2")]
+    public static void Generate_SeedsOneTo200_BridgeAndQuartersForwardCargoMidshipsReactorAndDriveAft() =>
+        Assert.All(Enumerable.Range(1, 200), seed =>
+        {
+            var kinds = ShipGenerator.Generate(seed).Modules.Select(module => module.Kind).ToArray();
+
+            Assert.Equal([ModuleKind.Bridge, ModuleKind.Quarters], kinds[..2]);
+            Assert.Contains(ModuleKind.Cargo, kinds[2..^2]);
+            Assert.Equal([ModuleKind.Reactor, ModuleKind.Drive], kinds[^2..]);
+        });
+
+    [Fact]
+    [Trait("Example", "E2")]
+    public static void Generate_SeedsOneTo200_BridgeAndQuartersHaveAnAirlock() =>
+        Assert.All(Enumerable.Range(1, 200), seed =>
+        {
+            var modules = ShipGenerator.Generate(seed).Modules;
+
+            Assert.True(modules[0].HasAirlock, $"seed {seed}: the bridge has no airlock");
+            Assert.True(modules[1].HasAirlock, $"seed {seed}: the quarters have no airlock");
+        });
+}

@@ -10,6 +10,7 @@ script = ExtResource("1_check")
 Meter = NodePath("StressMeter")
 
 [node name="Bay" parent="." instance=ExtResource("4_bay")]
+ShipFile = "hauler.json"
 
 [node name="StressMeter" type="Node" parent="." node_paths=PackedStringArray("Bay", "Clock")]
 script = ExtResource("2_meter")
