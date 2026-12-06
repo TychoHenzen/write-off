@@ -4,8 +4,8 @@ namespace WriteOff.Core.Eva;
 
 /// <summary>
 /// Zero-g suit motion: thrusters push along the player's own axes, nothing slows the player's drift but the brake,
-/// the roll keys build up a roll that carries on after they are let go, and the mouse turns the player about their
-/// own axes.
+/// the roll keys build up a roll that carries on after they are let go until the brake slows it, and the mouse turns
+/// the player about their own axes.
 /// </summary>
 public sealed class EvaSuit
 {
@@ -16,7 +16,9 @@ public sealed class EvaSuit
     /// <summary>Advances the pose by one tick of <paramref name="deltaSeconds"/>.</summary>
     public EvaPose Step(EvaPose pose, EvaInput input, float deltaSeconds)
     {
-        var rollRate = SpinUp(pose.RollRate, input.Roll, deltaSeconds);
+        var rollRate = input.Brake
+            ? SlowRoll(pose.RollRate, deltaSeconds)
+            : SpinUp(pose.RollRate, input.Roll, deltaSeconds);
         var orientation = Turn(pose.Orientation, input.Look, rollRate * deltaSeconds);
         var velocity = input.Brake
             ? Brake(pose.Velocity, deltaSeconds)
@@ -30,6 +32,14 @@ public sealed class EvaSuit
     {
         var next = rollRate + (input * _tunables.RollAcceleration * deltaSeconds);
         return Math.Clamp(next, -_tunables.RollRate, _tunables.RollRate);
+    }
+
+    // ASSUMPTION: the brake slows the roll at the same rate number as it slows the drift, until a case needs the roll
+    // to have a rate of its own.
+    private float SlowRoll(float rollRate, float deltaSeconds)
+    {
+        var slower = MathF.Max(0, MathF.Abs(rollRate) - (_tunables.BrakeDeceleration * deltaSeconds));
+        return MathF.CopySign(slower, rollRate);
     }
 
     private Quaternion Turn(Quaternion orientation, Vector2 look, float rollAngle)
