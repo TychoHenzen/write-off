@@ -3,8 +3,8 @@ using System.Numerics;
 namespace WriteOff.Core.Eva;
 
 /// <summary>
-/// Zero-g suit motion: thrusters push along the player's own axes, nothing slows the player but the brake,
-/// and the mouse and roll keys turn the player about their own axes.
+/// Zero-g suit motion: thrusters push along the player's own axes, nothing slows the player's drift but the brake,
+/// a roll carries on after the roll keys are let go, and the mouse turns the player about their own axes.
 /// </summary>
 public sealed class EvaSuit
 {
@@ -15,18 +15,19 @@ public sealed class EvaSuit
     /// <summary>Advances the pose by one tick of <paramref name="deltaSeconds"/>.</summary>
     public EvaPose Step(EvaPose pose, EvaInput input, float deltaSeconds)
     {
-        var orientation = Turn(pose.Orientation, input, deltaSeconds);
+        var rollRate = input.Roll == 0 ? pose.RollRate : input.Roll * _tunables.RollRate;
+        var orientation = Turn(pose.Orientation, input.Look, rollRate * deltaSeconds);
         var velocity = input.Brake
             ? Brake(pose.Velocity, deltaSeconds)
             : Thrust(pose.Velocity, Vector3.Transform(ClampLength(input.Thrust, 1), orientation), deltaSeconds);
-        return new EvaPose(orientation, velocity);
+        return new EvaPose(orientation, velocity) { RollRate = rollRate };
     }
 
-    private Quaternion Turn(Quaternion orientation, EvaInput input, float deltaSeconds)
+    private Quaternion Turn(Quaternion orientation, Vector2 look, float rollRight)
     {
-        var yaw = Quaternion.CreateFromAxisAngle(Vector3.UnitY, -input.Look.X * _tunables.LookSensitivity);
-        var pitch = Quaternion.CreateFromAxisAngle(Vector3.UnitX, -input.Look.Y * _tunables.LookSensitivity);
-        var roll = Quaternion.CreateFromAxisAngle(Vector3.UnitZ, -input.Roll * _tunables.RollRate * deltaSeconds);
+        var yaw = Quaternion.CreateFromAxisAngle(Vector3.UnitY, -look.X * _tunables.LookSensitivity);
+        var pitch = Quaternion.CreateFromAxisAngle(Vector3.UnitX, -look.Y * _tunables.LookSensitivity);
+        var roll = Quaternion.CreateFromAxisAngle(Vector3.UnitZ, -rollRight);
         return Quaternion.Normalize(orientation * yaw * pitch * roll);
     }
 

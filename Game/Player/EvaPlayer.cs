@@ -12,6 +12,7 @@ public partial class EvaPlayer : CharacterBody3D
 {
     private EvaSuit? _suit;
     private Vector2 _look;
+    private float _rollRate;
 
     /// <summary>The suit's hand tools.</summary>
     [Export]
@@ -50,9 +51,11 @@ public partial class EvaPlayer : CharacterBody3D
     {
         var input = EvaControls.Read(action => Input.GetActionStrength(action), _look.ToNumerics());
         _look = Vector2.Zero;
-        var pose = _suit!.Step(new EvaPose(Quaternion.ToNumerics(), Velocity.ToNumerics()), input, (float)delta);
+        var before = new EvaPose(Quaternion.ToNumerics(), Velocity.ToNumerics()) { RollRate = _rollRate };
+        var pose = _suit!.Step(before, input, (float)delta);
         Quaternion = pose.Orientation.ToGodot();
         Velocity = pose.Velocity.ToGodot();
+        _rollRate = pose.RollRate;
         MoveAndSlide();
     }
 
