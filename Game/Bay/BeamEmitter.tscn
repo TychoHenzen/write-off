@@ -61,6 +61,7 @@ shader_parameter/strength = 0.8
 shader_parameter/ring_spacing = 1.6
 shader_parameter/ring_speed = 1.5
 shader_parameter/ring_glow = 1.5
+shader_parameter/fade_end = 0.02
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_hold"]
 material = SubResource("ShaderMaterial_hold")
