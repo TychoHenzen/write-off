@@ -61,6 +61,86 @@ albedo_color = Color(0.72, 0.66, 0.42, 1)
 metallic = 0.3
 roughness = 0.7
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_aluminium"]
+albedo_color = Color(0.93, 0.95, 0.97, 1)
+metallic = 0.2
+roughness = 0.3
+emission_enabled = true
+emission = Color(0.8, 0.83, 0.88, 1)
+emission_energy_multiplier = 0.08
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_look_power"]
+albedo_color = Color(1, 0.8, 0.08, 1)
+roughness = 0.55
+emission_enabled = true
+emission = Color(1, 0.8, 0.08, 1)
+emission_energy_multiplier = 0.6
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_look_data"]
+albedo_color = Color(0.2, 0.95, 0.35, 1)
+roughness = 0.55
+emission_enabled = true
+emission = Color(0.2, 0.95, 0.35, 1)
+emission_energy_multiplier = 0.6
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_look_fuel"]
+albedo_color = Color(1, 0.2, 0.08, 1)
+roughness = 0.55
+emission_enabled = true
+emission = Color(1, 0.2, 0.08, 1)
+emission_energy_multiplier = 0.7
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_look_coolant"]
+albedo_color = Color(0.15, 0.6, 1, 1)
+roughness = 0.55
+emission_enabled = true
+emission = Color(0.15, 0.6, 1, 1)
+emission_energy_multiplier = 0.7
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_look_breaker"]
+albedo_color = Color(1, 0.55, 0, 1)
+roughness = 0.55
+emission_enabled = true
+emission = Color(1, 0.55, 0, 1)
+emission_energy_multiplier = 0.5
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_look_valve"]
+albedo_color = Color(0.85, 0.05, 0.45, 1)
+roughness = 0.55
+emission_enabled = true
+emission = Color(0.85, 0.05, 0.45, 1)
+emission_energy_multiplier = 0.5
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_look_hatch"]
+albedo_color = Color(1, 0.48, 0.05, 1)
+roughness = 0.55
+emission_enabled = true
+emission = Color(1, 0.48, 0.05, 1)
+emission_energy_multiplier = 0.25
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_look_core"]
+albedo_color = Color(0.12, 0.5, 0.42, 1)
+roughness = 0.55
+emission_enabled = true
+emission = Color(0.25, 1, 0.8, 1)
+emission_energy_multiplier = 0.35
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_look_bunk"]
+albedo_color = Color(0.25, 0.38, 0.75, 1)
+roughness = 0.55
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_look_locker"]
+albedo_color = Color(0.35, 0.55, 0.5, 1)
+roughness = 0.55
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_look_crate"]
+albedo_color = Color(0.7, 0.48, 0.2, 1)
+roughness = 0.55
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_look_chair"]
+albedo_color = Color(0.55, 0.12, 0.12, 1)
+roughness = 0.55
+
 [sub_resource type="Resource" id="Resource_console"]
 script = ExtResource("art_model")
 MeshPath = "res://Assets/Models/synty/Sci-Fi Space/SM_Prop_ControllPanel_04.obj"
@@ -102,8 +182,24 @@ Plate = SubResource("StandardMaterial3D_plate")
 Component = SubResource("StandardMaterial3D_component")
 Surfaces = Dictionary[String, String]({
 "electronics": "res://Assets/Materials/write-off/electronics.tres",
-"ferrous": "res://Assets/Materials/write-off/steel.tres",
-"light_alloy": "res://Assets/Materials/write-off/aluminium.tres"
+"ferrous": "res://Assets/Materials/write-off/steel.tres"
+})
+Finishes = Dictionary[String, Material]({
+"light_alloy": SubResource("StandardMaterial3D_aluminium")
+})
+Looks =Dictionary[String, Material]({
+"cable-power": SubResource("StandardMaterial3D_look_power"),
+"cable-data": SubResource("StandardMaterial3D_look_data"),
+"pipe-fuel": SubResource("StandardMaterial3D_look_fuel"),
+"pipe-coolant": SubResource("StandardMaterial3D_look_coolant"),
+"breaker": SubResource("StandardMaterial3D_look_breaker"),
+"valve": SubResource("StandardMaterial3D_look_valve"),
+"airlock": SubResource("StandardMaterial3D_look_hatch"),
+"reactor-core": SubResource("StandardMaterial3D_look_core"),
+"bunk": SubResource("StandardMaterial3D_look_bunk"),
+"locker": SubResource("StandardMaterial3D_look_locker"),
+"crate": SubResource("StandardMaterial3D_look_crate"),
+"chair": SubResource("StandardMaterial3D_look_chair")
 })
 Models = Dictionary[String, Resource]({
 "console": SubResource("Resource_console"),

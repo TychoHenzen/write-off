@@ -45,16 +45,22 @@ public partial class TractorBeams : Node3D
     public IReadOnlyList<Node3D> Emitters => _emitters;
 
     /// <summary>
-    /// Stands each emitter of <paramref name="beams"/> at <paramref name="site"/>, then pushes from the next frame.
+    /// Stands each emitter of <paramref name="beams"/> at <paramref name="site"/>, in place of any built before, then
+    /// pushes from the next frame.
     /// </summary>
     public void Build(BeamTunables beams, BeamSite site)
     {
+        Nodes.Discard(GetChildren());
+        _emitters.Clear();
         _beams = beams;
         _workArea = beams.WorkArea(site.Wreck);
         var holds = beams.HoldPoints(site.Clamp);
         for (var index = 0; index < holds.Count; index++)
         {
-            _emitters.Add(Stand(beams.Emitters[index], holds[index].ToGodot()));
+            var emitter = EmitterNodes.Stand(Emitter, beams.Emitters[index], holds[index].ToGodot());
+            emitter.Name = $"Emitter{index + 1}";
+            AddChild(emitter);
+            _emitters.Add(emitter);
         }
 
         _tows = new TowBeams(this, TowBeam);
@@ -81,19 +87,5 @@ public partial class TractorBeams : Node3D
         }
 
         _tows.Show(outside, _emitters);
-    }
-
-    // The emitter's head where the arm holds it, its beam running to hold, and its arm reaching back to its foot.
-    private Node3D Stand(EmitterArm arm, Vector3 hold)
-    {
-        var head = arm.Head.ToGodot();
-        var emitter = Emitter.Instantiate<Node3D>();
-        emitter.Name = $"Emitter{_emitters.Count + 1}";
-        emitter.Position = head;
-        AddChild(emitter);
-        emitter.GetNode<Node3D>("Mount").Basis = BeamLines.Over(head - arm.Foot.ToGodot());
-        emitter.GetNode<Node3D>("Head").Basis = BeamLines.Along(hold - head);
-        BeamLines.Run(emitter.GetNode<GeometryInstance3D>("Beam"), Vector3.Zero, hold - head);
-        return emitter;
     }
 }

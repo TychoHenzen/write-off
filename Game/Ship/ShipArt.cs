@@ -6,6 +6,7 @@ namespace WriteOff.Game.Ship;
 /// <summary>
 /// Everything the ship's parts are drawn with. The graybox material of each kind of part is always there. Surfaces
 /// and models come from the assets repository by path, and a part falls back to its graybox when its file is missing.
+/// A stream the scene finishes itself needs no file.
 /// </summary>
 [GlobalClass]
 public partial class ShipArt : Resource
@@ -23,7 +24,15 @@ public partial class ShipArt : Resource
     [Export]
     public Godot.Collections.Dictionary<string, string> Surfaces { get; set; } = [];
 
-    /// <summary>The model of each component that has one, by part id, as <see cref="BoxModel"/> resources.</summary>
+    /// <summary>The surface of each material stream the scene makes itself, by stream id, in place of a file.</summary>
+    [Export]
+    public Godot.Collections.Dictionary<string, Material> Finishes { get; set; } = [];
+
+    /// <summary>The material of each part drawn in a look of its own, by look, such as <c>pipe-fuel</c>.</summary>
+    [Export]
+    public Godot.Collections.Dictionary<string, Material> Looks { get; set; } = [];
+
+    /// <summary>The model of each component that has one, by look or part id, as <see cref="BoxModel"/>s.</summary>
     [Export]
     public Godot.Collections.Dictionary<string, Resource> Models { get; set; } = [];
 

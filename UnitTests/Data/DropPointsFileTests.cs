@@ -19,11 +19,6 @@ public sealed class DropPointsFileTests
 
     private static readonly BayLayout Bay = DataFile.Load<BayLayout>("bay.json");
 
-    private static readonly StructureGraph Hauler = ShipAssembly.Assemble(
-        DataFile.Load<ShipDefinition>("hauler.json"),
-        DataFile.Load<StructureTunables>("structure.json"),
-        "hauler.json");
-
     [Fact]
     public static void SortingJson_DropPoints_InsideTheInterior()
     {
@@ -38,18 +33,19 @@ public sealed class DropPointsFileTests
     public static void SortingJson_DropPoints_OpenSpaceBetweenEachPair()
     {
         var crowded = Points.SelectMany((point, index) => Points.Skip(index + 1)
-            .Where(other => Gap(point.Box, other.Box) < OpenSpace)
+            .Where(other => Clearances.Gap(point.Box, other.Box) < OpenSpace)
             .Select(other => $"{point.Id} and {other.Id}"));
 
         Assert.Empty(crowded);
     }
 
-    [Fact]
-    public static void SortingJson_DropPoints_ClearOfTheHauler()
+    [Theory]
+    [MemberData(nameof(Haulers.All), MemberType = typeof(Haulers))]
+    public static void SortingJson_DropPoints_ClearOfTheHauler(string hauler)
     {
-        var hull = Hull();
+        var hull = Hull(Haulers.Graph(hauler));
 
-        var blocked = Points.Where(point => Overlap(point.Box, hull)).Select(point => point.Id);
+        var blocked = Points.Where(point => Clearances.Gap(point.Box, hull) < 0).Select(point => point.Id);
 
         Assert.Empty(blocked);
     }
@@ -59,21 +55,9 @@ public sealed class DropPointsFileTests
         Assert.DoesNotContain(Points, point => point.Box.Contains(Bay.PlayerSpawn));
 
     /// <summary>The box round the hauler at the ship origin, in the bay frame.</summary>
-    private static Box Hull() =>
-        Box.Around(Hauler.Parts.SelectMany(part => part.Shape.Corners()).Select(corner => corner + Bay.ShipOrigin));
+    private static Box Hull(StructureGraph hauler) =>
+        Box.Around(hauler.Parts.SelectMany(part => part.Shape.Corners()).Select(corner => corner + Bay.ShipOrigin));
 
     /// <summary>How far the box reaches from the bay's centre along each axis.</summary>
     private static Vector3 Reach(Box box) => Vector3.Abs(box.Center) + (box.Size / 2);
-
-    private static bool Overlap(Box first, Box second) => Gap(first, second) < 0;
-
-    /// <summary>
-    /// The widest gap between the boxes along any one axis, negative when they overlap. The true distance between them
-    /// is never less.
-    /// </summary>
-    private static float Gap(Box first, Box second)
-    {
-        var gaps = Vector3.Abs(first.Center - second.Center) - ((first.Size + second.Size) / 2);
-        return MathF.Max(gaps.X, MathF.Max(gaps.Y, gaps.Z));
-    }
 }

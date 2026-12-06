@@ -8,7 +8,8 @@ using WriteOff.Game.Player;
 namespace WriteOff.Game.Hud;
 
 /// <summary>
-/// The crosshair, the speed readout, the tool panel and the controls help, which the controls file writes.
+/// The crosshair, the ship's nameplate, the speed readout, the tool panel and the controls help, which the controls
+/// file writes.
 /// </summary>
 public partial class HudLayer : CanvasLayer
 {
@@ -23,6 +24,10 @@ public partial class HudLayer : CanvasLayer
     [Export]
     public Label Help { get; set; } = null!;
 
+    /// <summary>Names the ship in the bay: its maker, era and length for a generated one.</summary>
+    [Export]
+    public Label Nameplate { get; set; } = null!;
+
     /// <summary>Starts showing the player's speed and tools, and lists every bound action in the help.</summary>
     public void Watch(EvaPlayer player, ControlBindings controls)
     {
@@ -30,6 +35,9 @@ public partial class HudLayer : CanvasLayer
         Help.Text = string.Join('\n', controls.Actions.Select(a => $"{InputBindings.Describe(a)}    {a.Label}"));
         SetProcess(true);
     }
+
+    /// <summary>Shows the name of the ship in the bay.</summary>
+    public void ShowShip(string name) => Nameplate.Text = name;
 
     public override void _Ready() => SetProcess(_player is not null);
 
