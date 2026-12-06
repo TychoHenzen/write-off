@@ -40,6 +40,18 @@ public sealed class EvaSuitRollMomentumTests
         Assert.True(firstQuarter + 0.01f < secondQuarter, $"First quarter {firstQuarter}, second {secondQuarter}.");
     }
 
+    [Fact]
+    [Trait("Example", "E4")]
+    public static void Step_NoKeysAfterBrakingAFullRateRollForOneSecond_StaysStill()
+    {
+        var rolling = Suit.Drifting(Vector3.Zero) with { RollRate = 1.5f };
+        var braked = Hold(rolling, new() { Brake = true }, 1);
+
+        var coasted = Hold(braked, new(), 1);
+
+        Assert.Equal(0, RolledRight(braked, coasted), 3);
+    }
+
     private static float RolledRight(EvaPose from, EvaPose to)
     {
         var up = Vector3.Transform(Vector3.UnitY, Quaternion.Inverse(from.Orientation) * to.Orientation);
