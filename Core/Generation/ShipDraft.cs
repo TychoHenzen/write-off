@@ -1,0 +1,47 @@
+using System.Numerics;
+using WriteOff.Core.Geometry;
+using WriteOff.Core.Ships;
+
+namespace WriteOff.Core.Generation;
+
+/// <summary>The parts and joints of a ship while it is put together.</summary>
+internal sealed class ShipDraft
+{
+    private readonly List<PartDefinition> _parts = [];
+    private readonly Dictionary<string, PartDefinition> _byId = new(StringComparer.Ordinal);
+    private readonly List<JointDefinition> _joints = [];
+    private readonly float _boltInset;
+
+    public ShipDraft(float boltInset) => _boltInset = boltInset;
+
+    public void Add(PartDefinition part)
+    {
+        _byId.Add(part.Id, part);
+        _parts.Add(part);
+    }
+
+    public bool Has(string id) => _byId.ContainsKey(id);
+
+    /// <summary>One joint in the middle of where the two parts touch.</summary>
+    public void Join(JointKind kind, string first, string second) =>
+        Fix(kind, [first, second], Contact.Between(_byId[first], _byId[second]).Center);
+
+    /// <summary>A joint near each end of where the two parts touch.</summary>
+    public void Seam(JointKind kind, string first, string second)
+    {
+        foreach (var at in Contact.Spread(Contact.Between(_byId[first], _byId[second]), _boltInset))
+        {
+            Fix(kind, [first, second], at);
+        }
+    }
+
+    /// <summary>The first plate that holds <paramref name="point"/>, or null.</summary>
+    public string? PlateAt(Vector3 point) => _parts
+        .FirstOrDefault(part => part.Kind == PartKind.Plate && new Box(part.Center, part.Size).Contains(point))?.Id;
+
+    public ShipDefinition ToDefinition(string name) =>
+        new ShipDefinition { Name = name, Keel = Frames.Keel, Parts = _parts.ToList(), Joints = _joints.ToList() };
+
+    private void Fix(JointKind kind, IReadOnlyList<string> ends, Vector3 at) =>
+        _joints.Add(new JointDefinition { Kind = kind, A = ends[0], B = ends[1], At = at });
+}

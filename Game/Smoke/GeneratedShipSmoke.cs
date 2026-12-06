@@ -1,0 +1,52 @@
+using System.Linq;
+using Godot;
+using WriteOff.Core.Generation;
+using WriteOff.Core.Ships;
+using WriteOff.Game.Bay;
+using WriteOff.Game.Common;
+using WriteOff.Game.Ship;
+using WriteOff.Game.Stress;
+
+namespace WriteOff.Game.Smoke;
+
+/// <summary>
+/// A scripted check of the bay as the game starts it: it docks the hauler the generator makes from the seed in
+/// generator.json, the HUD names it, a sign names each room, its pipes wear their own look, and the tools' changes
+/// break it into pieces that float free without knocking one another about.
+/// </summary>
+public partial class GeneratedShipSmoke : Node
+{
+    private const int SettleFrames = 60;
+    private const float AtRest = 0.05f;
+
+    private static readonly string[] Rooms = ["Airlock", "Bridge", "Cargo", "Drive", "Quarters", "Reactor"];
+
+    [Export]
+    public BreakingBay Bay { get; set; } = null!;
+
+    public override async void _Ready()
+    {
+        var seed = DataFiles.Load<GeneratorTunables>("generator.json").Seed;
+        var nameplate = ShipGenerator.Generate(seed).Stats.Nameplate;
+        SmokeChecks.ExpectEqual(Bay.Hud.Nameplate.Text, nameplate, "the HUD's nameplate");
+        var signs = Bay.Ship.FindChildren("*", nameof(Label3D), true, false).Cast<Label3D>().Select(l => l.Text);
+        SmokeChecks.ExpectEqual(Rooms.Except(signs).Count(), 0, "the rooms without a sign");
+        ExpectPipeLook();
+
+        Breakup.Unbolt(Bay.Ship);
+        await SmokeChecks.PhysicsFrames(GetTree(), SettleFrames);
+        var pieces = Bay.Ship.Bodies.Free.All.ToList();
+        SmokeChecks.ExpectAbove(pieces.Count, Bay.Ship.Graph.Parts.Count / 2, "the free pieces once unbolted");
+        var fastest = pieces.Max(body => body.LinearVelocity.Length());
+        SmokeChecks.ExpectBelow(fastest, AtRest, "the speed of the fastest freed piece");
+        SmokeChecks.Pass(this);
+    }
+
+    private void ExpectPipeLook()
+    {
+        var pipe = new PartId("fuel-pipe-cargo3");
+        var mesh = PartNodes.MeshOf(Bay.Ship.Bodies.Of(pipe), pipe).Mesh;
+        var worn = mesh.SurfaceGetMaterial(0) == Bay.Ship.Art.Looks["pipe-fuel"];
+        SmokeChecks.ExpectEqual(worn, true, "whether the fuel main wears the fuel pipe's look");
+    }
+}

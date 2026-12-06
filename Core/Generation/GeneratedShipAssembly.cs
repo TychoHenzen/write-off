@@ -1,0 +1,37 @@
+using WriteOff.Core.Ships;
+using WriteOff.Core.Tuning;
+
+namespace WriteOff.Core.Generation;
+
+/// <summary>
+/// Turns a generated ship into the parts and joints of a ship file, so that <see cref="ShipAssembly"/> builds it and
+/// the bay breaks it as it does any ship.
+/// </summary>
+public static class GeneratedShipAssembly
+{
+    /// <summary>
+    /// The ship's parts and joints, named by its nameplate: a keel under a row of rooms, one to a module, with their
+    /// plating, walls and airlocks, its cables and pipes, its fittings and what stands in each room.
+    /// </summary>
+    /// <exception cref="InvalidDataException">The tunables cannot be built into a ship.</exception>
+    public static ShipDefinition Define(GeneratedShip ship, GeneratorTunables tunables)
+    {
+        var plan = HullPlan.Of(ship, tunables);
+        var draft = new ShipDraft(tunables.BoltInset);
+        Frames.Add(draft, plan);
+        Plating.Add(draft, plan);
+        Walls.Add(draft, plan);
+        Airlocks.Add(draft, plan);
+        foreach (var line in ship.Lines)
+        {
+            Pipes.Add(draft, plan, line);
+            Cables.Add(draft, plan, line);
+        }
+
+        FittingMounts.Add(draft, plan, ship.Fittings);
+        Furnishing.Add(draft, plan);
+        var definition = draft.ToDefinition(ship.Stats.Nameplate);
+        TuningJson.ThrowIfAny(definition.Problems(), definition.Name);
+        return definition;
+    }
+}

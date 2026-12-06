@@ -1,0 +1,49 @@
+using WriteOff.Core.Tuning;
+
+namespace WriteOff.Core.Generation;
+
+/// <summary>Which ship the bay builds and how big its pieces are, read from <c>Data/generator.json</c>.</summary>
+public sealed record GeneratorTunables : ITunables
+{
+    /// <summary>The seed of the ship the bay builds.</summary>
+    public required int Seed { get; init; }
+
+    /// <summary>The height of the top of the deck in the ship's frame, in metres.</summary>
+    public required float DeckLevel { get; init; }
+
+    /// <summary>The thickness of every plate and wall, in metres.</summary>
+    public required float PlateThickness { get; init; }
+
+    /// <summary>How far each bolt sits in from the ends of the seam it holds, in metres.</summary>
+    public required float BoltInset { get; init; }
+
+    /// <summary>How far a room's name floats above its roof, in metres.</summary>
+    public required float SignLift { get; init; }
+
+    public required KeelTunables Keel { get; init; }
+
+    public required DoorTunables Door { get; init; }
+
+    public required AirlockTunables Airlock { get; init; }
+
+    public required MakerSetTunables Makers { get; init; }
+
+    public required ModuleSetTunables Modules { get; init; }
+
+    public required LineSetTunables Lines { get; init; }
+
+    public required FittingSetTunables Fittings { get; init; }
+
+    public IEnumerable<string> Problems() =>
+        TuningChecks.Positive("plate_thickness", PlateThickness)
+            .Concat(TuningChecks.Positive("bolt_inset", BoltInset))
+            .Concat(TuningChecks.Positive("sign_lift", SignLift))
+            .Concat(Keel.Problems())
+            .Concat(Door.Problems())
+            .Concat(Airlock.Problems())
+            .Concat(Makers.Problems())
+            .Concat(Modules.Problems())
+            .Concat(Lines.Problems())
+            .Concat(Fittings.Problems())
+            .Concat(GeneratorFit.Problems(this));
+}

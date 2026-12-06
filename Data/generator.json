@@ -1,0 +1,87 @@
+{
+  "seed": 1,
+  "deck_level": -2.9,
+  "plate_thickness": 0.1,
+  "bolt_inset": 0.6,
+  "sign_lift": 0.9,
+  "keel": { "size": 1.2, "mass_per_metre": 280 },
+  "door": { "width": 3, "height": 3.6 },
+  "airlock": { "depth": 2.4, "height": 3 },
+  "makers": {
+    "halvorsen_yards": { "frame_size": 0.5, "frame_mass_per_metre": 40, "plate_mass_per_square_metre": 13 },
+    "meridian_kinetic": { "frame_size": 0.35, "frame_mass_per_metre": 18, "plate_mass_per_square_metre": 6 }
+  },
+  "modules": {
+    "bridge": {
+      "length_share": 8,
+      "bays": 2,
+      "width": 5,
+      "roof": 1.2,
+      "props": [
+        { "look": "console", "mount": "deck", "x": 0, "along": 0.12, "size": { "x": 2.2, "y": 1, "z": 0.8 }, "materials": [{ "material": "electronics", "mass": 60 }, { "material": "polymer", "mass": 25 }, { "material": "copper", "mass": 5 }] },
+        { "look": "chair", "mount": "deck", "x": 0, "along": 0.32, "size": { "x": 0.7, "y": 1.1, "z": 0.7 }, "materials": [{ "material": "polymer", "mass": 20 }, { "material": "ferrous", "mass": 10 }] },
+        { "look": "console", "mount": "deck", "x": -1.3, "along": 0.72, "size": { "x": 0.8, "y": 1, "z": 1.8 }, "materials": [{ "material": "electronics", "mass": 40 }, { "material": "polymer", "mass": 15 }] }
+      ]
+    },
+    "quarters": {
+      "length_share": 10,
+      "bays": 2,
+      "width": 7,
+      "roof": 1.9,
+      "props": [
+        { "look": "bunk", "mount": "deck", "x": -2.2, "along": 0.17, "size": { "x": 1.3, "y": 0.8, "z": 2.4 }, "materials": [{ "material": "ferrous", "mass": 30 }, { "material": "polymer", "mass": 20 }, { "material": "insulation_foam", "mass": 8 }] },
+        { "look": "bunk", "mount": "deck", "x": -2.2, "along": 0.62, "size": { "x": 1.3, "y": 0.8, "z": 2.4 }, "materials": [{ "material": "ferrous", "mass": 30 }, { "material": "polymer", "mass": 20 }, { "material": "insulation_foam", "mass": 8 }] },
+        { "look": "bunk", "mount": "deck", "x": 2.2, "along": 0.17, "size": { "x": 1.3, "y": 0.8, "z": 2.4 }, "materials": [{ "material": "ferrous", "mass": 30 }, { "material": "polymer", "mass": 20 }, { "material": "insulation_foam", "mass": 8 }] },
+        { "look": "locker", "mount": "deck", "x": -2.4, "along": 0.88, "size": { "x": 0.8, "y": 2.2, "z": 1 }, "materials": [{ "material": "ferrous", "mass": 60 }] },
+        { "look": "air-handler", "mount": "deck", "x": 1.4, "along": 0.34, "size": { "x": 1, "y": 0.9, "z": 1 }, "materials": [{ "material": "light_alloy", "mass": 40 }, { "material": "copper", "mass": 15 }, { "material": "polymer", "mass": 10 }, { "material": "electronics", "mass": 10 }], "fluids": [{ "fluid": "water", "mass": 8 }] }
+      ]
+    },
+    "cargo": {
+      "length_share": 20,
+      "bays": 3,
+      "width": 9.4,
+      "roof": 4.2,
+      "trench": { "from": 0.9, "to": 2.1 },
+      "props": [
+        { "look": "crate", "mount": "deck", "x": -3.2, "along": 0.12, "size": { "x": 1.8, "y": 1.8, "z": 2.2 }, "materials": [{ "material": "ferrous", "mass": 90 }, { "material": "polymer", "mass": 30 }] },
+        { "look": "crate", "mount": "deck", "x": 3.2, "along": 0.23, "size": { "x": 1.8, "y": 2.6, "z": 2.2 }, "materials": [{ "material": "ferrous", "mass": 120 }, { "material": "polymer", "mass": 40 }] },
+        { "look": "crate", "mount": "deck", "x": -3.2, "along": 0.48, "size": { "x": 1.8, "y": 3.2, "z": 2.8 }, "materials": [{ "material": "ferrous", "mass": 180 }, { "material": "polymer", "mass": 50 }] },
+        { "look": "crate", "mount": "deck", "x": 3.2, "along": 0.58, "size": { "x": 1.8, "y": 1.8, "z": 2.2 }, "materials": [{ "material": "ferrous", "mass": 90 }, { "material": "polymer", "mass": 30 }] },
+        { "look": "fuel-tank", "mount": "deck", "x": -3.1, "along": 0.82, "size": { "x": 1.8, "y": 2.2, "z": 3 }, "materials": [{ "material": "ferrous", "mass": 180 }], "fluids": [{ "fluid": "fuel", "mass": 400 }] },
+        { "look": "crate", "mount": "deck", "x": 3.2, "along": 0.86, "size": { "x": 1.8, "y": 1.4, "z": 2.2 }, "materials": [{ "material": "ferrous", "mass": 70 }, { "material": "polymer", "mass": 20 }] }
+      ]
+    },
+    "reactor": {
+      "length_share": 9,
+      "bays": 1,
+      "width": 6.2,
+      "roof": 3.2,
+      "props": [
+        { "look": "reactor-core", "mount": "deck", "x": -2, "along": 0.16, "size": { "x": 1.2, "y": 3.2, "z": 1.2 }, "materials": [{ "material": "ferrous", "mass": 400 }, { "material": "copper", "mass": 80 }], "fluids": [{ "fluid": "coolant", "mass": 50 }] },
+        { "look": "battery-bank", "mount": "deck", "x": 1.7, "along": 0.2, "size": { "x": 1.2, "y": 0.9, "z": 1.4 }, "materials": [{ "material": "electronics", "mass": 90 }, { "material": "copper", "mass": 30 }, { "material": "ferrous", "mass": 20 }] },
+        { "look": "pump", "mount": "deck", "x": 1.7, "along": 0.6, "size": { "x": 1.1, "y": 1, "z": 1.5 }, "materials": [{ "material": "ferrous", "mass": 70 }, { "material": "copper", "mass": 20 }, { "material": "polymer", "mass": 5 }], "fluids": [{ "fluid": "hydraulic_oil", "mass": 15 }] }
+      ]
+    },
+    "drive": {
+      "length_share": 8,
+      "bays": 1,
+      "width": 8.2,
+      "roof": 2.2,
+      "props": [
+        { "look": "drive", "mount": "stern", "x": -2.1, "size": { "x": 2.8, "y": 3, "z": 2.4 }, "materials": [{ "material": "ferrous", "mass": 600 }, { "material": "copper", "mass": 100 }], "fluids": [{ "fluid": "coolant", "mass": 40 }] },
+        { "look": "drive", "mount": "stern", "x": 2.1, "size": { "x": 2.8, "y": 3, "z": 2.4 }, "materials": [{ "material": "ferrous", "mass": 600 }, { "material": "copper", "mass": 100 }], "fluids": [{ "fluid": "coolant", "mass": 40 }] },
+        { "look": "pump", "mount": "deck", "x": -2.8, "along": 0.5, "size": { "x": 1.4, "y": 1.2, "z": 1.8 }, "materials": [{ "material": "ferrous", "mass": 90 }, { "material": "copper", "mass": 30 }] }
+      ]
+    }
+  },
+  "lines": {
+    "power": { "size": 0.2, "offset": -1, "height": 1.2, "materials_per_metre": [{ "material": "copper", "mass": 2 }, { "material": "polymer", "mass": 0.6 }] },
+    "data": { "size": 0.2, "offset": 1, "height": 3.2, "materials_per_metre": [{ "material": "electronics", "mass": 0.8 }, { "material": "polymer", "mass": 0.4 }] },
+    "fuel": { "size": 0.3, "offset": 1.5, "height": 0, "materials_per_metre": [{ "material": "copper", "mass": 5 }, { "material": "polymer", "mass": 1 }] },
+    "coolant": { "size": 0.3, "offset": -1.5, "height": 0, "materials_per_metre": [{ "material": "light_alloy", "mass": 4 }] }
+  },
+  "fittings": {
+    "breaker": { "size": { "x": 0.45, "y": 0.6, "z": 0.3 }, "materials": [{ "material": "electronics", "mass": 8 }, { "material": "polymer", "mass": 4 }, { "material": "copper", "mass": 3 }] },
+    "valve": { "size": { "x": 0.7, "y": 0.6, "z": 0.7 }, "materials": [{ "material": "ferrous", "mass": 35 }, { "material": "copper", "mass": 5 }] }
+  }
+}

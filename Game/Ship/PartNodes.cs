@@ -8,8 +8,8 @@ namespace WriteOff.Game.Ship;
 
 /// <summary>
 /// Builds the nodes that show a part and let it collide: a convex shape, a mesh on the hull layer, which is the part's
-/// box or its model, and under that mesh, so it goes wherever the mesh goes, a painted twin on the material overlay's
-/// layer.
+/// box or its model, and under that mesh, so they go wherever the mesh goes, a painted twin on the material overlay's
+/// layer and the part's signs.
 /// </summary>
 public static class PartNodes
 {
@@ -29,6 +29,7 @@ public static class PartNodes
             Layers = RenderLayers.Only(RenderLayers.MaterialOverlay),
             CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
         });
+        PartSigns.Add(mesh, part);
         body.AddChild(mesh);
         Reshape(body, part, look);
     }
