@@ -64,8 +64,8 @@ shader_parameter/ring_glow = 1.5
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_hold"]
 material = SubResource("ShaderMaterial_hold")
-top_radius = 0.75
-bottom_radius = 0.9
+top_radius = 0.9
+bottom_radius = 0.4
 height = 1.0
 radial_segments = 24
 rings = 1
