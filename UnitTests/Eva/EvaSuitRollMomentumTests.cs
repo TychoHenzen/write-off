@@ -9,9 +9,9 @@ public sealed class EvaSuitRollMomentumTests
 {
     private const float Tick = 1f / 60;
 
-    // The issue's roll: 1.5 rad/s at full rate, reached in 1.5 s of holding a roll key.
+    // The issue's roll: 1.5 rad/s at full rate, reached in 1.5 s of holding a roll key and stopped in 1 s of brake.
     private static readonly EvaSuit RealRollRateSuit =
-        new(Suit.Tunables with { RollRate = 1.5f, RollAcceleration = 1 });
+        new(Suit.Tunables with { RollRate = 1.5f, RollAcceleration = 1, RollBrakeDeceleration = 1.5f });
 
     [Fact]
     [Trait("Example", "E1")]
@@ -50,6 +50,18 @@ public sealed class EvaSuitRollMomentumTests
         var coasted = Hold(braked, new(), 1);
 
         Assert.Equal(0, RolledRight(braked, coasted), 3);
+    }
+
+    [Fact]
+    [Trait("Example", "E4")]
+    public static void Step_BrakingAFullRateRollForAQuarterSecond_StillRollsRightButMoreSlowly()
+    {
+        var rolling = Suit.Drifting(Vector3.Zero) with { RollRate = 1.5f };
+        var braked = Hold(rolling, new() { Brake = true }, 0.25f);
+
+        var turn = RolledRight(braked, RealRollRateSuit.Step(braked, new() { Brake = true }, Tick));
+
+        Assert.InRange(turn, 0.001f, (1.5f * Tick) - 0.001f);
     }
 
     private static float RolledRight(EvaPose from, EvaPose to)
