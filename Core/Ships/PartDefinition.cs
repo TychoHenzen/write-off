@@ -24,6 +24,14 @@ public sealed record PartDefinition
     /// <summary>The fluids the part holds, which only a component may. Left out, it holds none.</summary>
     public IReadOnlyList<FluidMass> Fluids { get; init; } = [];
 
+    /// <summary>
+    /// The name of how the part is drawn, such as <c>pipe-fuel</c>. Left out, its id and materials decide.
+    /// </summary>
+    public string Look { get; init; } = "";
+
+    /// <summary>The words painted on the part. Left out, it carries none.</summary>
+    public IReadOnlyList<PartSign> Signs { get; init; } = [];
+
     internal IEnumerable<string> Problems()
     {
         var materials = Materials ?? [];

@@ -1,0 +1,67 @@
+using WriteOff.Core.Generation;
+using WriteOff.Core.Materials;
+using Xunit;
+
+namespace WriteOff.UnitTests.Generation;
+
+public sealed class ShipGeneratorMakerTests
+{
+    [Fact]
+    [Trait("Example", "E3")]
+    public static void Generate_SeedsOneTo200_HalvorsenBuildsInSteelAndMeridianInAluminium()
+    {
+        var (steel, aluminium) = (new Material("ferrous"), new Material("light_alloy"));
+
+        var looks = Enumerable.Range(1, 200)
+            .Select(seed => ShipGenerator.Generate(seed).Stats)
+            .Select(stats => (stats.Maker, stats.FrameMaterial, stats.PlateMaterial))
+            .Distinct()
+            .OrderBy(look => look.Maker)
+            .ToArray();
+
+        Assert.Equal(
+            [(ShipMaker.HalvorsenYards, steel, steel), (ShipMaker.MeridianKinetic, aluminium, aluminium)],
+            looks);
+    }
+
+    [Fact]
+    [Trait("Example", "E3")]
+    public static void Generate_HalvorsenSeedsOneTo200_FuelMainRunsUnderTheCargoDeck()
+    {
+        var halvorsens = Enumerable.Range(1, 200)
+            .Select(ShipGenerator.Generate)
+            .Where(ship => ship.Stats.Maker == ShipMaker.HalvorsenYards);
+
+        Assert.All(halvorsens, ship =>
+        {
+            var cargoRuns = ship.Lines
+                .Where(line => line.Network == NetworkKind.Fuel)
+                .SelectMany(line => line.Runs)
+                .Where(run => ship.Modules[run.Module].Kind == ModuleKind.Cargo)
+                .ToArray();
+
+            Assert.NotEmpty(cargoRuns);
+            Assert.All(cargoRuns, run => Assert.Equal(RunPlace.UnderDeck, run.Place));
+        });
+    }
+
+    [Fact]
+    [Trait("Example", "E3")]
+    public static void Generate_MeridianSeedsOneTo200_EveryBreakerAndValveSitsWhereTwoModulesJoin()
+    {
+        var meridians = Enumerable.Range(1, 200)
+            .Select(ShipGenerator.Generate)
+            .Where(ship => ship.Stats.Maker == ShipMaker.MeridianKinetic);
+
+        Assert.All(meridians, ship =>
+        {
+            var fittings = ship.Fittings
+                .Where(fitting => fitting.Kind is FittingKind.Breaker or FittingKind.Valve)
+                .ToArray();
+
+            Assert.Contains(fittings, fitting => fitting.Kind == FittingKind.Breaker);
+            Assert.Contains(fittings, fitting => fitting.Kind == FittingKind.Valve);
+            Assert.All(fittings, fitting => Assert.Equal(fitting.Fore + 1, fitting.Aft));
+        });
+    }
+}

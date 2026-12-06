@@ -8,3 +8,4 @@ script = ExtResource("1_smoke")
 Bay = NodePath("Bay")
 
 [node name="Bay" parent="." instance=ExtResource("2_bay")]
+ShipFile = "hauler.json"

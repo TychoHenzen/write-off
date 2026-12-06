@@ -7,30 +7,31 @@ using Xunit;
 
 namespace WriteOff.UnitTests.Data;
 
-/// <summary>The shipped grapple file loads, and its numbers fit the hauler the bay starts with.</summary>
+/// <summary>The shipped grapple file loads, and its numbers fit every hauler the bay may start with.</summary>
 public sealed class GrappleFileTests
 {
     private static readonly GrappleTunables Grapple = DataFile.Load<GrappleTunables>("grapple.json");
 
-    private static readonly StructureGraph Hauler = ShipAssembly.Assemble(
-        DataFile.Load<ShipDefinition>("hauler.json"),
-        DataFile.Load<StructureTunables>("structure.json"),
-        "hauler.json");
-
-    [Fact]
-    public static void GrappleJson_Cap_EveryPartOfTheHaulerButTheKeelIsLightEnough()
+    [Theory]
+    [MemberData(nameof(Haulers.All), MemberType = typeof(Haulers))]
+    public static void GrappleJson_Cap_EveryPartOfTheHaulerButTheKeelIsLightEnough(string name)
     {
-        var tooHeavy = Hauler.Parts.Where(part => new Piece([part]).Mass > Grapple.MaxMass).Select(part => part.Id);
+        var hauler = Haulers.Graph(name);
 
-        Assert.Equal([Hauler.Keel], tooHeavy);
+        var tooHeavy = hauler.Parts.Where(part => new Piece([part]).Mass > Grapple.MaxMass).Select(part => part.Id);
+
+        Assert.Equal([hauler.Keel], tooHeavy);
     }
 
-    [Fact]
-    public static void GrappleJson_Cap_EveryPartButTheKeelStillHookableOnceLancedFree()
+    [Theory]
+    [MemberData(nameof(Haulers.All), MemberType = typeof(Haulers))]
+    public static void GrappleJson_Cap_EveryPartButTheKeelStillHookableOnceLancedFree(string name)
     {
-        var refused = Hauler.Parts
+        var hauler = Haulers.Graph(name);
+
+        var refused = hauler.Parts
             .Select(part => part.Id)
-            .Where(part => part != Hauler.Keel && LancedFree(part).Verdict != HookVerdict.Hookable);
+            .Where(part => part != hauler.Keel && LancedFree(hauler, part).Verdict != HookVerdict.Hookable);
 
         Assert.Empty(refused);
     }
@@ -40,11 +41,11 @@ public sealed class GrappleFileTests
         Assert.True(Grapple.Range > DataFile.Load<ToolTunables>("tools.json").Reach);
 
     // The sight on a part once the lance has cut every joint that held it.
-    private static GrappleSight LancedFree(PartId part)
+    private static GrappleSight LancedFree(StructureGraph hauler, PartId part)
     {
         var slag = DataFile.Load<ToolTunables>("tools.json").Cutter.LanceSlag;
-        var cut = Hauler.JointsOf(part)
-            .Aggregate(Hauler, (graph, joint) => Severing.Sever(graph, joint.Id, slag).Graph);
+        var cut = hauler.JointsOf(part)
+            .Aggregate(hauler, (graph, joint) => Severing.Sever(graph, joint.Id, slag).Graph);
         return GrappleSight.Of(cut, new GrappleTarget(part, Vector3.Zero, 1), Grapple);
     }
 }

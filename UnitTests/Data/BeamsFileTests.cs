@@ -60,22 +60,17 @@ public sealed class BeamsFileTests
 
     // A piece comes to rest at the work area's edge, so an arm inside the area, or an arm or a beam across a drop
     // point, would stand in the way.
-    [Fact]
-    public static void BeamsJson_ArmsAndBeams_ClearOfTheWorkAreaAndTheDropPoints()
+    [Theory]
+    [MemberData(nameof(Haulers.All), MemberType = typeof(Haulers))]
+    public static void BeamsJson_ArmsAndBeams_ClearOfTheWorkAreaAndTheDropPoints(string hauler)
     {
-        var holds = Beams.HoldPoints(Site.Clamp);
+        var site = Bay.BeamSiteFor(Haulers.Graph(hauler));
+        var (area, holds) = (Beams.WorkArea(site.Wreck), Beams.HoldPoints(site.Clamp));
 
-        var misplaced = Beams.Emitters.Where((arm, index) => Crosses(WorkArea, arm.Foot, arm.Head)
-            || Points.Any(point => Crosses(point.Box, arm.Foot, arm.Head))
-            || Points.Any(point => Crosses(point.Box, arm.Head, holds[index])));
+        var misplaced = Beams.Emitters.Where((arm, index) => Clearances.Crosses(area, arm.Foot, arm.Head)
+            || Points.Any(point => Clearances.Crosses(point.Box, arm.Foot, arm.Head))
+            || Points.Any(point => Clearances.Crosses(point.Box, arm.Head, holds[index])));
 
         Assert.Empty(misplaced);
-    }
-
-    // Whether the box holds any point of the line, tried every quarter of a metre or closer.
-    private static bool Crosses(Box box, Vector3 from, Vector3 to)
-    {
-        var steps = (int)MathF.Ceiling(Vector3.Distance(from, to) * 4);
-        return Enumerable.Range(0, steps + 1).Any(step => box.Contains(Vector3.Lerp(from, to, step / (float)steps)));
     }
 }
