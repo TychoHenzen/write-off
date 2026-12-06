@@ -32,11 +32,11 @@ public sealed class EvaSuit
         return Math.Clamp(next, -_tunables.RollRate, _tunables.RollRate);
     }
 
-    private Quaternion Turn(Quaternion orientation, Vector2 look, float rollRight)
+    private Quaternion Turn(Quaternion orientation, Vector2 look, float rollAngle)
     {
         var yaw = Quaternion.CreateFromAxisAngle(Vector3.UnitY, -look.X * _tunables.LookSensitivity);
         var pitch = Quaternion.CreateFromAxisAngle(Vector3.UnitX, -look.Y * _tunables.LookSensitivity);
-        var roll = Quaternion.CreateFromAxisAngle(Vector3.UnitZ, -rollRight);
+        var roll = Quaternion.CreateFromAxisAngle(Vector3.UnitZ, -rollAngle);
         return Quaternion.Normalize(orientation * yaw * pitch * roll);
     }
 
