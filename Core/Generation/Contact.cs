@@ -7,6 +7,10 @@ namespace WriteOff.Core.Generation;
 /// <summary>Where two touching parts meet, which is where their joints go.</summary>
 internal static class Contact
 {
+    // Places this close to the middle, in metres, are the middle: rounding can leave a patch of exactly two insets
+    // a hair longer, which would put two joints in one spot.
+    private const float AtTheMiddle = 1e-3f;
+
     /// <summary>The space the two boxes share: a flat patch, when they only touch.</summary>
     public static Box Between(PartDefinition first, PartDefinition second)
     {
@@ -23,7 +27,9 @@ internal static class Contact
     {
         var axis = LongestAxis(patch.Size);
         var reach = (Vector3.Dot(axis, patch.Size) / 2) - inset;
-        return reach > 0 ? [patch.Center - (axis * reach), patch.Center + (axis * reach)] : [patch.Center];
+        return reach > AtTheMiddle
+            ? [patch.Center - (axis * reach), patch.Center + (axis * reach)]
+            : [patch.Center];
     }
 
     private static Vector3 LongestAxis(Vector3 size) =>

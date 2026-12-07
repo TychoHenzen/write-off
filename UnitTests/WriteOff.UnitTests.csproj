@@ -46,4 +46,8 @@
         <!-- Tests load the game's real data files, never copies, so a broken tunable fails a test. -->
         <None Include="../Data/**/*.json" Link="Data/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     </ItemGroup>
+    <ItemGroup>
+        <!-- Committed snapshots of generated ships. They are embedded, so a test reads them without opening a file. -->
+        <EmbeddedResource Include="Generation/Snapshots/*.json" LogicalName="Snapshots/%(Filename)%(Extension)" />
+    </ItemGroup>
 </Project>
