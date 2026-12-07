@@ -30,6 +30,21 @@ internal static class Benches
         return bench;
     }
 
+    /// <summary>
+    /// The hauler's wall panel panel-port-1a: 60 kg, of 48 kg light alloy, 6 kg insulation foam, 4 kg copper and 2 kg
+    /// ferrous, so the bench of <see cref="Drops"/> takes 7 s on it.
+    /// </summary>
+    public static Part PortPanel { get; } = Drops.Part("panel-port-1a", 2, 48) with
+    {
+        Composition =
+        [
+            MaterialMass.Of(Streams.LightAlloy, 48),
+            MaterialMass.Of(Streams.InsulationFoam, 6),
+            MaterialMass.Of(Streams.Copper, 4),
+            MaterialMass.Of(Streams.Ferrous, 2),
+        ],
+    };
+
     /// <summary>A part with fluid in it, which the bench refuses until it is drained.</summary>
     public static Part Tank { get; } = Drops.Part("tank", 30, 10) with { Fluids = [FluidMass.Of(Tanks.Fuel, 5)] };
 }

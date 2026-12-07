@@ -58,4 +58,22 @@ public sealed class BenchReportTests
         Assert.Equal(9, stock.MassOf(Streams.Copper));
         Assert.Equal(0, stock.MassOf(Streams.Polymer));
     }
+
+    [Fact]
+    [Trait("Example", "E1")]
+    public static void Others_PanelStripped_NamesEachComponentWithItsMassAndMaterial()
+    {
+        var bench = new StripBench(Drops.Rules);
+        var ship = new StructureGraph(new PartId("keel"), [Drops.Part("keel", 500, 0), Benches.PortPanel], []);
+        var stripped = bench.Step(ship, [Benches.At(ship, "panel-port-1a", 20)], 7);
+        var components = stripped!.Graph.Parts.Where(part => part.Id != ship.Keel).Select(part => new Piece([part]));
+
+        var others = BenchReport.Of(Drops.Bench, components.ToList(), bench).Others;
+
+        Assert.Equal(4, others.Count);
+        Assert.Single(others, line => line.Contains("48 kg") && line.Contains("light alloy"));
+        Assert.Single(others, line => line.Contains("6 kg") && line.Contains("insulation foam"));
+        Assert.Single(others, line => line.Contains("4 kg") && line.Contains("copper"));
+        Assert.Single(others, line => line.Contains("2 kg") && line.Contains("ferrous"));
+    }
 }
