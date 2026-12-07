@@ -1,3 +1,6 @@
+using WriteOff.Core.Materials;
+using WriteOff.Core.Ships;
+
 namespace WriteOff.Core.Generation;
 
 /// <summary>The band a ship's value must fall in, and the prices that value is counted at.</summary>
@@ -11,4 +14,18 @@ internal sealed record ValueTunables
 
     /// <summary>The most a ship may be worth, in credits.</summary>
     public required double MaxValue { get; init; }
+
+    /// <summary>Whether <paramref name="ship"/> is worth no less than the least and no more than the most.</summary>
+    public bool Admits(ShipDefinition ship)
+    {
+        var worth = WorthOf(ship);
+        return Math.Clamp(worth, MinValue, MaxValue) == worth;
+    }
+
+    // ASSUMPTION: a material with no listed price is worth nothing, so a ship made of it only lowers the total.
+    private double WorthOf(ShipDefinition ship) =>
+        ship.Parts.SelectMany(part => part.Materials).Sum(mass => mass.Mass * PriceOf(mass.Material));
+
+    private double PriceOf(Material material) =>
+        Prices.Where(price => price.Material == material).Sum(price => price.Price);
 }

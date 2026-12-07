@@ -1,4 +1,3 @@
-using WriteOff.Core.Materials;
 using WriteOff.Core.Ships;
 
 namespace WriteOff.Core.Generation;
@@ -24,21 +23,11 @@ internal static class ShipValidation
             yield return ShipRule.Reach;
         }
 
-        if (value is not null && IsOutsideBand(ship, value))
+        if (value is not null && !value.Admits(ship))
         {
             yield return ShipRule.Value;
         }
     }
-
-    // ASSUMPTION: a material with no listed price is worth nothing, so a ship made of it only lowers the total.
-    private static bool IsOutsideBand(ShipDefinition ship, ValueTunables value)
-    {
-        var worth = ship.Parts.SelectMany(part => part.Materials).Sum(mass => mass.Mass * PriceOf(mass, value));
-        return Math.Clamp(worth, value.MinValue, value.MaxValue) != worth;
-    }
-
-    private static double PriceOf(MaterialMass mass, ValueTunables value) =>
-        value.Prices.Where(price => price.Material == mass.Material).Sum(price => price.Price);
 
     // ASSUMPTION: every part but a plate is a wall the cutter cannot open, and a plate is no wall at all, because the
     // cutter slices plates only. A doorway is a gap in those walls, so a room with one is not sealed.
