@@ -53,14 +53,14 @@ public partial class ShipView : Node3D
 
     /// <summary>
     /// Shows a change: a severed joint loses its marker, a sliced plate takes its new shape with its offcut on the same
-    /// body, a drained part gets lighter, and a stripped part leaves with its body. A split-off piece gets a body.
+    /// body, a drained part gets lighter, and a stripped part becomes its components. A split-off piece gets a body.
     /// </summary>
     public void Apply(ShipChange change)
     {
         Graph = change.Graph;
         if (change is Stripped stripped)
         {
-            Bodies.Remove(stripped.Part);
+            ComponentBodies.Replace(Bodies, stripped, _looks);
             return;
         }
 

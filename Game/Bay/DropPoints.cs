@@ -82,7 +82,7 @@ public partial class DropPoints : Node3D
             _feed.Refresh(this);
         }
 
-        // After the step, which moves the bench's work, and a strip, which changes what the bins hold.
+        // After the step, which moves the bench's work, and a strip, which changes what lies on the bench.
         _signs.Show(_survey.Reports);
     }
 }

@@ -7,7 +7,7 @@ namespace WriteOff.Core.Sorting;
 
 /// <summary>
 /// The strip bench at work. It takes a part of several materials, on its own and drained, apart one at a time, and
-/// sends each of the part's materials to its own bin.
+/// leaves a loose component of each of the part's materials.
 /// </summary>
 public sealed class StripBench
 {
@@ -37,8 +37,8 @@ public sealed class StripBench
     /// Works <paramref name="seconds"/> more on a part in the box. The bench keeps at the part it started on while that
     /// part stays in the box; otherwise it starts on the first by name it takes. Work on a part that leaves is lost.
     /// </summary>
-    /// <returns>The ship once the part is stripped, with a loose component of each of its materials, which are
-    /// already in the bins too; otherwise null.</returns>
+    /// <returns>The ship once the part is stripped, with a loose component of each of its materials; otherwise
+    /// null.</returns>
     public Stripped? Step(StructureGraph graph, IReadOnlyList<LoosePiece> loose, float seconds)
     {
         var piece = Next(loose);
@@ -50,7 +50,6 @@ public sealed class StripBench
 
         Work = null;
         var stripped = Stripping.Strip(graph, done.Part);
-        Stock.Add(stripped.Materials);
         return WithComponents(stripped, graph.Part(done.Part));
     }
 
@@ -58,9 +57,10 @@ public sealed class StripBench
     /// <paramref name="whole"/> where the part was.</summary>
     private static Stripped WithComponents(Stripped stripped, Part whole)
     {
-        var components = stripped.Materials.Select(material => Component(whole, material));
+        var components = stripped.Materials.Select(material => Component(whole, material)).ToList();
         var rest = stripped.Graph;
-        return stripped with { Graph = new StructureGraph(rest.Keel, rest.Parts.Concat(components), rest.Joints) };
+        var graph = new StructureGraph(rest.Keel, rest.Parts.Concat(components), rest.Joints);
+        return stripped with { Graph = graph, Components = components.Select(part => part.Id).ToList() };
     }
 
     // ASSUMPTION: nothing yet says what kind or size a component is, so it takes those of the whole part.
