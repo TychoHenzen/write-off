@@ -53,7 +53,7 @@ public sealed class Berth
     /// <summary>Docks the generated hauler of the next seed in place of the ship in the bay.</summary>
     public void DockNext()
     {
-        var hauler = ShipGenerator.Generate(_nextSeed);
+        var hauler = ShipGenerator.Generate(_nextSeed, _generator);
         Show(GeneratedShipAssembly.Define(hauler, _generator), GeneratorFile);
         _nextSeed++;
     }

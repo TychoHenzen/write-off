@@ -20,6 +20,25 @@ public static class ShipGenerator
         };
     }
 
+    /// <summary>
+    /// The ship of <paramref name="seed"/>, or when it breaks a rule the first ship after it that keeps them all, with
+    /// <see cref="ShipStats.Rejected"/> counting the ships thrown away. It never returns when no ship fits the band.
+    /// </summary>
+    public static GeneratedShip Generate(int seed, GeneratorTunables tunables)
+    {
+        var rejected = 0;
+        var ship = Generate(seed);
+
+        // ASSUMPTION: a rejected ship is rebuilt from the next seed up, because nothing yet says how a rebuild differs.
+        while (ShipValidation.BrokenRules(GeneratedShipAssembly.Define(ship, tunables), tunables.Value).Count > 0)
+        {
+            rejected++;
+            ship = Generate(seed + rejected);
+        }
+
+        return ship with { Stats = ship.Stats with { Rejected = rejected } };
+    }
+
     // ASSUMPTION: an odd seed gives a Halvorsen hauler and an even seed a Meridian one, because nothing yet says
     // how a seed picks its maker.
     private static MakerStyle MakerOf(int seed) => int.IsOddInteger(seed) ? Halvorsen : Meridian;
