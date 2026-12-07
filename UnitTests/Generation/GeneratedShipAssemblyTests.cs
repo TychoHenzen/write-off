@@ -57,6 +57,15 @@ public sealed class GeneratedShipAssemblyTests
     }
 
     [Fact]
+    public static void Define_SeedsOneTo200_NoTwoJointsOfTheSamePartsShareASpot() =>
+        Assert.All(Enumerable.Range(1, 200), seed => Assert.Empty(
+            Hauled.Definition(seed).Joints
+                .GroupBy(joint => (joint.A, joint.B))
+                .Where(pair => pair.Zip(pair.Skip(1))
+                    .Any(next => Vector3.Distance(next.First.At, next.Second.At) < Slack))
+                .Select(pair => pair.Key)));
+
+    [Fact]
     public static void Define_SameSeed_GivesTheSameShip() =>
         Assert.Equal(Places(Hauled.Definition(1)), Places(Hauled.Definition(1)));
 

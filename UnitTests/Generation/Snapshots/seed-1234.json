@@ -675,7 +675,6 @@
       {"kind":"bolt","a":"cargo3-deck-starboard-2","b":"cargo3-crate-5","at":{"x":3.2,"y":-2.9,"z":7.1640005}},
       {"kind":"bolt","a":"cargo3-deck-starboard-2","b":"cargo3-crate-5","at":{"x":3.2,"y":-2.9,"z":8.1640005}},
       {"kind":"bolt","a":"reactor4-deck-0","b":"reactor4-reactor-core-0","at":{"x":-2,"y":-2.9,"z":11.974}},
-      {"kind":"bolt","a":"reactor4-deck-0","b":"reactor4-reactor-core-0","at":{"x":-2,"y":-2.9,"z":11.974}},
       {"kind":"bolt","a":"reactor4-deck-0","b":"reactor4-battery-bank-1","at":{"x":1.7,"y":-2.9,"z":12.2300005}},
       {"kind":"bolt","a":"reactor4-deck-0","b":"reactor4-battery-bank-1","at":{"x":1.7,"y":-2.9,"z":12.429999}},
       {"kind":"bolt","a":"reactor4-deck-0","b":"reactor4-pump-2","at":{"x":1.7,"y":-2.9,"z":15.740002}},
