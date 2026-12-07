@@ -21,10 +21,10 @@ internal static class ShipValidation
         }
     }
 
-    // ASSUMPTION: a frame part stands in for a sealed room, because the cutter slices plates only. Until a case
-    // shows a room walled in plates or with a door, nothing tells a closed room from a ship that merely has frames.
+    // ASSUMPTION: frames are the walls the cutter cannot open, and a plate is no wall at all, because the cutter
+    // slices plates only. A doorway is a gap in the frames, so a room with one is not sealed.
     private static bool HasRoomTheCutterCannotOpen(ShipDefinition ship) =>
-        ship.Parts.Any(part => part.Kind == PartKind.Frame);
+        SealedSpace.Exists(ship.Parts.Where(part => part.Kind == PartKind.Frame));
 
     // ASSUMPTION: the keel is the clamp point. A frame ring or engine mount may hold the whole ship too, but the
     // generated ships name the keel as the part the jaws hold.
