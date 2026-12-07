@@ -31,7 +31,8 @@ public sealed class StripBenchTests
     }
 
     [Fact]
-    public static void Step_LongEnough_StripsThePanelIntoTheBins()
+    [Trait("Example", "E1")]
+    public static void Step_LongEnough_StripsThePanel()
     {
         var bench = new StripBench(Drops.Rules);
         var ship = Benches.Ship();
@@ -39,8 +40,6 @@ public sealed class StripBenchTests
         var stripped = bench.Step(ship, [Benches.At(ship, "panel", 20)], 7);
 
         Assert.False(stripped?.Graph.Has(Benches.Panel.Id));
-        Assert.Equal(12, bench.Stock.MassOf(Streams.Ferrous));
-        Assert.Equal(48, bench.Stock.MassOf(Streams.LightAlloy));
         Assert.Null(bench.Work);
     }
 

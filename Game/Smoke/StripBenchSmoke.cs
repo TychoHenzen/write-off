@@ -1,3 +1,4 @@
+using System.Linq;
 using Godot;
 using WriteOff.Core.Ships;
 using WriteOff.Core.Sorting;
@@ -6,8 +7,8 @@ using WriteOff.Game.Bay;
 namespace WriteOff.Game.Smoke;
 
 /// <summary>
-/// A scripted check: a wall panel left on the strip bench is worked on, then taken apart, and each of its four
-/// materials is credited to its own bin as clean stock.
+/// A scripted check: a wall panel left on the strip bench is worked on, then taken apart into four loose components,
+/// one of each of its materials, which lie in the bench's box while every bin stays empty.
 /// </summary>
 public partial class StripBenchSmoke : Node
 {
@@ -37,15 +38,31 @@ public partial class StripBenchSmoke : Node
         SmokeChecks.ExpectEqual(Bay.Ship.Graph.Has(Panel), false, "whether the ship still has the panel");
         SmokeChecks.ExpectEqual(IsInstanceValid(body), false, "whether the panel's body is still there");
         DropSmoke.ExpectFieldBodies(Bay, "once the bench strips the panel");
-        ExpectStripped("light_alloy_bin", 48);
-        ExpectStripped("insulation_foam_bin", 6);
-        ExpectStripped("copper_bin", 4);
-        ExpectStripped("ferrous_bin", 2);
-        var alloy = Bay.Drops.GetNode<Label3D>("light_alloy_bin_sign").Text;
-        SmokeChecks.ExpectEqual(alloy, "Light alloy bin\n48 kg stripped\n100% light alloy, grade A", "the alloy sign");
+        var lines = Bay.Drops.GetNode<Label3D>("strip_bench_sign").Text.Split('\n');
+        SmokeChecks.ExpectEqual(lines.Length, 5, $"the lines on the bench sign {string.Join(" | ", lines)}");
+        ExpectComponent(lines, "48 kg", "light alloy");
+        ExpectComponent(lines, "6 kg", "insulation foam");
+        ExpectComponent(lines, "4 kg", "copper");
+        ExpectComponent(lines, "2 kg", "ferrous");
+        ExpectEmptyBins();
         SmokeChecks.Pass(this);
     }
 
-    private void ExpectStripped(string bin, double mass) =>
-        SmokeChecks.ExpectEqual(DropSmoke.Report<BinReport>(Bay, bin).Stripped, mass, $"the {bin}'s stripped mass");
+    // The bench sign names the loose component of this mass and material, which lies in its box, on one line.
+    private static void ExpectComponent(string[] lines, string mass, string material)
+    {
+        var named = lines.Count(line => $" {line} ".Contains($" {mass} ") && line.Contains(material));
+        SmokeChecks.ExpectEqual(named, 1, $"the bench sign's lines on the {mass} {material} component");
+    }
+
+    private void ExpectEmptyBins()
+    {
+        var bins = Bay.Drops.Reports.OfType<BinReport>().Select(report => report.Point).ToList();
+        SmokeChecks.ExpectEqual(bins.Count, 6, "the material bins");
+        foreach (var bin in bins)
+        {
+            var sign = Bay.Drops.GetNode<Label3D>($"{bin.Id}_sign").Text;
+            SmokeChecks.ExpectEqual(sign, $"{bin.Title}\nEmpty", $"the sign of the {bin.Id}");
+        }
+    }
 }
