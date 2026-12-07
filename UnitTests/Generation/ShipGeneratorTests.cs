@@ -55,4 +55,9 @@ public sealed class ShipGeneratorTests
     public static void Generate_SeedsOneToAThousand_KeepTheClampReachAndValueRules() =>
         Assert.All(Enumerable.Range(1, 1000), seed =>
             Assert.Empty(ShipValidation.BrokenRules(Hauled.Definition(seed), Hauled.Tunables.Value)));
+
+    [Fact]
+    [Trait("Example", "E9")]
+    public static void Generate_SeedOne_StatsShowNoShipWasRejectedFirst() =>
+        Assert.Equal(0, ShipGenerator.Generate(1).Stats.Rejected);
 }
