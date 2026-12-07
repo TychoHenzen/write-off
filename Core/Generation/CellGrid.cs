@@ -42,9 +42,18 @@ internal sealed class CellGrid
         from z in Between(_z, box.Low.Z, box.High.Z)
         select new Cell(x, y, z);
 
-    public IEnumerable<Cell> Neighbours(Cell cell) =>
-        Steps.Select(step => new Cell(cell.X + step.X, cell.Y + step.Y, cell.Z + step.Z))
-            .Where(next => Inside(next.X, _x.Count) && Inside(next.Y, _y.Count) && Inside(next.Z, _z.Count));
+    // A plain loop, because a query built for every one of a hauler's cells took most of a docking's pause.
+    public IEnumerable<Cell> Neighbours(Cell cell)
+    {
+        foreach (var step in Steps)
+        {
+            var next = new Cell(cell.X + step.X, cell.Y + step.Y, cell.Z + step.Z);
+            if (Inside(next.X, _x.Count) && Inside(next.Y, _y.Count) && Inside(next.Z, _z.Count))
+            {
+                yield return next;
+            }
+        }
+    }
 
     /// <summary>The space of a cell between two cuts on every axis, which no outer cell is.</summary>
     public Box BoundsOf(Cell cell) => Box.Around(

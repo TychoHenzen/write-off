@@ -47,10 +47,14 @@ internal static class SealedSpace
         var frontier = new Queue<CellGrid.Cell>([start]);
         while (frontier.Count > 0)
         {
-            foreach (var next in grid.Neighbours(frontier.Dequeue()).Where(cell => !closed[grid.IndexOf(cell)]))
+            foreach (var next in grid.Neighbours(frontier.Dequeue()))
             {
-                closed[grid.IndexOf(next)] = true;
-                frontier.Enqueue(next);
+                var at = grid.IndexOf(next);
+                if (!closed[at])
+                {
+                    closed[at] = true;
+                    frontier.Enqueue(next);
+                }
             }
         }
     }
