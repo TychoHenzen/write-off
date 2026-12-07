@@ -22,8 +22,9 @@ public sealed record ValueTunables
         return Math.Clamp(worth, MinValue, MaxValue) == worth;
     }
 
+    /// <summary>What the materials of <paramref name="ship"/> are worth, in credits.</summary>
     // ASSUMPTION: a material with no listed price is worth nothing, so a ship made of it only lowers the total.
-    private double WorthOf(ShipDefinition ship) =>
+    internal double WorthOf(ShipDefinition ship) =>
         ship.Parts.SelectMany(part => part.Materials).Sum(mass => mass.Mass * PriceOf(mass.Material));
 
     private double PriceOf(Material material) =>

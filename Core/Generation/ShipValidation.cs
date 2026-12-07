@@ -1,3 +1,4 @@
+using WriteOff.Core.Geometry;
 using WriteOff.Core.Ships;
 
 namespace WriteOff.Core.Generation;
@@ -13,12 +14,12 @@ internal static class ShipValidation
 
     private static IEnumerable<ShipRule> Broken(ShipDefinition ship, ValueTunables? value)
     {
-        if (!KeelReachesEveryPart(ship))
+        if (PartsJoinedToKeel(ship) != ship.Parts.Count)
         {
             yield return ShipRule.Clamp;
         }
 
-        if (HasRoomTheCutterCannotOpen(ship))
+        if (SealedSpaces(ship).Count > 0)
         {
             yield return ShipRule.Reach;
         }
@@ -31,12 +32,14 @@ internal static class ShipValidation
 
     // ASSUMPTION: every part but a plate is a wall the cutter cannot open, and a plate is no wall at all, because the
     // cutter slices plates only. A doorway is a gap in those walls, so a room with one is not sealed.
-    private static bool HasRoomTheCutterCannotOpen(ShipDefinition ship) =>
-        SealedSpace.Exists(ship.Parts.Where(part => part.Kind != PartKind.Plate));
+    /// <summary>The empty space of <paramref name="ship"/> that neither a door nor the cutter opens.</summary>
+    internal static IReadOnlyList<Box> SealedSpaces(ShipDefinition ship) =>
+        SealedSpace.Within(ship.Parts.Where(part => part.Kind != PartKind.Plate));
 
     // ASSUMPTION: the keel is the clamp point. A frame ring or engine mount may hold the whole ship too, but the
     // generated ships name the keel as the part the jaws hold.
-    private static bool KeelReachesEveryPart(ShipDefinition ship)
+    /// <summary>How many parts of <paramref name="ship"/> joints connect to its keel, the keel included.</summary>
+    internal static int PartsJoinedToKeel(ShipDefinition ship)
     {
         var reached = new HashSet<string>(StringComparer.Ordinal) { ship.Keel };
         var grew = true;
@@ -51,7 +54,7 @@ internal static class ShipValidation
             grew = reached.Count > before;
         }
 
-        return reached.Count == ship.Parts.Count;
+        return reached.Count;
     }
 
     private static void JoinIfOneEndReached(JointDefinition joint, HashSet<string> reached)
