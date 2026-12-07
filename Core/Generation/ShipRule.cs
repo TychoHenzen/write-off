@@ -8,4 +8,7 @@ internal enum ShipRule
 
     /// <summary>Every room can be reached, by a door or by cutting through plates.</summary>
     Reach,
+
+    /// <summary>The ship's value lies inside the band the economy absorbs.</summary>
+    Value,
 }

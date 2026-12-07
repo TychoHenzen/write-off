@@ -1,3 +1,4 @@
+using WriteOff.Core.Materials;
 using WriteOff.Core.Ships;
 
 namespace WriteOff.Core.Generation;
@@ -6,9 +7,12 @@ namespace WriteOff.Core.Generation;
 internal static class ShipValidation
 {
     /// <summary>The rules <paramref name="ship"/> breaks, empty when it keeps them all.</summary>
-    public static IReadOnlyList<ShipRule> BrokenRules(ShipDefinition ship) => [.. Broken(ship)];
+    /// <param name="ship">The ship to check.</param>
+    /// <param name="value">The band and prices the value rule uses. Left out, the value rule is not checked.</param>
+    public static IReadOnlyList<ShipRule> BrokenRules(ShipDefinition ship, ValueTunables? value = null) =>
+        [.. Broken(ship, value)];
 
-    private static IEnumerable<ShipRule> Broken(ShipDefinition ship)
+    private static IEnumerable<ShipRule> Broken(ShipDefinition ship, ValueTunables? value)
     {
         if (!KeelReachesEveryPart(ship))
         {
@@ -19,7 +23,22 @@ internal static class ShipValidation
         {
             yield return ShipRule.Reach;
         }
+
+        if (value is not null && IsOutsideBand(ship, value))
+        {
+            yield return ShipRule.Value;
+        }
     }
+
+    // ASSUMPTION: a material with no listed price is worth nothing, so a ship made of it only lowers the total.
+    private static bool IsOutsideBand(ShipDefinition ship, ValueTunables value)
+    {
+        var worth = ship.Parts.SelectMany(part => part.Materials).Sum(mass => mass.Mass * PriceOf(mass, value));
+        return Math.Clamp(worth, value.MinValue, value.MaxValue) != worth;
+    }
+
+    private static double PriceOf(MaterialMass mass, ValueTunables value) =>
+        value.Prices.Where(price => price.Material == mass.Material).Sum(price => price.Price);
 
     // ASSUMPTION: every part but a plate is a wall the cutter cannot open, and a plate is no wall at all, because the
     // cutter slices plates only. A doorway is a gap in those walls, so a room with one is not sealed.
