@@ -32,6 +32,11 @@ public sealed class ShipValidationTests
     public static void BrokenRules_FrameRoomWithADoorway_KeepsTheReachRule() =>
         Assert.DoesNotContain(ShipRule.Reach, ShipValidation.BrokenRules(WithDoorway(ClosedRoom(PartKind.Frame))));
 
+    [Fact]
+    [Trait("Example", "E7")]
+    public static void BrokenRules_RoomWithoutDoorWalledInComponents_BreaksTheReachRule() =>
+        Assert.Contains(ShipRule.Reach, ShipValidation.BrokenRules(ClosedRoom(PartKind.Component)));
+
     /// <summary>
     /// <paramref name="room"/>, a <see cref="ClosedRoom"/>, with its fore wall swapped for a doorway: a panel each
     /// side of a 0.8 m wide, 1.2 m high door, and a lintel over it, all of the fore wall's kind and joined to the ship.
