@@ -37,6 +37,21 @@ public sealed class ShipValidationTests
     public static void BrokenRules_RoomWithoutDoorWalledInComponents_BreaksTheReachRule() =>
         Assert.Contains(ShipRule.Reach, ShipValidation.BrokenRules(ClosedRoom(PartKind.Component)));
 
+    [Fact]
+    [Trait("Example", "E8")]
+    public static void BrokenRules_WorthOneCreditOverTheBand_BreaksTheValueRule()
+    {
+        // The keel and the plate are 100 kg of ferrous each, so at 1 credit a kilogram the ship is worth 200.
+        var value = new ValueTunables
+        {
+            Prices = [MaterialPrice.Of(Streams.Ferrous, 1)],
+            MinValue = 0,
+            MaxValue = 199,
+        };
+
+        Assert.Contains(ShipRule.Value, ShipValidation.BrokenRules(ShipFiles.KeelAndPlate, value));
+    }
+
     /// <summary>
     /// <paramref name="room"/>, a <see cref="ClosedRoom"/>, with its fore wall swapped for a doorway: a panel each
     /// side of a 0.8 m wide, 1.2 m high door, and a lintel over it, all of the fore wall's kind and joined to the ship.
