@@ -60,4 +60,17 @@ public sealed class ShipGeneratorTests
     [Trait("Example", "E9")]
     public static void Generate_SeedOne_StatsShowNoShipWasRejectedFirst() =>
         Assert.Equal(0, ShipGenerator.Generate(1).Stats.Rejected);
+
+    [Fact]
+    [Trait("Example", "E9")]
+    public static void Generate_FirstDraftOverTheBand_IsRebuiltAndCountsTheReject()
+    {
+        // Seed 2's first draft is a Meridian hauler worth about 43,500 credits; a Halvorsen one is worth about 21,000.
+        var tunables = Hauled.Tunables with { Value = Hauled.Tunables.Value with { MaxValue = 30000 } };
+
+        var ship = ShipGenerator.Generate(2, tunables);
+
+        Assert.Empty(ShipValidation.BrokenRules(GeneratedShipAssembly.Define(ship, tunables), tunables.Value));
+        Assert.NotEqual(0, ship.Stats.Rejected);
+    }
 }
