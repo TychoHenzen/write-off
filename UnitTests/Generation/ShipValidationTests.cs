@@ -19,28 +19,28 @@ public sealed class ShipValidationTests
             ],
             [ShipFiles.Joint(JointKind.Weld, ("aft-keel", "aft-plate"), new(0, 0.5f, 20))]);
 
-        Assert.Contains(ShipRule.Clamp, ShipValidation.BrokenRules(halves));
+        Assert.Contains(ShipRule.Clamp, ShipValidation.BrokenRules(halves, Hauled.Tunables));
     }
 
     [Fact]
     [Trait("Example", "E7")]
-    public static void BrokenRules_RoomWithoutDoorWalledInFrames_BreaksTheReachRule() =>
-        Assert.Contains(ShipRule.Reach, ShipValidation.BrokenRules(SealedRooms.Closed(PartKind.Frame)));
+    public static void BrokenRules_RoomWithoutDoorWalledInFrames_BreaksTheReachRule() => Assert.Contains(
+        ShipRule.Reach, ShipValidation.BrokenRules(SealedRooms.Closed(PartKind.Frame), Hauled.Tunables));
 
     [Fact]
     [Trait("Example", "E7")]
     public static void BrokenRules_FrameRoomWithADoorway_KeepsTheReachRule()
     {
-        var open = SealedRooms.WithDoorway(SealedRooms.Closed(PartKind.Frame));
+        var open = SealedRooms.WithDoorway(SealedRooms.Closed(PartKind.Frame), 1);
 
-        Assert.DoesNotContain(ShipRule.Reach, ShipValidation.BrokenRules(open));
+        Assert.DoesNotContain(ShipRule.Reach, ShipValidation.BrokenRules(open, Hauled.Tunables));
     }
 
     [Fact]
     [Trait("Example", "E7")]
     public static void SealedSpaces_RoomWalledInFrames_IsTheInsideOfTheRoom()
     {
-        var shut = ShipValidation.SealedSpaces(SealedRooms.Closed(PartKind.Frame));
+        var shut = ShipValidation.SealedSpaces(SealedRooms.Closed(PartKind.Frame), Hauled.Tunables.SuitWidth);
 
         var around = Box.Around(shut.SelectMany(space =>
             new[] { space.Center - (space.Size / 2), space.Center + (space.Size / 2) }));
@@ -50,29 +50,39 @@ public sealed class ShipValidationTests
 
     [Fact]
     [Trait("Example", "E7")]
-    public static void BrokenRules_RoomWithoutDoorWalledInComponents_BreaksTheReachRule() =>
-        Assert.Contains(ShipRule.Reach, ShipValidation.BrokenRules(SealedRooms.Closed(PartKind.Component)));
+    public static void BrokenRules_RoomWithoutDoorWalledInComponents_BreaksTheReachRule() => Assert.Contains(
+        ShipRule.Reach, ShipValidation.BrokenRules(SealedRooms.Closed(PartKind.Component), Hauled.Tunables));
 
     [Fact]
     [Trait("Example", "E8")]
     public static void BrokenRules_WorthOneCreditOverTheBand_BreaksTheValueRule() =>
-        Assert.Contains(ShipRule.Value, RulesBrokenUnderATopOf(199));
+        Assert.Contains(ShipRule.Value, RulesBrokenInABandOf(0, 199));
 
     [Fact]
     [Trait("Example", "E8")]
     public static void BrokenRules_WorthExactlyTheTopOfTheBand_KeepsTheValueRule() =>
-        Assert.DoesNotContain(ShipRule.Value, RulesBrokenUnderATopOf(200));
+        Assert.DoesNotContain(ShipRule.Value, RulesBrokenInABandOf(0, 200));
+
+    [Fact]
+    [Trait("Example", "E8")]
+    public static void BrokenRules_WorthOneCreditUnderTheBand_BreaksTheValueRule() =>
+        Assert.Contains(ShipRule.Value, RulesBrokenInABandOf(201, 1000));
+
+    [Fact]
+    [Trait("Example", "E8")]
+    public static void BrokenRules_WorthExactlyTheBottomOfTheBand_KeepsTheValueRule() =>
+        Assert.DoesNotContain(ShipRule.Value, RulesBrokenInABandOf(200, 1000));
 
     // The keel and the plate are 100 kg of ferrous each, so at 1 credit a kilogram the ship is worth 200.
-    private static IReadOnlyList<ShipRule> RulesBrokenUnderATopOf(double top)
+    private static IReadOnlyList<ShipRule> RulesBrokenInABandOf(double bottom, double top)
     {
         var value = new ValueTunables
         {
             Prices = [MaterialPrice.Of(Streams.Ferrous, 1)],
-            MinValue = 0,
+            MinValue = bottom,
             MaxValue = top,
         };
 
-        return ShipValidation.BrokenRules(ShipFiles.KeelAndPlate, value);
+        return ShipValidation.BrokenRules(ShipFiles.KeelAndPlate, Hauled.Tunables with { Value = value });
     }
 }

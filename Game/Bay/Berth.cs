@@ -57,7 +57,7 @@ public sealed class Berth
         var hauler = ShipGenerator.Generate(_nextSeed, _generator);
         var readout = ShipInspection.Of(hauler, _generator).Readout;
         Show(GeneratedShipAssembly.Define(hauler, _generator), GeneratorFile, readout);
-        _nextSeed++;
+        _nextSeed = hauler.Seed + 1;
     }
 
     private void Show(ShipDefinition ship, string source, string readout)

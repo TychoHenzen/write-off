@@ -12,15 +12,19 @@ internal static class SealedSpace
     private const int EdgeDecimals = 3;
 
     /// <summary>
-    /// The pieces of empty space around <paramref name="walls"/> that no path leaves, empty when there are none.
+    /// The pieces of empty space around <paramref name="walls"/> that a suit <paramref name="suitWidth"/> metres
+    /// across can be in but cannot leave, empty when there are none.
     /// </summary>
-    public static IReadOnlyList<Box> Within(IEnumerable<PartDefinition> walls)
+    public static IReadOnlyList<Box> Within(IEnumerable<PartDefinition> walls, float suitWidth)
     {
-        var boxes = walls.Select(ExtentOf).ToList();
+        // Walls grown by half the suit's width leave the places its middle can be, so an opening no wider than the
+        // suit closes. ASSUMPTION: the suit is a cube here, which passes every straight opening a ball its width
+        // does and is only stricter around corners.
+        var boxes = walls.Select(wall => ExtentOf(wall with { Size = wall.Size + new Vector3(suitWidth) })).ToList();
         var grid = new CellGrid(boxes);
 
-        // A cell is closed once it is a wall's or the flood has reached it, so what stays open is shut off. A flat
-        // array, because a hauler has hundreds of thousands of cells and a set of them stalls each docking.
+        // A cell is closed once it is a grown wall's or the flood has reached it, so what stays open is shut off. A
+        // flat array, because a hauler has hundreds of thousands of cells and a set of them stalls each docking.
         var closed = new bool[grid.CellCount];
         foreach (var cell in boxes.SelectMany(grid.CellsIn))
         {
@@ -30,7 +34,14 @@ internal static class SealedSpace
         Flood(closed, grid);
         return Array.IndexOf(closed, false) < 0
             ? []
-            : [.. grid.Cells.Where(cell => !closed[grid.IndexOf(cell)]).Select(grid.BoundsOf)];
+            : [.. grid.Cells.Where(cell => !closed[grid.IndexOf(cell)]).Select(cell => Swept(grid, cell, suitWidth))];
+    }
+
+    // The space the suit takes up with its middle anywhere in the cell.
+    private static Box Swept(CellGrid grid, CellGrid.Cell cell, float suitWidth)
+    {
+        var middles = grid.BoundsOf(cell);
+        return middles with { Size = middles.Size + new Vector3(suitWidth) };
     }
 
     private static CellGrid.Extent ExtentOf(PartDefinition wall) =>

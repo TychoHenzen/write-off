@@ -58,7 +58,7 @@ public sealed class ShipGeneratorTests
             var ship = ShipGenerator.Generate(seed, Hauled.Tunables);
             var definition = GeneratedShipAssembly.Define(ship, Hauled.Tunables);
 
-            Assert.Empty(ShipValidation.BrokenRules(definition, Hauled.Tunables.Value));
+            Assert.Empty(ShipValidation.BrokenRules(definition, Hauled.Tunables));
             Assert.Equal(0, ship.Stats.Rejected);
         });
 
@@ -76,7 +76,7 @@ public sealed class ShipGeneratorTests
 
         var ship = ShipGenerator.Generate(2, tunables);
 
-        Assert.Empty(ShipValidation.BrokenRules(GeneratedShipAssembly.Define(ship, tunables), tunables.Value));
+        Assert.Empty(ShipValidation.BrokenRules(GeneratedShipAssembly.Define(ship, tunables), tunables));
         Assert.NotEqual(0, ship.Stats.Rejected);
     }
 }

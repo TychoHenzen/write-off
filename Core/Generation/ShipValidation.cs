@@ -8,33 +8,34 @@ internal static class ShipValidation
 {
     /// <summary>The rules <paramref name="ship"/> breaks, empty when it keeps them all.</summary>
     /// <param name="ship">The ship to check.</param>
-    /// <param name="value">The band and prices the value rule uses. Left out, the value rule is not checked.</param>
-    public static IReadOnlyList<ShipRule> BrokenRules(ShipDefinition ship, ValueTunables? value = null) =>
-        [.. Broken(ship, value)];
+    /// <param name="tunables">The suit's width for the reach rule, and the band and prices for the value rule.</param>
+    public static IReadOnlyList<ShipRule> BrokenRules(ShipDefinition ship, GeneratorTunables tunables) =>
+        [.. Broken(ship, tunables)];
 
-    private static IEnumerable<ShipRule> Broken(ShipDefinition ship, ValueTunables? value)
+    private static IEnumerable<ShipRule> Broken(ShipDefinition ship, GeneratorTunables tunables)
     {
         if (PartsJoinedToKeel(ship) != ship.Parts.Count)
         {
             yield return ShipRule.Clamp;
         }
 
-        if (SealedSpaces(ship).Count > 0)
+        if (SealedSpaces(ship, tunables.SuitWidth).Count > 0)
         {
             yield return ShipRule.Reach;
         }
 
-        if (value is not null && !value.Admits(ship))
+        if (!tunables.Value.Admits(ship))
         {
             yield return ShipRule.Value;
         }
     }
 
     // ASSUMPTION: every part but a plate is a wall the cutter cannot open, and a plate is no wall at all, because the
-    // cutter slices plates only. A doorway is a gap in those walls, so a room with one is not sealed.
+    // cutter slices plates only. A doorway is a gap in those walls, so a room with one the suit fits through is not
+    // sealed.
     /// <summary>The empty space of <paramref name="ship"/> that neither a door nor the cutter opens.</summary>
-    internal static IReadOnlyList<Box> SealedSpaces(ShipDefinition ship) =>
-        SealedSpace.Within(ship.Parts.Where(part => part.Kind != PartKind.Plate));
+    internal static IReadOnlyList<Box> SealedSpaces(ShipDefinition ship, float suitWidth) =>
+        SealedSpace.Within(ship.Parts.Where(part => part.Kind != PartKind.Plate), suitWidth);
 
     // ASSUMPTION: the keel is the clamp point. A frame ring or engine mount may hold the whole ship too, but the
     // generated ships name the keel as the part the jaws hold.

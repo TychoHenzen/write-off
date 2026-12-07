@@ -45,7 +45,7 @@ public sealed record ShipInspection
     {
         var definition = GeneratedShipAssembly.Define(ship, tunables);
         var rooms = RoomSpaces.Of(HullPlan.Of(ship, tunables));
-        var shut = ShipValidation.SealedSpaces(definition);
+        var shut = ShipValidation.SealedSpaces(definition, tunables.SuitWidth);
         return new ShipInspection
         {
             ClampPoint = definition.Keel,

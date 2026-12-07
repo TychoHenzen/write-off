@@ -8,11 +8,14 @@ internal static class SealedRooms
 {
     /// <summary>
     /// <paramref name="room"/>, a <see cref="Closed"/>, with its fore wall swapped for a doorway: a panel each
-    /// side of a 0.8 m wide, 1.2 m high door, and a lintel over it, all of the fore wall's kind and joined to the ship.
+    /// side of a door <paramref name="width"/> metres wide and 1.2 m high, and a lintel over it, all of the fore
+    /// wall's kind and joined to the ship.
     /// </summary>
-    public static ShipDefinition WithDoorway(ShipDefinition room)
+    public static ShipDefinition WithDoorway(ShipDefinition room, float width)
     {
         var fore = room.Parts.Single(part => part.Id == "room-fore");
+        var panel = new Vector3(1 - (width / 2), 2, 0.2f);
+        var aside = 1 - (panel.X / 2);
         PartDefinition Piece(string id, Vector3 center, Vector3 size) =>
             fore with { Id = id, Center = center, Size = size };
 
@@ -21,15 +24,15 @@ internal static class SealedRooms
             Parts =
             [
                 .. room.Parts.Where(part => part != fore),
-                Piece("door-port", new(-0.7f, 1.8f, -1.1f), new(0.6f, 2, 0.2f)),
-                Piece("door-starboard", new(0.7f, 1.8f, -1.1f), new(0.6f, 2, 0.2f)),
-                Piece("door-lintel", new(0, 2.4f, -1.1f), new(0.8f, 0.8f, 0.2f)),
+                Piece("door-port", new(-aside, 1.8f, -1.1f), panel),
+                Piece("door-starboard", new(aside, 1.8f, -1.1f), panel),
+                Piece("door-lintel", new(0, 2.4f, -1.1f), new(width, 0.8f, 0.2f)),
             ],
             Joints =
             [
                 .. room.Joints.Where(joint => joint.B != fore.Id),
-                ShipFiles.Joint(JointKind.Weld, ("room-floor", "door-port"), new(-0.7f, 0.8f, -1.1f)),
-                ShipFiles.Joint(JointKind.Weld, ("room-floor", "door-starboard"), new(0.7f, 0.8f, -1.1f)),
+                ShipFiles.Joint(JointKind.Weld, ("room-floor", "door-port"), new(-aside, 0.8f, -1.1f)),
+                ShipFiles.Joint(JointKind.Weld, ("room-floor", "door-starboard"), new(aside, 0.8f, -1.1f)),
                 ShipFiles.Joint(JointKind.Weld, ("room-roof", "door-lintel"), new(0, 2.8f, -1.1f)),
             ],
         };

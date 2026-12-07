@@ -7,6 +7,8 @@
   "keel": { "size": 1.2, "mass_per_metre": 280 },
   "door": { "width": 3, "height": 3.6 },
   "airlock": { "depth": 2.4, "height": 3 },
+  "suit_width": 0.9,
+  "max_rejects": 20,
   "makers": {
     "halvorsen_yards": { "frame_size": 0.5, "frame_mass_per_metre": 40, "plate_mass_per_square_metre": 13 },
     "meridian_kinetic": { "frame_size": 0.35, "frame_mass_per_metre": 18, "plate_mass_per_square_metre": 6 }

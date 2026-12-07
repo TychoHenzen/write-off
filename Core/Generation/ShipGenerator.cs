@@ -13,6 +13,7 @@ public static class ShipGenerator
         var modules = HaulerLayout();
         return new GeneratedShip
         {
+            Seed = seed,
             Stats = HaulerBy(maker),
             Modules = modules,
             Lines = [.. Enum.GetValues<NetworkKind>().Select(network => Main(network, maker, modules))],
@@ -22,21 +23,31 @@ public static class ShipGenerator
 
     /// <summary>
     /// The ship of <paramref name="seed"/>, or when it breaks a rule the first ship after it that keeps them all, with
-    /// <see cref="ShipStats.Rejected"/> counting the ships thrown away. It never returns when no ship fits the band.
+    /// <see cref="ShipStats.Rejected"/> counting the ships thrown away.
     /// </summary>
+    /// <exception cref="InvalidDataException">
+    /// More ships in a row than <see cref="GeneratorTunables.MaxRejects"/> broke a rule, so the data file asks for a
+    /// ship the generator cannot build.
+    /// </exception>
     public static GeneratedShip Generate(int seed, GeneratorTunables tunables)
     {
-        var rejected = 0;
-        var ship = Generate(seed);
-
         // ASSUMPTION: a rejected ship is rebuilt from the next seed up, because nothing yet says how a rebuild differs.
-        while (ShipValidation.BrokenRules(GeneratedShipAssembly.Define(ship, tunables), tunables.Value).Count > 0)
+        for (var rejected = 0; ; rejected++)
         {
-            rejected++;
-            ship = Generate(seed + rejected);
-        }
+            var ship = Generate(seed + rejected);
+            var broken = ShipValidation.BrokenRules(GeneratedShipAssembly.Define(ship, tunables), tunables);
+            if (broken.Count == 0)
+            {
+                return ship with { Stats = ship.Stats with { Rejected = rejected } };
+            }
 
-        return ship with { Stats = ship.Stats with { Rejected = rejected } };
+            if (rejected >= tunables.MaxRejects)
+            {
+                throw new InvalidDataException(
+                    $"generator.json: no ship of seeds {seed} to {ship.Seed} keeps the rules, " +
+                    $"and the last one broke: {string.Join(", ", broken)}");
+            }
+        }
     }
 
     // ASSUMPTION: an odd seed gives a Halvorsen hauler and an even seed a Meridian one, because nothing yet says

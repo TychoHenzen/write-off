@@ -13,7 +13,7 @@ namespace WriteOff.Game.Smoke;
 /// A scripted check of the bay as the game starts it: it docks the hauler the generator makes from the seed in
 /// generator.json, the HUD names it and reads out what the validation pass found, a sign names each room, its pipes
 /// wear their own look, and the tools' changes break it into pieces that float free without knocking one another
-/// about.
+/// about. The validation pass takes the suit to be as wide as the player's collision ball.
 /// </summary>
 public partial class GeneratedShipSmoke : Node
 {
@@ -28,6 +28,8 @@ public partial class GeneratedShipSmoke : Node
     public override async void _Ready()
     {
         var tunables = DataFiles.Load<GeneratorTunables>("generator.json");
+        var suit = (SphereShape3D)Bay.Player.GetNode<CollisionShape3D>("Body").Shape;
+        SmokeChecks.ExpectEqual(tunables.SuitWidth, suit.Radius * 2, "the suit width the validation pass uses");
         var hauler = ShipGenerator.Generate(tunables.Seed, tunables);
         SmokeChecks.ExpectEqual(Bay.Hud.Nameplate.Text, hauler.Stats.Nameplate, "the HUD's nameplate");
         var readout = ShipInspection.Of(hauler, tunables).Readout;
