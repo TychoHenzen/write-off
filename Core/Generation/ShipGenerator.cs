@@ -31,24 +31,28 @@ public static class ShipGenerator
     /// </exception>
     public static GeneratedShip Generate(int seed, GeneratorTunables tunables)
     {
-        // ASSUMPTION: a rejected ship is rebuilt from the next seed up, because nothing yet says how a rebuild differs.
-        for (var rejected = 0; ; rejected++)
-        {
-            var ship = Generate(seed + rejected);
-            var broken = ShipValidation.BrokenRules(GeneratedShipAssembly.Define(ship, tunables), tunables);
-            if (broken.Count == 0)
-            {
-                return ship with { Stats = ship.Stats with { Rejected = rejected } };
-            }
+        var rejected = 0;
+        var ship = Generate(seed);
 
+        // ASSUMPTION: a rejected ship is rebuilt from the next seed up, because nothing yet says how a rebuild differs.
+        while (BrokenBy(ship, tunables) is { Count: > 0 } broken)
+        {
             if (rejected >= tunables.MaxRejects)
             {
                 throw new InvalidDataException(
                     $"generator.json: no ship of seeds {seed} to {ship.Seed} keeps the rules, " +
                     $"and the last one broke: {string.Join(", ", broken)}");
             }
+
+            rejected++;
+            ship = Generate(seed + rejected);
         }
+
+        return ship with { Stats = ship.Stats with { Rejected = rejected } };
     }
+
+    private static IReadOnlyList<ShipRule> BrokenBy(GeneratedShip ship, GeneratorTunables tunables) =>
+        ShipValidation.BrokenRules(GeneratedShipAssembly.Define(ship, tunables), tunables);
 
     // ASSUMPTION: an odd seed gives a Halvorsen hauler and an even seed a Meridian one, because nothing yet says
     // how a seed picks its maker.
