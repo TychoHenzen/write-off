@@ -50,7 +50,13 @@ public sealed class StripBench
         Work = null;
         var stripped = Stripping.Strip(graph, done.Part);
         Stock.Add(stripped.Materials);
-        var whole = graph.Part(done.Part);
+        return WithComponents(stripped, graph.Part(done.Part));
+    }
+
+    /// <summary>The ship after <paramref name="stripped"/>, with a loose component of each material of
+    /// <paramref name="whole"/> where the part was.</summary>
+    private static Stripped WithComponents(Stripped stripped, Part whole)
+    {
         var components = stripped.Materials.Select(material => Component(whole, material));
         var rest = stripped.Graph;
         return stripped with { Graph = new StructureGraph(rest.Keel, rest.Parts.Concat(components), rest.Joints) };
