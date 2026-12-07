@@ -34,6 +34,12 @@ public sealed record GeneratorTunables : ITunables
 
     public required FittingSetTunables Fittings { get; init; }
 
+    /// <summary>
+    /// The prices and the band that decide whether a ship is worth too much or too little. ASSUMPTION: the prices are
+    /// starting figures, because the real prices come with the economy (#60).
+    /// </summary>
+    public required ValueTunables Value { get; init; }
+
     public IEnumerable<string> Problems() =>
         TuningChecks.Positive("plate_thickness", PlateThickness)
             .Concat(TuningChecks.Positive("bolt_inset", BoltInset))
