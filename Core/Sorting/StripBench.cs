@@ -1,4 +1,5 @@
 using WriteOff.Core.Geometry;
+using WriteOff.Core.Materials;
 using WriteOff.Core.Ships;
 
 namespace WriteOff.Core.Sorting;
@@ -35,7 +36,8 @@ public sealed class StripBench
     /// Works <paramref name="seconds"/> more on a part in the box. The bench keeps at the part it started on while that
     /// part stays in the box; otherwise it starts on the first by name it takes. Work on a part that leaves is lost.
     /// </summary>
-    /// <returns>The ship once the part is stripped, its materials already in the bins; otherwise null.</returns>
+    /// <returns>The ship once the part is stripped, with a loose component of each of its materials, which are
+    /// already in the bins too; otherwise null.</returns>
     public Stripped? Step(StructureGraph graph, IReadOnlyList<LoosePiece> loose, float seconds)
     {
         var piece = Next(loose);
@@ -48,8 +50,20 @@ public sealed class StripBench
         Work = null;
         var stripped = Stripping.Strip(graph, done.Part);
         Stock.Add(stripped.Materials);
-        return stripped;
+        var whole = graph.Part(done.Part);
+        var components = stripped.Materials.Select(material => Component(whole, material));
+        var rest = stripped.Graph;
+        return stripped with { Graph = new StructureGraph(rest.Keel, rest.Parts.Concat(components), rest.Joints) };
     }
+
+    // ASSUMPTION: nothing yet says what kind or size a component is, so it takes those of the whole part.
+    private static Part Component(Part whole, MaterialMass material) => new Part
+    {
+        Id = new PartId($"{whole.Id.Value}-{material.MaterialId}"),
+        Kind = whole.Kind,
+        Shape = whole.Shape,
+        Composition = [material],
+    };
 
     // ASSUMPTION: stripping a part of one material gains nothing, so the bench sends the player to its bin.
     private static string? OneMaterial(Piece piece) =>
