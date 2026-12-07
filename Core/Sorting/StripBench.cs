@@ -1,5 +1,6 @@
 using WriteOff.Core.Geometry;
 using WriteOff.Core.Materials;
+using WriteOff.Core.Readouts;
 using WriteOff.Core.Ships;
 
 namespace WriteOff.Core.Sorting;
@@ -65,7 +66,8 @@ public sealed class StripBench
     // ASSUMPTION: nothing yet says what kind or size a component is, so it takes those of the whole part.
     private static Part Component(Part whole, MaterialMass material) => new Part
     {
-        Id = new PartId($"{whole.Id.Value}-{material.MaterialId}"),
+        // The signs show a piece by its part's id, so the id says what the component is and where it came from.
+        Id = new PartId(Wording.Invariant($"{material.Mass:0} kg {material.Material.Name} from {whole.Id.Value}")),
         Kind = whole.Kind,
         Shape = whole.Shape,
         Composition = [material],
