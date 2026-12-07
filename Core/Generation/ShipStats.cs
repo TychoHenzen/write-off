@@ -24,6 +24,9 @@ public sealed record ShipStats
     /// <summary>What the ship's plates are made of.</summary>
     public required Material PlateMaterial { get; init; }
 
+    /// <summary>How many ships were thrown away and rebuilt before this one passed the rules.</summary>
+    public int Rejected { get; init; }
+
     /// <summary>The maker, era and length in words, such as "Halvorsen Yards, early, 55 m".</summary>
     public string Nameplate => string.Create(
         CultureInfo.InvariantCulture,

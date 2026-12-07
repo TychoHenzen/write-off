@@ -3,6 +3,9 @@ namespace WriteOff.Core.Generation;
 /// <summary>A ship that <see cref="ShipGenerator"/> made from a seed.</summary>
 public sealed record GeneratedShip
 {
+    /// <summary>The seed the ship was built from, which is past the seed asked for after a rebuild.</summary>
+    public required int Seed { get; init; }
+
     /// <summary>The facts that describe the ship.</summary>
     public required ShipStats Stats { get; init; }
 

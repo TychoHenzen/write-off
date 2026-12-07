@@ -11,8 +11,9 @@ namespace WriteOff.Game.Smoke;
 
 /// <summary>
 /// A scripted check of the bay as the game starts it: it docks the hauler the generator makes from the seed in
-/// generator.json, the HUD names it, a sign names each room, its pipes wear their own look, and the tools' changes
-/// break it into pieces that float free without knocking one another about.
+/// generator.json, the HUD names it and reads out what the validation pass found, a sign names each room, its pipes
+/// wear their own look, and the tools' changes break it into pieces that float free without knocking one another
+/// about. The validation pass takes the suit to be as wide as the player's collision ball.
 /// </summary>
 public partial class GeneratedShipSmoke : Node
 {
@@ -26,9 +27,14 @@ public partial class GeneratedShipSmoke : Node
 
     public override async void _Ready()
     {
-        var seed = DataFiles.Load<GeneratorTunables>("generator.json").Seed;
-        var nameplate = ShipGenerator.Generate(seed).Stats.Nameplate;
-        SmokeChecks.ExpectEqual(Bay.Hud.Nameplate.Text, nameplate, "the HUD's nameplate");
+        var tunables = DataFiles.Load<GeneratorTunables>("generator.json");
+        var suit = (SphereShape3D)Bay.Player.GetNode<CollisionShape3D>("Body").Shape;
+        SmokeChecks.ExpectEqual(tunables.SuitWidth, suit.Radius * 2, "the suit width the validation pass uses");
+        var hauler = ShipGenerator.Generate(tunables.Seed, tunables);
+        SmokeChecks.ExpectEqual(Bay.Hud.Nameplate.Text, hauler.Stats.Nameplate, "the HUD's nameplate");
+        var readout = ShipInspection.Of(hauler, tunables).Readout;
+        SmokeChecks.ExpectEqual(Bay.Hud.Inspection.Text, readout, "the HUD's validation readout");
+        SmokeChecks.ExpectEqual(Bay.Hud.Inspection.IsVisibleInTree(), true, "whether the validation readout shows");
         var signs = Bay.Ship.FindChildren("*", nameof(Label3D), true, false).Cast<Label3D>().Select(l => l.Text);
         SmokeChecks.ExpectEqual(Rooms.Except(signs).Count(), 0, "the rooms without a sign");
         ExpectPipeLook();

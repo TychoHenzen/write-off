@@ -1,4 +1,5 @@
 using WriteOff.Core.Generation;
+using WriteOff.UnitTests.Support;
 using Xunit;
 
 namespace WriteOff.UnitTests.Generation;
@@ -48,4 +49,34 @@ public sealed class ShipGeneratorTests
             Assert.True(modules[0].HasAirlock, $"seed {seed}: the bridge has no airlock");
             Assert.True(modules[1].HasAirlock, $"seed {seed}: the quarters have no airlock");
         });
+
+    [Fact]
+    [Trait("Example", "E9")]
+    public static void Generate_SeedsOneToAThousand_KeepEveryRuleAndCountNoRejects() =>
+        Assert.All(Enumerable.Range(1, 1000), seed =>
+        {
+            var ship = ShipGenerator.Generate(seed, Hauled.Tunables);
+            var definition = GeneratedShipAssembly.Define(ship, Hauled.Tunables);
+
+            Assert.Empty(ShipValidation.BrokenRules(definition, Hauled.Tunables));
+            Assert.Equal(0, ship.Stats.Rejected);
+        });
+
+    [Fact]
+    [Trait("Example", "E9")]
+    public static void Generate_SeedOne_StatsShowNoShipWasRejectedFirst() =>
+        Assert.Equal(0, ShipGenerator.Generate(1).Stats.Rejected);
+
+    [Fact]
+    [Trait("Example", "E9")]
+    public static void Generate_FirstDraftOverTheBand_IsRebuiltAndCountsTheReject()
+    {
+        // Seed 2's first draft is a Meridian hauler worth about 43,500 credits; a Halvorsen one is worth about 21,000.
+        var tunables = Hauled.Tunables with { Value = Hauled.Tunables.Value with { MaxValue = 30000 } };
+
+        var ship = ShipGenerator.Generate(2, tunables);
+
+        Assert.Empty(ShipValidation.BrokenRules(GeneratedShipAssembly.Define(ship, tunables), tunables));
+        Assert.NotEqual(0, ship.Stats.Rejected);
+    }
 }

@@ -8,8 +8,8 @@ using WriteOff.Game.Player;
 namespace WriteOff.Game.Hud;
 
 /// <summary>
-/// The crosshair, the ship's nameplate, the speed readout, the tool panel and the controls help, which the controls
-/// file writes.
+/// The crosshair, the ship's nameplate and what the validation pass found on it, the speed readout, the tool panel
+/// and the controls help, which the controls file writes.
 /// </summary>
 public partial class HudLayer : CanvasLayer
 {
@@ -28,6 +28,10 @@ public partial class HudLayer : CanvasLayer
     [Export]
     public Label Nameplate { get; set; } = null!;
 
+    /// <summary>What the validation pass found on a generated ship. A hand-built one leaves it empty.</summary>
+    [Export]
+    public Label Inspection { get; set; } = null!;
+
     /// <summary>Starts showing the player's speed and tools, and lists every bound action in the help.</summary>
     public void Watch(EvaPlayer player, ControlBindings controls)
     {
@@ -36,8 +40,12 @@ public partial class HudLayer : CanvasLayer
         SetProcess(true);
     }
 
-    /// <summary>Shows the name of the ship in the bay.</summary>
-    public void ShowShip(string name) => Nameplate.Text = name;
+    /// <summary>Shows the name of the ship in the bay, and under it what the validation pass found.</summary>
+    public void ShowShip(string name, string inspection)
+    {
+        Nameplate.Text = name;
+        Inspection.Text = inspection;
+    }
 
     public override void _Ready() => SetProcess(_player is not null);
 
