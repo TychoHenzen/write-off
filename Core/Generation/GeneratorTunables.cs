@@ -51,5 +51,6 @@ public sealed record GeneratorTunables : ITunables
             .Concat(Modules.Problems())
             .Concat(Lines.Problems())
             .Concat(Fittings.Problems())
+            .Concat(Value.Problems())
             .Concat(GeneratorFit.Problems(this));
 }

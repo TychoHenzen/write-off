@@ -1,5 +1,6 @@
 using WriteOff.Core.Materials;
 using WriteOff.Core.Ships;
+using WriteOff.Core.Tuning;
 
 namespace WriteOff.Core.Generation;
 
@@ -21,6 +22,12 @@ public sealed record ValueTunables
         var worth = WorthOf(ship);
         return Math.Clamp(worth, MinValue, MaxValue) == worth;
     }
+
+    // A band with its ends swapped admits no ship, and the generator would then rebuild without end.
+    internal IEnumerable<string> Problems() =>
+        TuningChecks.Positive("value.max_value", MaxValue)
+            .Concat(MinValue > MaxValue ? ["value.min_value is above value.max_value"] : Array.Empty<string>())
+            .Concat(Prices.SelectMany(each => TuningChecks.Positive($"value.prices.{each.MaterialId}", each.Price)));
 
     /// <summary>What the materials of <paramref name="ship"/> are worth, in credits.</summary>
     // ASSUMPTION: a material with no listed price is worth nothing, so a ship made of it only lowers the total.
