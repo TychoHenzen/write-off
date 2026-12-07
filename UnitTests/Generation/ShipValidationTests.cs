@@ -55,16 +55,24 @@ public sealed class ShipValidationTests
 
     [Fact]
     [Trait("Example", "E8")]
-    public static void BrokenRules_WorthOneCreditOverTheBand_BreaksTheValueRule()
+    public static void BrokenRules_WorthOneCreditOverTheBand_BreaksTheValueRule() =>
+        Assert.Contains(ShipRule.Value, RulesBrokenUnderATopOf(199));
+
+    [Fact]
+    [Trait("Example", "E8")]
+    public static void BrokenRules_WorthExactlyTheTopOfTheBand_KeepsTheValueRule() =>
+        Assert.DoesNotContain(ShipRule.Value, RulesBrokenUnderATopOf(200));
+
+    // The keel and the plate are 100 kg of ferrous each, so at 1 credit a kilogram the ship is worth 200.
+    private static IReadOnlyList<ShipRule> RulesBrokenUnderATopOf(double top)
     {
-        // The keel and the plate are 100 kg of ferrous each, so at 1 credit a kilogram the ship is worth 200.
         var value = new ValueTunables
         {
             Prices = [MaterialPrice.Of(Streams.Ferrous, 1)],
             MinValue = 0,
-            MaxValue = 199,
+            MaxValue = top,
         };
 
-        Assert.Contains(ShipRule.Value, ShipValidation.BrokenRules(ShipFiles.KeelAndPlate, value));
+        return ShipValidation.BrokenRules(ShipFiles.KeelAndPlate, value);
     }
 }
