@@ -1,4 +1,5 @@
 using WriteOff.Core.Generation;
+using WriteOff.UnitTests.Support;
 using Xunit;
 
 namespace WriteOff.UnitTests.Generation;
@@ -48,4 +49,10 @@ public sealed class ShipGeneratorTests
             Assert.True(modules[0].HasAirlock, $"seed {seed}: the bridge has no airlock");
             Assert.True(modules[1].HasAirlock, $"seed {seed}: the quarters have no airlock");
         });
+
+    [Fact]
+    [Trait("Example", "E9")]
+    public static void Generate_SeedsOneToAThousand_KeepTheClampReachAndValueRules() =>
+        Assert.All(Enumerable.Range(1, 1000), seed =>
+            Assert.Empty(ShipValidation.BrokenRules(Hauled.Definition(seed), Hauled.Tunables.Value)));
 }
