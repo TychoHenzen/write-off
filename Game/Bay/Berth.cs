@@ -67,7 +67,10 @@ public sealed class Berth
     {
         var hauler = ShipGenerator.Generate(_nextSeed, _generator);
         var readout = ShipInspection.Of(hauler, _generator).Readout;
-        Show(GeneratedShipAssembly.Define(hauler, _generator), GeneratorFile, readout);
+        // ASSUMPTION: the title names the seed asked for, as the preview's card does, even when the ship was rebuilt
+        // from a later seed.
+        var title = hauler.Stats.TitleOfSeed(_nextSeed);
+        Show(GeneratedShipAssembly.Define(hauler, _generator) with { Name = title }, GeneratorFile, readout);
         _nextSeed = hauler.Seed + 1;
     }
 

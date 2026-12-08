@@ -30,7 +30,7 @@ public partial class NextHaulerSmoke : Node
         Breakup.Unbolt(Bay.Ship);
         await SmokeChecks.PhysicsFrames(GetTree(), SettleFrames);
 
-        await Dock("Meridian Kinetic, middle, 55 m");
+        await Dock("Seed 2: Meridian Kinetic, middle, 55 m");
         SmokeChecks.ExpectEqual(Bay.Ship.Transform, pose, "the pose of the node Ship");
         SmokeChecks.ExpectEqual(Bay.Beams.Emitters.Count, beams, "the beam emitters");
         SmokeChecks.ExpectEqual(Bay.Drops.Reports.Count, reports, "the drop points' reports");
@@ -41,16 +41,16 @@ public partial class NextHaulerSmoke : Node
         var free = Bay.Ship.Bodies.Free.All.Count;
         SmokeChecks.ExpectAbove(free, Bay.Ship.Graph.Parts.Count / 2, "the free pieces of the second hauler");
 
-        await Dock("Halvorsen Yards, early, 55 m");
+        await Dock("Seed 3: Halvorsen Yards, early, 55 m");
         SmokeChecks.Pass(this);
     }
 
     // Taps the key and expects the named hauler, whole, with no body of the ship before it.
-    private async Task Dock(string nameplate)
+    private async Task Dock(string title)
     {
         await SmokeChecks.Tap(GetTree(), UiActions.NextHauler);
         await SmokeChecks.PhysicsFrames(GetTree(), SettleFrames);
-        SmokeChecks.ExpectEqual(Bay.Hud.Nameplate.Text, nameplate, "the HUD's nameplate");
+        SmokeChecks.ExpectEqual(Bay.Hud.Nameplate.Text, title, "the HUD's title");
         var clamp = $"Clamp point: keel joins all {Bay.Ship.Graph.Parts.Count} parts";
         SmokeChecks.ExpectEqual(Bay.Hud.Inspection.Text.Split('\n')[0], clamp, "the readout's clamp line");
         SmokeChecks.ExpectEqual(Bay.Ship.Bodies.Free.All.Count, 0, "the free pieces just docked");
