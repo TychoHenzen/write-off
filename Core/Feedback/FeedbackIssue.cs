@@ -12,6 +12,11 @@ public static class FeedbackIssue
     public static string Body(FeedbackReport report, string folder) =>
         $"{FeedbackMarkdown.Render(report)}\nReport folder: `{PublicPath(folder)}`\n";
 
+    /// <summary>The line that tells the player where the report was saved and which issue it became.</summary>
+    // ASSUMPTION: the address is the new issue's URL as gh prints it, so it ends in the number and a line break.
+    public static string FiledNotice(string folder, string address) =>
+        $"Feedback saved to {folder} and filed as issue #{address.Trim().Split('/')[^1]}";
+
     /// <summary>
     /// A <c>user://</c> folder as a Windows path through <c>%APPDATA%</c>. The issue is public,
     /// and this form shows no Windows user name.
