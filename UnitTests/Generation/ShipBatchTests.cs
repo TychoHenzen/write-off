@@ -34,7 +34,8 @@ public sealed class ShipBatchTests
         Assert.Equal(
             string.Create(
                 CultureInfo.InvariantCulture,
-                $"Seed 2\nHalvorsen Yards, early, 55 m\n{mass:N0} kg, {built.Parts.Count} parts\n{value:N0} cr, 1 rejected"),
+                $"Seed 2\nHalvorsen Yards, early, 55 m\n{mass:N0} kg, {built.Parts.Count} parts\n" +
+                $"{value:N0} cr, 1 rejected"),
             label);
     }
 
