@@ -5,6 +5,11 @@ public static class FeedbackIssue
 {
     private const string UserData = @"%APPDATA%\Godot\app_userdata\Write-off\";
 
+    // GitHub's node ids for the Write-Off Project board, its Status field, and that field's Backlog option.
+    private const string BoardId = "PVT_kwHOAFboXs4Bt4_-";
+    private const string StatusFieldId = "PVTSSF_lAHOAFboXs4Bt4_-zhsAHVc";
+    private const string BacklogOptionId = "9e5e1259";
+
     /// <summary>The issue's title, which carries the player's words.</summary>
     public static string Title(FeedbackReport report) => $"Feedback: {report.Text}";
 
@@ -27,10 +32,9 @@ public static class FeedbackIssue
     [
         "project", "item-edit",
         "--id", itemId,
-        // GitHub's ids for the Write-Off board, its Status field, and that field's Backlog option.
-        "--project-id", "PVT_kwHOAFboXs4Bt4_-",
-        "--field-id", "PVTSSF_lAHOAFboXs4Bt4_-zhsAHVc",
-        "--single-select-option-id", "9e5e1259",
+        "--project-id", BoardId,
+        "--field-id", StatusFieldId,
+        "--single-select-option-id", BacklogOptionId,
     ];
 
     /// <summary>The line that tells the player where the report was saved and which issue it became.</summary>
