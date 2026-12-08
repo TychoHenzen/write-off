@@ -59,4 +59,22 @@ public sealed class FeedbackIssueTests
 
         Assert.Contains(("--project", "Write-Off"), arguments.Zip(arguments.Skip(1)));
     }
+
+    [Fact]
+    [Trait("Example", "E2")]
+    public static void BacklogArguments_BoardItem_SetItsStatusToBacklog()
+    {
+        var arguments = FeedbackIssue.BacklogArguments("PVTI_lAHOAFboXs4Bt4_-zgfeedback");
+
+        // The Write-Off board, its Status field, and that field's Backlog option, as GitHub names them.
+        string[] expected =
+        [
+            "project", "item-edit",
+            "--id", "PVTI_lAHOAFboXs4Bt4_-zgfeedback",
+            "--project-id", "PVT_kwHOAFboXs4Bt4_-",
+            "--field-id", "PVTSSF_lAHOAFboXs4Bt4_-zhsAHVc",
+            "--single-select-option-id", "9e5e1259",
+        ];
+        Assert.Equal(expected, arguments);
+    }
 }
