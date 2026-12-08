@@ -111,4 +111,17 @@ public sealed class FeedbackIssueTests
             $"Feedback saved to {folder}, but no GitHub issue was filed: no GitHub login on this machine",
             notice);
     }
+
+    [Fact]
+    [Trait("Example", "E3")]
+    public static void File_NoGitHubLogin_GivesTheReasonInsteadOfFailing()
+    {
+        // gh exits with code 4 when the machine has no GitHub login.
+        var gitHub = new FailingGitHub(
+            new GitHubCliException(4, "To get started with GitHub CLI, please run:  gh auth login"));
+
+        FeedbackFiling filing = FeedbackIssue.File(Reports.Report(), "user://feedback/20261201-133012-345", gitHub);
+
+        Assert.Equal("no GitHub login on this machine", filing.Problem);
+    }
 }
