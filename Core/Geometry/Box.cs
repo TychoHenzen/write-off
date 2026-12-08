@@ -23,6 +23,14 @@ public readonly record struct Box(Vector3 Center, Vector3 Size)
         return reach.X <= this.Size.X && reach.Y <= this.Size.Y && reach.Z <= this.Size.Z;
     }
 
+    /// <summary>Whether the two boxes share some space. Boxes that only touch do not.</summary>
+    public bool Overlaps(Box other)
+    {
+        var apart = Vector3.Abs(this.Center - other.Center) * 2;
+        var reach = this.Size + other.Size;
+        return apart.X < reach.X && apart.Y < reach.Y && apart.Z < reach.Z;
+    }
+
     /// <summary>The point of the box nearest <paramref name="point"/>: the point itself when it lies inside.</summary>
     public Vector3 ClosestPoint(Vector3 point)
     {

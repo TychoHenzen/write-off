@@ -12,7 +12,7 @@ namespace WriteOff.Game.Smoke;
 /// <summary>
 /// A scripted check of the next hauler key, which the help lists: with pieces of the first hauler adrift, a tap docks
 /// the aluminium Meridian hauler of the next seed on the same node, with nothing of the first one left and its own
-/// pieces free to break, and another tap docks the Halvorsen hauler after it.
+/// pieces free to break, and another tap docks the Halvorsen hauler after it. Each docking reads out its own ship.
 /// </summary>
 public partial class NextHaulerSmoke : Node
 {
@@ -51,6 +51,8 @@ public partial class NextHaulerSmoke : Node
         await SmokeChecks.Tap(GetTree(), UiActions.NextHauler);
         await SmokeChecks.PhysicsFrames(GetTree(), SettleFrames);
         SmokeChecks.ExpectEqual(Bay.Hud.Nameplate.Text, nameplate, "the HUD's nameplate");
+        var clamp = $"Clamp point: keel joins all {Bay.Ship.Graph.Parts.Count} parts";
+        SmokeChecks.ExpectEqual(Bay.Hud.Inspection.Text.Split('\n')[0], clamp, "the readout's clamp line");
         SmokeChecks.ExpectEqual(Bay.Ship.Bodies.Free.All.Count, 0, "the free pieces just docked");
         var bodies = Bay.Ship.GetChildren().OfType<CollisionObject3D>().Count();
         SmokeChecks.ExpectEqual(bodies, 1, "the bodies of the docked ship");

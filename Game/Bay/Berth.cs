@@ -43,7 +43,8 @@ public sealed class Berth
         // ASSUMPTION: the hauler after a hand-built ship is the one of the generator file's seed.
         if (file.Length > 0)
         {
-            Show(DataFiles.Load<ShipDefinition>(file), file);
+            // The validation pass only checks generated ships, so a hand-built one has nothing to read out.
+            Show(DataFiles.Load<ShipDefinition>(file), file, "");
             return;
         }
 
@@ -53,12 +54,13 @@ public sealed class Berth
     /// <summary>Docks the generated hauler of the next seed in place of the ship in the bay.</summary>
     public void DockNext()
     {
-        var hauler = ShipGenerator.Generate(_nextSeed);
-        Show(GeneratedShipAssembly.Define(hauler, _generator), GeneratorFile);
-        _nextSeed++;
+        var hauler = ShipGenerator.Generate(_nextSeed, _generator);
+        var readout = ShipInspection.Of(hauler, _generator).Readout;
+        Show(GeneratedShipAssembly.Define(hauler, _generator), GeneratorFile, readout);
+        _nextSeed = hauler.Seed + 1;
     }
 
-    private void Show(ShipDefinition ship, string source)
+    private void Show(ShipDefinition ship, string source, string readout)
     {
         // A ship may only use the materials the sorting file lists, since each needs a bin.
         TuningJson.ThrowIfAny(_sorting.Unlisted(ship), source);
@@ -68,6 +70,6 @@ public sealed class Berth
         var tanks = new TankFarm();
         _bay.Player.Tools.Configure(new ToolHand(_tools, _grapple, tanks), _sorting.Grades, _bay.Ship);
         _bay.Drops.Build(_sorting, tanks, _bay.Ship);
-        _bay.Hud.ShowShip(ship.Name);
+        _bay.Hud.ShowShip(ship.Name, readout);
     }
 }

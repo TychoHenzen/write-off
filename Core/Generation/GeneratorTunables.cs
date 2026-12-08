@@ -26,6 +26,14 @@ public sealed record GeneratorTunables : ITunables
 
     public required AirlockTunables Airlock { get; init; }
 
+    /// <summary>
+    /// How wide the player's suit is, in metres. Only an opening wider than this lets the suit into a room.
+    /// </summary>
+    public required float SuitWidth { get; init; }
+
+    /// <summary>How many ships in a row may break a rule before the generator gives up.</summary>
+    public required int MaxRejects { get; init; }
+
     public required MakerSetTunables Makers { get; init; }
 
     public required ModuleSetTunables Modules { get; init; }
@@ -34,6 +42,12 @@ public sealed record GeneratorTunables : ITunables
 
     public required FittingSetTunables Fittings { get; init; }
 
+    /// <summary>
+    /// The prices and the band that decide whether a ship is worth too much or too little. ASSUMPTION: the prices are
+    /// starting figures, because the real prices come with the economy (#60).
+    /// </summary>
+    public required ValueTunables Value { get; init; }
+
     public IEnumerable<string> Problems() =>
         TuningChecks.Positive("plate_thickness", PlateThickness)
             .Concat(TuningChecks.Positive("bolt_inset", BoltInset))
@@ -41,9 +55,12 @@ public sealed record GeneratorTunables : ITunables
             .Concat(Keel.Problems())
             .Concat(Door.Problems())
             .Concat(Airlock.Problems())
+            .Concat(TuningChecks.Positive("suit_width", SuitWidth))
+            .Concat(TuningChecks.Positive("max_rejects", MaxRejects))
             .Concat(Makers.Problems())
             .Concat(Modules.Problems())
             .Concat(Lines.Problems())
             .Concat(Fittings.Problems())
+            .Concat(Value.Problems())
             .Concat(GeneratorFit.Problems(this));
 }

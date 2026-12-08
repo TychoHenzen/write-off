@@ -2,12 +2,13 @@
 
 [ext_resource type="Script" path="res://Game/Hud/HudLayer.cs" id="1_hud"]
 
-[node name="Hud" type="CanvasLayer" node_paths=PackedStringArray("Speed", "Tool", "Help", "Nameplate")]
+[node name="Hud" type="CanvasLayer" node_paths=PackedStringArray("Speed", "Tool", "Help", "Nameplate", "Inspection")]
 script = ExtResource("1_hud")
 Speed = NodePath("Speed")
 Tool = NodePath("Tool")
 Help = NodePath("Help")
 Nameplate = NodePath("Nameplate")
+Inspection = NodePath("Inspection")
 
 [node name="Crosshair" type="Label" parent="."]
 anchors_preset = 8
@@ -35,6 +36,21 @@ offset_right = 320.0
 offset_bottom = 44.0
 grow_horizontal = 2
 theme_override_font_sizes/font_size = 22
+theme_override_constants/outline_size = 6
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+horizontal_alignment = 1
+
+[node name="Inspection" type="Label" parent="."]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -220.0
+offset_top = 46.0
+offset_right = 220.0
+offset_bottom = 142.0
+grow_horizontal = 2
+theme_override_font_sizes/font_size = 16
+theme_override_constants/line_spacing = 0
 theme_override_constants/outline_size = 6
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 horizontal_alignment = 1

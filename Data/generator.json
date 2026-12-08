@@ -7,6 +7,8 @@
   "keel": { "size": 1.2, "mass_per_metre": 280 },
   "door": { "width": 3, "height": 3.6 },
   "airlock": { "depth": 2.4, "height": 3 },
+  "suit_width": 0.9,
+  "max_rejects": 20,
   "makers": {
     "halvorsen_yards": { "frame_size": 0.5, "frame_mass_per_metre": 40, "plate_mass_per_square_metre": 13 },
     "meridian_kinetic": { "frame_size": 0.35, "frame_mass_per_metre": 18, "plate_mass_per_square_metre": 6 }
@@ -83,5 +85,17 @@
   "fittings": {
     "breaker": { "size": { "x": 0.45, "y": 0.6, "z": 0.3 }, "materials": [{ "material": "electronics", "mass": 8 }, { "material": "polymer", "mass": 4 }, { "material": "copper", "mass": 3 }] },
     "valve": { "size": { "x": 0.7, "y": 0.6, "z": 0.7 }, "materials": [{ "material": "ferrous", "mass": 35 }, { "material": "copper", "mass": 5 }] }
+  },
+  "value": {
+    "prices": [
+      { "material": "ferrous", "price": 0.2 },
+      { "material": "light_alloy", "price": 1 },
+      { "material": "copper", "price": 5 },
+      { "material": "electronics", "price": 20 },
+      { "material": "polymer", "price": 0.5 },
+      { "material": "insulation_foam", "price": 0.3 }
+    ],
+    "min_value": 10000,
+    "max_value": 60000
   }
 }

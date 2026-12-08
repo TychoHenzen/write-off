@@ -15,6 +15,8 @@ public sealed class GeneratorTunablesTests
     [InlineData("\"width\": 3, \"height\"", "\"width\": 0, \"height\"", "door.width must be above 0")]
     [InlineData("\"width\": 3, \"height\"", "\"width\": 30, \"height\"", "modules.bridge is too small for the door")]
     [InlineData("\"depth\": 2.4", "\"depth\": 0", "airlock.depth must be above 0")]
+    [InlineData("\"suit_width\": 0.9", "\"suit_width\": 0", "suit_width must be above 0")]
+    [InlineData("\"max_rejects\": 20", "\"max_rejects\": 0", "max_rejects must be above 0")]
     [InlineData("\"frame_size\": 0.5", "\"frame_size\": 0", "makers.halvorsen_yards.frame_size must be above 0")]
     [InlineData("\"length_share\": 20", "\"length_share\": 0", "modules.cargo.length_share must be above 0")]
     [InlineData("\"to\": 2.1", "\"to\": 5", "modules.cargo.trench reaches the wall")]
@@ -25,6 +27,9 @@ public sealed class GeneratorTunablesTests
     [InlineData("\"mass\": 8 }, { \"material\": \"polymer\", \"mass\": 4 }", "\"mass\": 0 }", "fittings.breaker")]
     [InlineData("\"size\": 0.2, \"offset\": -1", "\"size\": 0.4, \"offset\": -1", "lines.power.size must be below")]
     [InlineData("\"x\": 0.7, \"y\": 0.6", "\"x\": 0, \"y\": 0.6", "fittings.valve.size.x must be above 0")]
+    [InlineData("\"min_value\": 10000", "\"min_value\": 70000", "value.min_value is above value.max_value")]
+    [InlineData("\"max_value\": 60000", "\"max_value\": 0", "value.max_value must be above 0")]
+    [InlineData("\"price\": 0.2", "\"price\": 0", "value.prices.ferrous must be above 0")]
     public static void Parse_UnusableValue_FailsNamingIt(string find, string replace, string problem)
     {
         var json = DataFile.Text("generator.json");
