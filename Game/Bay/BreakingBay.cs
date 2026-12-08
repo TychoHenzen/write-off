@@ -4,6 +4,7 @@ using WriteOff.Core.Bay;
 using WriteOff.Core.Controls;
 using WriteOff.Core.Eva;
 using WriteOff.Core.Feedback;
+using WriteOff.Core.Generation;
 using WriteOff.Core.Physics;
 using WriteOff.Core.Tools;
 using WriteOff.Game.Common;
@@ -68,7 +69,8 @@ public partial class BreakingBay : Node3D
         Player.Configure(DataFiles.Load<EvaTunables>("eva.json"));
         Budget.Configure(new ActiveBodyBudget(DataFiles.Load<PhysicsTunables>("physics.json")));
         Hud.Watch(Player, controls);
-        _berth = new Berth(this, layout);
+        var generator = DataFiles.Load<GeneratorTunables>(Shipyard.GeneratorFile);
+        _berth = new Berth(this, layout, new Shipyard(generator, Ship.Art));
         _berth.Dock(ShipFile);
         Batch.Configure(_berth);
         Feedback.Configure(DataFiles.Load<FeedbackTunables>("feedback.json"), this);

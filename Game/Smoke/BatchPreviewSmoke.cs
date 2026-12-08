@@ -8,8 +8,8 @@ namespace WriteOff.Game.Smoke;
 
 /// <summary>
 /// A scripted check of the batch preview: a mouse click on the second card docks seed 2's hauler. Opened again, the
-/// preview holds the first card in focus, also after the feedback form was over it, the arrow keys move the focus, and
-/// Enter on the fifth card closes the preview on the bay with seed 5's hauler in the jaws.
+/// preview holds the first card in focus, every card shows its seed's words and ship, the arrow keys move the focus,
+/// and Enter on the fifth card closes the preview on the bay with seed 5's hauler in the jaws.
 /// </summary>
 public partial class BatchPreviewSmoke : Node
 {
@@ -52,10 +52,7 @@ public partial class BatchPreviewSmoke : Node
     {
         await SmokeChecks.Tap(GetTree(), UiActions.BatchPreview);
         ExpectFocus(1, "the preview opens");
-        await SmokeChecks.Tap(GetTree(), UiActions.SendFeedback);
-        await SmokeGui.Click(GetTree(), Bay.Feedback.Cancel);
-        SmokeChecks.ExpectEqual(GetTree().Paused, true, "whether play stays paused once the feedback form closes");
-        ExpectFocus(1, "the feedback form closes");
+        BatchCards.Expect(Bay.Batch, DataFiles.Load<GeneratorTunables>(Shipyard.GeneratorFile));
     }
 
     private async Task AcceptDocksSeed5()

@@ -60,4 +60,13 @@ public sealed class ShipBatchTests
 
         Assert.DoesNotContain(batch, entry => entry.Failed);
     }
+
+    [Fact]
+    [Trait("Example", "E10")]
+    public static void Of_RebuiltSeed_CarriesTheShipItsCardDescribes()
+    {
+        var shown = ShipBatch.Of(HalvorsenOnly)[1].Ship;
+
+        Assert.Equal(Hauled.Definition(3).Parts.Select(part => part.Id), shown?.Parts.Select(part => part.Id));
+    }
 }

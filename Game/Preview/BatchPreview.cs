@@ -7,8 +7,8 @@ using WriteOff.Game.Common;
 namespace WriteOff.Game.Preview;
 
 /// <summary>
-/// The batch preview: the seeds of a batch side by side, each a button that docks its hauler, picked with the mouse or
-/// with the arrow keys and Enter. It pauses play and frees the mouse while open, so that a click works no tool.
+/// The batch preview: the ships of a batch's seeds side by side, each on a card that docks its hauler, picked with the
+/// mouse or with the arrow keys and Enter. It pauses play and frees the mouse while open, so a click works no tool.
 /// </summary>
 public partial class BatchPreview : CanvasLayer
 {
@@ -17,8 +17,12 @@ public partial class BatchPreview : CanvasLayer
     [Export]
     public GridContainer Grid { get; set; } = null!;
 
-    /// <summary>The buttons of the batch's seeds, in seed order. None until the preview first opens.</summary>
-    public IReadOnlyList<Button> Ships => [.. Grid.GetChildren().Cast<Button>()];
+    /// <summary>The scene of one seed's card.</summary>
+    [Export]
+    public PackedScene Card { get; set; } = null!;
+
+    /// <summary>The cards of the batch's seeds, in seed order. None until the preview first opens.</summary>
+    public IReadOnlyList<BatchCard> Ships => [.. Grid.GetChildren().Cast<BatchCard>()];
 
     /// <summary>Sets where the batch comes from and where a picked ship docks.</summary>
     public void Configure(Berth berth) => _berth = berth;
@@ -43,11 +47,18 @@ public partial class BatchPreview : CanvasLayer
 
     private void Fill()
     {
-        foreach (var entry in _berth.Batch())
+        var looks = _berth.Yard.Looks();
+        foreach (var entry in _berth.Yard.Batch())
         {
-            var ship = new Button { Text = entry.Label, Disabled = entry.Failed };
-            ship.Pressed += () => Pick(entry.Seed);
-            Grid.AddChild(ship);
+            var card = Card.Instantiate<BatchCard>();
+            card.Text = entry.Label;
+            card.Disabled = entry.Failed;
+            card.Pressed += () => Pick(entry.Seed);
+            Grid.AddChild(card);
+            if (entry.Ship is { } ship)
+            {
+                card.Portray(_berth.Yard.Assemble(ship, Shipyard.GeneratorFile), looks);
+            }
         }
 
         LinkInSeedOrder(Ships);

@@ -1,4 +1,5 @@
 using System.Globalization;
+using WriteOff.Core.Ships;
 
 namespace WriteOff.Core.Generation;
 
@@ -11,11 +12,18 @@ public static class ShipBatch
 
     private static BatchEntry Entry(int seed, GeneratorTunables tunables)
     {
-        var ship = TryGenerate(seed, tunables);
-        var stats = ship is null ? "Failed" : Stats(ship, tunables);
-        var label = string.Create(CultureInfo.InvariantCulture, $"Seed {seed}\n{stats}");
-        return new BatchEntry(seed, label) { Failed = ship is null };
+        if (TryGenerate(seed, tunables) is not { } ship)
+        {
+            return new BatchEntry(seed, Label(seed, "Failed"));
+        }
+
+        var definition = GeneratedShipAssembly.Define(ship, tunables);
+        var label = Label(seed, Stats(ship.Stats, definition, tunables.Value));
+        return new BatchEntry(seed, label) { Ship = definition };
     }
+
+    private static string Label(int seed, string words) =>
+        string.Create(CultureInfo.InvariantCulture, $"Seed {seed}\n{words}");
 
     /// <summary>The seed's ship, or null when every ship the seed gave broke a rule.</summary>
     private static GeneratedShip? TryGenerate(int seed, GeneratorTunables tunables)
@@ -30,16 +38,15 @@ public static class ShipBatch
         }
     }
 
-    private static string Stats(GeneratedShip ship, GeneratorTunables tunables)
+    private static string Stats(ShipStats stats, ShipDefinition definition, ValueTunables value)
     {
-        var definition = GeneratedShipAssembly.Define(ship, tunables);
-        var mass = definition.Parts.Sum(part => part.Mass);
+        var mass = definition.Parts.Sum(part => part.Mass());
         return string.Create(
             CultureInfo.InvariantCulture,
             $"""
-            {ship.Stats.Nameplate}
+            {stats.Nameplate}
             {mass:N0} kg, {definition.Parts.Count} parts
-            {tunables.Value.WorthOf(definition):N0} cr, {ship.Stats.Rejected} rejected
+            {value.WorthOf(definition):N0} cr, {stats.Rejected} rejected
             """).ReplaceLineEndings("\n");
     }
 }
