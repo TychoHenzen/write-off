@@ -2,20 +2,30 @@
 
 [ext_resource type="Script" path="res://Game/Feedback/FeedbackForm.cs" id="1_form"]
 [ext_resource type="Script" path="res://Game/Feedback/SavedNotice.cs" id="2_notice"]
+[ext_resource type="Script" path="res://Game/Feedback/FormShield.cs" id="3_shield"]
 
-[node name="FeedbackForm" type="CanvasLayer" node_paths=PackedStringArray("Panel", "Entry", "Send", "Cancel", "Status", "Notice")]
+[node name="FeedbackForm" type="CanvasLayer" node_paths=PackedStringArray("Shield", "Entry", "Send", "Cancel", "Status", "Notice")]
 process_mode = 3
 layer = 2
 script = ExtResource("1_form")
-Panel = NodePath("Panel")
-Entry = NodePath("Panel/Rows/Entry")
-Send = NodePath("Panel/Rows/Buttons/Send")
-Cancel = NodePath("Panel/Rows/Buttons/Cancel")
-Status = NodePath("Panel/Rows/Status")
+Shield = NodePath("Shield")
+Entry = NodePath("Shield/Panel/Rows/Entry")
+Send = NodePath("Shield/Panel/Rows/Buttons/Send")
+Cancel = NodePath("Shield/Panel/Rows/Buttons/Cancel")
+Status = NodePath("Shield/Panel/Rows/Status")
 Notice = NodePath("Notice")
 
-[node name="Panel" type="PanelContainer" parent="."]
+[node name="Shield" type="Control" parent="."]
 visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("3_shield")
+
+[node name="Panel" type="PanelContainer" parent="Shield"]
+layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
@@ -28,31 +38,31 @@ offset_bottom = 200.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Rows" type="VBoxContainer" parent="Panel"]
+[node name="Rows" type="VBoxContainer" parent="Shield/Panel"]
 layout_mode = 2
 
-[node name="Prompt" type="Label" parent="Panel/Rows"]
+[node name="Prompt" type="Label" parent="Shield/Panel/Rows"]
 layout_mode = 2
 text = "What happened? The game is paused. Send saves your words with a snapshot of the game."
 autowrap_mode = 3
 
-[node name="Entry" type="TextEdit" parent="Panel/Rows"]
+[node name="Entry" type="TextEdit" parent="Shield/Panel/Rows"]
 custom_minimum_size = Vector2(0, 240)
 layout_mode = 2
 wrap_mode = 1
 
-[node name="Status" type="Label" parent="Panel/Rows"]
+[node name="Status" type="Label" parent="Shield/Panel/Rows"]
 layout_mode = 2
 
-[node name="Buttons" type="HBoxContainer" parent="Panel/Rows"]
+[node name="Buttons" type="HBoxContainer" parent="Shield/Panel/Rows"]
 layout_mode = 2
 alignment = 2
 
-[node name="Cancel" type="Button" parent="Panel/Rows/Buttons"]
+[node name="Cancel" type="Button" parent="Shield/Panel/Rows/Buttons"]
 layout_mode = 2
 text = "Cancel"
 
-[node name="Send" type="Button" parent="Panel/Rows/Buttons"]
+[node name="Send" type="Button" parent="Shield/Panel/Rows/Buttons"]
 layout_mode = 2
 text = "Send"
 

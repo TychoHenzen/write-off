@@ -17,6 +17,7 @@
 [ext_resource type="Shader" path="res://Game/Bay/TractorBeam.gdshader" id="12_beam"]
 [ext_resource type="Script" path="res://Game/Bay/Crater.cs" id="crater_script"]
 [ext_resource type="Shader" path="res://Game/Bay/SpaceSky.gdshader" id="sky_shader"]
+[ext_resource type="PackedScene" path="res://Game/Preview/BatchPreview.tscn" id="13_batch"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_wall"]
 shader = ExtResource("2_grid")
@@ -303,7 +304,7 @@ ambient_light_source = 2
 ambient_light_color = Color(0.55, 0.58, 0.65, 1)
 ambient_light_energy = 0.5
 
-[node name="Bay" type="Node3D" node_paths=PackedStringArray("Player", "Hud", "Ship", "Drops", "Beams", "Budget", "Feedback", "Crater")]
+[node name="Bay" type="Node3D" node_paths=PackedStringArray("Player", "Hud", "Ship", "Drops", "Beams", "Budget", "Feedback", "Crater", "Batch")]
 script = ExtResource("1_bay")
 Player = NodePath("EvaPlayer")
 Hud = NodePath("Hud")
@@ -313,6 +314,7 @@ Beams = NodePath("TractorBeams")
 Budget = NodePath("PieceBudget")
 Feedback = NodePath("FeedbackForm")
 Crater = NodePath("Crater")
+Batch = NodePath("BatchPreview")
 
 [node name="Environment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_bay")
@@ -368,6 +370,8 @@ Drops = NodePath("../DropPoints")
 [node name="EvaPlayer" parent="." instance=ExtResource("3_player")]
 
 [node name="Hud" parent="." instance=ExtResource("4_hud")]
+
+[node name="BatchPreview" parent="." instance=ExtResource("13_batch")]
 
 [node name="FeedbackForm" parent="." instance=ExtResource("9_feedback")]
 

@@ -42,7 +42,7 @@ public partial class FeedbackSmoke : Node
     }
 
     private static string Shown(FeedbackForm form, SceneTree tree) =>
-        $"form {form.Panel.Visible}, paused {tree.Paused}";
+        $"form {form.Shield.Visible}, paused {tree.Paused}";
 
     private async Task CancelSavesNothing(SceneTree tree)
     {
