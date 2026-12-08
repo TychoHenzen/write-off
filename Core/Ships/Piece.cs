@@ -19,7 +19,7 @@ public sealed class Piece
         }
 
         // ASSUMPTION: the design names no pieces, and the heaviest part is what a player sees first.
-        Name = Parts.MaxBy(part => part.Mass)!.Id.Value;
+        Name = Parts.MaxBy(part => part.Mass)!.Name;
         Mass = Parts.Sum(part => part.Mass);
         CenterOfMass = Parts.Aggregate(Vector3.Zero, (sum, part) => sum + (part.Shape.Centroid * (float)part.Mass)) /
             (float)Mass;
@@ -30,7 +30,7 @@ public sealed class Piece
     /// <summary>The piece's parts, in id order.</summary>
     public IReadOnlyList<Part> Parts { get; }
 
-    /// <summary>The piece's name for readouts: its heaviest part's id. Of two equal ones, the first by id.</summary>
+    /// <summary>The piece's name for readouts: its heaviest part's name. Of two equal ones, the first by id.</summary>
     public string Name { get; }
 
     /// <summary>The piece's mass in kg, slag and fluids included.</summary>

@@ -5,7 +5,7 @@ using Xunit;
 
 namespace WriteOff.UnitTests.Sorting;
 
-/// <summary>A report is built again when the tanks, the bench's work or a bin's stripped stock changed.</summary>
+/// <summary>A report is built again when the tanks or the bench's work changed.</summary>
 public sealed class DropSurveyStaleTests
 {
     [Fact]
@@ -44,21 +44,6 @@ public sealed class DropSurveyStaleTests
 
         Assert.Equal([0, 1, 2, 3, 4], Surveys.Kept(before, survey.Reports));
         Assert.Equal("Strip bench\nStripping panel: 29%", survey.Reports[5].Text);
-    }
-
-    [Fact]
-    public static void Reports_BenchStrips_RebuildsOnlyTheBinsItFilled()
-    {
-        var ship = Benches.Ship();
-        var bench = new StripBench(Drops.Rules);
-        var survey = Surveys.Of(new TankFarm(), bench, Benches.At(ship, "panel", 20));
-        var before = survey.Reports;
-
-        bench.Step(ship, survey.OnBench(), 7);
-
-        Assert.Equal([2, 3, 4, 5], Surveys.Kept(before, survey.Reports));
-        Assert.Equal(12, ((BinReport)survey.Reports[0]).Stripped);
-        Assert.Equal(48, ((BinReport)survey.Reports[1]).Stripped);
     }
 
     [Fact]

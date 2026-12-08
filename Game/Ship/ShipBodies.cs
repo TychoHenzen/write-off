@@ -89,8 +89,8 @@ public sealed class ShipBodies
         }
     }
 
-    // Every change to a free piece ends here, so the piece each body carries is never older than the last change.
-    private void Settle(RigidBody3D body, Piece piece, BodyState before)
+    /// <summary>Every change to a free piece ends here, so no body carries a piece older than that.</summary>
+    public void Settle(RigidBody3D body, Piece piece, BodyState before)
     {
         PieceBodies.Settle(body, piece, before);
         Free.Carry(body, piece);

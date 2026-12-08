@@ -36,7 +36,8 @@ public static class Slicing
         var frontKeeps = halves.Front.Outline.Area >= halves.Back.Outline.Area;
         var kept = Kept(whole, frontKeeps ? halves.Front : halves.Back);
         var rest = Offcut(whole, kept, frontKeeps ? halves.Back : halves.Front);
-        var offcut = rest with { Id = OffcutId(graph, whole) };
+        // The first free id of the form "deck-1-cut1". Godot names nodes after part ids, and these characters are safe.
+        var offcut = rest with { Id = graph.FirstFreeId($"{whole.Id.Value}-cut") };
         var joints = graph.Joints.Select(joint =>
             halves.InFront(joint.Position) == frontKeeps ? joint : Rehomed(joint, whole.Id, offcut.Id));
         var parts = graph.Parts.Where(part => part.Id != whole.Id)
@@ -70,13 +71,4 @@ public static class Slicing
         joint.A == from ? joint with { A = to }
         : joint.B == from ? joint with { B = to }
         : joint;
-
-    // The first free id of the form "deck-1-cut1". Godot names nodes after part ids, and these characters are safe.
-    private static PartId OffcutId(StructureGraph graph, Part whole)
-    {
-        var taken = graph.Parts.Select(part => part.Id).ToHashSet();
-        return Enumerable.Range(1, int.MaxValue)
-            .Select(number => new PartId(FormattableString.Invariant($"{whole.Id.Value}-cut{number}")))
-            .First(id => !taken.Contains(id));
-    }
 }

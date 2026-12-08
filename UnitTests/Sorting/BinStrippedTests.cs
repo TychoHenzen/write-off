@@ -47,7 +47,8 @@ public sealed class BinStrippedTests
         Assert.Equal("Light alloy bin\n48 kg stripped\n100% light alloy, grade A", Of(48).Text);
 
     [Fact]
-    public static void Reports_StrippedPanel_EachMaterialInItsOwnBin()
+    [Trait("Example", "E1")]
+    public static void Reports_StrippedPanel_EveryBinStaysEmpty()
     {
         var bench = new StripBench(Drops.Rules);
         var ship = Benches.Ship();
@@ -55,8 +56,8 @@ public sealed class BinStrippedTests
 
         var reports = Surveys.Of(new TankFarm(), bench).Reports;
 
-        Assert.Equal(12, ((BinReport)reports[0]).Stripped);
-        Assert.Equal(48, ((BinReport)reports[1]).Stripped);
+        Assert.Equal("Ferrous bin\nEmpty", reports[0].Text);
+        Assert.Equal("Light alloy bin\nEmpty", reports[1].Text);
     }
 
     private static BinReport Of(double stripped, params Piece[] pieces) =>

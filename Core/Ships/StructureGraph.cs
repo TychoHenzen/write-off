@@ -37,6 +37,11 @@ public sealed class StructureGraph
     /// <summary>Whether the ship still has a part with this id. The strip bench takes parts out of it.</summary>
     public bool Has(PartId id) => _parts.ContainsKey(id.Value);
 
+    /// <summary>The first id of the form stem1, stem2 and so on that no part has.</summary>
+    internal PartId FirstFreeId(string stem) => Enumerable.Range(1, int.MaxValue)
+        .Select(number => new PartId(FormattableString.Invariant($"{stem}{number}")))
+        .First(id => !Has(id));
+
     /// <exception cref="KeyNotFoundException">No part has this id.</exception>
     public Part Part(PartId id) => _parts[id.Value];
 

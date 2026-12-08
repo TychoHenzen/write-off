@@ -30,7 +30,11 @@ public sealed class PartPalette
     }
 
     public Material Surface(Part part, Stream stream) =>
-        _art.Looks.TryGetValue(part.Look, out var look) ? look : StreamSurface(part.Kind, stream);
+        _art.Looks.TryGetValue(part.Look, out var look) ? look : StreamSurface(stream) ?? Graybox(part.Kind);
+
+    /// <summary>The surface <paramref name="stream"/> has of its own, or null when it has none.</summary>
+    public Material? StreamSurface(Stream stream) =>
+        _art.Finishes.TryGetValue(stream.Id, out var finish) ? finish : _surfaces.GetValueOrDefault(stream.Id);
 
     /// <summary>The model <paramref name="part"/> is drawn as, or null to draw its box.</summary>
     // ASSUMPTION: a component's model is found by its look, or else by its part id, because the hand-built hauler
@@ -40,16 +44,6 @@ public sealed class PartPalette
         : part.Kind == PartKind.Frame ? _frameModel : null;
 
     private static string ModelKey(Part part) => part.Look.Length > 0 ? part.Look : part.Id.Value;
-
-    private Material StreamSurface(PartKind kind, Stream stream)
-    {
-        if (_art.Finishes.TryGetValue(stream.Id, out var finish))
-        {
-            return finish;
-        }
-
-        return _surfaces.TryGetValue(stream.Id, out var own) ? own : Graybox(kind);
-    }
 
     private static Material? Surface(string path) => ArtFiles.Load<Material>(path);
 
