@@ -37,4 +37,16 @@ public sealed class ShipBatchTests
                 $"Seed 2\nHalvorsen Yards, early, 55 m\n{mass:N0} kg, {built.Parts.Count} parts\n{value:N0} cr, 1 rejected"),
             label);
     }
+
+    [Fact]
+    [Trait("Example", "E10")]
+    public static void Of_SeedThatGivesNoShip_MarksItFailed()
+    {
+        var band = Hauled.Tunables.Value with { MinValue = 70000, MaxValue = 90000 };
+        var noShip = Hauled.Tunables with { Value = band, MaxRejects = 1, BatchSize = 2 };
+
+        var batch = ShipBatch.Of(noShip);
+
+        Assert.Equal(["Seed 1\nFailed", "Seed 2\nFailed"], batch.Select(entry => entry.Label));
+    }
 }
