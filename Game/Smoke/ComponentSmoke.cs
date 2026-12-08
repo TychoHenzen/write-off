@@ -32,6 +32,15 @@ public static class ComponentSmoke
         }
     }
 
+    /// <summary>Checks that each component wears a surface none of the others does, so they are told apart.</summary>
+    public static void ExpectOwnSurfaces(BreakingBay bay, PartId whole)
+    {
+        var surfaces = bay.Ship.Graph.Parts.Where(part => part.StrippedFrom == whole)
+            .Select(part => PartNodes.MeshOf(bay.Ship.Bodies.Of(part.Id), part.Id).Mesh.SurfaceGetMaterial(0))
+            .Select(surface => surface.GetInstanceId());
+        SmokeChecks.ExpectEqual(surfaces.Distinct().Count(), 4, $"the surfaces of the components of {whole}");
+    }
+
     /// <summary>
     /// Takes the light alloy component of <paramref name="whole"/> to the light alloy bin, then the ferrous one, and
     /// checks the bin's sign after each.

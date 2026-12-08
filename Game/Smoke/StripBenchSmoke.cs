@@ -54,6 +54,7 @@ public partial class StripBenchSmoke : Node
         ExpectComponent(lines, "6 kg", "insulation foam");
         ExpectComponent(lines, "4 kg", "copper");
         ExpectComponent(lines, "2 kg", "ferrous");
+        ComponentSmoke.ExpectOwnSurfaces(Bay, Panel);
         ExpectEmptyBins();
         await ComponentSmoke.ExpectBinned(Bay, Panel);
         SmokeChecks.Pass(this);
