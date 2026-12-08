@@ -48,4 +48,15 @@ public sealed class FeedbackIssueTests
 
         Assert.Equal($"Feedback saved to {folder} and filed as issue #131", notice);
     }
+
+    [Fact]
+    [Trait("Example", "E2")]
+    public static void CreateArguments_Report_PutTheIssueOnTheWriteOffBoard()
+    {
+        var report = Reports.Report();
+
+        var arguments = FeedbackIssue.CreateArguments(report, "user://feedback/20261201-133012-345");
+
+        Assert.Contains(("--project", "Write-Off"), arguments.Zip(arguments.Skip(1)));
+    }
 }
