@@ -56,6 +56,10 @@ public static class FeedbackIssue
     public static string FiledNotice(string folder, string address) =>
         $"Feedback saved to {folder} and filed as issue #{IssueNumber(address)}";
 
+    /// <summary>The line that tells the player where the report was saved and why no issue was filed.</summary>
+    public static string UnfiledNotice(string folder, string reason) =>
+        $"Feedback saved to {folder}, but no GitHub issue was filed: {reason}";
+
     /// <summary>The arguments that make <c>gh</c> list the board items of the issue at the address.</summary>
     private static IReadOnlyList<string> ItemsArguments(string address) =>
         ["api", "graphql", "-f", $"query={ItemsQuery}", "-f", $"url={address}"];
