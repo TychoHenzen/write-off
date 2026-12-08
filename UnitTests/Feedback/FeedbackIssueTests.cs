@@ -22,4 +22,19 @@ public sealed class FeedbackIssueTests
 
         Assert.Equal("Feedback: The jaws let go of the hauler", title);
     }
+
+    [Fact]
+    [Trait("Example", "E1")]
+    public static void Body_Report_HoldsTheSavedReportAndNamesItsFolder()
+    {
+        var report = Reports.Report();
+
+        var body = FeedbackIssue.Body(report, "user://feedback/20261201-133012-345");
+
+        Assert.Contains(FeedbackMarkdown.Render(report), body, StringComparison.Ordinal);
+        Assert.Contains(
+            @"%APPDATA%\Godot\app_userdata\Write-off\feedback\20261201-133012-345",
+            body,
+            StringComparison.Ordinal);
+    }
 }
