@@ -23,9 +23,6 @@ public sealed class StripBench
 
     public StripRule Rule { get; }
 
-    /// <summary>The clean material the bench has sent to each bin.</summary>
-    public StrippedStock Stock { get; } = new();
-
     /// <summary>The part the bench is stripping, or null while it is idle.</summary>
     public BenchWork? Work { get; private set; }
 
