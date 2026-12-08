@@ -1,5 +1,6 @@
 using WriteOff.Core.Geometry;
 using WriteOff.Core.Materials;
+using WriteOff.Core.Readouts;
 
 namespace WriteOff.Core.Ships;
 
@@ -29,6 +30,17 @@ public sealed record Part
 
     /// <summary>The words painted on the part. A plate carries none, so a slice never has to share them out.</summary>
     public IReadOnlyList<PartSign> Signs { get; init; } = [];
+
+    /// <summary>
+    /// The part the strip bench took this one out of, or null for a part of the ship. A bench component is sorted
+    /// material, not an intact part.
+    /// </summary>
+    public PartId? StrippedFrom { get; init; }
+
+    /// <summary>The part's name on signs: its id, or what a bench component holds now and where it came from.</summary>
+    public string Name => StrippedFrom is { } source
+        ? Wording.Invariant($"{Composition[0].Mass:0.#} kg {Composition[0].Material.Name} from {source}")
+        : Id.Value;
 
     /// <summary>Mass in kg that belongs to no material stream: the slag, and any fluid not yet drained.</summary>
     public double Contamination => Slag + Fluids.Sum(entry => entry.Mass);

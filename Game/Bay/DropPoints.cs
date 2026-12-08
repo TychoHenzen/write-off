@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using WriteOff.Core.Scanning;
 using WriteOff.Core.Sorting;
@@ -79,10 +80,12 @@ public partial class DropPoints : Node3D
         if (stripped is not null)
         {
             _ship.Apply(stripped);
+            var left = stripped.Components.Select(part => (RigidBody3D)_ship.Bodies.Of(part)).ToList();
+            ComponentBodies.MoveInto(_bench, this, left);
             _feed.Refresh(this);
         }
 
-        // After the step, which moves the bench's work, and a strip, which changes what the bins hold.
+        // After the step, which moves the bench's work, and a strip, which changes what lies on the bench.
         _signs.Show(_survey.Reports);
     }
 }

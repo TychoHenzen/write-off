@@ -1,3 +1,4 @@
+using WriteOff.Core.Materials;
 using WriteOff.Core.Ships;
 using WriteOff.Core.Sorting;
 using WriteOff.UnitTests.Support;
@@ -30,7 +31,8 @@ public sealed class StripBenchTests
     }
 
     [Fact]
-    public static void Step_LongEnough_StripsThePanelIntoTheBins()
+    [Trait("Example", "E1")]
+    public static void Step_LongEnough_StripsThePanel()
     {
         var bench = new StripBench(Drops.Rules);
         var ship = Benches.Ship();
@@ -38,8 +40,6 @@ public sealed class StripBenchTests
         var stripped = bench.Step(ship, [Benches.At(ship, "panel", 20)], 7);
 
         Assert.False(stripped?.Graph.Has(Benches.Panel.Id));
-        Assert.Equal(12, bench.Stock.MassOf(Streams.Ferrous));
-        Assert.Equal(48, bench.Stock.MassOf(Streams.LightAlloy));
         Assert.Null(bench.Work);
     }
 
@@ -50,5 +50,32 @@ public sealed class StripBenchTests
         var ship = Benches.Ship();
 
         Assert.NotNull(bench.Step(ship, [Benches.At(ship, "panel", 20)], 4));
+    }
+
+    [Fact]
+    [Trait("Example", "E1")]
+    public static void Step_PanelStripped_LeavesALooseComponentOfEachMaterial()
+    {
+        var bench = new StripBench(Drops.Rules);
+        var panel = Drops.Part("panel-port-1a", 2, 48) with
+        {
+            Composition =
+            [
+                MaterialMass.Of(Streams.LightAlloy, 48),
+                MaterialMass.Of(Streams.InsulationFoam, 6),
+                MaterialMass.Of(Streams.Copper, 4),
+                MaterialMass.Of(Streams.Ferrous, 2),
+            ],
+        };
+        var ship = new StructureGraph(new PartId("keel"), [Drops.Part("keel", 500, 0), panel], []);
+
+        var stripped = bench.Step(ship, [Benches.At(ship, "panel-port-1a", 20)], 7);
+
+        var components = stripped!.Graph.Parts.Where(part => part.Id != ship.Keel)
+            .Select(part => Assert.Single(part.Composition))
+            .OrderBy(entry => entry.MaterialId, StringComparer.Ordinal)
+            .Select(entry => (entry.MaterialId, entry.Mass));
+        Assert.Equal([("copper", 4.0), ("ferrous", 2.0), ("insulation_foam", 6.0), ("light_alloy", 48.0)], components);
+        Assert.Empty(stripped.Graph.Joints);
     }
 }

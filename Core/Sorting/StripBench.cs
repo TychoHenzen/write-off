@@ -1,3 +1,4 @@
+using System.Numerics;
 using WriteOff.Core.Geometry;
 using WriteOff.Core.Ships;
 
@@ -5,7 +6,7 @@ namespace WriteOff.Core.Sorting;
 
 /// <summary>
 /// The strip bench at work. It takes a part of several materials, on its own and drained, apart one at a time, and
-/// sends each of the part's materials to its own bin.
+/// leaves a loose component of each of the part's materials.
 /// </summary>
 public sealed class StripBench
 {
@@ -21,9 +22,6 @@ public sealed class StripBench
 
     public StripRule Rule { get; }
 
-    /// <summary>The clean material the bench has sent to each bin.</summary>
-    public StrippedStock Stock { get; } = new();
-
     /// <summary>The part the bench is stripping, or null while it is idle.</summary>
     public BenchWork? Work { get; private set; }
 
@@ -35,7 +33,8 @@ public sealed class StripBench
     /// Works <paramref name="seconds"/> more on a part in the box. The bench keeps at the part it started on while that
     /// part stays in the box; otherwise it starts on the first by name it takes. Work on a part that leaves is lost.
     /// </summary>
-    /// <returns>The ship once the part is stripped, its materials already in the bins; otherwise null.</returns>
+    /// <returns>The ship once the part is stripped, with a loose component of each of its materials; otherwise
+    /// null.</returns>
     public Stripped? Step(StructureGraph graph, IReadOnlyList<LoosePiece> loose, float seconds)
     {
         var piece = Next(loose);
@@ -46,9 +45,28 @@ public sealed class StripBench
         }
 
         Work = null;
-        var stripped = Stripping.Strip(graph, done.Part);
-        Stock.Add(stripped.Materials);
-        return stripped;
+        return WithComponents(graph, Stripping.Strip(graph, done.Part));
+    }
+
+    /// <summary>
+    /// How far to move the components, all together so they stay apart, so that each of <paramref name="centers"/>
+    /// lies in the bench's box, in metres in the drop points' frame.
+    /// </summary>
+    public Vector3 ShiftInto(IReadOnlyList<Vector3> centers)
+    {
+        var span = Box.Around(centers);
+        var room = new Box(_box.Center, Vector3.Max(Vector3.Zero, _box.Size - span.Size));
+        return room.ClosestPoint(span.Center) - span.Center;
+    }
+
+    /// <summary>The ship after <paramref name="stripped"/>, with the components of the part that was in
+    /// <paramref name="before"/> in its place.</summary>
+    private Stripped WithComponents(StructureGraph before, Stripped stripped)
+    {
+        var components = BenchComponents.Of(before, stripped, Rule);
+        var rest = stripped.Graph;
+        var graph = new StructureGraph(rest.Keel, rest.Parts.Concat(components), rest.Joints);
+        return stripped with { Graph = graph, Components = components.Select(part => part.Id).ToList() };
     }
 
     // ASSUMPTION: stripping a part of one material gains nothing, so the bench sends the player to its bin.

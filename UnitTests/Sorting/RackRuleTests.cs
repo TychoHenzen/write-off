@@ -16,6 +16,18 @@ public sealed class RackRuleTests
     public static void Refusal_LoneDrainedComponent_None() => Assert.Null(Rack.Refusal(new Piece([Pump])));
 
     [Fact]
+    public static void Refusal_BenchComponentOfAComponent_SortedMaterial()
+    {
+        var stripped = Benches.Strip(Benches.Ship(), Benches.Panel.Id);
+        var left = stripped.Graph.Part(stripped.Components[0]);
+
+        var refusal = Rack.Refusal(new Piece([left]));
+
+        Assert.Equal(PartKind.Component, left.Kind);
+        Assert.Equal("12 kg ferrous from panel is sorted material, not an intact part", refusal);
+    }
+
+    [Fact]
     public static void Refusal_StillJoined_CountsTheOtherParts()
     {
         var joined = new Piece([Pump, Drops.Part("a", 5, 0), Drops.Part("b", 5, 0)]);
