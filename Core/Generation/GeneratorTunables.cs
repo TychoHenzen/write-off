@@ -34,6 +34,9 @@ public sealed record GeneratorTunables : ITunables
     /// <summary>How many ships in a row may break a rule before the generator gives up.</summary>
     public required int MaxRejects { get; init; }
 
+    /// <summary>How many seeds the batch preview shows.</summary>
+    public required int BatchSize { get; init; }
+
     public required MakerSetTunables Makers { get; init; }
 
     public required ModuleSetTunables Modules { get; init; }
@@ -57,6 +60,7 @@ public sealed record GeneratorTunables : ITunables
             .Concat(Airlock.Problems())
             .Concat(TuningChecks.Positive("suit_width", SuitWidth))
             .Concat(TuningChecks.Positive("max_rejects", MaxRejects))
+            .Concat(TuningChecks.Positive("batch_size", BatchSize))
             .Concat(Makers.Problems())
             .Concat(Modules.Problems())
             .Concat(Lines.Problems())
