@@ -13,8 +13,7 @@ public static class ShipBatch
     {
         var ship = ShipGenerator.Generate(seed, tunables);
         var definition = GeneratedShipAssembly.Define(ship, tunables);
-        var mass = definition.Parts.Sum(part =>
-            part.Materials.Sum(material => material.Mass) + part.Fluids.Sum(fluid => fluid.Mass));
+        var mass = definition.Parts.Sum(part => part.Mass);
         var label = string.Create(
             CultureInfo.InvariantCulture,
             $"""

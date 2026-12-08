@@ -32,6 +32,9 @@ public sealed record PartDefinition
     /// <summary>The words painted on the part. Left out, it carries none.</summary>
     public IReadOnlyList<PartSign> Signs { get; init; } = [];
 
+    /// <summary>The part's mass in kg: its materials and fluids.</summary>
+    public double Mass => Materials.Sum(entry => entry.Mass) + Fluids.Sum(entry => entry.Mass);
+
     internal IEnumerable<string> Problems()
     {
         var materials = Materials ?? [];
