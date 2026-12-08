@@ -48,5 +48,15 @@ public sealed class ShipBatchTests
         var batch = ShipBatch.Of(noShip);
 
         Assert.Equal(["Seed 1\nFailed", "Seed 2\nFailed"], batch.Select(entry => entry.Label));
+        Assert.All(batch, entry => Assert.True(entry.Failed));
+    }
+
+    [Fact]
+    [Trait("Example", "E11")]
+    public static void Of_ShippedData_LeavesEverySeedAShipToDock()
+    {
+        var batch = ShipBatch.Of(Hauled.Tunables);
+
+        Assert.DoesNotContain(batch, entry => entry.Failed);
     }
 }

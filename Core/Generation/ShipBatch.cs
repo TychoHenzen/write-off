@@ -13,7 +13,8 @@ public static class ShipBatch
     {
         var ship = TryGenerate(seed, tunables);
         var stats = ship is null ? "Failed" : Stats(ship, tunables);
-        return new BatchEntry(seed, string.Create(CultureInfo.InvariantCulture, $"Seed {seed}\n{stats}"));
+        var label = string.Create(CultureInfo.InvariantCulture, $"Seed {seed}\n{stats}");
+        return new BatchEntry(seed, label) { Failed = ship is null };
     }
 
     /// <summary>The seed's ship, or null when every ship the seed gave broke a rule.</summary>
