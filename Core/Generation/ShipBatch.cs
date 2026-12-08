@@ -11,26 +11,34 @@ public static class ShipBatch
 
     private static BatchEntry Entry(int seed, GeneratorTunables tunables)
     {
-        GeneratedShip ship;
+        var ship = TryGenerate(seed, tunables);
+        var stats = ship is null ? "Failed" : Stats(ship, tunables);
+        return new BatchEntry(seed, string.Create(CultureInfo.InvariantCulture, $"Seed {seed}\n{stats}"));
+    }
+
+    /// <summary>The seed's ship, or null when every ship the seed gave broke a rule.</summary>
+    private static GeneratedShip? TryGenerate(int seed, GeneratorTunables tunables)
+    {
         try
         {
-            ship = ShipGenerator.Generate(seed, tunables);
+            return ShipGenerator.Generate(seed, tunables);
         }
         catch (InvalidDataException)
         {
-            return new BatchEntry(seed, string.Create(CultureInfo.InvariantCulture, $"Seed {seed}\nFailed"));
+            return null;
         }
+    }
 
+    private static string Stats(GeneratedShip ship, GeneratorTunables tunables)
+    {
         var definition = GeneratedShipAssembly.Define(ship, tunables);
         var mass = definition.Parts.Sum(part => part.Mass);
-        var label = string.Create(
+        return string.Create(
             CultureInfo.InvariantCulture,
             $"""
-            Seed {seed}
             {ship.Stats.Nameplate}
             {mass:N0} kg, {definition.Parts.Count} parts
             {tunables.Value.WorthOf(definition):N0} cr, {ship.Stats.Rejected} rejected
             """).ReplaceLineEndings("\n");
-        return new BatchEntry(seed, label);
     }
 }
