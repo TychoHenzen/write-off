@@ -98,4 +98,17 @@ public sealed class FeedbackIssueTests
         var backlog = FeedbackIssue.BacklogArguments("PVTI_feedback");
         Assert.Contains(gitHub.Calls, call => call.SequenceEqual(backlog));
     }
+
+    [Fact]
+    [Trait("Example", "E3")]
+    public static void UnfiledNotice_Reason_NamesTheFolderAndWhyNoIssueWasFiled()
+    {
+        const string folder = @"C:\Users\player\AppData\Roaming\Godot\app_userdata\Write-off\feedback\20261201-133012";
+
+        var notice = FeedbackIssue.UnfiledNotice(folder, "no GitHub login on this machine");
+
+        Assert.Equal(
+            $"Feedback saved to {folder}, but no GitHub issue was filed: no GitHub login on this machine",
+            notice);
+    }
 }
