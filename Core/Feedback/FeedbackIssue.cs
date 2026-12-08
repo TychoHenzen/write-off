@@ -21,7 +21,7 @@ public static class FeedbackIssue
     {
         var address = gitHub.Run(CreateArguments(report, folder)).Trim();
         // ASSUMPTION: gh has put the new issue on the board by the time it returns, so one lookup finds the item.
-        var reply = gitHub.Run(["api", "graphql", "-f", $"query={ItemsQuery}", "-f", $"url={address}"]);
+        var reply = gitHub.Run(ItemsArguments(address));
         gitHub.Run(BacklogArguments(BoardItemId(reply)));
     }
 
@@ -55,6 +55,10 @@ public static class FeedbackIssue
     /// <summary>The line that tells the player where the report was saved and which issue it became.</summary>
     public static string FiledNotice(string folder, string address) =>
         $"Feedback saved to {folder} and filed as issue #{IssueNumber(address)}";
+
+    /// <summary>The arguments that make <c>gh</c> list the board items of the issue at the address.</summary>
+    private static IReadOnlyList<string> ItemsArguments(string address) =>
+        ["api", "graphql", "-f", $"query={ItemsQuery}", "-f", $"url={address}"];
 
     /// <summary>The id of the issue's item on the Write-Off board, from the reply to the items query.</summary>
     private static string BoardItemId(string reply)
