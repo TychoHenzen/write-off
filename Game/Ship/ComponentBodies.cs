@@ -1,4 +1,9 @@
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
 using WriteOff.Core.Ships;
+using WriteOff.Core.Sorting;
+using WriteOff.Game.Common;
 
 namespace WriteOff.Game.Ship;
 
@@ -24,5 +29,19 @@ public static class ComponentBodies
         }
 
         bodies.Remove(stripped.Part);
+    }
+
+    /// <summary>
+    /// Moves the components <paramref name="bench"/> just left, together, so each one's centre of mass is in its box,
+    /// which is in the local frame of <paramref name="frame"/>. A part resting by a face would leave some outside it.
+    /// </summary>
+    public static void MoveInto(StripBench bench, Node3D frame, IReadOnlyList<RigidBody3D> components)
+    {
+        var centers = components.Select(body => PieceBodies.CenterIn(frame, body).ToNumerics()).ToList();
+        var shift = frame.GlobalBasis * bench.ShiftInto(centers).ToGodot();
+        foreach (var body in components)
+        {
+            body.GlobalPosition += shift;
+        }
     }
 }

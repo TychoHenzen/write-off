@@ -1,4 +1,5 @@
 using System.Numerics;
+using WriteOff.Core.Geometry;
 using WriteOff.Core.Materials;
 using WriteOff.Core.Ships;
 using WriteOff.Core.Sorting;
@@ -44,6 +45,23 @@ internal static class Benches
             MaterialMass.Of(Streams.Ferrous, 2),
         ],
     };
+
+    /// <summary>The keel and <see cref="PortPanel"/> as a flat plate 1 m square, which the lance can slice.</summary>
+    public static StructureGraph Plated { get; } = new StructureGraph(
+        new PartId("keel"),
+        [
+            Drops.Part("keel", 500, 0),
+            PortPanel with
+            {
+                Kind = PartKind.Plate,
+                Shape = Prism.FromBox(Vector3.Zero, new Vector3(1, 0.1f, 1)),
+            },
+        ],
+        []);
+
+    /// <summary>The ship once a new bench has stripped <paramref name="part"/> of <paramref name="ship"/>.</summary>
+    public static Stripped Strip(StructureGraph ship, PartId part) =>
+        new StripBench(Drops.Rules).Step(ship, [At(ship, part.Value, 20)], 100)!;
 
     /// <summary>A part with fluid in it, which the bench refuses until it is drained.</summary>
     public static Part Tank { get; } = Drops.Part("tank", 30, 10) with { Fluids = [FluidMass.Of(Tanks.Fuel, 5)] };

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using WriteOff.Core.Scanning;
 using WriteOff.Core.Sorting;
@@ -79,6 +80,8 @@ public partial class DropPoints : Node3D
         if (stripped is not null)
         {
             _ship.Apply(stripped);
+            var left = stripped.Components.Select(part => (RigidBody3D)_ship.Bodies.Of(part)).ToList();
+            ComponentBodies.MoveInto(_bench, this, left);
             _feed.Refresh(this);
         }
 

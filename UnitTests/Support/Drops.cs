@@ -28,7 +28,14 @@ internal static class Drops
         FluidIds = ["fuel", "water"],
         Grades = Grades,
         PartsRack = new RackRule { Kinds = [PartKind.Component] },
-        StripBench = new StripRule { Setup = 1, Rate = 10 },
+        StripBench = new StripRule
+        {
+            Setup = 1,
+            Rate = 10,
+            ComponentDensity = 100,
+            ComponentMinSide = 0.25f,
+            ComponentGap = 0.1f,
+        },
         Catch = new CatchField { Pull = 3, LinearDamp = 3, AngularDamp = 3 },
         DropPoints = [FerrousBin, AlloyBin, Rack, Chute, TankFarm, Bench],
     };

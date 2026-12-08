@@ -1,6 +1,5 @@
+using System.Numerics;
 using WriteOff.Core.Geometry;
-using WriteOff.Core.Materials;
-using WriteOff.Core.Readouts;
 using WriteOff.Core.Ships;
 
 namespace WriteOff.Core.Sorting;
@@ -46,29 +45,29 @@ public sealed class StripBench
         }
 
         Work = null;
-        var stripped = Stripping.Strip(graph, done.Part);
-        return WithComponents(stripped, graph.Part(done.Part));
+        return WithComponents(graph, Stripping.Strip(graph, done.Part));
     }
 
-    /// <summary>The ship after <paramref name="stripped"/>, with a loose component of each material of
-    /// <paramref name="whole"/> where the part was.</summary>
-    private static Stripped WithComponents(Stripped stripped, Part whole)
+    /// <summary>
+    /// How far to move the components, all together so they stay apart, so that each of <paramref name="centers"/>
+    /// lies in the bench's box, in metres in the drop points' frame.
+    /// </summary>
+    public Vector3 ShiftInto(IReadOnlyList<Vector3> centers)
     {
-        var components = stripped.Materials.Select(material => Component(whole, material)).ToList();
+        var span = Box.Around(centers);
+        var room = new Box(_box.Center, Vector3.Max(Vector3.Zero, _box.Size - span.Size));
+        return room.ClosestPoint(span.Center) - span.Center;
+    }
+
+    /// <summary>The ship after <paramref name="stripped"/>, with the components of the part that was in
+    /// <paramref name="before"/> in its place.</summary>
+    private Stripped WithComponents(StructureGraph before, Stripped stripped)
+    {
+        var components = BenchComponents.Of(before, stripped, Rule);
         var rest = stripped.Graph;
         var graph = new StructureGraph(rest.Keel, rest.Parts.Concat(components), rest.Joints);
         return stripped with { Graph = graph, Components = components.Select(part => part.Id).ToList() };
     }
-
-    // ASSUMPTION: nothing yet says what kind or size a component is, so it takes those of the whole part.
-    private static Part Component(Part whole, MaterialMass material) => new Part
-    {
-        // The signs show a piece by its part's id, so the id says what the component is and where it came from.
-        Id = new PartId(Wording.Invariant($"{material.Mass:0} kg {material.Material.Name} from {whole.Id.Value}")),
-        Kind = whole.Kind,
-        Shape = whole.Shape,
-        Composition = [material],
-    };
 
     // ASSUMPTION: stripping a part of one material gains nothing, so the bench sends the player to its bin.
     private static string? OneMaterial(Piece piece) =>
