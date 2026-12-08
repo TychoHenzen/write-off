@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using WriteOff.Core.Bay;
 using WriteOff.Core.Generation;
 using WriteOff.Core.Grappling;
@@ -48,6 +49,16 @@ public sealed class Berth
             return;
         }
 
+        DockNext();
+    }
+
+    /// <summary>The batch of seeds the preview shows, built by the same rules as the ships that dock.</summary>
+    public IReadOnlyList<BatchEntry> Batch() => ShipBatch.Of(_generator);
+
+    /// <summary>Docks the generated hauler of <paramref name="seed"/> in place of the ship in the bay.</summary>
+    public void DockSeed(int seed)
+    {
+        _nextSeed = seed;
         DockNext();
     }
 

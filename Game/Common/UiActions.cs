@@ -12,8 +12,12 @@ public static class UiActions
     public static readonly StringName ToggleMaterialOverlay = "toggle_material_overlay";
     public static readonly StringName SendFeedback = "send_feedback";
     public static readonly StringName NextHauler = "next_hauler";
+    public static readonly StringName BatchPreview = "batch_preview";
 
     /// <summary>Every action above. The controls file must bind each one.</summary>
     public static IReadOnlyList<string> All { get; } =
-        [ReleaseMouse, ToggleHelp, ToggleStructureOverlay, ToggleMaterialOverlay, SendFeedback, NextHauler];
+    [
+        ReleaseMouse, ToggleHelp, ToggleStructureOverlay, ToggleMaterialOverlay, SendFeedback, NextHauler,
+        BatchPreview,
+    ];
 }
