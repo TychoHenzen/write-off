@@ -77,4 +77,25 @@ public sealed class FeedbackIssueTests
         ];
         Assert.Equal(expected, arguments);
     }
+
+    [Fact]
+    [Trait("Example", "E2")]
+    public static void File_NewIssue_SetsItsItemOnTheWriteOffBoardToBacklog()
+    {
+        var gitHub = new StubGitHub(
+            new Dictionary<string, string>
+            {
+                ["issue"] = "https://github.com/TychoHenzen/write-off/issues/131\n",
+                ["api"] = """
+                    {"data":{"resource":{"projectItems":{"nodes":[
+                    {"id":"PVTI_elsewhere","project":{"id":"PVT_kwHOAFboXs4BiVn2"}},
+                    {"id":"PVTI_feedback","project":{"id":"PVT_kwHOAFboXs4Bt4_-"}}]}}}}
+                    """,
+            });
+
+        FeedbackIssue.File(Reports.Report(), "user://feedback/20261201-133012-345", gitHub);
+
+        var backlog = FeedbackIssue.BacklogArguments("PVTI_feedback");
+        Assert.Contains(gitHub.Calls, call => call.SequenceEqual(backlog));
+    }
 }
