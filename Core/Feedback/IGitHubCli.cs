@@ -4,5 +4,6 @@ namespace WriteOff.Core.Feedback;
 public interface IGitHubCli
 {
     /// <summary>Runs <c>gh</c> with the arguments and returns what it printed.</summary>
+    /// <exception cref="GitHubCliException"><c>gh</c> exited with an error.</exception>
     string Run(IReadOnlyList<string> arguments);
 }
