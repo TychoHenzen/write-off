@@ -37,4 +37,15 @@ public sealed class FeedbackIssueTests
             body,
             StringComparison.Ordinal);
     }
+
+    [Fact]
+    [Trait("Example", "E1")]
+    public static void FiledNotice_IssueAddress_NamesTheFolderAndTheIssueNumber()
+    {
+        const string folder = @"C:\Users\player\AppData\Roaming\Godot\app_userdata\Write-off\feedback\20261201-133012";
+
+        var notice = FeedbackIssue.FiledNotice(folder, "https://github.com/TychoHenzen/write-off/issues/131\n");
+
+        Assert.Equal($"Feedback saved to {folder} and filed as issue #131", notice);
+    }
 }
