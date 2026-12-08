@@ -12,6 +12,16 @@ public static class FeedbackIssue
     public static string Body(FeedbackReport report, string folder) =>
         $"{FeedbackMarkdown.Render(report)}\nReport folder: `{PublicPath(folder)}`\n";
 
+    /// <summary>The arguments that make <c>gh</c> file the report and put the issue on the Project board.</summary>
+    public static IReadOnlyList<string> CreateArguments(FeedbackReport report, string folder) =>
+    [
+        "issue", "create",
+        "--repo", "TychoHenzen/write-off",
+        "--title", Title(report),
+        "--body", Body(report, folder),
+        "--project", "Write-Off",
+    ];
+
     /// <summary>The line that tells the player where the report was saved and which issue it became.</summary>
     public static string FiledNotice(string folder, string address) =>
         $"Feedback saved to {folder} and filed as issue #{IssueNumber(address)}";
