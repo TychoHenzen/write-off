@@ -22,6 +22,17 @@ public static class FeedbackIssue
         "--project", "Write-Off",
     ];
 
+    /// <summary>The arguments that make <c>gh</c> set a board item's Status to Backlog.</summary>
+    public static IReadOnlyList<string> BacklogArguments(string itemId) =>
+    [
+        "project", "item-edit",
+        "--id", itemId,
+        // GitHub's ids for the Write-Off board, its Status field, and that field's Backlog option.
+        "--project-id", "PVT_kwHOAFboXs4Bt4_-",
+        "--field-id", "PVTSSF_lAHOAFboXs4Bt4_-zhsAHVc",
+        "--single-select-option-id", "9e5e1259",
+    ];
+
     /// <summary>The line that tells the player where the report was saved and which issue it became.</summary>
     public static string FiledNotice(string folder, string address) =>
         $"Feedback saved to {folder} and filed as issue #{IssueNumber(address)}";
