@@ -11,7 +11,16 @@ public static class ShipBatch
 
     private static BatchEntry Entry(int seed, GeneratorTunables tunables)
     {
-        var ship = ShipGenerator.Generate(seed, tunables);
+        GeneratedShip ship;
+        try
+        {
+            ship = ShipGenerator.Generate(seed, tunables);
+        }
+        catch (InvalidDataException)
+        {
+            return new BatchEntry(seed, string.Create(CultureInfo.InvariantCulture, $"Seed {seed}\nFailed"));
+        }
+
         var definition = GeneratedShipAssembly.Define(ship, tunables);
         var mass = definition.Parts.Sum(part => part.Mass);
         var label = string.Create(
