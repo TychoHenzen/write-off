@@ -7,7 +7,7 @@ using WriteOff.Game.Common;
 namespace WriteOff.Game.Feedback;
 
 /// <summary>
-/// The feedback form. It pauses play while open, as the suit polls its keys every frame, then restores what it found.
+/// The feedback form. Its shield pauses play while it is open, then gives back what it found.
 /// </summary>
 public partial class FeedbackForm : CanvasLayer
 {
@@ -15,10 +15,9 @@ public partial class FeedbackForm : CanvasLayer
     private BreakingBay? _bay;
     private FeedbackCapture? _capture;
     private IGitHubCli? _gitHub;
-    private (bool Paused, Control? Focus) _before;
 
     [Export]
-    public Control Shield { get; set; } = null!;
+    public FormShield Shield { get; set; } = null!;
 
     [Export]
     public TextEdit Entry { get; set; } = null!;
@@ -46,7 +45,7 @@ public partial class FeedbackForm : CanvasLayer
     public override void _Ready()
     {
         Send.Pressed += OnSend;
-        Cancel.Pressed += Close;
+        Cancel.Pressed += Shield.Lower;
     }
 
     public override void _UnhandledInput(InputEvent @event)
@@ -63,12 +62,9 @@ public partial class FeedbackForm : CanvasLayer
     private void Open()
     {
         _capture = FeedbackCapture.Take(_bay!);
-        _before = (GetTree().Paused, GetViewport().GuiGetFocusOwner());
         Entry.Text = string.Empty;
         Status.Text = string.Empty;
-        Shield.Visible = true;
-        GetTree().Paused = true;
-        Input.MouseMode = Input.MouseModeEnum.Visible;
+        Shield.Raise();
         Entry.GrabFocus();
     }
 
@@ -89,17 +85,9 @@ public partial class FeedbackForm : CanvasLayer
             return;
         }
 
-        Close();
+        Shield.Lower();
         // Off the main thread, so play goes on while gh talks to GitHub.
         var filing = Task.Run(() => FeedbackIssue.File(report, folder, _gitHub!));
         Notice.Announce(folder, filing, _tunables!.NoticeSeconds);
-    }
-
-    private void Close()
-    {
-        Shield.Visible = false;
-        GetTree().Paused = _before.Paused;
-        Input.MouseMode = _before.Paused ? Input.MouseModeEnum.Visible : Input.MouseModeEnum.Captured;
-        _before.Focus?.GrabFocus();
     }
 }
