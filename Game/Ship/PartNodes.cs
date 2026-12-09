@@ -49,7 +49,7 @@ public static class PartNodes
     /// <summary>The mesh that shows <paramref name="part"/> in the ship's frame: its box, or its model.</summary>
     public static ArrayMesh MeshFor(Part part, PartLook look) => look.Model is { } model
         ? ModelMeshes.Fit(model, part, look.Surface)
-        : BuildMesh(part.Shape, look.Surface);
+        : BoxMeshes.Build(part.Shape, look.Surface);
 
     /// <summary>The part's mesh on <paramref name="body"/>.</summary>
     public static MeshInstance3D MeshOf(Node body, PartId part) => body.GetNode<MeshInstance3D>(MeshName(part));
@@ -69,30 +69,4 @@ public static class PartNodes
 
     private static ConvexPolygonShape3D BuildShape(Prism shape) =>
         new ConvexPolygonShape3D { Points = shape.Corners().Select(corner => corner.ToGodot()).ToArray() };
-
-    private static ArrayMesh BuildMesh(Prism shape, Material material)
-    {
-        using var tool = new SurfaceTool();
-        tool.Begin(Mesh.PrimitiveType.Triangles);
-        tool.SetMaterial(material);
-        foreach (var face in shape.Faces())
-        {
-            AddFace(tool, face);
-        }
-
-        return tool.Commit();
-    }
-
-    // Godot treats clockwise triangles as front faces, and Core's loops run counter-clockwise, so each fan runs
-    // backwards around its loop.
-    private static void AddFace(SurfaceTool tool, PrismFace face)
-    {
-        tool.SetNormal(face.Normal.ToGodot());
-        for (var corner = 1; corner + 1 < face.Loop.Count; corner++)
-        {
-            tool.AddVertex(face.Loop[0].ToGodot());
-            tool.AddVertex(face.Loop[corner + 1].ToGodot());
-            tool.AddVertex(face.Loop[corner].ToGodot());
-        }
-    }
 }
