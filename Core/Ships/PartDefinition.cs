@@ -29,6 +29,9 @@ public sealed record PartDefinition
     /// </summary>
     public string Look { get; init; } = "";
 
+    /// <summary>What the ship's past left on the part. Left out, it carries nothing.</summary>
+    public IReadOnlyList<PartMark> Marks { get; init; } = [];
+
     /// <summary>The words painted on the part. Left out, it carries none.</summary>
     public IReadOnlyList<PartSign> Signs { get; init; } = [];
 
