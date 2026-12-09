@@ -79,6 +79,7 @@ public static class FeedbackSaves
         SmokeChecks.ExpectEqual(form.Notice.Text, notice, "the second notice when the first one's time is over");
         await SmokeChecks.PhysicsFrames(tree, PastNoticeFrames);
         SmokeChecks.ExpectEqual(form.Notice.Text, string.Empty, "the second notice when its own time is over");
+        SmokeChecks.ExpectEqual(form.Notice.Visible, false, "whether the cleared notice still shows its backing");
     }
 
     private static string NoticeOf(string folder) =>

@@ -90,5 +90,6 @@ public partial class FeedbackSmoke : Node
         await SmokeGui.Click(tree, Bay.Feedback.Send);
         SmokeChecks.ExpectEqual(Shown(Bay.Feedback, tree), FormClosed, "what a saved report leaves");
         await FeedbackSaves.ExpectReport(tree, Bay.Feedback, Root);
+        NoticePlacement.Expect(Bay);
     }
 }
