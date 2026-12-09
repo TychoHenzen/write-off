@@ -18,6 +18,10 @@ public static class ShipGenerator
             Modules = modules,
             Lines = [.. Enum.GetValues<NetworkKind>().Select(network => Main(network, maker, modules))],
             Fittings = maker.Fittings(modules),
+
+            // ASSUMPTION: every hauler's service life holds one fire in its reactor module, its engineering, because
+            // nothing yet says how a seed picks which events a ship lived through.
+            History = [new ServiceEvent(ServiceEventKind.Fire, ModuleKind.Reactor)],
         };
     }
 

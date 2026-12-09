@@ -17,4 +17,7 @@ public sealed record GeneratedShip
 
     /// <summary>The ship's breakers and valves.</summary>
     public required IReadOnlyList<ShipFitting> Fittings { get; init; }
+
+    /// <summary>What happened to the ship during its service life, oldest first.</summary>
+    public required IReadOnlyList<ServiceEvent> History { get; init; }
 }
