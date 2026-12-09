@@ -62,7 +62,8 @@
       "props": [
         { "look": "reactor-core", "mount": "deck", "x": -2, "along": 0.16, "size": { "x": 1.2, "y": 3.2, "z": 1.2 }, "materials": [{ "material": "ferrous", "mass": 400 }, { "material": "copper", "mass": 80 }], "fluids": [{ "fluid": "coolant", "mass": 50 }] },
         { "look": "battery-bank", "mount": "deck", "x": 1.7, "along": 0.2, "size": { "x": 1.2, "y": 0.9, "z": 1.4 }, "materials": [{ "material": "electronics", "mass": 90 }, { "material": "copper", "mass": 30 }, { "material": "ferrous", "mass": 20 }] },
-        { "look": "pump", "mount": "deck", "x": 1.7, "along": 0.6, "size": { "x": 1.1, "y": 1, "z": 1.5 }, "materials": [{ "material": "ferrous", "mass": 70 }, { "material": "copper", "mass": 20 }, { "material": "polymer", "mass": 5 }], "fluids": [{ "fluid": "hydraulic_oil", "mass": 15 }] }
+        { "look": "pump", "mount": "deck", "x": 1.7, "along": 0.6, "size": { "x": 1.1, "y": 1, "z": 1.5 }, "materials": [{ "material": "ferrous", "mass": 70 }, { "material": "copper", "mass": 20 }, { "material": "polymer", "mass": 5 }], "fluids": [{ "fluid": "hydraulic_oil", "mass": 15 }] },
+        { "look": "log-terminal", "mount": "deck", "x": 2.15, "along": 0.96, "size": { "x": 1.2, "y": 2, "z": 0.4 }, "materials": [{ "material": "electronics", "mass": 60 }, { "material": "ferrous", "mass": 40 }, { "material": "polymer", "mass": 8 }] }
       ]
     },
     "drive": {

@@ -48,6 +48,7 @@ public sealed class GeneratedShipSnapshotTests
         Assert.Equal(expected.Materials, part.Materials);
         Assert.Equal(expected.Fluids, part.Fluids);
         Assert.Equal(expected.Look, part.Look);
+        Assert.Equal(expected.Marks, part.Marks);
         Assert.Equal(expected.Signs, part.Signs);
     }
 

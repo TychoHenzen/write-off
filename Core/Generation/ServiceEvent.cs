@@ -9,6 +9,6 @@ public sealed record ServiceEvent(ServiceEventKind Kind, ModuleKind Module)
     public IReadOnlyList<Document> Documents =>
     [
         new(DocumentKind.DamageControlLog, $"{Kind} in engineering. The crew fought it and sealed the compartment."),
-        new(DocumentKind.CrewMessage, $"{Kind} in engineering again, so keep clear of the back of the ship."),
+        new(DocumentKind.CrewMessage, $"{Kind} in engineering. Keep clear of the back of the ship till it is rewired."),
     ];
 }
