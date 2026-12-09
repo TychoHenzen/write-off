@@ -31,7 +31,8 @@ public sealed class PartLooks
     public PartLook For(Part part)
     {
         var stream = MaterialOverlay.Shows(part);
-        return new PartLook(Surface(part, stream), _paints[stream], _palette.Model(part), _palette.Mark(part));
+        var model = _palette.Model(part);
+        return new PartLook(Surface(part, stream), _paints[stream], model, _palette.Mark(part), _palette.Melted(part));
     }
 
     private static Dictionary<Stream, StandardMaterial3D> Paints(

@@ -36,11 +36,23 @@ public sealed class PartPalette
     public Material? StreamSurface(Stream stream) =>
         _art.Finishes.TryGetValue(stream.Id, out var finish) ? finish : _surfaces.GetValueOrDefault(stream.Id);
 
-    /// <summary>The material drawn over <paramref name="part"/> for its marks, or null when it carries none.</summary>
+    /// <summary>
+    /// The material drawn over <paramref name="part"/> for its marks, or null when it carries none or is drawn as a
+    /// melted cable, whose own shape shows its mark.
+    /// </summary>
     // ASSUMPTION: a part shows its first mark that has a material, because no part carries more than one yet.
-    public Material? Mark(Part part) => part.Marks
-        .Select(mark => _art.Marks.TryGetValue(mark.ToString(), out var drawn) ? drawn : null)
-        .FirstOrDefault(drawn => drawn is not null);
+    public Material? Mark(Part part) => Melted(part) is null
+        ? part.Marks
+            .Select(mark => _art.Marks.TryGetValue(mark.ToString(), out var drawn) ? drawn : null)
+            .FirstOrDefault(drawn => drawn is not null)
+        : null;
+
+    /// <summary>What <paramref name="part"/> is drawn with as a melted cable, or null when it is not one.</summary>
+    // A piece of a melted cable cut at a slant is no box any more, so it keeps its box and wears the mark's overlay.
+    public MeltedCableArt? Melted(Part part) => _art.MeltedCable is { } melted
+        && part.Marks.Contains(PartMark.MeltedInsulation) && MeltedCable.Fits(part.Shape)
+            ? melted
+            : null;
 
     /// <summary>The model <paramref name="part"/> is drawn as, or null to draw its box.</summary>
     // ASSUMPTION: a component's model is found by its look, or else by its part id, because the hand-built hauler
