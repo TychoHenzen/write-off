@@ -10,8 +10,10 @@ namespace WriteOff.Game.Smoke;
 
 /// <summary>
 /// A scripted check: the feedback key pauses play and opens the form, Cancel saves nothing, blank words are refused,
-/// a failed save keeps the words, Send saves a report holding the words, the context, the bay and the log, and a
-/// second report's notice outlasts the first one's. It clicks the buttons and types the words, as a player does.
+/// a failed save keeps the words, Send saves a report holding the words, the context, the bay and the log and says
+/// that no GitHub issue was filed and why, a second report's notice outlasts the first one's, and the notice shows
+/// only the newest report's result. It clicks the buttons and types the words, as a player does, and files with a
+/// gh that has no login.
 /// </summary>
 public partial class FeedbackSmoke : Node
 {
@@ -31,12 +33,14 @@ public partial class FeedbackSmoke : Node
         var tunables = DataFiles.Load<FeedbackTunables>("feedback.json");
         var writable = tunables with { Folder = Root, NoticeSeconds = FeedbackSaves.NoticeSeconds };
         FeedbackFolders.Clear(Root);
-        Bay.Feedback.Configure(writable, Bay);
+        GitHubCliChecks.Expect();
+        Bay.Feedback.Configure(writable, Bay, FeedbackSaves.GitHub);
         await CancelSavesNothing(tree);
         await RefusesBlankWords(tree);
         await KeepsWordsWhenSaveFails(tree, writable);
         await SavesOnRetry(tree);
         await FeedbackSaves.SecondNoticeOutlastsTheFirst(tree, Bay.Feedback, Root);
+        await NoticeOrder.Expect(tree, Bay.Feedback.Notice, FeedbackSaves.NoticeSeconds);
         FeedbackFolders.Clear(Root);
         SmokeChecks.Pass(this);
     }
@@ -69,7 +73,7 @@ public partial class FeedbackSmoke : Node
     private async Task KeepsWordsWhenSaveFails(SceneTree tree, FeedbackTunables writable)
     {
         var form = Bay.Feedback;
-        form.Configure(writable with { Folder = Unwritable }, Bay);
+        form.Configure(writable with { Folder = Unwritable }, Bay, FeedbackSaves.GitHub);
         await SmokeChecks.Tap(tree, UiActions.SendFeedback);
         await SmokeGui.Type(tree, FeedbackSaves.Words);
         await SmokeGui.Click(tree, form.Send);
@@ -79,7 +83,7 @@ public partial class FeedbackSmoke : Node
         SmokeChecks.ExpectEqual(named, true, $"whether the failed save status, {form.Status.Text}, names the folder");
         var made = DirAccess.DirExistsAbsolute("user://smoke-feedback-missing");
         SmokeChecks.ExpectEqual(made, false, "whether a failed save made the missing parent folder");
-        form.Configure(writable, Bay);
+        form.Configure(writable, Bay, FeedbackSaves.GitHub);
     }
 
     private async Task SavesOnRetry(SceneTree tree)
@@ -87,6 +91,7 @@ public partial class FeedbackSmoke : Node
         GD.Print(FeedbackSaves.Marker);
         await SmokeGui.Click(tree, Bay.Feedback.Send);
         SmokeChecks.ExpectEqual(Shown(Bay.Feedback, tree), FormClosed, "what a saved report leaves");
-        FeedbackSaves.ExpectReport(Bay.Feedback, Root);
+        await FeedbackSaves.ExpectReport(tree, Bay.Feedback, Root);
+        NoticePlacement.Expect(Bay);
     }
 }
