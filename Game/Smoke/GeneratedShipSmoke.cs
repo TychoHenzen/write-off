@@ -31,7 +31,7 @@ public partial class GeneratedShipSmoke : Node
         var suit = (SphereShape3D)Bay.Player.GetNode<CollisionShape3D>("Body").Shape;
         SmokeChecks.ExpectEqual(tunables.SuitWidth, suit.Radius * 2, "the suit width the validation pass uses");
         var hauler = ShipGenerator.Generate(tunables.Seed, tunables);
-        SmokeChecks.ExpectEqual(Bay.Hud.Nameplate.Text, hauler.Stats.Nameplate, "the HUD's nameplate");
+        SmokeChecks.ExpectEqual(Bay.Hud.Nameplate.Text, hauler.Stats.TitleOfSeed(tunables.Seed), "the HUD's title");
         var readout = ShipInspection.Of(hauler, tunables).Readout;
         SmokeChecks.ExpectEqual(Bay.Hud.Inspection.Text, readout, "the HUD's validation readout");
         SmokeChecks.ExpectEqual(Bay.Hud.Inspection.IsVisibleInTree(), true, "whether the validation readout shows");

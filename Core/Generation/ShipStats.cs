@@ -32,6 +32,9 @@ public sealed record ShipStats
         CultureInfo.InvariantCulture,
         $"{MakerName}, {EraName}, {this.Length:0} m");
 
+    /// <summary>The nameplate behind its seed, such as "Seed 5: Halvorsen Yards, early, 55 m".</summary>
+    public string TitleOfSeed(int seed) => string.Create(CultureInfo.InvariantCulture, $"Seed {seed}: {Nameplate}");
+
     private string MakerName => this.Maker == ShipMaker.HalvorsenYards ? "Halvorsen Yards" : "Meridian Kinetic";
 
     private string EraName => this.Era == ShipEra.Early ? "early" : "middle";

@@ -7,7 +7,7 @@ using WriteOff.Game.Common;
 namespace WriteOff.Game.Feedback;
 
 /// <summary>
-/// The feedback form. It pauses play while open, because the suit polls its keys every physics frame.
+/// The feedback form. It pauses play while open, as the suit polls its keys every frame, then restores what it found.
 /// </summary>
 public partial class FeedbackForm : CanvasLayer
 {
@@ -15,9 +15,10 @@ public partial class FeedbackForm : CanvasLayer
     private BreakingBay? _bay;
     private FeedbackCapture? _capture;
     private IGitHubCli? _gitHub;
+    private (bool Paused, Control? Focus) _before;
 
     [Export]
-    public Control Panel { get; set; } = null!;
+    public Control Shield { get; set; } = null!;
 
     [Export]
     public TextEdit Entry { get; set; } = null!;
@@ -50,7 +51,7 @@ public partial class FeedbackForm : CanvasLayer
 
     public override void _UnhandledInput(InputEvent @event)
     {
-        if (Panel.Visible || !@event.IsActionPressed(UiActions.SendFeedback))
+        if (Shield.Visible || !@event.IsActionPressed(UiActions.SendFeedback))
         {
             return;
         }
@@ -62,9 +63,10 @@ public partial class FeedbackForm : CanvasLayer
     private void Open()
     {
         _capture = FeedbackCapture.Take(_bay!);
+        _before = (GetTree().Paused, GetViewport().GuiGetFocusOwner());
         Entry.Text = string.Empty;
         Status.Text = string.Empty;
-        Panel.Visible = true;
+        Shield.Visible = true;
         GetTree().Paused = true;
         Input.MouseMode = Input.MouseModeEnum.Visible;
         Entry.GrabFocus();
@@ -95,8 +97,9 @@ public partial class FeedbackForm : CanvasLayer
 
     private void Close()
     {
-        Panel.Visible = false;
-        GetTree().Paused = false;
-        Input.MouseMode = Input.MouseModeEnum.Captured;
+        Shield.Visible = false;
+        GetTree().Paused = _before.Paused;
+        Input.MouseMode = _before.Paused ? Input.MouseModeEnum.Visible : Input.MouseModeEnum.Captured;
+        _before.Focus?.GrabFocus();
     }
 }

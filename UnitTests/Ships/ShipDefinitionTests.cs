@@ -1,6 +1,7 @@
 using System.Numerics;
 using WriteOff.Core.Materials;
 using WriteOff.Core.Ships;
+using WriteOff.Core.Tuning;
 using WriteOff.UnitTests.Support;
 using Xunit;
 
@@ -66,5 +67,25 @@ public sealed class ShipDefinitionTests
         Assert.Equal(
             ["joint 1 names unknown part nose", "joint 2 joins plate to itself"],
             ShipFiles.With([], joints).Problems());
+    }
+
+    // A part's mass comes from its materials and fluids, so a typed one would be dropped without a word.
+    [Fact]
+    public static void Parse_PartWithAMassKey_IsRefused()
+    {
+        const string Ship = """
+            {
+              "name": "ship", "keel": "keel", "joints": [],
+              "parts": [{
+                "id": "keel", "kind": "frame", "mass": 5,
+                "center": { "x": 0, "y": 0, "z": 0 }, "size": { "x": 1, "y": 1, "z": 1 },
+                "materials": [{ "material": "ferrous", "mass": 1 }]
+              }]
+            }
+            """;
+
+        var error = Assert.Throws<InvalidDataException>(() => TuningJson.Parse<ShipDefinition>(Ship, "ship.json"));
+
+        Assert.Contains("mass", error.Message, StringComparison.Ordinal);
     }
 }

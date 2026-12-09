@@ -32,6 +32,10 @@ public sealed record PartDefinition
     /// <summary>The words painted on the part. Left out, it carries none.</summary>
     public IReadOnlyList<PartSign> Signs { get; init; } = [];
 
+    /// <summary>The part's mass in kg: its materials and fluids.</summary>
+    // A method, because the loader takes a property's name as a key of the file and drops its value without a word.
+    public double Mass() => Materials.Sum(entry => entry.Mass) + Fluids.Sum(entry => entry.Mass);
+
     internal IEnumerable<string> Problems()
     {
         var materials = Materials ?? [];

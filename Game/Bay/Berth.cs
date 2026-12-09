@@ -1,11 +1,9 @@
 using WriteOff.Core.Bay;
 using WriteOff.Core.Generation;
 using WriteOff.Core.Grappling;
-using WriteOff.Core.Scanning;
 using WriteOff.Core.Ships;
 using WriteOff.Core.Sorting;
 using WriteOff.Core.Tools;
-using WriteOff.Core.Tuning;
 using WriteOff.Game.Common;
 
 namespace WriteOff.Game.Bay;
@@ -16,24 +14,23 @@ namespace WriteOff.Game.Bay;
 /// </summary>
 public sealed class Berth
 {
-    private const string GeneratorFile = "generator.json";
-
     private readonly BreakingBay _bay;
     private readonly BayLayout _layout;
-    private readonly GeneratorTunables _generator = DataFiles.Load<GeneratorTunables>(GeneratorFile);
-    private readonly StructureTunables _structure = DataFiles.Load<StructureTunables>("structure.json");
-    private readonly SortingRules _sorting = DataFiles.Load<SortingRules>("sorting.json");
     private readonly BeamTunables _beams = DataFiles.Load<BeamTunables>("beams.json");
     private readonly ToolTunables _tools = DataFiles.Load<ToolTunables>("tools.json");
     private readonly GrappleTunables _grapple = DataFiles.Load<GrappleTunables>("grapple.json");
     private int _nextSeed;
 
-    public Berth(BreakingBay bay, BayLayout layout)
+    public Berth(BreakingBay bay, BayLayout layout, Shipyard yard)
     {
         _bay = bay;
         _layout = layout;
-        _nextSeed = _generator.Seed;
+        Yard = yard;
+        _nextSeed = yard.Generator.Seed;
     }
+
+    /// <summary>Where the berth's ships are built.</summary>
+    public Shipyard Yard { get; }
 
     /// <summary>
     /// Docks the hand-built ship in <paramref name="file"/>, or with no file the hauler of the generator file's seed.
@@ -51,25 +48,34 @@ public sealed class Berth
         DockNext();
     }
 
+    /// <summary>Docks the generated hauler of <paramref name="seed"/> in place of the ship in the bay.</summary>
+    public void DockSeed(int seed)
+    {
+        _nextSeed = seed;
+        DockNext();
+    }
+
     /// <summary>Docks the generated hauler of the next seed in place of the ship in the bay.</summary>
     public void DockNext()
     {
-        var hauler = ShipGenerator.Generate(_nextSeed, _generator);
-        var readout = ShipInspection.Of(hauler, _generator).Readout;
-        Show(GeneratedShipAssembly.Define(hauler, _generator), GeneratorFile, readout);
+        var hauler = ShipGenerator.Generate(_nextSeed, Yard.Generator);
+        var readout = ShipInspection.Of(hauler, Yard.Generator).Readout;
+        // ASSUMPTION: the title names the seed asked for, as the preview's card does, even when the ship was rebuilt
+        // from a later seed.
+        var title = hauler.Stats.TitleOfSeed(_nextSeed);
+        var ship = GeneratedShipAssembly.Define(hauler, Yard.Generator) with { Name = title };
+        Show(ship, Shipyard.GeneratorFile, readout);
         _nextSeed = hauler.Seed + 1;
     }
 
     private void Show(ShipDefinition ship, string source, string readout)
     {
-        // A ship may only use the materials the sorting file lists, since each needs a bin.
-        TuningJson.ThrowIfAny(_sorting.Unlisted(ship), source);
-        var graph = ShipAssembly.Assemble(ship, _structure, source);
-        _bay.Ship.Build(graph, new MaterialOverlay(_sorting.Catalog));
+        var graph = Yard.Assemble(ship, source);
+        _bay.Ship.Build(graph, Yard.Overlay());
         _bay.Beams.Build(_beams, _layout.BeamSiteFor(graph));
         var tanks = new TankFarm();
-        _bay.Player.Tools.Configure(new ToolHand(_tools, _grapple, tanks), _sorting.Grades, _bay.Ship);
-        _bay.Drops.Build(_sorting, tanks, _bay.Ship);
+        _bay.Player.Tools.Configure(new ToolHand(_tools, _grapple, tanks), Yard.Sorting.Grades, _bay.Ship);
+        _bay.Drops.Build(Yard.Sorting, tanks, _bay.Ship);
         _bay.Hud.ShowShip(ship.Name, readout);
     }
 }

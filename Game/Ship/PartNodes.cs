@@ -39,13 +39,16 @@ public static class PartNodes
     {
         body.GetNode<CollisionShape3D>(part.Id.Value).Shape = BuildShape(part.Shape);
         var mesh = MeshOf(body, part.Id);
-        mesh.Mesh = look.Model is { } model
-            ? ModelMeshes.Fit(model, part, look.Surface)
-            : BuildMesh(part.Shape, look.Surface);
+        mesh.Mesh = MeshFor(part, look);
         var overlay = OverlayOf(body, part.Id);
         overlay.Mesh = mesh.Mesh;
         overlay.MaterialOverride = look.Overlay;
     }
+
+    /// <summary>The mesh that shows <paramref name="part"/> in the ship's frame: its box, or its model.</summary>
+    public static ArrayMesh MeshFor(Part part, PartLook look) => look.Model is { } model
+        ? ModelMeshes.Fit(model, part, look.Surface)
+        : BuildMesh(part.Shape, look.Surface);
 
     /// <summary>The part's mesh on <paramref name="body"/>.</summary>
     public static MeshInstance3D MeshOf(Node body, PartId part) => body.GetNode<MeshInstance3D>(MeshName(part));
