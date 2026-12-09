@@ -21,11 +21,11 @@ public static class FeedbackIssue
     {
         try
         {
-            return new FeedbackFiling(FileOnBoard(report, folder, gitHub), Problem: null);
+            return FeedbackFiling.Filed(FileOnBoard(report, folder, gitHub));
         }
         catch (GitHubCliException failure)
         {
-            return new FeedbackFiling(Address: null, failure.Reason);
+            return FeedbackFiling.Unfiled(failure.Reason);
         }
     }
 
