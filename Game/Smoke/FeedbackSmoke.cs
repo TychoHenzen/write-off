@@ -11,8 +11,9 @@ namespace WriteOff.Game.Smoke;
 /// <summary>
 /// A scripted check: the feedback key pauses play and opens the form, Cancel saves nothing, blank words are refused,
 /// a failed save keeps the words, Send saves a report holding the words, the context, the bay and the log and says
-/// that no GitHub issue was filed and why, and a second report's notice outlasts the first one's. It clicks the
-/// buttons and types the words, as a player does, and files with a gh that has no login.
+/// that no GitHub issue was filed and why, a second report's notice outlasts the first one's, and the notice shows
+/// only the newest report's result. It clicks the buttons and types the words, as a player does, and files with a
+/// gh that has no login.
 /// </summary>
 public partial class FeedbackSmoke : Node
 {
@@ -39,6 +40,7 @@ public partial class FeedbackSmoke : Node
         await KeepsWordsWhenSaveFails(tree, writable);
         await SavesOnRetry(tree);
         await FeedbackSaves.SecondNoticeOutlastsTheFirst(tree, Bay.Feedback, Root);
+        await NoticeOrder.Expect(tree, Bay.Feedback.Notice, FeedbackSaves.NoticeSeconds);
         FeedbackFolders.Clear(Root);
         SmokeChecks.Pass(this);
     }
