@@ -10,11 +10,18 @@ public static class FeedbackBundle
     public static string FolderOf(FeedbackCapture capture, FeedbackTunables tunables) =>
         tunables.Folder.PathJoin(capture.Scene.FolderName);
 
-    /// <summary>
-    /// Writes the player's words, the capture and the newest log lines as Markdown, then the capture's last frame.
-    /// Returns the first error, or Ok.
-    /// </summary>
-    public static Error Save(string text, FeedbackCapture capture, FeedbackTunables tunables)
+    /// <summary>The report of the player's words, the capture and the newest log lines.</summary>
+    public static FeedbackReport ReportOf(string text, FeedbackCapture capture, FeedbackTunables tunables) =>
+        new FeedbackReport
+        {
+            Text = text,
+            Scene = capture.Scene,
+            HasScreenshot = capture.Screenshot is not null,
+            Log = RecentLog.Tail(ReadLog(), tunables.LogLines),
+        };
+
+    /// <summary>Writes the report as Markdown, then the capture's last frame. Returns the first error, or Ok.</summary>
+    public static Error Save(FeedbackReport report, FeedbackCapture capture, FeedbackTunables tunables)
     {
         var folder = FolderOf(capture, tunables);
         var made = MakeFolders(tunables.Folder, folder);
@@ -23,13 +30,6 @@ public static class FeedbackBundle
             return made;
         }
 
-        var report = new FeedbackReport
-        {
-            Text = text,
-            Scene = capture.Scene,
-            HasScreenshot = capture.Screenshot is not null,
-            Log = RecentLog.Tail(ReadLog(), tunables.LogLines),
-        };
         var written = WriteText(folder.PathJoin(FeedbackReport.ReportFile), FeedbackMarkdown.Render(report));
         if (written != Error.Ok)
         {

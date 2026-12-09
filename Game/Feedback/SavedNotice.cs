@@ -1,4 +1,6 @@
+using System.Threading.Tasks;
 using Godot;
+using WriteOff.Core.Feedback;
 
 namespace WriteOff.Game.Feedback;
 
@@ -15,10 +17,17 @@ public partial class SavedNotice : Label
         _clear.Timeout += Clear;
     }
 
-    /// <summary>Names the folder a report went to, and clears the line after <paramref name="seconds"/>.</summary>
-    public void Announce(string folder, double seconds)
+    /// <summary>
+    /// Names the folder a report went to and says that an issue is being filed, then says how the filing went, and
+    /// clears the line <paramref name="seconds"/> after that.
+    /// </summary>
+    public async void Announce(string folder, Task<FeedbackFiling> filing, double seconds)
     {
-        Text = $"Feedback saved to {ProjectSettings.GlobalizePath(folder)}";
+        var path = ProjectSettings.GlobalizePath(folder);
+        // Stopped, so an earlier notice's timer cannot clear this one while gh is still at work.
+        _clear.Stop();
+        Text = $"Feedback saved to {path}, filing a GitHub issue";
+        Text = (await filing).Notice(path);
         _clear.Start(seconds);
     }
 

@@ -1,3 +1,4 @@
+using System.Threading.Tasks;
 using Godot;
 using WriteOff.Core.Feedback;
 using WriteOff.Game.Bay;
@@ -13,6 +14,7 @@ public partial class FeedbackForm : CanvasLayer
     private FeedbackTunables? _tunables;
     private BreakingBay? _bay;
     private FeedbackCapture? _capture;
+    private IGitHubCli? _gitHub;
 
     [Export]
     public Control Panel { get; set; } = null!;
@@ -32,11 +34,12 @@ public partial class FeedbackForm : CanvasLayer
     [Export]
     public SavedNotice Notice { get; set; } = null!;
 
-    /// <summary>Sets where reports go and which bay a capture reads.</summary>
-    public void Configure(FeedbackTunables tunables, BreakingBay bay)
+    /// <summary>Sets where reports go, which bay a capture reads and what files a report as an issue.</summary>
+    public void Configure(FeedbackTunables tunables, BreakingBay bay, IGitHubCli gitHub)
     {
         _tunables = tunables;
         _bay = bay;
+        _gitHub = gitHub;
     }
 
     public override void _Ready()
@@ -76,7 +79,8 @@ public partial class FeedbackForm : CanvasLayer
         }
 
         var folder = FeedbackBundle.FolderOf(_capture!, _tunables!);
-        var saved = FeedbackBundle.Save(Entry.Text, _capture!, _tunables!);
+        var report = FeedbackBundle.ReportOf(Entry.Text, _capture!, _tunables!);
+        var saved = FeedbackBundle.Save(report, _capture!, _tunables!);
         if (saved != Error.Ok)
         {
             Status.Text = $"Could not save to {folder}: {saved}";
@@ -84,7 +88,9 @@ public partial class FeedbackForm : CanvasLayer
         }
 
         Close();
-        Notice.Announce(folder, _tunables!.NoticeSeconds);
+        // Off the main thread, so play goes on while gh talks to GitHub.
+        var filing = Task.Run(() => FeedbackIssue.File(report, folder, _gitHub!));
+        Notice.Announce(folder, filing, _tunables!.NoticeSeconds);
     }
 
     private void Close()

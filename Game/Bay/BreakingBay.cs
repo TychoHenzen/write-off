@@ -66,7 +66,7 @@ public partial class BreakingBay : Node3D
         Hud.Watch(Player, controls);
         _berth = new Berth(this, layout);
         _berth.Dock(ShipFile);
-        Feedback.Configure(DataFiles.Load<FeedbackTunables>("feedback.json"), this);
+        Feedback.Configure(DataFiles.Load<FeedbackTunables>("feedback.json"), this, new GitHubCli());
     }
 
     public override void _UnhandledInput(InputEvent @event)

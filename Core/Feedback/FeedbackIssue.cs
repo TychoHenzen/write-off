@@ -16,20 +16,16 @@ public static class FeedbackIssue
         "query($url: URI!) { resource(url: $url) { ... on Issue { "
         + "projectItems(first: 10) { nodes { id project { id } } } } } }";
 
-    // The exit code gh documents for a command that needs a login.
-    private const int NoLoginExitCode = 4;
-
     /// <summary>Files the report as an issue and sets its item on the Project board to Backlog.</summary>
     public static FeedbackFiling File(FeedbackReport report, string folder, IGitHubCli gitHub)
     {
         try
         {
-            FileOnBoard(report, folder, gitHub);
-            return new FeedbackFiling(Problem: null);
+            return new FeedbackFiling(FileOnBoard(report, folder, gitHub), Problem: null);
         }
-        catch (GitHubCliException failure) when (failure.ExitCode == NoLoginExitCode)
+        catch (GitHubCliException failure)
         {
-            return new FeedbackFiling("no GitHub login on this machine");
+            return new FeedbackFiling(Address: null, failure.Reason);
         }
     }
 
@@ -68,13 +64,17 @@ public static class FeedbackIssue
     public static string UnfiledNotice(string folder, string reason) =>
         $"Feedback saved to {folder}, but no GitHub issue was filed: {reason}";
 
-    /// <summary>Runs the <c>gh</c> commands that create the issue and set its board item to Backlog.</summary>
-    private static void FileOnBoard(FeedbackReport report, string folder, IGitHubCli gitHub)
+    /// <summary>
+    /// Runs the <c>gh</c> commands that create the issue and set its board item to Backlog, and returns the new
+    /// issue's address.
+    /// </summary>
+    private static string FileOnBoard(FeedbackReport report, string folder, IGitHubCli gitHub)
     {
         var address = gitHub.Run(CreateArguments(report, folder)).Trim();
         // ASSUMPTION: gh has put the new issue on the board by the time it returns, so one lookup finds the item.
         var reply = gitHub.Run(ItemsArguments(address));
         gitHub.Run(BacklogArguments(BoardItemId(reply)));
+        return address;
     }
 
     /// <summary>The arguments that make <c>gh</c> list the board items of the issue at the address.</summary>
