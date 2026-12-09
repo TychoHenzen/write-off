@@ -32,6 +32,13 @@ public partial class ShipArt : Resource
     [Export]
     public Godot.Collections.Dictionary<string, Material> Looks { get; set; } = [];
 
+    /// <summary>
+    /// The material drawn over a part that carries a mark of the ship's past, by mark, such as <c>Scorched</c>. It
+    /// covers the part's own surface in places and lets it show through in others.
+    /// </summary>
+    [Export]
+    public Godot.Collections.Dictionary<string, Material> Marks { get; set; } = [];
+
     /// <summary>The model of each component that has one, by look or part id, as <see cref="BoxModel"/>s.</summary>
     [Export]
     public Godot.Collections.Dictionary<string, Resource> Models { get; set; } = [];

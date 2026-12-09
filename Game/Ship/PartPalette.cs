@@ -36,6 +36,12 @@ public sealed class PartPalette
     public Material? StreamSurface(Stream stream) =>
         _art.Finishes.TryGetValue(stream.Id, out var finish) ? finish : _surfaces.GetValueOrDefault(stream.Id);
 
+    /// <summary>The material drawn over <paramref name="part"/> for its marks, or null when it carries none.</summary>
+    // ASSUMPTION: a part shows its first mark that has a material, because no part carries more than one yet.
+    public Material? Mark(Part part) => part.Marks
+        .Select(mark => _art.Marks.TryGetValue(mark.ToString(), out var drawn) ? drawn : null)
+        .FirstOrDefault(drawn => drawn is not null);
+
     /// <summary>The model <paramref name="part"/> is drawn as, or null to draw its box.</summary>
     // ASSUMPTION: a component's model is found by its look, or else by its part id, because the hand-built hauler
     // names each component once and its parts have no look.
