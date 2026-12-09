@@ -20,4 +20,7 @@ public sealed record GeneratedShip
 
     /// <summary>What happened to the ship during its service life, oldest first.</summary>
     public required IReadOnlyList<ServiceEvent> History { get; init; }
+
+    /// <summary>The logs and messages the crew left about <see cref="History"/>, in the same order.</summary>
+    public IReadOnlyList<Document> Documents => [.. History.SelectMany(served => served.Documents)];
 }

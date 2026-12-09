@@ -1,0 +1,11 @@
+namespace WriteOff.Core.Generation;
+
+/// <summary>What sort of paper or message a <see cref="Document"/> is.</summary>
+public enum DocumentKind
+{
+    /// <summary>The damage-control officer's record of an emergency and what was done about it.</summary>
+    DamageControlLog,
+
+    /// <summary>A message one crew member sent another.</summary>
+    CrewMessage,
+}
