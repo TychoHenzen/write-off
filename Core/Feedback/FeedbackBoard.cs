@@ -10,9 +10,13 @@ public static class FeedbackBoard
     private const string StatusFieldId = "PVTSSF_lAHOAFboXs4Bt4_-zhsAHVc";
     private const string BacklogOptionId = "9e5e1259";
 
+    private const string NotOnBoard = "the issue is not on the Write-Off board";
+
     private const string ItemsQuery =
         "query($url: URI!) { resource(url: $url) { ... on Issue { "
         + "projectItems(first: 10) { nodes { id project { id } } } } } }";
+
+    private static readonly JsonSerializerOptions Options = new() { PropertyNameCaseInsensitive = true };
 
     /// <summary>
     /// Sets the Status of the issue's item on the board to Backlog. Returns why it could not, or null when it did.
@@ -22,11 +26,18 @@ public static class FeedbackBoard
         try
         {
             // ASSUMPTION: gh has put the new issue on the board by the time it returns, so one lookup finds the item.
-            var reply = gitHub.Run(ItemsArguments(address));
-            gitHub.Run(BacklogArguments(BoardItemId(reply)));
+            var itemId = BoardItemId(gitHub.Run(ItemsArguments(address)));
+            if (string.IsNullOrEmpty(itemId))
+            {
+                return NotOnBoard;
+            }
+
+            gitHub.Run(BacklogArguments(itemId));
             return null;
         }
-        catch (Exception failure) when (failure is GitHubCliException or JsonException or InvalidOperationException)
+        // A typed read leaves a member the reply lacks null and fails on a wrong type with a JsonException, so these
+        // two are the only ways this can fail.
+        catch (Exception failure) when (failure is GitHubCliException or JsonException)
         {
             return failure.Message;
         }
@@ -46,13 +57,23 @@ public static class FeedbackBoard
     private static IReadOnlyList<string> ItemsArguments(string address) =>
         ["api", "graphql", "-f", $"query={ItemsQuery}", "-f", $"url={address}"];
 
-    /// <summary>The id of the issue's item on the board, from the reply to the items query.</summary>
-    private static string BoardItemId(string reply)
+    /// <summary>The id of the issue's item on the board, or null when the reply names none.</summary>
+    private static string? BoardItemId(string reply)
     {
-        using var json = JsonDocument.Parse(reply);
-        var items = json.RootElement.GetProperty("data").GetProperty("resource").GetProperty("projectItems");
-        var item = items.GetProperty("nodes").EnumerateArray()
-            .Single(node => node.GetProperty("project").GetProperty("id").GetString() == BoardId);
-        return item.GetProperty("id").GetString()!;
+        var nodes = JsonSerializer.Deserialize<ItemsReply>(reply, Options)?.Data?.Resource?.ProjectItems?.Nodes;
+        return nodes?.FirstOrDefault(node => node?.Project?.Id == BoardId)?.Id;
     }
+
+    // The parts of the items reply that name an item and its board. A member the reply lacks is null.
+    private sealed record ItemsReply(ReplyData? Data);
+
+    private sealed record ReplyData(ReplyIssue? Resource);
+
+    private sealed record ReplyIssue(ReplyItems? ProjectItems);
+
+    private sealed record ReplyItems(IReadOnlyList<ReplyItem?>? Nodes);
+
+    private sealed record ReplyItem(string? Id, ReplyProject? Project);
+
+    private sealed record ReplyProject(string? Id);
 }
