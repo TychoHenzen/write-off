@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Threading.Tasks;
 using Godot;
 using WriteOff.Core.Feedback;
@@ -85,9 +84,4 @@ public static class FeedbackSaves
     private static string NoticeOf(string folder) =>
         $"Feedback saved to {ProjectSettings.GlobalizePath(folder)}, but no GitHub issue was filed: "
         + "no GitHub login on this machine";
-
-    private sealed class FailingGh(GitHubCliException failure) : IGitHubCli
-    {
-        public string Run(IReadOnlyList<string> arguments, string input = "") => throw failure;
-    }
 }
