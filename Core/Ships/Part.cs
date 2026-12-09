@@ -28,6 +28,9 @@ public sealed record Part
     /// <summary>The name of how the part is drawn, or empty when its id and materials decide.</summary>
     public string Look { get; init; } = "";
 
+    /// <summary>What the ship's past left on the part. A slice keeps the marks of the plate it came from.</summary>
+    public IReadOnlyList<PartMark> Marks { get; init; } = [];
+
     /// <summary>The words painted on the part. A plate carries none, so a slice never has to share them out.</summary>
     public IReadOnlyList<PartSign> Signs { get; init; } = [];
 

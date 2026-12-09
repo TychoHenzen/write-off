@@ -32,6 +32,19 @@ public sealed class ShipAssemblyTests
     }
 
     [Fact]
+    [Trait("Example", "E3")]
+    public static void Assemble_ScorchedPlate_PartCarriesTheScorch()
+    {
+        var ship = MarkedPlate([PartMark.Scorched]);
+
+        Assert.Equal([PartMark.Scorched], ShipFiles.Assemble(ship).Part(new PartId("plate")).Marks);
+    }
+
+    [Fact]
+    public static void Assemble_MarkListNull_PartCarriesNone() =>
+        Assert.Empty(ShipFiles.Assemble(MarkedPlate(null!)).Part(new PartId("plate")).Marks);
+
+    [Fact]
     public static void Assemble_KeelAndPlate_KeepsTheJointAsWritten()
     {
         var joint = Assert.Single(ShipFiles.Assemble(ShipFiles.KeelAndPlate).Joints);
@@ -70,5 +83,11 @@ public sealed class ShipAssemblyTests
         var error = Assert.Throws<InvalidDataException>(() => ShipFiles.Assemble(ship));
 
         Assert.Equal("test.json: foil is thinner than twice the part clearance", error.Message);
+    }
+
+    private static ShipDefinition MarkedPlate(IReadOnlyList<PartMark> marks)
+    {
+        var parts = ShipFiles.KeelAndPlate.Parts;
+        return ShipFiles.KeelAndPlate with { Parts = [parts[0], parts[1] with { Marks = marks }] };
     }
 }
