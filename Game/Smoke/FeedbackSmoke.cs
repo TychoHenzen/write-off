@@ -32,6 +32,7 @@ public partial class FeedbackSmoke : Node
         var tunables = DataFiles.Load<FeedbackTunables>("feedback.json");
         var writable = tunables with { Folder = Root, NoticeSeconds = FeedbackSaves.NoticeSeconds };
         FeedbackFolders.Clear(Root);
+        GitHubCliChecks.Expect();
         Bay.Feedback.Configure(writable, Bay, FeedbackSaves.GitHub);
         await CancelSavesNothing(tree);
         await RefusesBlankWords(tree);

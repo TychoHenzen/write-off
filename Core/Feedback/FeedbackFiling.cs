@@ -15,8 +15,12 @@ public sealed record FeedbackFiling
     /// <summary>Why no issue was filed, or null when one was.</summary>
     public string? Problem { get; }
 
+    /// <summary>Why the filed issue could not be set to Backlog on the board, or null.</summary>
+    public string? BoardProblem { get; private init; }
+
     /// <summary>A report that became the issue at the address.</summary>
-    public static FeedbackFiling Filed(string address) => new(address, problem: null);
+    public static FeedbackFiling Filed(string address, string? boardProblem) =>
+        new(address, problem: null) { BoardProblem = boardProblem };
 
     /// <summary>A report that became no issue, for the reason given.</summary>
     public static FeedbackFiling Unfiled(string problem) => new(address: null, problem);

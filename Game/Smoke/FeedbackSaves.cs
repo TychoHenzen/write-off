@@ -21,7 +21,9 @@ public static class FeedbackSaves
     /// The gh command the smoke run's form files with. It fails as gh does on a machine with no GitHub login, so the
     /// smoke run never files a real issue.
     /// </summary>
-    public static readonly IGitHubCli GitHub = new NoLogin();
+    // gh exits with code 4 when the machine has no GitHub login.
+    public static readonly IGitHubCli GitHub =
+        new FailingGh(new GitHubCliException(4, "To get started with GitHub CLI, please run:  gh auth login"));
 
     /// <summary>The words the player types into the form.</summary>
     public const string Words = "The cutter stalled on the keel weld.";
@@ -83,10 +85,8 @@ public static class FeedbackSaves
         $"Feedback saved to {ProjectSettings.GlobalizePath(folder)}, but no GitHub issue was filed: "
         + "no GitHub login on this machine";
 
-    // gh exits with code 4 when the machine has no GitHub login.
-    private sealed class NoLogin : IGitHubCli
+    private sealed class FailingGh(GitHubCliException failure) : IGitHubCli
     {
-        public string Run(IReadOnlyList<string> arguments) =>
-            throw new GitHubCliException(4, "To get started with GitHub CLI, please run:  gh auth login");
+        public string Run(IReadOnlyList<string> arguments, string input = "") => throw failure;
     }
 }
