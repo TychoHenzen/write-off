@@ -67,7 +67,7 @@ public partial class BurntReactorSmoke : Node
     private int Drawn(IEnumerable<Part> parts, params string[] marks) =>
         parts.Count(part => marks.All(mark => IsDrawn(part, mark)));
 
-    private bool IsDrawn(Part part, string mark) => PartPalette.Drawn(Mesh(part.Id).MaterialOverlay).Contains(mark);
+    private bool IsDrawn(Part part, string mark) => MarkPasses.Drawn(Mesh(part.Id).MaterialOverlay).Contains(mark);
 
     private void ExpectScreen(PartId terminal, IReadOnlyList<Document> documents)
     {

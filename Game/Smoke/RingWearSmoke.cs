@@ -45,7 +45,7 @@ public partial class RingWearSmoke : Node
     }
 
     private int Drawn(IEnumerable<Part> parts, params string[] marks) =>
-        parts.Count(part => marks.All(PartPalette.Drawn(Overlay(part)).Contains));
+        parts.Count(part => marks.All(MarkPasses.Drawn(Overlay(part)).Contains));
 
     private Material? Overlay(Part part) => PartNodes.MeshOf(Bay.Ship.Bodies.Of(part.Id), part.Id).MaterialOverlay;
 
