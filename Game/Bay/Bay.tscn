@@ -167,6 +167,28 @@ script = ExtResource("art_model")
 MeshPath = "res://Assets/Models/synty/Sci-Fi Space/SM_Prop_Medical_Machine_01.obj"
 SkinPath = "res://Assets/Materials/write-off/sci-fi-space.tres"
 
+[sub_resource type="Resource" id="Resource_bunk"]
+script = ExtResource("art_model")
+MeshPath = "res://Assets/Models/synty/Sci-Fi Space/SM_Prop_Bed_01.obj"
+SkinPath = "res://Assets/Materials/write-off/sci-fi-space.tres"
+
+[sub_resource type="Resource" id="Resource_locker"]
+script = ExtResource("art_model")
+MeshPath = "res://Assets/Models/synty/Space Interiors/SM_Prop_Lockers_03.obj"
+SkinPath = "res://Assets/Materials/write-off/space-interiors.tres"
+FacesRoom = true
+
+[sub_resource type="Resource" id="Resource_galley"]
+script = ExtResource("art_model")
+MeshPath = "res://Assets/Models/write-off/galley.obj"
+SkinPath = "res://Assets/Materials/write-off/galley.tres"
+FacesRoom = true
+
+[sub_resource type="Resource" id="Resource_mess_table"]
+script = ExtResource("art_model")
+MeshPath = "res://Assets/Models/write-off/mess-table.obj"
+SkinPath = "res://Assets/Materials/write-off/sci-fi-space.tres"
+
 [sub_resource type="Resource" id="Resource_drive"]
 script = ExtResource("art_model")
 MeshPath = "res://Assets/Models/synty/Sci-Fi Space/SM_Veh_Part_Engine_03.obj"
@@ -208,6 +230,10 @@ Models = Dictionary[String, Resource]({
 "pump": SubResource("Resource_pump"),
 "fuel-tank": SubResource("Resource_fuel_tank"),
 "air-handler": SubResource("Resource_air_handler"),
+"bunk": SubResource("Resource_bunk"),
+"locker": SubResource("Resource_locker"),
+"galley": SubResource("Resource_galley"),
+"mess-table": SubResource("Resource_mess_table"),
 "drive": SubResource("Resource_drive")
 })
 FrameModel = SubResource("Resource_girder")
