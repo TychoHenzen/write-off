@@ -8,4 +8,7 @@ public enum PartMark
 
     /// <summary>A fire melted the insulation off the cable.</summary>
     MeltedInsulation,
+
+    /// <summary>Micrometeorites pitted the plate in its years adrift in the ring.</summary>
+    Pitted,
 }

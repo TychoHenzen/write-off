@@ -17,6 +17,10 @@ internal static class Doorway
         Lintel(draft, wall);
     }
 
+    /// <summary>The ids of the plates of <paramref name="wall"/>: its two panels and its lintel.</summary>
+    public static IEnumerable<string> Ids(DoorWall wall) =>
+        ShipSides.Both.Select(side => wall.Id(ShipSides.Name(side))).Append(wall.Id("lintel"));
+
     private static void Panel(ShipDraft draft, DoorWall wall, int side)
     {
         var id = wall.Id(ShipSides.Name(side));

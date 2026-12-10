@@ -40,7 +40,7 @@ public sealed class PartPalette
     /// The material drawn over <paramref name="part"/> for its marks, or null when it carries none or is drawn as a
     /// melted cable, whose own shape shows its mark.
     /// </summary>
-    // ASSUMPTION: a part shows its first mark that has a material, because no part carries more than one yet.
+    // ASSUMPTION: a part shows its first mark that has a material, because no part carries two marks that have one yet.
     public Material? Mark(Part part) => Melted(part) is null
         ? part.Marks
             .Select(mark => _art.Marks.TryGetValue(mark.ToString(), out var drawn) ? drawn : null)
