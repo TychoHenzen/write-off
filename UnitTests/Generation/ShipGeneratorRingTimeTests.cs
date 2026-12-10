@@ -15,8 +15,7 @@ public sealed class ShipGeneratorRingTimeTests
         var outside = parts.Where(FacesSpace).ToList();
         Assert.Contains(outside, plate => plate.Id == "bow-wall");
         Assert.Contains(outside, plate => plate.Id.Contains("-airlock-", StringComparison.Ordinal));
-        Assert.All(outside, plate => Assert.Contains(PartMark.Pitted, plate.Marks));
-        Assert.All(parts.Except(outside), part => Assert.DoesNotContain(PartMark.Pitted, part.Marks));
+        AssertOnlyTheseCarry(PartMark.Pitted, outside, parts);
     }
 
     [Fact]
@@ -26,8 +25,7 @@ public sealed class ShipGeneratorRingTimeTests
         var parts = Hauled.Definition(Hauled.Unburnt).Parts;
 
         var outside = parts.Where(FacesSpace).ToList();
-        Assert.All(outside, plate => Assert.Contains(PartMark.IceCrust, plate.Marks));
-        Assert.All(parts.Except(outside), part => Assert.DoesNotContain(PartMark.IceCrust, part.Marks));
+        AssertOnlyTheseCarry(PartMark.IceCrust, outside, parts);
     }
 
     // ASSUMPTION: years adrift froze and split every fuel and coolant line, so each pipe of those lines has leaked
@@ -42,8 +40,14 @@ public sealed class ShipGeneratorRingTimeTests
         var pipes = parts.Where(part => part.Look is "pipe-fuel" or "pipe-coolant").ToList();
         Assert.Contains(pipes, pipe => pipe.Look == "pipe-fuel");
         Assert.Contains(pipes, pipe => pipe.Look == "pipe-coolant");
-        Assert.All(pipes, pipe => Assert.Contains(PartMark.FrozenLeak, pipe.Marks));
-        Assert.All(parts.Except(pipes), part => Assert.DoesNotContain(PartMark.FrozenLeak, part.Marks));
+        AssertOnlyTheseCarry(PartMark.FrozenLeak, pipes, parts);
+    }
+
+    private static void AssertOnlyTheseCarry(
+        PartMark mark, List<PartDefinition> marked, IEnumerable<PartDefinition> parts)
+    {
+        Assert.All(marked, part => Assert.Contains(mark, part.Marks));
+        Assert.All(parts.Except(marked), part => Assert.DoesNotContain(mark, part.Marks));
     }
 
     // Every plate of a hauler faces space on one side, save its decks ("<room>-deck...") and the walls between its
