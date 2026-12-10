@@ -1,6 +1,3 @@
-using System.Numerics;
-using WriteOff.Core.Geometry;
-
 namespace WriteOff.Core.Generation;
 
 /// <summary>Turns a seed into one ship.</summary>
@@ -24,7 +21,7 @@ public static class ShipGenerator
             Modules = modules,
             Lines = [.. Enum.GetValues<NetworkKind>().Select(network => Main(network, maker, modules))],
             Fittings = maker.Fittings(modules),
-            History = PastOf(seed, history),
+            History = history.PastOf(seed),
         };
     }
 
@@ -60,14 +57,6 @@ public static class ShipGenerator
 
     private static IReadOnlyList<ShipRule> BrokenBy(GeneratedShip ship, GeneratorTunables tunables) =>
         ShipValidation.BrokenRules(GeneratedShipAssembly.Define(ship, tunables), tunables);
-
-    // A seed's roll is the noise of that seed at the origin, a value from -1 to 1 that the seed alone decides, so
-    // which haulers burned follows from the seed but not from the maker its oddness picks. ASSUMPTION: a fire breaks
-    // out in the reactor module, its engineering, because only that module holds a log terminal for its records.
-    private static IReadOnlyList<ServiceEvent> PastOf(int seed, HistoryTunables history) =>
-        (ValueNoise.At(Vector3.Zero, seed) + 1) / 2 < history.FireChance
-            ? [new ServiceEvent(ServiceEventKind.Fire, ModuleKind.Reactor)]
-            : [];
 
     // ASSUMPTION: an odd seed gives a Halvorsen hauler and an even seed a Meridian one, because nothing yet says
     // how a seed picks its maker.
