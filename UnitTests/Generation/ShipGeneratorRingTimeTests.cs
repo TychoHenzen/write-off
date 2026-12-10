@@ -30,6 +30,22 @@ public sealed class ShipGeneratorRingTimeTests
         Assert.All(parts.Except(outside), part => Assert.DoesNotContain(PartMark.IceCrust, part.Marks));
     }
 
+    // ASSUMPTION: years adrift froze and split every fuel and coolant line, so each pipe of those lines has leaked
+    // and wears its frozen fluid, because a seeded chance per line would change the ship of seed 1234 in a way the
+    // committed snapshot cannot state before the code exists.
+    [Fact]
+    [Trait("Example", "E5")]
+    public static void Define_AHaulerAdrift_FreezesTheLeakedFluidOnEveryFuelAndCoolantPipeAndNothingElse()
+    {
+        var parts = Hauled.Definition(Hauled.Unburnt).Parts;
+
+        var pipes = parts.Where(part => part.Look is "pipe-fuel" or "pipe-coolant").ToList();
+        Assert.Contains(pipes, pipe => pipe.Look == "pipe-fuel");
+        Assert.Contains(pipes, pipe => pipe.Look == "pipe-coolant");
+        Assert.All(pipes, pipe => Assert.Contains(PartMark.FrozenLeak, pipe.Marks));
+        Assert.All(parts.Except(pipes), part => Assert.DoesNotContain(PartMark.FrozenLeak, part.Marks));
+    }
+
     // Every plate of a hauler faces space on one side, save its decks ("<room>-deck...") and the walls between its
     // rooms ("wall<n>-..."), which stand inside it: the hull's sides and roofs, its bow and stern walls and the
     // airlocks that stand out from it.
