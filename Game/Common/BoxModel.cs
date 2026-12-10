@@ -17,7 +17,15 @@ public partial class BoxModel : Resource
     [Export(PropertyHint.File, "*.tres")]
     public string SkinPath { get; set; } = "";
 
+    /// <summary>
+    /// Whether the model shows a front along its own +Z axis, such as a locker's doors, which turns to face into the
+    /// room when the part stands to one side of the ship's middle line.
+    /// </summary>
+    [Export]
+    public bool FacesRoom { get; set; }
+
     /// <summary>The model as loaded, or null when its mesh is missing.</summary>
-    public ModelLook? Load() =>
-        ArtFiles.Load<Mesh>(MeshPath) is { } mesh ? new ModelLook(mesh, ArtFiles.Load<Material>(SkinPath)) : null;
+    public ModelLook? Load() => ArtFiles.Load<Mesh>(MeshPath) is { } mesh
+        ? new ModelLook(mesh, ArtFiles.Load<Material>(SkinPath)) { FacesRoom = FacesRoom }
+        : null;
 }
