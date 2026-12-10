@@ -20,6 +20,12 @@ public sealed record GeneratorTunables : ITunables
     /// <summary>How far a room's name floats above its roof, in metres.</summary>
     public required float SignLift { get; init; }
 
+    /// <summary>
+    /// How far a room's furniture moves along the room from one ship to the next, at most and either way, as a share of
+    /// the room's length.
+    /// </summary>
+    public required float FurnitureSlide { get; init; }
+
     public required KeelTunables Keel { get; init; }
 
     public required DoorTunables Door { get; init; }
@@ -55,6 +61,7 @@ public sealed record GeneratorTunables : ITunables
         TuningChecks.Positive("plate_thickness", PlateThickness)
             .Concat(TuningChecks.Positive("bolt_inset", BoltInset))
             .Concat(TuningChecks.Positive("sign_lift", SignLift))
+            .Concat(TuningChecks.Positive("furniture_slide", FurnitureSlide))
             .Concat(Keel.Problems())
             .Concat(Door.Problems())
             .Concat(Airlock.Problems())

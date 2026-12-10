@@ -3,6 +3,9 @@ namespace WriteOff.Core.Generation;
 /// <summary>Everything the builders need to know about the ship they put together.</summary>
 internal sealed record HullPlan
 {
+    /// <summary>The seed the ship was built from, which picks where its rooms' furniture stands.</summary>
+    public required int Seed { get; init; }
+
     public required ShipStats Stats { get; init; }
 
     public required GeneratorTunables Tunables { get; init; }
@@ -22,6 +25,7 @@ internal sealed record HullPlan
 
     public static HullPlan Of(GeneratedShip ship, GeneratorTunables tunables) => new HullPlan
     {
+        Seed = ship.Seed,
         Stats = ship.Stats,
         Tunables = tunables,
         Rooms = RoomLayout.Of(ship, tunables),
