@@ -9,6 +9,9 @@ namespace WriteOff.Core.Generation;
 /// </summary>
 internal static class Pipes
 {
+    /// <summary>How every pipe's look begins, before the network it carries.</summary>
+    public const string LookPrefix = "pipe-";
+
     public static string Id(NetworkKind network, Room room) =>
         string.Concat(network.ToString().ToLowerInvariant(), "-pipe-", room.Id);
 
@@ -28,7 +31,7 @@ internal static class Pipes
         var line = plan.Tunables.Lines.For(network);
         var low = new Vector3(line.Offset - (line.Size / 2), plan.FloorBottom - line.Size, room.Start);
         var high = new Vector3(line.Offset + (line.Size / 2), plan.FloorBottom, room.End);
-        var look = string.Concat("pipe-", network.ToString().ToLowerInvariant());
+        var look = string.Concat(LookPrefix, network.ToString().ToLowerInvariant());
         var part = Stock.Run(line, Id(network, room), Box.Around([low, high]));
         return part with { Look = look };
     }

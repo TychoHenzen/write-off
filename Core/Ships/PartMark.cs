@@ -14,4 +14,7 @@ public enum PartMark
 
     /// <summary>Ice crusted over the plate in its years adrift in the ring.</summary>
     IceCrust,
+
+    /// <summary>The pipe leaked, and its fluid froze around the leak.</summary>
+    FrozenLeak,
 }
