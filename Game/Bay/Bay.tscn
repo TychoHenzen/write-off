@@ -182,7 +182,6 @@ render_priority = -1
 shader = ExtResource("16_pitting")
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_frozen"]
-render_priority = -2
 shader = ExtResource("18_frozen")
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_melted_sheath"]
@@ -266,10 +265,10 @@ Marks = Dictionary[String, Material]({
 "Scorched": SubResource("ShaderMaterial_scorched"),
 "MeltedInsulation": SubResource("ShaderMaterial_melted"),
 "Pitted": SubResource("ShaderMaterial_pitted"),
-"IceCrust": SubResource("ShaderMaterial_ice"),
-"FrozenLeak": SubResource("ShaderMaterial_frozen")
+"IceCrust": SubResource("ShaderMaterial_ice")
 })
 MeltedCable = SubResource("Resource_melted_cable")
+FrozenLeak = SubResource("ShaderMaterial_frozen")
 Models = Dictionary[String, Resource]({
 "console": SubResource("Resource_console"),
 "battery-bank": SubResource("Resource_battery_bank"),

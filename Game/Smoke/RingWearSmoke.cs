@@ -10,9 +10,9 @@ namespace WriteOff.Game.Smoke;
 
 /// <summary>
 /// A scripted check of the years the hauler the bay starts with spent adrift in the ring: every plate that faces space
-/// is drawn both pitted and crusted with ice, every fuel and coolant pipe is drawn with frozen fluid around it, a plate
-/// inside the hull is drawn bare, and the marks lie in a fixed order: ring wear over a fire's scorch, and the pits over
-/// the ice, so they show through it.
+/// is drawn both pitted and crusted with ice, every fuel and coolant pipe is drawn with frozen fluid around its leak, a
+/// plate inside the hull is drawn bare, and the marks lie in a fixed order: ring wear over a fire's scorch, and the
+/// pits over the ice, so they show through it.
 /// </summary>
 public partial class RingWearSmoke : Node
 {
@@ -20,7 +20,6 @@ public partial class RingWearSmoke : Node
     private const string Scorched = nameof(PartMark.Scorched);
     private const string Pitted = nameof(PartMark.Pitted);
     private const string IceCrust = nameof(PartMark.IceCrust);
-    private const string FrozenLeak = nameof(PartMark.FrozenLeak);
 
     [Export]
     public BreakingBay Bay { get; set; } = null!;
@@ -37,7 +36,7 @@ public partial class RingWearSmoke : Node
         SmokeChecks.ExpectAbove(inside.Count, 0, "the plates inside the hull");
         var worn = Drawn(outside, Pitted, IceCrust);
         SmokeChecks.ExpectEqual(worn, outside.Count, "the outer plates drawn pitted and iced");
-        SmokeChecks.ExpectEqual(Drawn(pipes, FrozenLeak), pipes.Count, "the pipes drawn with frozen fluid around them");
+        FrozenLeaks.Expect(Bay.Ship, pipes);
         var bare = inside.Count(part => Overlay(part) is null);
         SmokeChecks.ExpectEqual(bare, inside.Count, "the inner plates drawn bare");
         ExpectOrder(Scorched, IceCrust, Pitted);

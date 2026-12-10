@@ -60,6 +60,15 @@ public sealed class PartPalette
             ? melted
             : null;
 
+    /// <summary>
+    /// What the fluid that froze around <paramref name="part"/>'s leak is drawn with, or null when it is no pipe that
+    /// leaked.
+    /// </summary>
+    public Material? Leak(Part part) => _art.FrozenLeak is { } ice
+        && part.Marks.Contains(PartMark.FrozenLeak) && RunLine.Fits(part.Shape)
+            ? ice
+            : null;
+
     /// <summary>The model <paramref name="part"/> is drawn as, or null to draw its box.</summary>
     // ASSUMPTION: a component's model is found by its look, or else by its part id, because the hand-built hauler
     // names each component once and its parts have no look.
