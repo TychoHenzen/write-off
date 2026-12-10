@@ -27,6 +27,7 @@ First-person ship-salvage game: a freelance breaking yard on an asteroid in a pl
 ## Player feedback
 
 - F2 in the game pauses play and opens the feedback form. Send saves one folder per report under `user://feedback/` (on Windows `%APPDATA%\Godot\app_userdata\Write-off\feedback\`), named by the UTC time the form opened.
+- Send then files the report as a GitHub issue through the machine's own `gh` login and sets it to Backlog on the Project board. The line at the bottom of the screen names the issue, or says why none was filed.
 - Read `report.md` first: the player's words, then the machine, the bay's state and the newest lines of Godot's log. `screenshot.png` beside it is the frame the player saw; a headless run saves none.
 - `Data/feedback.json` sets the folder, how many log lines a report keeps, and how long the saved notice shows.
 

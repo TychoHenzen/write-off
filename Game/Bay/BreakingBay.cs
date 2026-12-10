@@ -73,7 +73,7 @@ public partial class BreakingBay : Node3D
         _berth = new Berth(this, layout, new Shipyard(generator, Ship.Art));
         _berth.Dock(ShipFile);
         Batch.Configure(_berth);
-        Feedback.Configure(DataFiles.Load<FeedbackTunables>("feedback.json"), this);
+        Feedback.Configure(DataFiles.Load<FeedbackTunables>("feedback.json"), this, new GitHubCli());
     }
 
     public override void _UnhandledInput(InputEvent @event)
