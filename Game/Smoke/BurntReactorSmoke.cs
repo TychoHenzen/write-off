@@ -14,8 +14,9 @@ namespace WriteOff.Game.Smoke;
 /// <summary>
 /// A scripted check of the fire in the past of the first hauler from the generator file's seed up that had one, docked
 /// in the bay: every panel of its reactor room is drawn scorched, every cable there is drawn as a melted cable whose
-/// copper core runs inside the box it collides as, no other panel is drawn burnt, and the log terminal in the reactor
-/// room shows the damage-control log entry and the crew message about the fire.
+/// copper core runs inside the box it collides as, each of its panels that faces space still shows its scorch under the
+/// ring's pitting and ice, no other panel is drawn burnt, and the log terminal in the reactor room shows the
+/// damage-control log entry and the crew message about the fire.
 /// </summary>
 public partial class BurntReactorSmoke : Node
 {
@@ -42,7 +43,13 @@ public partial class BurntReactorSmoke : Node
         SmokeChecks.ExpectAbove(cables.Count, 0, "the cables of the reactor room");
         SmokeChecks.ExpectEqual(Drawn(panels, "Scorched"), panels.Count, "the reactor room's panels drawn scorched");
         MeltedCables.Expect(Bay.Ship, cables);
-        var unburnt = plates.Except(panels).Count(part => Overlay(part.Id) is null);
+        var worn = panels.Where(part => part.Marks.Contains(PartMark.IceCrust)).ToList();
+        SmokeChecks.ExpectAbove(worn.Count, 0, "the reactor room's panels that face space");
+        SmokeChecks.ExpectEqual(
+            Drawn(worn, "Scorched", "Pitted", "IceCrust"),
+            worn.Count,
+            "the reactor room's outer panels drawn scorched and worn");
+        var unburnt = plates.Except(panels).Count(part => !IsDrawn(part, "Scorched"));
         SmokeChecks.ExpectEqual(unburnt, plates.Count - panels.Count, "the other rooms' panels drawn unburnt");
         var terminal = parts.Where(InRoom).Single(part => part.Look == "log-terminal").Id;
         ExpectScreen(terminal, ShipGenerator.Generate(seed, tunables).Documents);
@@ -57,10 +64,10 @@ public partial class BurntReactorSmoke : Node
 
     private MeshInstance3D Mesh(PartId part) => PartNodes.MeshOf(Bay.Ship.Bodies.Of(part), part);
 
-    private int Drawn(IEnumerable<Part> parts, string mark) =>
-        parts.Count(part => Overlay(part.Id) == Bay.Ship.Art.Marks[mark]);
+    private int Drawn(IEnumerable<Part> parts, params string[] marks) =>
+        parts.Count(part => marks.All(mark => IsDrawn(part, mark)));
 
-    private Material? Overlay(PartId part) => Mesh(part).MaterialOverlay;
+    private bool IsDrawn(Part part, string mark) => PartPalette.Drawn(Mesh(part.Id).MaterialOverlay).Contains(mark);
 
     private void ExpectScreen(PartId terminal, IReadOnlyList<Document> documents)
     {
