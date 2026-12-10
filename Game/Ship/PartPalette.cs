@@ -19,6 +19,7 @@ public sealed class PartPalette
     private readonly Dictionary<string, Material> _surfaces;
     private readonly Dictionary<string, ModelLook> _models;
     private readonly ModelLook? _frameModel;
+    private readonly Dictionary<string, Material> _layers = new(StringComparer.Ordinal);
 
     public PartPalette(ShipArt art)
     {
@@ -37,15 +38,33 @@ public sealed class PartPalette
         _art.Finishes.TryGetValue(stream.Id, out var finish) ? finish : _surfaces.GetValueOrDefault(stream.Id);
 
     /// <summary>
-    /// The material drawn over <paramref name="part"/> for its marks, or null when it carries none or is drawn as a
-    /// melted cable, whose own shape shows its mark.
+    /// What is drawn over <paramref name="part"/> for its marks: one pass for each mark it carries that has a
+    /// material, chained in the order it carries them, or null when there is none. A melted cable's own shape shows
+    /// its melted insulation, so that mark has no pass on one.
     /// </summary>
-    // ASSUMPTION: a part shows its first mark that has a material, because no part carries two marks that have one yet.
-    public Material? Mark(Part part) => Melted(part) is null
-        ? part.Marks
-            .Select(mark => _art.Marks.TryGetValue(mark.ToString(), out var drawn) ? drawn : null)
-            .FirstOrDefault(drawn => drawn is not null)
-        : null;
+    // ASSUMPTION: a part shows every mark it carries that has a material, so a plate shows its pitting and its ice
+    // crust and a scorched plate still shows its scorch under them. Godot does not draw a chain of passes in its
+    // order, so each mark's material sets by its render priority which mark lies over which.
+    public Material? Mark(Part part)
+    {
+        var melted = Melted(part) is not null;
+        var drawn = part.Marks
+            .Where(mark => !(melted && mark == PartMark.MeltedInsulation))
+            .Select(mark => mark.ToString())
+            .Where(_art.Marks.ContainsKey)
+            .Distinct()
+            .ToList();
+        return drawn.Count == 0 ? null : Layered(drawn);
+    }
+
+    /// <summary>The mark each pass of <paramref name="overlay"/> draws, in the order of its passes.</summary>
+    public static IEnumerable<string> Drawn(Material? overlay)
+    {
+        for (var pass = overlay; pass is not null; pass = pass.NextPass)
+        {
+            yield return pass.ResourceName;
+        }
+    }
 
     /// <summary>What <paramref name="part"/> is drawn with as a melted cable, or null when it is not one.</summary>
     // A piece of a melted cable cut at a slant is no box any more, so it keeps its box and wears the mark's overlay.
@@ -62,6 +81,29 @@ public sealed class PartPalette
         : part.Kind == PartKind.Frame ? _frameModel : null;
 
     private static string ModelKey(Part part) => part.Look.Length > 0 ? part.Look : part.Id.Value;
+
+    // Parts that carry the same marks share one chain, so a hull of a few hundred plates makes only a few.
+    private Material Layered(IReadOnlyList<string> marks)
+    {
+        var key = string.Join(' ', marks);
+        if (!_layers.TryGetValue(key, out var layered))
+        {
+            layered = marks.Reverse().Aggregate<string, Material?>(null, Pass)!;
+            _layers[key] = layered;
+        }
+
+        return layered;
+    }
+
+    // Each pass is a copy of its mark's material named after the mark, so chaining it never changes what another
+    // part wears.
+    private Material Pass(Material? next, string mark)
+    {
+        var pass = (Material)_art.Marks[mark].Duplicate();
+        pass.ResourceName = mark;
+        pass.NextPass = next;
+        return pass;
+    }
 
     private static Material? Surface(string path) => ArtFiles.Load<Material>(path);
 
