@@ -7,7 +7,10 @@ public static class ShipGenerator
 
     private static readonly MakerStyle Meridian = new MeridianStyle();
 
-    public static GeneratedShip Generate(int seed)
+    /// <summary>
+    /// The ship of <paramref name="seed"/>, with a past the seed draws at the odds <paramref name="history"/> sets.
+    /// </summary>
+    public static GeneratedShip Generate(int seed, HistoryTunables history)
     {
         var maker = MakerOf(seed);
         var modules = HaulerLayout();
@@ -18,6 +21,7 @@ public static class ShipGenerator
             Modules = modules,
             Lines = [.. Enum.GetValues<NetworkKind>().Select(network => Main(network, maker, modules))],
             Fittings = maker.Fittings(modules),
+            History = history.PastOf(seed),
         };
     }
 
@@ -32,7 +36,7 @@ public static class ShipGenerator
     public static GeneratedShip Generate(int seed, GeneratorTunables tunables)
     {
         var rejected = 0;
-        var ship = Generate(seed);
+        var ship = Generate(seed, tunables.History);
 
         // ASSUMPTION: a rejected ship is rebuilt from the next seed up, because nothing yet says how a rebuild differs.
         while (BrokenBy(ship, tunables) is { Count: > 0 } broken)
@@ -45,7 +49,7 @@ public static class ShipGenerator
             }
 
             rejected++;
-            ship = Generate(seed + rejected);
+            ship = Generate(seed + rejected, tunables.History);
         }
 
         return ship with { Stats = ship.Stats with { Rejected = rejected } };

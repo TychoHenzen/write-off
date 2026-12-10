@@ -33,6 +33,8 @@ public sealed class GeneratorTunablesTests
     [InlineData("\"mass\": 8 }, { \"material\": \"polymer\", \"mass\": 4 }", "\"mass\": 0 }", "fittings.breaker")]
     [InlineData("\"size\": 0.2, \"offset\": -1", "\"size\": 0.4, \"offset\": -1", "lines.power.size must be below")]
     [InlineData("\"x\": 0.7, \"y\": 0.6", "\"x\": 0, \"y\": 0.6", "fittings.valve.size.x must be above 0")]
+    [InlineData("\"fire_chance\": 0.5", "\"fire_chance\": 1.5", "history.fire_chance must be from 0 to 1")]
+    [InlineData("\"fire_chance\": 0.5", "\"fire_chance\": -0.5", "history.fire_chance must be from 0 to 1")]
     [InlineData("\"min_value\": 10000", "\"min_value\": 70000", "value.min_value is above value.max_value")]
     [InlineData("\"max_value\": 60000", "\"max_value\": 0", "value.max_value must be above 0")]
     [InlineData("\"price\": 0.2", "\"price\": 0", "value.prices.ferrous must be above 0")]

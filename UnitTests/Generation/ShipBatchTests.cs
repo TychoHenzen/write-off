@@ -27,7 +27,7 @@ public sealed class ShipBatchTests
         var built = Hauled.Definition(3);
         var mass = built.Parts.Sum(part =>
             part.Materials.Sum(material => material.Mass) + part.Fluids.Sum(fluid => fluid.Mass));
-        var value = ShipInspection.Of(ShipGenerator.Generate(3), Hauled.Tunables).Value;
+        var value = ShipInspection.Of(Hauled.Ship(3), Hauled.Tunables).Value;
 
         var label = ShipBatch.Of(HalvorsenOnly)[1].Label;
 

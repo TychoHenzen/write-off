@@ -1,5 +1,6 @@
 using WriteOff.Core.Generation;
 using WriteOff.Core.Materials;
+using WriteOff.UnitTests.Support;
 using Xunit;
 
 namespace WriteOff.UnitTests.Generation;
@@ -13,7 +14,7 @@ public sealed class ShipGeneratorMakerTests
         var (steel, aluminium) = (new Material("ferrous"), new Material("light_alloy"));
 
         var looks = Enumerable.Range(1, 200)
-            .Select(seed => ShipGenerator.Generate(seed).Stats)
+            .Select(seed => Hauled.Ship(seed).Stats)
             .Select(stats => (stats.Maker, stats.FrameMaterial, stats.PlateMaterial))
             .Distinct()
             .OrderBy(look => look.Maker)
@@ -29,7 +30,7 @@ public sealed class ShipGeneratorMakerTests
     public static void Generate_HalvorsenSeedsOneTo200_FuelMainRunsUnderTheCargoDeck()
     {
         var halvorsens = Enumerable.Range(1, 200)
-            .Select(ShipGenerator.Generate)
+            .Select(Hauled.Ship)
             .Where(ship => ship.Stats.Maker == ShipMaker.HalvorsenYards);
 
         Assert.All(halvorsens, ship =>
@@ -50,7 +51,7 @@ public sealed class ShipGeneratorMakerTests
     public static void Generate_MeridianSeedsOneTo200_EveryBreakerAndValveSitsWhereTwoModulesJoin()
     {
         var meridians = Enumerable.Range(1, 200)
-            .Select(ShipGenerator.Generate)
+            .Select(Hauled.Ship)
             .Where(ship => ship.Stats.Maker == ShipMaker.MeridianKinetic);
 
         Assert.All(meridians, ship =>

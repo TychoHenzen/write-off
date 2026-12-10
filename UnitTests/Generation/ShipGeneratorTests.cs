@@ -9,18 +9,18 @@ public sealed class ShipGeneratorTests
     [Fact]
     [Trait("Example", "E1")]
     public static void Generate_SeedOne_IsAHauler() =>
-        Assert.Equal(ShipRole.Hauler, ShipGenerator.Generate(1).Stats.Role);
+        Assert.Equal(ShipRole.Hauler, Hauled.Ship(1).Stats.Role);
 
     [Fact]
     [Trait("Example", "E1")]
     public static void Generate_SeedOne_IsThirtyToEightyMetresLong() =>
-        Assert.InRange(ShipGenerator.Generate(1).Stats.Length, 30f, 80f);
+        Assert.InRange(Hauled.Ship(1).Stats.Length, 30f, 80f);
 
     [Fact]
     [Trait("Example", "E1")]
     public static void Generate_SeedOne_NamesHalvorsenEarlyOrMeridianMiddle()
     {
-        var stats = ShipGenerator.Generate(1).Stats;
+        var stats = Hauled.Ship(1).Stats;
 
         Assert.Contains(
             (stats.Maker, stats.Era),
@@ -31,7 +31,7 @@ public sealed class ShipGeneratorTests
     [Trait("Example", "E4")]
     public static void Generate_SeedsOneTo200_AreClassOneUpTo30MetresOrClassTwoFrom30To80Metres()
     {
-        var stats = Enumerable.Range(1, 200).Select(seed => ShipGenerator.Generate(seed).Stats).ToArray();
+        var stats = Enumerable.Range(1, 200).Select(seed => Hauled.Ship(seed).Stats).ToArray();
 
         Assert.Contains(stats, ship => ship.Class == ShipClass.One);
         Assert.Contains(stats, ship => ship.Class == ShipClass.Two);
@@ -48,7 +48,7 @@ public sealed class ShipGeneratorTests
     public static void Generate_SeedsOneTo200_BridgeAndQuartersForwardCargoMidshipsReactorAndDriveAft() =>
         Assert.All(Enumerable.Range(1, 200), seed =>
         {
-            var kinds = ShipGenerator.Generate(seed).Modules.Select(module => module.Kind).ToArray();
+            var kinds = Hauled.Ship(seed).Modules.Select(module => module.Kind).ToArray();
 
             Assert.Equal([ModuleKind.Bridge, ModuleKind.Quarters], kinds[..2]);
             Assert.Contains(ModuleKind.Cargo, kinds[2..^2]);
@@ -60,7 +60,7 @@ public sealed class ShipGeneratorTests
     public static void Generate_SeedsOneTo200_BridgeAndQuartersHaveAnAirlock() =>
         Assert.All(Enumerable.Range(1, 200), seed =>
         {
-            var modules = ShipGenerator.Generate(seed).Modules;
+            var modules = Hauled.Ship(seed).Modules;
 
             Assert.True(modules[0].HasAirlock, $"seed {seed}: the bridge has no airlock");
             Assert.True(modules[1].HasAirlock, $"seed {seed}: the quarters have no airlock");
@@ -81,7 +81,7 @@ public sealed class ShipGeneratorTests
     [Fact]
     [Trait("Example", "E9")]
     public static void Generate_SeedOne_StatsShowNoShipWasRejectedFirst() =>
-        Assert.Equal(0, ShipGenerator.Generate(1).Stats.Rejected);
+        Assert.Equal(0, Hauled.Ship(1).Stats.Rejected);
 
     [Fact]
     [Trait("Example", "E9")]

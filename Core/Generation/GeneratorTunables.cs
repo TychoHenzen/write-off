@@ -54,6 +54,8 @@ public sealed record GeneratorTunables : ITunables
 
     public required FittingSetTunables Fittings { get; init; }
 
+    public required HistoryTunables History { get; init; }
+
     /// <summary>
     /// The prices and the band that decide whether a ship is worth too much or too little. ASSUMPTION: the prices are
     /// starting figures, because the real prices come with the economy (#60).
@@ -76,6 +78,7 @@ public sealed record GeneratorTunables : ITunables
             .Concat(Modules.Problems())
             .Concat(Lines.Problems())
             .Concat(Fittings.Problems())
+            .Concat(History.Problems())
             .Concat(Value.Problems())
             .Concat(GeneratorFit.Problems(this));
 }

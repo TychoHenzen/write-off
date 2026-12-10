@@ -32,6 +32,20 @@ public partial class ShipArt : Resource
     [Export]
     public Godot.Collections.Dictionary<string, Material> Looks { get; set; } = [];
 
+    /// <summary>
+    /// The material drawn over a part that carries a mark of the ship's past, by mark, such as <c>Scorched</c>. It
+    /// covers the part's own surface in places and lets it show through in others.
+    /// </summary>
+    [Export]
+    public Godot.Collections.Dictionary<string, Material> Marks { get; set; } = [];
+
+    /// <summary>
+    /// What a cable whose insulation a fire melted is drawn with, in a shape of its own in place of its box. A piece
+    /// that shape does not fit wears the overlay of its mark in <see cref="Marks"/> instead.
+    /// </summary>
+    [Export]
+    public MeltedCableArt? MeltedCable { get; set; }
+
     /// <summary>The model of each component that has one, by look or part id, as <see cref="BoxModel"/>s.</summary>
     [Export]
     public Godot.Collections.Dictionary<string, Resource> Models { get; set; } = [];

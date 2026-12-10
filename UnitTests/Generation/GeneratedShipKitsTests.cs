@@ -44,7 +44,7 @@ public sealed class GeneratedShipKitsTests
     public static void Define_SeedsOneTo200_FurnishHalvorsenAndMeridianQuartersFromDifferentKits()
     {
         var byMaker = Seeds.ToLookup(
-            seed => ShipGenerator.Generate(seed).Stats.Maker,
+            seed => Hauled.Ship(seed).Stats.Maker,
             seed => Furnished.Arrangement(Hauled.Definition(seed), "quarters2"));
 
         var shared = byMaker[ShipMaker.HalvorsenYards]
@@ -67,21 +67,21 @@ public sealed class GeneratedShipKitsTests
         Assert.Empty(rooms);
     }
 
-    private static ShipClass ClassOf(int seed) => ShipGenerator.Generate(seed).Stats.Class;
+    private static ShipClass ClassOf(int seed) => Hauled.Ship(seed).Stats.Class;
 
     private static int Bunks(int seed, GeneratorTunables tunables) =>
         Define(seed, tunables).Parts.Count(part => Furnished.Is(part) && part.Look == "bunk");
 
     private static IEnumerable<(string Key, string Arrangement)> Arrangements(int seed, GeneratorTunables tunables)
     {
-        var stats = ShipGenerator.Generate(seed).Stats;
+        var stats = Hauled.Ship(seed).Stats;
         var ship = Define(seed, tunables);
         return ship.Parts.Where(Furnished.Is).Select(Furnished.Room).Distinct(StringComparer.Ordinal)
             .Select(room => ($"{stats.Maker} class {stats.Class} {room}", Furnished.Arrangement(ship, room)));
     }
 
     private static ShipDefinition Define(int seed, GeneratorTunables tunables) =>
-        GeneratedShipAssembly.Define(ShipGenerator.Generate(seed), tunables);
+        GeneratedShipAssembly.Define(Hauled.Ship(seed), tunables);
 
     private static int[] Range(CrewTunables crew) => [.. Enumerable.Range(crew.Fewest, crew.Most - crew.Fewest + 1)];
 

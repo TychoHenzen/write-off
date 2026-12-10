@@ -27,7 +27,7 @@ public sealed class GeneratedShipFurnitureTests
     [Trait("Example", "E4")]
     public static void Define_SeedsOneTo200_NeverPutTheSameFurnitureInTheSamePlacesInOneRoomOfTwoAlikeHaulers()
     {
-        var rooms = Enumerable.Range(1, 200).SelectMany(seed => FurnishedRooms(ShipGenerator.Generate(seed)));
+        var rooms = Enumerable.Range(1, 200).SelectMany(seed => FurnishedRooms(Hauled.Ship(seed)));
 
         var alike = rooms.GroupBy(room => room.Key, room => room.Furniture, StringComparer.Ordinal);
 

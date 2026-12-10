@@ -29,7 +29,7 @@ public sealed class GeneratedShipAssemblyTests
         var bounds = Box.Around(parts.SelectMany(part =>
             new[] { part.Center - (part.Size / 2), part.Center + (part.Size / 2) }));
 
-        Assert.Equal(ShipGenerator.Generate(seed).Stats.Length, bounds.Size.Z, 0.001f);
+        Assert.Equal(Hauled.Ship(seed).Stats.Length, bounds.Size.Z, 0.001f);
     }
 
     [Theory]
@@ -78,7 +78,7 @@ public sealed class GeneratedShipAssemblyTests
         var tunables = Hauled.Tunables with { Modules = Hauled.Tunables.Modules with { Cargo = astray } };
 
         var error = Assert.Throws<InvalidDataException>(() =>
-            GeneratedShipAssembly.Define(ShipGenerator.Generate(1), tunables));
+            GeneratedShipAssembly.Define(Hauled.Ship(1), tunables));
 
         Assert.Equal("cargo3-crate-0 stands over no deck plate", error.Message);
     }

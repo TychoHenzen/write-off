@@ -9,9 +9,17 @@ internal static class Hauled
 {
     public static readonly GeneratorTunables Tunables = DataFile.Load<GeneratorTunables>("generator.json");
 
+    /// <summary>The first seed whose hauler had a fire in its past.</summary>
+    public static readonly int Burnt = FirstSeed(ship => ship.History.Count > 0);
+
+    /// <summary>The first seed whose hauler's past holds nothing.</summary>
+    public static readonly int Unburnt = FirstSeed(ship => ship.History.Count == 0);
+
+    /// <summary>The hauler of <paramref name="seed"/>, with the past the shipped data file makes likely.</summary>
+    public static GeneratedShip Ship(int seed) => ShipGenerator.Generate(seed, Tunables.History);
+
     /// <summary>An odd seed gives a Halvorsen hauler and an even one a Meridian hauler.</summary>
-    public static ShipDefinition Definition(int seed) =>
-        GeneratedShipAssembly.Define(ShipGenerator.Generate(seed), Tunables);
+    public static ShipDefinition Definition(int seed) => GeneratedShipAssembly.Define(Ship(seed), Tunables);
 
     public static StructureGraph Graph(int seed) => ShipAssembly.Assemble(
         Definition(seed),
@@ -22,4 +30,7 @@ internal static class Hauled
 
     public static IEnumerable<PartDefinition> Named(ShipDefinition ship, string prefix) =>
         ship.Parts.Where(part => part.Id.StartsWith(prefix, StringComparison.Ordinal));
+
+    private static int FirstSeed(Func<GeneratedShip, bool> wanted) =>
+        Enumerable.Range(1, 200).First(seed => wanted(Ship(seed)));
 }

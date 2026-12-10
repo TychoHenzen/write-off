@@ -18,6 +18,9 @@
 [ext_resource type="Script" path="res://Game/Bay/Crater.cs" id="crater_script"]
 [ext_resource type="Shader" path="res://Game/Bay/SpaceSky.gdshader" id="sky_shader"]
 [ext_resource type="PackedScene" path="res://Game/Preview/BatchPreview.tscn" id="13_batch"]
+[ext_resource type="Shader" path="res://Game/Ship/BurnMark.gdshader" id="14_burn"]
+[ext_resource type="Shader" path="res://Game/Ship/MeltedCable.gdshader" id="15_melted"]
+[ext_resource type="Script" path="res://Game/Ship/MeltedCableArt.cs" id="art_melted"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_wall"]
 shader = ExtResource("2_grid")
@@ -142,6 +145,45 @@ roughness = 0.55
 albedo_color = Color(0.55, 0.12, 0.12, 1)
 roughness = 0.55
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_look_terminal"]
+albedo_color = Color(0.04, 0.06, 0.07, 1)
+roughness = 0.9
+emission_enabled = true
+emission = Color(0.05, 0.25, 0.2, 1)
+emission_energy_multiplier = 0.4
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_scorched"]
+shader = ExtResource("14_burn")
+shader_parameter/scale = 3.0
+shader_parameter/stretch = 6.0
+shader_parameter/cover = 0.6
+shader_parameter/solid = 0.45
+shader_parameter/bare = 2.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_melted"]
+shader = ExtResource("14_burn")
+shader_parameter/scale = 5.0
+shader_parameter/stretch = 1.0
+shader_parameter/cover = 0.5
+shader_parameter/solid = 0.42
+shader_parameter/bare = 0.56
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_melted_sheath"]
+shader = ExtResource("15_melted")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_copper_core"]
+albedo_color = Color(0.95, 0.55, 0.28, 1)
+metallic = 0.6
+roughness = 0.25
+emission_enabled = true
+emission = Color(1, 0.5, 0.2, 1)
+emission_energy_multiplier = 0.8
+
+[sub_resource type="Resource" id="Resource_melted_cable"]
+script = ExtResource("art_melted")
+Sheath = SubResource("ShaderMaterial_melted_sheath")
+Core = SubResource("StandardMaterial3D_copper_core")
+
 [sub_resource type="Resource" id="Resource_console"]
 script = ExtResource("art_model")
 MeshPath = "res://Assets/Models/synty/Sci-Fi Space/SM_Prop_ControllPanel_04.obj"
@@ -222,8 +264,14 @@ Looks =Dictionary[String, Material]({
 "bunk": SubResource("StandardMaterial3D_look_bunk"),
 "locker": SubResource("StandardMaterial3D_look_locker"),
 "crate": SubResource("StandardMaterial3D_look_crate"),
-"chair": SubResource("StandardMaterial3D_look_chair")
+"chair": SubResource("StandardMaterial3D_look_chair"),
+"log-terminal": SubResource("StandardMaterial3D_look_terminal")
 })
+Marks = Dictionary[String, Material]({
+"Scorched": SubResource("ShaderMaterial_scorched"),
+"MeltedInsulation": SubResource("ShaderMaterial_melted")
+})
+MeltedCable = SubResource("Resource_melted_cable")
 Models = Dictionary[String, Resource]({
 "console": SubResource("Resource_console"),
 "battery-bank": SubResource("Resource_battery_bank"),
