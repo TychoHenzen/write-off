@@ -35,6 +35,7 @@ public sealed class GeneratedShipSnapshotTests
 
     [Theory]
     [MemberData(nameof(PartIds))]
+    [Trait("Example", "E5")]
     public static void Define_Seed1234_GivesEachSnapshotPartItsFields(string id)
     {
         var expected = Snapshot.Ship.Parts.Single(part => part.Id == id);
