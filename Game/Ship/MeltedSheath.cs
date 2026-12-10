@@ -6,7 +6,7 @@ using Godot;
 namespace WriteOff.Game.Ship;
 
 /// <summary>
-/// The rings of a melted cable's sheath along its sagging line. The sheath slumps toward its underside and is lumpy
+/// The rings of a melted cable's sheath along its line. The sheath slumps toward its underside and is lumpy
 /// with blisters. In each bare stretch it shrinks inside the copper core, so the core shows there, and at the
 /// stretch's ends it bunches up into a lip where it melted back.
 /// </summary>
@@ -59,7 +59,7 @@ internal sealed class MeltedSheath
         var centre = _line.Centre(at);
         var gap = _line.BareGap(at);
         var cover = gap < 0 ? Hidden : 1 + (LipSwell * MathF.Max(0, 1 - (gap / Lip)));
-        var points = _line.Spokes(at, Sides)
+        var points = _line.Spokes(Sides)
             .Select(spoke => centre + (spoke.Outward * (Thickness(at, spoke) * cover)));
         return new TubeRing(points.ToList(), new Color(_colour, gap < Lip ? 1 : 0));
     }

@@ -1,3 +1,6 @@
+using System.Numerics;
+using WriteOff.Core.Geometry;
+
 namespace WriteOff.Core.Generation;
 
 /// <summary>Turns a seed into one ship.</summary>
@@ -7,7 +10,10 @@ public static class ShipGenerator
 
     private static readonly MakerStyle Meridian = new MeridianStyle();
 
-    public static GeneratedShip Generate(int seed)
+    /// <summary>
+    /// The ship of <paramref name="seed"/>, with a past the seed draws at the odds <paramref name="history"/> sets.
+    /// </summary>
+    public static GeneratedShip Generate(int seed, HistoryTunables history)
     {
         var maker = MakerOf(seed);
         var modules = HaulerLayout();
@@ -18,10 +24,7 @@ public static class ShipGenerator
             Modules = modules,
             Lines = [.. Enum.GetValues<NetworkKind>().Select(network => Main(network, maker, modules))],
             Fittings = maker.Fittings(modules),
-
-            // ASSUMPTION: every hauler's service life holds one fire in its reactor module, its engineering, because
-            // nothing yet says how a seed picks which events a ship lived through.
-            History = [new ServiceEvent(ServiceEventKind.Fire, ModuleKind.Reactor)],
+            History = PastOf(seed, history),
         };
     }
 
@@ -36,7 +39,7 @@ public static class ShipGenerator
     public static GeneratedShip Generate(int seed, GeneratorTunables tunables)
     {
         var rejected = 0;
-        var ship = Generate(seed);
+        var ship = Generate(seed, tunables.History);
 
         // ASSUMPTION: a rejected ship is rebuilt from the next seed up, because nothing yet says how a rebuild differs.
         while (BrokenBy(ship, tunables) is { Count: > 0 } broken)
@@ -49,7 +52,7 @@ public static class ShipGenerator
             }
 
             rejected++;
-            ship = Generate(seed + rejected);
+            ship = Generate(seed + rejected, tunables.History);
         }
 
         return ship with { Stats = ship.Stats with { Rejected = rejected } };
@@ -57,6 +60,14 @@ public static class ShipGenerator
 
     private static IReadOnlyList<ShipRule> BrokenBy(GeneratedShip ship, GeneratorTunables tunables) =>
         ShipValidation.BrokenRules(GeneratedShipAssembly.Define(ship, tunables), tunables);
+
+    // A seed's roll is the noise of that seed at the origin, a value from -1 to 1 that the seed alone decides, so
+    // which haulers burned follows from the seed but not from the maker its oddness picks. ASSUMPTION: a fire breaks
+    // out in the reactor module, its engineering, because only that module holds a log terminal for its records.
+    private static IReadOnlyList<ServiceEvent> PastOf(int seed, HistoryTunables history) =>
+        (ValueNoise.At(Vector3.Zero, seed) + 1) / 2 < history.FireChance
+            ? [new ServiceEvent(ServiceEventKind.Fire, ModuleKind.Reactor)]
+            : [];
 
     // ASSUMPTION: an odd seed gives a Halvorsen hauler and an even seed a Meridian one, because nothing yet says
     // how a seed picks its maker.

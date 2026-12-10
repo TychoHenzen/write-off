@@ -88,6 +88,7 @@
     "breaker": { "size": { "x": 0.45, "y": 0.6, "z": 0.3 }, "materials": [{ "material": "electronics", "mass": 8 }, { "material": "polymer", "mass": 4 }, { "material": "copper", "mass": 3 }] },
     "valve": { "size": { "x": 0.7, "y": 0.6, "z": 0.7 }, "materials": [{ "material": "ferrous", "mass": 35 }, { "material": "copper", "mass": 5 }] }
   },
+  "history": { "fire_chance": 0.5 },
   "value": {
     "prices": [
       { "material": "ferrous", "price": 0.2 },

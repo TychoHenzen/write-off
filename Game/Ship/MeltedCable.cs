@@ -7,7 +7,7 @@ using WriteOff.Core.Geometry;
 namespace WriteOff.Game.Ship;
 
 /// <summary>
-/// Builds the mesh of a cable a fire melted, in place of its box: a round sheath that sags between its clips, slumped
+/// Builds the mesh of a cable a fire melted, in place of its box: a round sheath down the middle of the box, slumped
 /// and blistered, with drips of melted insulation hanging under it and stretches where it melted off to bare the
 /// thinner copper core. The sheath wears its melt over the cable's own colour, and the core is a surface of its own.
 /// </summary>
@@ -64,7 +64,7 @@ public static class MeltedCable
         var radius = line.Radius * CoreShare;
         return Enumerable.Range(0, count + 1)
             .Select(ring => line.Length * ring / count)
-            .Select(at => line.Spokes(at, CoreSides).Select(spoke => line.Centre(at) + (spoke.Outward * radius)))
+            .Select(at => line.Spokes(CoreSides).Select(spoke => line.Centre(at) + (spoke.Outward * radius)))
             .Select(points => new TubeRing(points.ToList(), Colors.White))
             .ToList();
     }

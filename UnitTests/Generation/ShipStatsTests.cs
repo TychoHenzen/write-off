@@ -30,7 +30,7 @@ public sealed class ShipStatsTests
     [Trait("Example", "E11")]
     public static void TitleOfSeed_Ship_NamesTheSeedBeforeTheNameplate()
     {
-        var stats = ShipGenerator.Generate(5).Stats;
+        var stats = Hauled.Ship(5).Stats;
 
         Assert.Equal("Seed 5: Halvorsen Yards, early, 55 m", stats.TitleOfSeed(5));
     }

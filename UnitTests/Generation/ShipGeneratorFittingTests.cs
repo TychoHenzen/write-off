@@ -1,4 +1,5 @@
 using WriteOff.Core.Generation;
+using WriteOff.UnitTests.Support;
 using Xunit;
 
 namespace WriteOff.UnitTests.Generation;
@@ -49,5 +50,5 @@ public sealed class ShipGeneratorFittingTests
         });
 
     private static IEnumerable<GeneratedShip> Built(ShipMaker maker) =>
-        Enumerable.Range(1, 200).Select(ShipGenerator.Generate).Where(ship => ship.Stats.Maker == maker);
+        Enumerable.Range(1, 200).Select(Hauled.Ship).Where(ship => ship.Stats.Maker == maker);
 }

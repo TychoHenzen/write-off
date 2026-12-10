@@ -7,7 +7,7 @@ namespace WriteOff.UnitTests.Generation;
 
 /// <summary>
 /// The documents a hauler's past left are where a player finds them: on the screen of the log terminal in the room the
-/// event happened in. Every hauler's past holds a fire in its reactor module, its engineering, which is room 4.
+/// event happened in. A fire breaks out in a hauler's reactor module, its engineering, which is room 4.
 /// </summary>
 public sealed class GeneratedShipRecordsTests
 {
@@ -15,7 +15,7 @@ public sealed class GeneratedShipRecordsTests
     [Trait("Example", "E3")]
     public static void Define_FireInEngineering_ItsLogTerminalShowsTheLogEntryAndTheCrewMessage()
     {
-        var ship = ShipGenerator.Generate(1);
+        var ship = Hauled.Ship(Hauled.Burnt);
 
         var screen = Assert.Single(Terminal(GeneratedShipAssembly.Define(ship, Hauled.Tunables)).Signs);
 
@@ -27,7 +27,7 @@ public sealed class GeneratedShipRecordsTests
     [Trait("Example", "E3")]
     public static void Define_FireInEngineering_ScreenFacesTheBowJustOffTheTerminalsFrontAndWrapsToItsWidth()
     {
-        var terminal = Terminal(Hauled.Definition(1));
+        var terminal = Terminal(Hauled.Definition(Hauled.Burnt));
 
         var screen = Assert.Single(terminal.Signs);
 
@@ -46,22 +46,25 @@ public sealed class GeneratedShipRecordsTests
         var tunables = Hauled.Tunables with { Modules = modules with { Reactor = reactor } };
 
         var error = Assert.Throws<InvalidDataException>(
-            () => GeneratedShipAssembly.Define(ShipGenerator.Generate(1), tunables));
+            () => GeneratedShipAssembly.Define(Hauled.Ship(Hauled.Burnt), tunables));
 
         Assert.Equal("generator.json: modules.reactor has no log-terminal to show its records", error.Message);
     }
 
-    [Theory]
+    [Fact]
     [Trait("Example", "E3")]
-    [InlineData(1)]
-    [InlineData(2)]
-    public static void Generate_SameSeedTwice_GivesTheSameDocuments(int seed)
+    public static void Define_NothingInItsPast_ItsLogTerminalShowsNothing() =>
+        Assert.Empty(Terminal(Hauled.Definition(Hauled.Unburnt)).Signs);
+
+    [Fact]
+    [Trait("Example", "E3")]
+    public static void Generate_SeedsOneTo12Twice_GivesEachTheSameDocuments()
     {
-        var first = ShipGenerator.Generate(seed, Hauled.Tunables);
+        var first = Enumerable.Range(1, 12).Select(seed => ShipGenerator.Generate(seed, Hauled.Tunables).Documents);
 
-        var second = ShipGenerator.Generate(seed, Hauled.Tunables);
+        var second = Enumerable.Range(1, 12).Select(seed => ShipGenerator.Generate(seed, Hauled.Tunables).Documents);
 
-        Assert.Equal(first.Documents, second.Documents);
+        Assert.Equal(first, second);
     }
 
     private static PartDefinition Terminal(ShipDefinition ship) =>

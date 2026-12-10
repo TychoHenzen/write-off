@@ -11,10 +11,29 @@ public sealed class ShipGeneratorHistoryTests
     [Trait("Example", "E3")]
     public static void Generate_SeedsOneTo200_SomeHaulersHistoryHoldsAFireInEngineering()
     {
-        var events = Enumerable.Range(1, 200).SelectMany(seed => ShipGenerator.Generate(seed).History);
+        var events = Enumerable.Range(1, 200).SelectMany(seed => Hauled.Ship(seed).History);
 
         Assert.Contains(events, IsFireInEngineering);
     }
+
+    [Fact]
+    [Trait("Example", "E3")]
+    public static void Generate_SeedsOneTo200_SomeHaulersPastHoldsNothing() =>
+        Assert.Contains(Enumerable.Range(1, 200), seed => Hauled.Ship(seed).History.Count == 0);
+
+    [Fact]
+    public static void Generate_FireChanceOfNone_NoHaulersPastHoldsAnything() =>
+        Assert.All(Enumerable.Range(1, 200), seed => Assert.Empty(ShipGenerator.Generate(seed, Odds(0)).History));
+
+    [Fact]
+    public static void Generate_FireChanceOfCertain_EveryHaulerHadAFireInEngineering() =>
+        Assert.All(Enumerable.Range(1, 200), seed =>
+            Assert.Contains(ShipGenerator.Generate(seed, Odds(1)).History, IsFireInEngineering));
+
+    [Fact]
+    [Trait("Example", "E3")]
+    public static void Define_NothingInItsPast_NoPartCarriesAMark() =>
+        Assert.All(Hauled.Definition(Hauled.Unburnt).Parts, part => Assert.Empty(part.Marks));
 
     [Fact]
     [Trait("Example", "E3")]
@@ -46,8 +65,10 @@ public sealed class ShipGeneratorHistoryTests
         Assert.All(parts.Except(panels).Except(cables), part => Assert.Empty(part.Marks));
     }
 
+    private static HistoryTunables Odds(float fire) => new() { FireChance = fire };
+
     private static GeneratedShip BurntInEngineering() =>
-        Enumerable.Range(1, 200).Select(ShipGenerator.Generate).First(ship => ship.History.Any(IsFireInEngineering));
+        Enumerable.Range(1, 200).Select(Hauled.Ship).First(ship => ship.History.Any(IsFireInEngineering));
 
     // ASSUMPTION: a hauler's engineering is its reactor module, because the generator has no module named engineering
     // and the reactor is where the ship's power plant and its cabling sit.
