@@ -1,4 +1,5 @@
 using WriteOff.Core.Generation;
+using WriteOff.UnitTests.Support;
 using Xunit;
 
 namespace WriteOff.UnitTests.Generation;
@@ -8,7 +9,7 @@ public sealed class ShipGeneratorLineTests
     [Fact]
     [Trait("Example", "E4")]
     public static void Generate_SeedsOneTo200_EveryModuleDrawingPowerHasOneCableToTheModuleFeedingIt() =>
-        Assert.All(Enumerable.Range(1, 200).Select(ShipGenerator.Generate), ship =>
+        Assert.All(Enumerable.Range(1, 200).Select(Hauled.Ship), ship =>
         {
             var positions = Enumerable.Range(0, ship.Modules.Count).ToArray();
             var feeder = Assert.Single(
@@ -27,7 +28,7 @@ public sealed class ShipGeneratorLineTests
     {
         var networks = new[] { NetworkKind.Data, NetworkKind.Fuel, NetworkKind.Coolant };
 
-        Assert.All(Enumerable.Range(1, 200).Select(ShipGenerator.Generate), ship =>
+        Assert.All(Enumerable.Range(1, 200).Select(Hauled.Ship), ship =>
             Assert.All(networks, network =>
             {
                 var positions = Enumerable.Range(0, ship.Modules.Count).ToArray();

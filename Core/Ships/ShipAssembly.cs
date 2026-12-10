@@ -29,6 +29,7 @@ public static class ShipAssembly
             Composition = part.Materials,
             Fluids = part.Fluids ?? [],
             Look = part.Look ?? "",
+            Marks = part.Marks ?? [],
             Signs = part.Signs ?? [],
         });
         var graph = new StructureGraph(new PartId(ship.Keel), parts, ship.Joints.Select(ToJoint));

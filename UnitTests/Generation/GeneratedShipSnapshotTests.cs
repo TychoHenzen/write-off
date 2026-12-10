@@ -1,4 +1,3 @@
-using WriteOff.Core.Generation;
 using WriteOff.Core.Ships;
 using WriteOff.UnitTests.Support;
 using Xunit;
@@ -21,7 +20,7 @@ public sealed class GeneratedShipSnapshotTests
 
     [Fact]
     public static void Generate_Seed1234_GivesTheSnapshotsStats() =>
-        Assert.Equal(Snapshot.Stats, ShipGenerator.Generate(Seed).Stats);
+        Assert.Equal(Snapshot.Stats, Hauled.Ship(Seed).Stats);
 
     [Fact]
     public static void Define_Seed1234_GivesTheSnapshotsNameAndKeel()
@@ -48,6 +47,7 @@ public sealed class GeneratedShipSnapshotTests
         Assert.Equal(expected.Materials, part.Materials);
         Assert.Equal(expected.Fluids, part.Fluids);
         Assert.Equal(expected.Look, part.Look);
+        Assert.Equal(expected.Marks, part.Marks);
         Assert.Equal(expected.Signs, part.Signs);
     }
 

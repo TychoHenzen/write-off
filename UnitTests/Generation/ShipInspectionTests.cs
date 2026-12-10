@@ -41,7 +41,7 @@ public sealed class ShipInspectionTests
     {
         var parts = Hauled.Definition(1).Parts.Count;
 
-        var found = ShipInspection.Of(ShipGenerator.Generate(1), Hauled.Tunables);
+        var found = ShipInspection.Of(Hauled.Ship(1), Hauled.Tunables);
 
         Assert.Equal(("keel", parts, parts), (found.ClampPoint, found.PartsHeld, found.Parts));
     }
@@ -50,7 +50,7 @@ public sealed class ShipInspectionTests
     [Trait("Example", "E7")]
     public static void Of_SeedOne_AllFiveRoomsAndBothAirlocksAreReachable()
     {
-        var found = ShipInspection.Of(ShipGenerator.Generate(1), Hauled.Tunables);
+        var found = ShipInspection.Of(Hauled.Ship(1), Hauled.Tunables);
 
         Assert.Equal((7, 7), (found.RoomsReachable, found.Rooms));
     }
@@ -63,7 +63,7 @@ public sealed class ShipInspectionTests
         var worth = Hauled.Definition(1).Parts.SelectMany(part => part.Materials)
             .Sum(mass => mass.Mass * prices.GetValueOrDefault(mass.Material));
 
-        var found = ShipInspection.Of(ShipGenerator.Generate(1), Hauled.Tunables);
+        var found = ShipInspection.Of(Hauled.Ship(1), Hauled.Tunables);
 
         Assert.Equal(worth, found.Value, 0.001);
         Assert.Equal(Hauled.Tunables.Value, found.Band);
