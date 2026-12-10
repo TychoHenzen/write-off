@@ -56,7 +56,7 @@ public sealed class PartPalette
     /// <summary>What <paramref name="part"/> is drawn with as a melted cable, or null when it is not one.</summary>
     // A piece of a melted cable cut at a slant is no box any more, so it keeps its box and wears the mark's overlay.
     public MeltedCableArt? Melted(Part part) => _art.MeltedCable is { } melted
-        && part.Marks.Contains(PartMark.MeltedInsulation) && MeltedCable.Fits(part.Shape)
+        && part.Marks.Contains(PartMark.MeltedInsulation) && RunLine.Fits(part.Shape)
             ? melted
             : null;
 
