@@ -43,6 +43,9 @@ public sealed record GeneratorTunables : ITunables
     /// <summary>How many seeds the batch preview shows.</summary>
     public required int BatchSize { get; init; }
 
+    /// <summary>How many crew each size class of ship carried.</summary>
+    public required CrewSetTunables Crew { get; init; }
+
     public required MakerSetTunables Makers { get; init; }
 
     public required ModuleSetTunables Modules { get; init; }
@@ -68,6 +71,7 @@ public sealed record GeneratorTunables : ITunables
             .Concat(TuningChecks.Positive("suit_width", SuitWidth))
             .Concat(TuningChecks.Positive("max_rejects", MaxRejects))
             .Concat(TuningChecks.Positive("batch_size", BatchSize))
+            .Concat(Crew.Problems())
             .Concat(Makers.Problems())
             .Concat(Modules.Problems())
             .Concat(Lines.Problems())

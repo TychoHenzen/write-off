@@ -8,6 +8,9 @@ internal sealed record HullPlan
 
     public required ShipStats Stats { get; init; }
 
+    /// <summary>How many crew the ship carried, which sets how many bunks its quarters hold.</summary>
+    public required int Crew { get; init; }
+
     public required GeneratorTunables Tunables { get; init; }
 
     public required IReadOnlyList<Room> Rooms { get; init; }
@@ -27,6 +30,7 @@ internal sealed record HullPlan
     {
         Seed = ship.Seed,
         Stats = ship.Stats,
+        Crew = tunables.Crew.For(ship.Stats.Class).Of(ship.Seed),
         Tunables = tunables,
         Rooms = RoomLayout.Of(ship, tunables),
     };

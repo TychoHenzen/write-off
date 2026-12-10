@@ -28,9 +28,16 @@ public sealed record PropTunables
 
     public IReadOnlyList<FluidMass> Fluids { get; init; } = [];
 
+    /// <summary>
+    /// The crew member it belongs to, counted from 1, such as the second crew member's bunk, so that it stands only in
+    /// a ship with at least that many crew. 0 for a thing the room holds whatever its crew.
+    /// </summary>
+    public int Crew { get; init; }
+
     internal IEnumerable<string> Problems(string name) =>
         TuningChecks.Positive($"{name}.size", Size)
             .Concat(Look.Length == 0 ? [$"{name}.look is empty"] : [])
             .Concat(Along is < 0 or > 1 ? [$"{name}.along must be from 0 to 1"] : [])
+            .Concat(Crew < 0 ? [$"{name}.crew must be 0 or more"] : [])
             .Concat(MaterialChecks.Of(name, Materials));
 }
