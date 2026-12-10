@@ -8,13 +8,15 @@ internal static class RingTime
     public static ShipDefinition Mark(ShipDefinition ship, HullPlan plan)
     {
         var inside = Inside(plan).ToHashSet(StringComparer.Ordinal);
-        return ship with { Parts = [.. ship.Parts.Select(part => FacesSpace(part, inside) ? Pit(part) : part)] };
+        return ship with { Parts = [.. ship.Parts.Select(part => FacesSpace(part, inside) ? Weather(part) : part)] };
     }
 
     private static bool FacesSpace(PartDefinition part, HashSet<string> inside) =>
         part.Kind == PartKind.Plate && !inside.Contains(part.Id);
 
-    private static PartDefinition Pit(PartDefinition part) => part with { Marks = [.. part.Marks, PartMark.Pitted] };
+    // ASSUMPTION: ice crusts over the pitting, because the crust forms on a hull that is already pitted.
+    private static PartDefinition Weather(PartDefinition part) =>
+        part with { Marks = [.. part.Marks, PartMark.Pitted, PartMark.IceCrust] };
 
     // Only the decks and the walls between rooms stand inside the hull; every other plate faces space on one side.
     private static IEnumerable<string> Inside(HullPlan plan)

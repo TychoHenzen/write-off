@@ -11,4 +11,7 @@ public enum PartMark
 
     /// <summary>Micrometeorites pitted the plate in its years adrift in the ring.</summary>
     Pitted,
+
+    /// <summary>Ice crusted over the plate in its years adrift in the ring.</summary>
+    IceCrust,
 }
