@@ -19,4 +19,16 @@ public sealed class UpkeepTests
         Assert.InRange(stored.OxygenKg - left.OxygenKg, 0.8, 0.9);
         Assert.True(stored.WaterLitres - left.WaterLitres >= 3, "a day should use at least 3 L of water");
     }
+
+    [Fact]
+    [Trait("Example", "E11")]
+    public static void PassDay_OneDayOnFreshFood_RaisesMorale()
+    {
+        var upkeep = new Upkeep(DataFile.Load<SurvivalTunables>("survival.json"));
+        var stored = new Supplies { FoodKcal = 20_000, WaterLitres = 30, OxygenKg = 10 };
+
+        var day = upkeep.PassDay(stored, Diet.Fresh);
+
+        Assert.True(day.MoraleGain > 0, "a day on fresh food should raise morale");
+    }
 }
