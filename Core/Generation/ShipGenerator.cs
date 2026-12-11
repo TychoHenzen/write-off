@@ -22,6 +22,7 @@ public static class ShipGenerator
             Lines = [.. Enum.GetValues<NetworkKind>().Select(network => Main(network, maker, modules))],
             Fittings = maker.Fittings(modules),
             History = history.PastOf(seed),
+            Condition = history.Condition.Of(seed, maker.Era, modules.Length),
         };
     }
 
