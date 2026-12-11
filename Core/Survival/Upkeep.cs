@@ -12,5 +12,6 @@ public sealed class Upkeep(SurvivalTunables tunables)
                 WaterLitres = stored.WaterLitres - tunables.DailyWaterLitres,
                 OxygenKg = stored.OxygenKg - tunables.DailyOxygenKg,
             },
-            diet == Diet.Fresh ? tunables.FreshFoodMorale : 0);
+            diet == Diet.Fresh ? tunables.FreshFoodMorale : 0,
+            diet == Diet.Fresh ? tunables.FreshFoodCost : tunables.RationBricksCost);
 }

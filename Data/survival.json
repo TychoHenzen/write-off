@@ -2,5 +2,7 @@
   "daily_food_kcal": 2750,
   "daily_water_litres": 4,
   "daily_oxygen_kg": 0.85,
-  "fresh_food_morale": 1
+  "fresh_food_morale": 1,
+  "ration_bricks_cost": 20,
+  "fresh_food_cost": 60
 }
