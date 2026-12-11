@@ -25,6 +25,12 @@
 [ext_resource type="Shader" path="res://Game/Ship/IceCrust.gdshader" id="17_ice"]
 [ext_resource type="Shader" path="res://Game/Ship/FrozenLeak.gdshader" id="18_frozen"]
 [ext_resource type="Script" path="res://Game/Bay/StationStores.cs" id="19_stores"]
+[ext_resource type="PackedScene" path="res://Game/Shuttle/Shuttle.tscn" id="19_shuttle"]
+[ext_resource type="PackedScene" path="res://Game/Shuttle/ShuttleHud.tscn" id="20_cockpit"]
+[ext_resource type="Script" path="res://Game/Shuttle/ShuttleHangar.cs" id="21_hangar"]
+[ext_resource type="Script" path="res://Game/Shuttle/ShuttleScanner.cs" id="22_scanner"]
+[ext_resource type="Script" path="res://Game/Ring/RingField.cs" id="23_ring"]
+[ext_resource type="Script" path="res://Game/Shuttle/ShuttleSeat.cs" id="24_seat"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_wall"]
 shader = ExtResource("2_grid")
@@ -372,6 +378,32 @@ ambient_light_source = 2
 ambient_light_color = Color(0.55, 0.58, 0.65, 1)
 ambient_light_energy = 0.5
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_grain_rock"]
+albedo_color = Color(0.46, 0.42, 0.38, 1)
+roughness = 0.95
+
+[sub_resource type="SphereMesh" id="SphereMesh_grain_rock"]
+material = SubResource("StandardMaterial3D_grain_rock")
+radius = 0.5
+height = 1.0
+radial_segments = 7
+rings = 4
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_grain_ice"]
+albedo_color = Color(0.78, 0.88, 0.96, 1)
+metallic = 0.1
+roughness = 0.15
+emission_enabled = true
+emission = Color(0.6, 0.75, 0.9, 1)
+emission_energy_multiplier = 0.15
+
+[sub_resource type="SphereMesh" id="SphereMesh_grain_ice"]
+material = SubResource("StandardMaterial3D_grain_ice")
+radius = 0.5
+height = 1.0
+radial_segments = 6
+rings = 3
+
 [node name="Bay" type="Node3D" node_paths=PackedStringArray("Player", "Hud", "Ship", "Drops", "Beams", "Budget", "Feedback", "Crater", "Batch")]
 script = ExtResource("1_bay")
 Player = NodePath("EvaPlayer")
@@ -455,3 +487,34 @@ Models = Dictionary[String, Resource]({
 "PartsRack": SubResource("Resource_rack"),
 "TankFarm": SubResource("Resource_tanks")
 })
+
+[node name="Shuttle" parent="." instance=ExtResource("19_shuttle")]
+
+[node name="Ring" type="Node3D" parent="."]
+script = ExtResource("23_ring")
+Art = SubResource("Resource_art")
+Rock = SubResource("SphereMesh_grain_rock")
+Ice = SubResource("SphereMesh_grain_ice")
+
+[node name="ShuttleHud" parent="." instance=ExtResource("20_cockpit")]
+
+[node name="ShuttleSeat" type="Node" parent="." node_paths=PackedStringArray("Player", "SuitCamera", "Hud", "Craft")]
+script = ExtResource("24_seat")
+Player = NodePath("../EvaPlayer")
+SuitCamera = NodePath("../EvaPlayer/Camera")
+Hud = NodePath("../Hud")
+Craft = NodePath("../Shuttle")
+
+[node name="ShuttleHangar" type="Node" parent="." node_paths=PackedStringArray("Seat", "Craft", "Cockpit", "Ring")]
+script = ExtResource("21_hangar")
+Seat = NodePath("../ShuttleSeat")
+Craft = NodePath("../Shuttle")
+Cockpit = NodePath("../ShuttleHud")
+Ring = NodePath("../Ring")
+
+[node name="ShuttleScanner" type="Node" parent="." node_paths=PackedStringArray("Hangar", "Craft", "Ring", "Cockpit")]
+script = ExtResource("22_scanner")
+Hangar = NodePath("../ShuttleHangar")
+Craft = NodePath("../Shuttle")
+Ring = NodePath("../Ring")
+Cockpit = NodePath("../ShuttleHud")

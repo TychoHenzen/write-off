@@ -6,12 +6,20 @@ extends Node
 #
 #   godot --path <copy> res://_capture/capture.tscn -- --shots=<json> --out=<dir>
 #
-# A shot is { "name", "eye", "target", "ship_frame", "press", "hold", "wait" }.
+# A shot is { "name", "eye", "target", "ship_frame", "shuttle", "press",
+# "hold", "wait" }.
 # "eye" and "target" place the player and aim the camera, in world
 # coordinates, or in the ship's frame when "ship_frame" is true. "press" taps
 # input actions in order, "hold" keeps actions down while the frame is taken,
 # and "wait" is the number of physics frames before the capture (20 when
 # left out). The player spawns at (0,0,35) and the ship sits at (0,-6,-10).
+# The shuttle is parked within boarding reach of the spawn: "board_shuttle"
+# boards it, "launch_shuttle" lifts it off its pad under the thrusters, so
+# "hold" flies it, "long_range_scan" opens the long-range panel and
+# "close_pass" flies in to the wreck ahead from within 200 m and opens the
+# close-pass panel, which takes about 150 frames. The flight out to the ring
+# takes a minute, so "shuttle" sets the launched shuttle down at a point in
+# the ring's frame, facing the wreck at the ring's origin.
 
 var shots := []
 var out_dir := "user://capture"
@@ -47,6 +55,13 @@ func _place(bay, s) -> void:
 	player.look_at(target)
 
 
+func _set_down(bay, s) -> void:
+	var ring = bay.get_node("Ring")
+	var at: Vector3 = ring.to_global(_v(s.shuttle))
+	# The last argument is ShuttleState.Flying.
+	bay.get_node("Shuttle").Place(at, ring.global_position, 2)
+
+
 func _press(actions) -> void:
 	# The game reads toggles from input events, which Input.action_press does not send.
 	for action in actions:
@@ -64,6 +79,8 @@ func _run(bay) -> void:
 	for s in shots:
 		if s.has("eye"):
 			_place(bay, s)
+		if s.has("shuttle"):
+			_set_down(bay, s)
 		await _press(s.get("press", []))
 		for action in s.get("hold", []):
 			Input.action_press(action)
