@@ -56,6 +56,12 @@ public static class ShipGenerator
         return ship with { Stats = ship.Stats with { Rejected = rejected } };
     }
 
+    /// <summary>The ship built for the previous owner's note number <paramref name="note"/>, from 1 to 10.</summary>
+    public static GeneratedShip ForNote(int note, GeneratorTunables tunables) =>
+        // ASSUMPTION: a note's number is the seed of its wreck, because an odd seed gives Halvorsen and an even seed
+        // Meridian, which is how the ten notes alternate, and nothing yet says how a note picks a seed.
+        Generate(note, tunables);
+
     private static IReadOnlyList<ShipRule> BrokenBy(GeneratedShip ship, GeneratorTunables tunables) =>
         ShipValidation.BrokenRules(GeneratedShipAssembly.Define(ship, tunables), tunables);
 
