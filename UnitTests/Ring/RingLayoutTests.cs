@@ -1,0 +1,70 @@
+using System.Numerics;
+using WriteOff.Core.Ring;
+using WriteOff.UnitTests.Support;
+using Xunit;
+
+namespace WriteOff.UnitTests.Ring;
+
+public sealed class RingLayoutTests
+{
+    private static readonly RingLayout Ring = DataFile.Load<RingLayout>("ring.json");
+
+    private static readonly IReadOnlyList<Grain> Grains = Ring.Grains();
+
+    [Fact]
+    public static void RingJson_Loads_FarOutsideTheBay() => Assert.True(Ring.Origin.Length() > 1000);
+
+    [Fact]
+    public static void Grains_Twice_TheSameGrains() => Assert.Equal(Grains, Ring.Grains());
+
+    [Fact]
+    public static void Grains_Shipped_MostOfTheCountSurvivesTheClearSpots() =>
+        Assert.InRange(Grains.Count, Ring.Debris.Count * 9 / 10, Ring.Debris.Count);
+
+    [Fact]
+    public static void Grains_Shipped_AllInsideTheBand() =>
+        Assert.All(Grains, grain => Assert.True(
+            Vector3.Abs(grain.Position) is var reach && reach.X <= Ring.Debris.Band.X / 2
+                && reach.Y <= Ring.Debris.Band.Y / 2 && reach.Z <= Ring.Debris.Band.Z / 2,
+            $"{grain.Position} is outside the band"));
+
+    [Fact]
+    public static void Grains_Shipped_NoneNearAWreck() =>
+        Assert.All(Grains, grain => Assert.All(
+            Ring.Wrecks.Select(wreck => wreck.Position),
+            spot => Assert.True(Vector3.Distance(spot, grain.Position) > Ring.Debris.Clearance)));
+
+    [Fact]
+    public static void Grains_Shipped_SomeIceAndSomeRock() =>
+        Assert.Equal([GrainKind.Rock, GrainKind.Ice], Grains.Select(grain => grain.Kind).Distinct().Order());
+
+    [Fact]
+    public static void Grains_Shipped_MostAreSmall()
+    {
+        var middle = (Ring.Debris.Smallest + Ring.Debris.Largest) / 2;
+
+        var small = Grains.Count(grain => MathF.Max(grain.Size.X, MathF.Max(grain.Size.Y, grain.Size.Z)) < middle);
+
+        Assert.True(small > Grains.Count / 2, $"{small} of {Grains.Count} grains are small");
+    }
+
+    [Theory]
+    [InlineData("\"count\": 4000", "\"count\": 0", "debris.count must be above 0")]
+    [InlineData("\"largest\": 9", "\"largest\": 0.1", "debris.largest must not be below debris.smallest")]
+    [InlineData("\"ice_share\": 0.35", "\"ice_share\": 2", "debris.ice_share must be from 0 to 1")]
+    [InlineData("\"ice_share\": 0.35", "\"ice_share\": -0.5", "debris.ice_share must be from 0 to 1")]
+    [InlineData("\"clearance\": 45", "\"clearance\": 0", "debris.clearance must be above 0")]
+    public static void Parse_UnusableValue_FailsNamingIt(string find, string replace, string problem) =>
+        Assert.Contains(
+            problem,
+            DataFile.ProblemOf<RingLayout>("ring.json", new(find, replace)),
+            StringComparison.Ordinal);
+
+    [Fact]
+    public static void Parse_NoWrecks_FailsNamingThem()
+    {
+        var broken = Ring with { Wrecks = [] };
+
+        Assert.Equal(["wrecks must list at least one wreck"], broken.Problems());
+    }
+}

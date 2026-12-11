@@ -70,7 +70,7 @@ public sealed class ShipGeneratorHistoryTests
         Assert.All(parts.Except(panels).Except(cables), part => Assert.Empty(part.Marks.Intersect(FireMarks)));
     }
 
-    private static HistoryTunables Odds(float fire) => new() { FireChance = fire };
+    private static HistoryTunables Odds(float fire) => Hauled.Tunables.History with { FireChance = fire };
 
     private static GeneratedShip BurntInEngineering() =>
         Enumerable.Range(1, 200).Select(Hauled.Ship).First(ship => ship.History.Any(IsFireInEngineering));
