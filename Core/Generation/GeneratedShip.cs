@@ -24,6 +24,11 @@ public sealed record GeneratedShip
     /// <summary>The state the ship's years left it in.</summary>
     public required ShipCondition Condition { get; init; }
 
-    /// <summary>The logs and messages the crew left about <see cref="History"/>, in the same order.</summary>
-    public IReadOnlyList<Document> Documents => [.. History.SelectMany(served => served.Documents)];
+    /// <summary>The hand-written notes the previous owner left in the ship, which the seed alone never gives.</summary>
+    public IReadOnlyList<Document> Notes { get; init; } = [];
+
+    /// <summary>
+    /// The logs and messages the crew left about <see cref="History"/>, in the same order, then the <see cref="Notes"/>.
+    /// </summary>
+    public IReadOnlyList<Document> Documents => [.. History.SelectMany(served => served.Documents), .. Notes];
 }

@@ -3,6 +3,9 @@ namespace WriteOff.Core.Generation;
 /// <summary>Turns a seed into one ship.</summary>
 public static class ShipGenerator
 {
+    private const string FirstNote =
+        "That's the fourth Halvorsen with the same signature on the dump tag. Who signs off on that many ships?";
+
     private static readonly MakerStyle Halvorsen = new HalvorsenStyle();
 
     private static readonly MakerStyle Meridian = new MeridianStyle();
@@ -60,7 +63,8 @@ public static class ShipGenerator
     public static GeneratedShip ForNote(int note, GeneratorTunables tunables) =>
         // ASSUMPTION: a note's number is the seed of its wreck, because an odd seed gives Halvorsen and an even seed
         // Meridian, which is how the ten notes alternate, and nothing yet says how a note picks a seed.
-        Generate(note, tunables);
+        // ASSUMPTION: every note reads as the first one, because only the first note's words are built so far.
+        Generate(note, tunables) with { Notes = [new Document(DocumentKind.Note, FirstNote)] };
 
     private static IReadOnlyList<ShipRule> BrokenBy(GeneratedShip ship, GeneratorTunables tunables) =>
         ShipValidation.BrokenRules(GeneratedShipAssembly.Define(ship, tunables), tunables);
