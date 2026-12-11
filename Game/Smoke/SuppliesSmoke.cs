@@ -27,7 +27,7 @@ public partial class SuppliesSmoke : Node
         SmokeGui.SizeWindow(tree);
         await SmokeChecks.PhysicsFrames(tree, 2);
         var help = Bay.Hud.Help.Text;
-        SmokeChecks.ExpectEqual(help.Contains("F    Diet: fresh food or"), true, "the diet key in the help");
+        SmokeChecks.ExpectEqual(help.Contains("F    Switch diet"), true, "the diet key in the help");
         SmokeChecks.ExpectEqual(help.Contains("Enter    End the day"), true, "the end of day key in the help");
         ExpectClear();
         SmokeChecks.ExpectEqual(Line("Day"), "Day 1", "the panel's day");
