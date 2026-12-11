@@ -22,6 +22,8 @@
     { "action": "toggle_structure_overlay", "label": "Structure overlay", "keys": ["Z"] },
     { "action": "toggle_material_overlay", "label": "Material overlay", "keys": ["X"] },
     { "action": "next_hauler", "label": "Dock the next hauler", "keys": ["N"] },
+    { "action": "switch_diet", "label": "Diet: fresh food or ration bricks", "keys": ["F"] },
+    { "action": "end_day", "label": "End the day: eat, drink and breathe a day of supplies", "keys": ["Enter"] },
     { "action": "batch_preview", "label": "Batch preview (pauses the game)", "keys": ["B"] },
     { "action": "send_feedback", "label": "Send feedback (pauses the game)", "keys": ["F2"] },
     { "action": "toggle_help", "label": "Show or hide this help", "keys": ["F1"] }
