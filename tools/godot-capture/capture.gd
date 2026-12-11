@@ -12,6 +12,10 @@ extends Node
 # input actions in order, "hold" keeps actions down while the frame is taken,
 # and "wait" is the number of physics frames before the capture (20 when
 # left out). The player spawns at (0,0,35) and the ship sits at (0,-6,-10).
+# The shuttle is parked within boarding reach of the spawn: "board_shuttle"
+# boards it, "launch_shuttle" flies it out to the ring, "long_range_scan"
+# opens the long-range panel and "close_pass" flies in to the wreck ahead
+# and opens the close-pass panel, which takes about 150 frames.
 
 var shots := []
 var out_dir := "user://capture"
