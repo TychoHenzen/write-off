@@ -26,6 +26,9 @@ public sealed record Wreck
     /// <summary>The wreck's width from side to side, in metres.</summary>
     public required double Width { get; init; }
 
+    /// <summary>The space each of the wreck's parts fills, in metres in its own frame.</summary>
+    public required IReadOnlyList<Box> Parts { get; init; }
+
     /// <summary>How long ago the wreck was built, in years.</summary>
     public required double Age { get; init; }
 
@@ -56,6 +59,7 @@ public sealed record Wreck
             Mass = definition.Mass(),
             Length = bounds.Size.Z,
             Width = bounds.Size.X,
+            Parts = [.. definition.Parts.Select(part => new Box(part.Center, part.Size))],
             Age = ship.Condition.Age,
             Power = ship.Condition.Power,
             Materials = SharesOf(definition),

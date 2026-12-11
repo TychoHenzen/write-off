@@ -24,6 +24,7 @@ public sealed class ShuttleTunablesTests
 
     [Theory]
     [InlineData("\"board_reach\": 12", "\"board_reach\": 0", "board_reach must be above 0")]
+    [InlineData("\"approach_reach\": 200", "\"approach_reach\": 0", "approach_reach must be above 0")]
     [InlineData("\"approach_speed\": 50", "\"approach_speed\": -1", "approach_speed must be above 0")]
     [InlineData("\"standoff\": 42", "\"standoff\": 0", "standoff must be above 0")]
     [InlineData("\"top_speed\": 40.0", "\"top_speed\": 0", "top_speed must be above 0")]

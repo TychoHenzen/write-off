@@ -27,6 +27,8 @@ public sealed class ScanTunablesTests
     [InlineData("\"least\": 5, \"step\": 1", "\"least\": 5, \"step\": 0", "long_range.age.step must be above 0")]
     [InlineData("\"share\": 0.3", "\"share\": -1", "long_range.power.share must be above 0")]
     [InlineData("\"share\": 0.15, \"least\": 1,", "\"share\": 0, \"least\": 1,", "long_range.width.share")]
+    [InlineData("\"cell\": 1", "\"cell\": 0", "long_range.outline.cell must be above 0")]
+    [InlineData("\"blur\": 2", "\"blur\": -1", "long_range.outline.blur must be above 0")]
     [InlineData("\"reach\": 60", "\"reach\": 0", "close_pass.reach must be above 0")]
     [InlineData("\"share\": 0.15, \"least\": 2", "\"share\": 0, \"least\": 2", "close_pass.material.share")]
     [InlineData("\"rooms\": { \"share\": 0.25", "\"rooms\": { \"share\": 0", "close_pass.rooms.share")]

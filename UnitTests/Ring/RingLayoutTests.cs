@@ -29,9 +29,9 @@ public sealed class RingLayoutTests
             $"{grain.Position} is outside the band"));
 
     [Fact]
-    public static void Grains_Shipped_NoneNearAWreckOrTheArrival() =>
+    public static void Grains_Shipped_NoneNearAWreck() =>
         Assert.All(Grains, grain => Assert.All(
-            Ring.Wrecks.Select(wreck => wreck.Position).Append(Ring.Arrival),
+            Ring.Wrecks.Select(wreck => wreck.Position),
             spot => Assert.True(Vector3.Distance(spot, grain.Position) > Ring.Debris.Clearance)));
 
     [Fact]

@@ -5,8 +5,9 @@ using WriteOff.Game.Common;
 namespace WriteOff.Game.Shuttle;
 
 /// <summary>
-/// The shuttle, flown from its cockpit. Out in the ring its <see cref="Thrusters"/> fly it on the player's controls,
-/// except while it flies itself in to a wreck for a close pass. On its pad it stays still.
+/// The shuttle, flown from its cockpit. Once launched, its <see cref="Thrusters"/> fly it on the player's controls,
+/// out of the bay to the ring, except while it flies itself in to a wreck for a close pass. Parked or boarded on its
+/// pad, it stays still.
 /// </summary>
 public partial class ShuttleCraft : CharacterBody3D
 {
@@ -22,7 +23,7 @@ public partial class ShuttleCraft : CharacterBody3D
     /// <summary>Whether the shuttle is still flying itself in to make a close pass.</summary>
     public bool Passing => _passPoint is not null;
 
-    /// <summary>Gives the shuttle its thrusters. It stays still until it is set free in the ring.</summary>
+    /// <summary>Gives the shuttle its thrusters. It stays still until it launches.</summary>
     public void Configure(ShuttleTunables tunables)
     {
         _thrusters = new Thrusters(tunables.Flight);
@@ -32,6 +33,7 @@ public partial class ShuttleCraft : CharacterBody3D
     public override void _Ready()
     {
         SetPhysicsProcess(false);
+        SetProcessUnhandledInput(false);
         Cockpit.SetCullMaskValue(RenderLayers.StructureOverlay, false);
         Cockpit.SetCullMaskValue(RenderLayers.MaterialOverlay, false);
     }
@@ -49,21 +51,26 @@ public partial class ShuttleCraft : CharacterBody3D
         SetPhysicsProcess(flight == ShuttleState.Flying);
     }
 
-    /// <summary>Starts the flight in to pass the wreck whose middle is at <paramref name="wreck"/>.</summary>
-    public void FlyPass(Vector3 wreck)
+    /// <summary>
+    /// Starts the flight in to pass the wreck whose middle is at <paramref name="wreck"/>, when the wreck is near
+    /// enough, and gives what the cockpit says about it.
+    /// </summary>
+    public string FlyPass(Vector3 wreck)
     {
-        _wreck = wreck;
-        _passPoint = _pass!.PassPoint(GlobalPosition.ToNumerics(), wreck.ToNumerics()).ToGodot();
-        Velocity = Vector3.Zero;
+        var approach = _pass!.Approach(GlobalPosition.ToNumerics(), wreck.ToNumerics());
+        if (approach.PassPoint is { } passPoint)
+        {
+            _wreck = wreck;
+            _passPoint = passPoint.ToGodot();
+            Velocity = Vector3.Zero;
+        }
+
+        return approach.Notice;
     }
 
-    public override void _UnhandledInput(InputEvent @event)
-    {
-        if (IsPhysicsProcessing())
-        {
-            _thrusters?.Look(@event);
-        }
-    }
+    // The seat turns this on while the player is aboard, so the release control frees the mouse on the pad too. The
+    // look gathered on the pad is forgotten when the shuttle launches.
+    public override void _UnhandledInput(InputEvent @event) => _thrusters?.Look(@event);
 
     public override void _PhysicsProcess(double delta)
     {

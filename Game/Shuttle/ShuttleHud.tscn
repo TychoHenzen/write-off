@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://Game/Shuttle/ShuttleHud.cs" id="1_hud"]
+[ext_resource type="Script" path="res://Game/Shuttle/SilhouetteView.cs" id="2_outline"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
 content_margin_left = 12.0
@@ -18,12 +19,13 @@ corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
-[node name="ShuttleHud" type="CanvasLayer" node_paths=PackedStringArray("Status", "Notice", "LongRangePanel", "LongRange", "ClosePassPanel", "ClosePass")]
+[node name="ShuttleHud" type="CanvasLayer" node_paths=PackedStringArray("Status", "Notice", "LongRangePanel", "LongRange", "Outline", "ClosePassPanel", "ClosePass")]
 script = ExtResource("1_hud")
 Status = NodePath("Status")
 Notice = NodePath("Notice")
 LongRangePanel = NodePath("Scans/LongRangePanel")
-LongRange = NodePath("Scans/LongRangePanel/LongRange")
+LongRange = NodePath("Scans/LongRangePanel/Box/LongRange")
+Outline = NodePath("Scans/LongRangePanel/Box/Outline")
 ClosePassPanel = NodePath("Scans/ClosePassPanel")
 ClosePass = NodePath("Scans/ClosePassPanel/ClosePass")
 
@@ -65,9 +67,9 @@ anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
 offset_left = -440.0
-offset_top = 60.0
+offset_top = 52.0
 offset_right = -16.0
-offset_bottom = 660.0
+offset_bottom = 708.0
 grow_horizontal = 0
 theme_override_constants/separation = 10
 
@@ -76,10 +78,18 @@ visible = false
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
 
-[node name="LongRange" type="Label" parent="Scans/LongRangePanel"]
+[node name="Box" type="VBoxContainer" parent="Scans/LongRangePanel"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 16
+theme_override_constants/separation = 6
+
+[node name="LongRange" type="Label" parent="Scans/LongRangePanel/Box"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
 theme_override_constants/line_spacing = 0
+
+[node name="Outline" type="Control" parent="Scans/LongRangePanel/Box"]
+layout_mode = 2
+script = ExtResource("2_outline")
 
 [node name="ClosePassPanel" type="PanelContainer" parent="Scans"]
 visible = false
@@ -88,5 +98,5 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
 
 [node name="ClosePass" type="Label" parent="Scans/ClosePassPanel"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 14
 theme_override_constants/line_spacing = 0

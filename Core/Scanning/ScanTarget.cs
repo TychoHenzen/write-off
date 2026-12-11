@@ -12,7 +12,7 @@ public sealed class ScanTarget
 
     /// <summary>
     /// The wreck a scan reads from <paramref name="sight"/>: of the wrecks within reach and inside the cone, the one
-    /// nearest the line of sight. The scanner works only out in the ring.
+    /// nearest the line of sight. The scanner works only once the shuttle has launched.
     /// </summary>
     /// <param name="state">Where the shuttle is.</param>
     /// <param name="sight">Where the scanner looks from and the way it faces.</param>
@@ -21,7 +21,7 @@ public sealed class ScanTarget
     {
         if (state != ShuttleState.Flying)
         {
-            return new ScanAim(null, "Launch the shuttle into the ring to scan wrecks");
+            return new ScanAim(null, "Launch the shuttle to scan wrecks");
         }
 
         var seen = Enumerable.Range(0, wrecks.Count)

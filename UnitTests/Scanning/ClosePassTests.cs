@@ -37,57 +37,32 @@ public sealed class ClosePassTests
     [Theory]
     [MemberData(nameof(Scanned.Seeds), MemberType = typeof(Scanned))]
     [Trait("Example", "E7")]
-    public static void Of_Hauler_HazardRangeHoldsTheHazards(int seed)
+    public static void Of_Hauler_EveryHazardRangeHoldsTheHazardsOfItsKind(int seed)
     {
         var wreck = Scanned.Wreck(seed);
 
         var hazards = ClosePass.Of(wreck, Scanned.Scanner).Hazards;
 
-        Assert.InRange(wreck.Hazards.Count, hazards.Low, hazards.High);
+        Assert.All(hazards, reading => Assert.InRange(
+            wreck.Hazards.Count(name => name == reading.Name),
+            reading.Count.Low,
+            reading.Count.High));
     }
 
     [Fact]
-    public static void Of_Hauler_NamesTheFuelAndTheReactor() =>
-        Assert.Equal(["fuel", "reactor"], ClosePass.Of(Scanned.Wreck(1), Scanned.Scanner).HazardKinds);
+    public static void Of_Hauler_ReadsTheFuelAndTheReactor() => Assert.Equal(
+        ["fuel", "reactor"],
+        ClosePass.Of(Scanned.Wreck(1), Scanned.Scanner).Hazards.Select(reading => reading.Name));
 
     [Fact]
     [Trait("Example", "E7")]
-    public static void Lines_Hauler_EveryReadingSaysGiveOrTake()
-    {
-        var lines = ClosePass.Of(Scanned.Wreck(1), Scanned.Scanner).Lines;
-
-        Assert.Equal("material mix:", lines[0]);
-        Assert.All(lines.Skip(1), line => Assert.Contains(", give or take ", line, StringComparison.Ordinal));
-    }
-
-    [Fact]
-    [Trait("Example", "E7")]
-    public static void Lines_Hauler_NamesRoomsAndHazardsLast()
-    {
-        var lines = ClosePass.Of(Scanned.Wreck(1), Scanned.Scanner).Lines;
-
-        Assert.Matches("^sealed rooms [0-9]+, give or take [0-9]+$", lines[^3]);
-        Assert.Matches("^pressurised rooms [0-9]+, give or take [0-9]+$", lines[^2]);
-        Assert.Matches("^hazards [0-9]+, give or take [0-9]+: fuel, reactor$", lines[^1]);
-    }
-
-    [Fact]
-    public static void Lines_Hauler_LargestMaterialReadingFirst()
-    {
-        var pass = ClosePass.Of(Scanned.Wreck(1), Scanned.Scanner);
-
-        var largest = pass.Materials.MaxBy(reading => reading.Percent.Reading);
-
-        Assert.StartsWith($"  {largest.Material.Name} ", pass.Lines[1], StringComparison.Ordinal);
-    }
-
-    [Fact]
-    public static void Lines_NoHazards_NamesNone()
+    public static void Of_NoHazards_StillReadsEveryKindAsARangeFromNone()
     {
         var wreck = Scanned.Wreck(1) with { Hazards = [] };
 
-        var lines = ClosePass.Of(wreck, Scanned.Scanner).Lines;
+        var hazards = ClosePass.Of(wreck, Scanned.Scanner).Hazards;
 
-        Assert.DoesNotContain(":", lines[^1], StringComparison.Ordinal);
+        Assert.Equal(2, hazards.Count);
+        Assert.All(hazards, reading => Assert.InRange(0, reading.Count.Low, reading.Count.High));
     }
 }

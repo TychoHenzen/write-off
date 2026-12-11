@@ -10,6 +10,7 @@
   },
   "pad": { "x": 8, "y": -1, "z": 39 },
   "board_reach": 12,
+  "approach_reach": 200,
   "approach_speed": 50,
   "standoff": 42,
   "notice_seconds": 4

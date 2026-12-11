@@ -6,6 +6,7 @@
     "mass": { "share": 0.14, "least": 1000, "step": 1000 },
     "length": { "share": 0.1, "least": 2, "step": 1 },
     "width": { "share": 0.15, "least": 1, "step": 1 },
+    "outline": { "cell": 1, "blur": 2 },
     "age": { "share": 0.2, "least": 5, "step": 1 },
     "power": { "share": 0.3, "least": 3, "step": 1 }
   },

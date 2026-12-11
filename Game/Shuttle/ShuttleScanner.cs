@@ -9,7 +9,7 @@ namespace WriteOff.Game.Shuttle;
 
 /// <summary>
 /// The shuttle's scanner. Its controls run a long-range scan of the wreck ahead and a close pass, for which the shuttle
-/// first flies itself in when the wreck is out of the pass's reach.
+/// first flies itself in when the wreck is out of the pass's reach but within its approach.
 /// </summary>
 public partial class ShuttleScanner : Node
 {
@@ -66,9 +66,10 @@ public partial class ShuttleScanner : Node
     {
         var aim = Aim();
         Cockpit.Say(aim.Notice);
-        if (aim.Wreck is { } wreck)
+        if (aim.Wreck is { } number)
         {
-            Cockpit.ShowLongRange(LongRangeScan.Of(Ring.Wrecks[wreck], _scanner).Lines);
+            var wreck = Ring.Wrecks[number];
+            Cockpit.ShowLongRange(LongRangeScan.Of(wreck, _scanner).Lines, Silhouette.Of(wreck, _scanner));
         }
     }
 
@@ -87,9 +88,8 @@ public partial class ShuttleScanner : Node
             return;
         }
 
-        Craft.FlyPass(Ring.Middles[wreck]);
-        Cockpit.Say("Flying in to pass the wreck");
-        SetPhysicsProcess(true);
+        Cockpit.Say(Craft.FlyPass(Ring.Middles[wreck]));
+        SetPhysicsProcess(Craft.Passing);
     }
 
     private ScanAim Aim() => _target.Aim(

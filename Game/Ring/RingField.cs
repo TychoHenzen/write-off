@@ -38,9 +38,6 @@ public partial class RingField : Node3D
     /// <summary>Where each wreck's middle is, in the world.</summary>
     public IReadOnlyList<Vector3> Middles => _middles;
 
-    /// <summary>Where a launched shuttle arrives, in the world.</summary>
-    public Vector3 Arrival => ToGlobal(_layout!.Arrival.ToGodot());
-
     /// <summary>Builds the ring from the data files, unless it is built already.</summary>
     public void Build()
     {

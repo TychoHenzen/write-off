@@ -26,10 +26,14 @@ public partial class ShuttleSeat : Node
     /// <summary>How far the suit is from the shuttle's middle, in metres.</summary>
     public float SuitDistance => Player.GlobalPosition.DistanceTo(Craft.GlobalPosition);
 
-    /// <summary>Puts the player in the cockpit: its camera shows the view and the suit stops.</summary>
+    /// <summary>
+    /// Puts the player in the cockpit: its camera shows the view, the shuttle takes the mouse look and its release, and
+    /// the suit stops.
+    /// </summary>
     public void Board()
     {
         Player.ProcessMode = ProcessModeEnum.Disabled;
+        Craft.SetProcessUnhandledInput(true);
         Craft.Cockpit.MakeCurrent();
         Hud.Board();
     }
@@ -38,6 +42,7 @@ public partial class ShuttleSeat : Node
     public void Leave()
     {
         Player.ProcessMode = ProcessModeEnum.Inherit;
+        Craft.SetProcessUnhandledInput(false);
         SuitCamera.MakeCurrent();
         Hud.Disembark();
     }

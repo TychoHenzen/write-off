@@ -22,6 +22,9 @@ public sealed record LongRangeTunables
     /// <summary>How closely the scan reads the silhouette's width, in metres.</summary>
     public required ReadingTunables Width { get; init; }
 
+    /// <summary>How finely the scan draws the silhouette.</summary>
+    public required OutlineTunables Outline { get; init; }
+
     /// <summary>How closely the scan reads age, in years.</summary>
     public required ReadingTunables Age { get; init; }
 
@@ -34,6 +37,7 @@ public sealed record LongRangeTunables
             .Concat(Mass.Problems($"{Name}.mass"))
             .Concat(Length.Problems($"{Name}.length"))
             .Concat(Width.Problems($"{Name}.width"))
+            .Concat(Outline.Problems($"{Name}.outline"))
             .Concat(Age.Problems($"{Name}.age"))
             .Concat(Power.Problems($"{Name}.power"));
 }

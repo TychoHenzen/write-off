@@ -6,8 +6,9 @@ using WriteOff.Game.Ring;
 namespace WriteOff.Game.Shuttle;
 
 /// <summary>
-/// The shuttle's pad in the bay. Its controls board the shuttle and leave it, launch it into the ring and fly it home,
-/// as <see cref="ShuttleTrip"/> rules, and it hands the view and the controls between the suit and the cockpit.
+/// The shuttle's pad in the bay. Its controls board the shuttle and leave it, launch it off the pad for the player to
+/// fly out to the ring and fly it home, as <see cref="ShuttleTrip"/> rules, and it hands the view and the controls
+/// between the suit and the cockpit.
 /// </summary>
 public partial class ShuttleHangar : Node
 {
@@ -70,13 +71,16 @@ public partial class ShuttleHangar : Node
         move();
     }
 
+    // The shuttle lifts off where it stands, so the player flies it up out of the bay and on to the ring, which is
+    // built by then.
     private void Launch()
     {
         Ring.Build();
-        Craft.Place(Ring.Arrival, Ring.Middles[0], ShuttleState.Flying);
+        Park(ShuttleState.Flying);
     }
 
-    // The shuttle sits on its pad with its nose toward the far end of the bay, where the ship is.
+    // The shuttle sits on its pad with its nose toward the far end of the bay, where the ship is and, beyond the rock,
+    // the ring.
     private void Park(ShuttleState state)
     {
         var pad = GetParent<Node3D>().ToGlobal(_tunables.Pad.ToGodot());

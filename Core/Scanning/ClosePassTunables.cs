@@ -17,7 +17,7 @@ public sealed record ClosePassTunables
     /// <summary>How closely the pass reads how many rooms seal and how many hold air.</summary>
     public required ReadingTunables Rooms { get; init; }
 
-    /// <summary>How closely the pass reads how many hazards the wreck holds.</summary>
+    /// <summary>How closely the pass reads how many hazards of each kind the wreck holds.</summary>
     public required ReadingTunables Hazards { get; init; }
 
     /// <summary>Whether a shuttle at <paramref name="shuttle"/> is near enough the wreck's middle to read it.</summary>

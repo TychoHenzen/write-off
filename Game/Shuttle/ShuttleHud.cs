@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using WriteOff.Core.Readouts;
+using WriteOff.Core.Scanning;
 using WriteOff.Core.Shuttle;
 
 namespace WriteOff.Game.Shuttle;
@@ -28,6 +29,10 @@ public partial class ShuttleHud : CanvasLayer
 
     [Export]
     public Label LongRange { get; set; } = null!;
+
+    /// <summary>The drawing of the wreck's silhouette under the long-range readings.</summary>
+    [Export]
+    public SilhouetteView Outline { get; set; } = null!;
 
     [Export]
     public Control ClosePassPanel { get; set; } = null!;
@@ -60,9 +65,14 @@ public partial class ShuttleHud : CanvasLayer
         _noticeLeft = _noticeSeconds;
     }
 
-    /// <summary>Opens the long-range panel on <paramref name="lines"/>.</summary>
-    public void ShowLongRange(IEnumerable<string> lines) =>
-        Open(LongRangePanel, LongRange, ["LONG-RANGE SCAN", .. lines]);
+    /// <summary>
+    /// Opens the long-range panel on <paramref name="lines"/>, with <paramref name="silhouette"/> drawn under them.
+    /// </summary>
+    public void ShowLongRange(IEnumerable<string> lines, Silhouette silhouette)
+    {
+        Open(LongRangePanel, LongRange, ["LONG-RANGE SCAN", .. lines, silhouette.Line]);
+        Outline.Trace(silhouette);
+    }
 
     /// <summary>Opens the close-pass panel on <paramref name="lines"/>.</summary>
     public void ShowClosePass(IEnumerable<string> lines) => Open(ClosePassPanel, ClosePass, ["CLOSE PASS", .. lines]);

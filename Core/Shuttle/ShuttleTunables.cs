@@ -16,6 +16,11 @@ public sealed record ShuttleTunables : ITunables
     /// <summary>How near the shuttle's middle the suit has to be to board it, in metres.</summary>
     public required float BoardReach { get; init; }
 
+    /// <summary>
+    /// How near the wreck's middle the shuttle has to be to fly itself in for a close pass, in metres.
+    /// </summary>
+    public required float ApproachReach { get; init; }
+
     /// <summary>How fast the shuttle flies in to make a close pass, in m/s.</summary>
     public required float ApproachSpeed { get; init; }
 
@@ -28,6 +33,7 @@ public sealed record ShuttleTunables : ITunables
     public IEnumerable<string> Problems() =>
         Flight.Problems()
             .Concat(TuningChecks.Positive("board_reach", BoardReach))
+            .Concat(TuningChecks.Positive("approach_reach", ApproachReach))
             .Concat(TuningChecks.Positive("approach_speed", ApproachSpeed))
             .Concat(TuningChecks.Positive("standoff", Standoff))
             .Concat(TuningChecks.Positive("notice_seconds", NoticeSeconds));

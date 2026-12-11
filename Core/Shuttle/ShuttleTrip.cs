@@ -2,12 +2,14 @@ using WriteOff.Core.Readouts;
 
 namespace WriteOff.Core.Shuttle;
 
-/// <summary>The shuttle's trips: boarding it in the bay, launching it into the ring and flying it home.</summary>
+/// <summary>
+/// The shuttle's trips: boarding it in the bay, launching it off its pad to fly it out to the ring, and flying it home.
+/// </summary>
 public static class ShuttleTrip
 {
     /// <summary>
     /// The board control: the suit boards the parked shuttle from within its reach, and the player leaves it on its
-    /// pad. Out in the ring the player stays aboard, because the suit's work is in the bay.
+    /// pad. In flight the player stays aboard, because the suit's work is in the bay.
     /// </summary>
     /// <param name="state">Where the shuttle is now.</param>
     /// <param name="distance">How far the suit is from the shuttle's middle, in metres.</param>
@@ -22,15 +24,18 @@ public static class ShuttleTrip
         _ => new(state, "Fly home to the bay before you leave the shuttle"),
     };
 
-    /// <summary>The launch control: a boarded shuttle launches into the ring, and from there flies home.</summary>
+    /// <summary>
+    /// The launch control: a boarded shuttle lifts off its pad for the player to fly out to the ring, and in flight it
+    /// flies home to its pad.
+    /// </summary>
     public static ShuttleStep Launch(ShuttleState state) => state switch
     {
-        ShuttleState.Boarded => new(ShuttleState.Flying, "Launched into the middle band of the ring"),
+        ShuttleState.Boarded => new(ShuttleState.Flying, "Launched. Fly up out of the bay to the ring ahead"),
         ShuttleState.Flying => new(ShuttleState.Boarded, "Back on the pad in the bay"),
         _ => new(state, "Board the shuttle before you launch it"),
     };
 
     /// <summary>Where the shuttle is, in words for the cockpit.</summary>
     public static string Where(ShuttleState state) =>
-        state == ShuttleState.Flying ? "Shuttle, in the middle band of the ring" : "Shuttle, on its pad in the bay";
+        state == ShuttleState.Flying ? "Shuttle, in flight" : "Shuttle, on its pad in the bay";
 }

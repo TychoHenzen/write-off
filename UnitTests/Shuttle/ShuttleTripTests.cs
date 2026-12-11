@@ -28,9 +28,9 @@ public sealed class ShuttleTripTests
         Assert.Equal(ShuttleState.Flying, Board(ShuttleState.Flying, 0).State);
 
     [Fact]
-    public static void Launch_Boarded_FliesIntoTheRing() =>
+    public static void Launch_Boarded_LiftsOffForThePlayerToFly() =>
         Assert.Equal(
-            new ShuttleStep(ShuttleState.Flying, "Launched into the middle band of the ring"),
+            new ShuttleStep(ShuttleState.Flying, "Launched. Fly up out of the bay to the ring ahead"),
             ShuttleTrip.Launch(ShuttleState.Boarded));
 
     [Fact]
@@ -44,8 +44,8 @@ public sealed class ShuttleTripTests
             ShuttleTrip.Launch(ShuttleState.Parked));
 
     [Fact]
-    public static void Where_Flying_InTheRing() =>
-        Assert.Equal("Shuttle, in the middle band of the ring", ShuttleTrip.Where(ShuttleState.Flying));
+    public static void Where_Flying_InFlight() =>
+        Assert.Equal("Shuttle, in flight", ShuttleTrip.Where(ShuttleState.Flying));
 
     [Fact]
     public static void Where_Boarded_OnThePad() =>

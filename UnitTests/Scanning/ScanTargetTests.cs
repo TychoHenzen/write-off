@@ -18,7 +18,7 @@ public sealed class ScanTargetTests
     {
         var aim = Target.Aim(ShuttleState.Boarded, AlongZ, [new(0, 0, -100)]);
 
-        Assert.Equal(new ScanAim(null, "Launch the shuttle into the ring to scan wrecks"), aim);
+        Assert.Equal(new ScanAim(null, "Launch the shuttle to scan wrecks"), aim);
     }
 
     [Fact]
