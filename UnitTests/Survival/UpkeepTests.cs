@@ -31,4 +31,18 @@ public sealed class UpkeepTests
 
         Assert.True(day.MoraleGain > 0, "a day on fresh food should raise morale");
     }
+
+    [Fact]
+    [Trait("Example", "E11")]
+    public static void PassDay_OneDayOnRationBricks_CostsLessThanFreshFoodAndRaisesNoMorale()
+    {
+        var upkeep = new Upkeep(DataFile.Load<SurvivalTunables>("survival.json"));
+        var stored = new Supplies { FoodKcal = 20_000, WaterLitres = 30, OxygenKg = 10 };
+
+        var rations = upkeep.PassDay(stored, Diet.RationBricks);
+        var fresh = upkeep.PassDay(stored, Diet.Fresh);
+
+        Assert.True(rations.FoodCost < fresh.FoodCost, "a day on ration bricks should cost less than one on fresh food");
+        Assert.Equal(0, rations.MoraleGain);
+    }
 }
