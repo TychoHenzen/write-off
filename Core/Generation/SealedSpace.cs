@@ -26,19 +26,26 @@ internal static class SealedSpace
         // A cell is closed once it is a grown wall's or the flood has reached it, so what stays open is shut off. A
         // flat array, because a hauler has hundreds of thousands of cells and a set of them stalls each docking.
         var closed = new bool[grid.CellCount];
-        foreach (var cell in boxes.SelectMany(grid.CellsIn))
+        foreach (var run in boxes.SelectMany(grid.RunsIn))
         {
-            closed[grid.IndexOf(cell)] = true;
+            Array.Fill(closed, true, run.Start, run.Length);
         }
 
-        Flood(closed, grid);
-        return Array.IndexOf(closed, false) < 0
-            ? []
-            : [.. grid.Cells.Where(cell => !closed[grid.IndexOf(cell)]).Select(cell => Swept(grid, cell, suitWidth))];
+        CellFlood.Fill(closed, grid);
+        return [.. Open(closed).Select(cell => Swept(grid, cell, suitWidth))];
+    }
+
+    // The cells still open, lowest number first. A sound ship has none, and the search then never leaves the array.
+    private static IEnumerable<int> Open(bool[] closed)
+    {
+        for (var cell = Array.IndexOf(closed, false); cell >= 0; cell = Array.IndexOf(closed, false, cell + 1))
+        {
+            yield return cell;
+        }
     }
 
     // The space the suit takes up with its middle anywhere in the cell.
-    private static Box Swept(CellGrid grid, CellGrid.Cell cell, float suitWidth)
+    private static Box Swept(CellGrid grid, int cell, float suitWidth)
     {
         var middles = grid.BoundsOf(cell);
         return middles with { Size = middles.Size + new Vector3(suitWidth) };
@@ -49,24 +56,4 @@ internal static class SealedSpace
 
     private static Vector3 Snap(Vector3 point) => new(
         MathF.Round(point.X, EdgeDecimals), MathF.Round(point.Y, EdgeDecimals), MathF.Round(point.Z, EdgeDecimals));
-
-    // Closes everything empty that a path through empty cells reaches from cell 0, 0, 0, which is outside every wall.
-    private static void Flood(bool[] closed, CellGrid grid)
-    {
-        var start = new CellGrid.Cell(0, 0, 0);
-        closed[grid.IndexOf(start)] = true;
-        var frontier = new Queue<CellGrid.Cell>([start]);
-        while (frontier.Count > 0)
-        {
-            foreach (var next in grid.Neighbours(frontier.Dequeue()))
-            {
-                var at = grid.IndexOf(next);
-                if (!closed[at])
-                {
-                    closed[at] = true;
-                    frontier.Enqueue(next);
-                }
-            }
-        }
-    }
 }
