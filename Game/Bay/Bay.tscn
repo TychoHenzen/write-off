@@ -21,6 +21,9 @@
 [ext_resource type="Shader" path="res://Game/Ship/BurnMark.gdshader" id="14_burn"]
 [ext_resource type="Shader" path="res://Game/Ship/MeltedCable.gdshader" id="15_melted"]
 [ext_resource type="Script" path="res://Game/Ship/MeltedCableArt.cs" id="art_melted"]
+[ext_resource type="Shader" path="res://Game/Ship/Pitting.gdshader" id="16_pitting"]
+[ext_resource type="Shader" path="res://Game/Ship/IceCrust.gdshader" id="17_ice"]
+[ext_resource type="Shader" path="res://Game/Ship/FrozenLeak.gdshader" id="18_frozen"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_wall"]
 shader = ExtResource("2_grid")
@@ -153,6 +156,7 @@ emission = Color(0.05, 0.25, 0.2, 1)
 emission_energy_multiplier = 0.4
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_scorched"]
+render_priority = -3
 shader = ExtResource("14_burn")
 shader_parameter/scale = 3.0
 shader_parameter/stretch = 6.0
@@ -161,12 +165,24 @@ shader_parameter/solid = 0.45
 shader_parameter/bare = 2.0
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_melted"]
+render_priority = -3
 shader = ExtResource("14_burn")
 shader_parameter/scale = 5.0
 shader_parameter/stretch = 1.0
 shader_parameter/cover = 0.5
 shader_parameter/solid = 0.42
 shader_parameter/bare = 0.56
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ice"]
+render_priority = -2
+shader = ExtResource("17_ice")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_pitted"]
+render_priority = -1
+shader = ExtResource("16_pitting")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_frozen"]
+shader = ExtResource("18_frozen")
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_melted_sheath"]
 shader = ExtResource("15_melted")
@@ -247,9 +263,12 @@ Looks =Dictionary[String, Material]({
 })
 Marks = Dictionary[String, Material]({
 "Scorched": SubResource("ShaderMaterial_scorched"),
-"MeltedInsulation": SubResource("ShaderMaterial_melted")
+"MeltedInsulation": SubResource("ShaderMaterial_melted"),
+"Pitted": SubResource("ShaderMaterial_pitted"),
+"IceCrust": SubResource("ShaderMaterial_ice")
 })
 MeltedCable = SubResource("Resource_melted_cable")
+FrozenLeak = SubResource("ShaderMaterial_frozen")
 Models = Dictionary[String, Resource]({
 "console": SubResource("Resource_console"),
 "battery-bank": SubResource("Resource_battery_bank"),

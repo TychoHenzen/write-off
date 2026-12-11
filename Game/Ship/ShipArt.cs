@@ -46,6 +46,13 @@ public partial class ShipArt : Resource
     [Export]
     public MeltedCableArt? MeltedCable { get; set; }
 
+    /// <summary>
+    /// What the fluid that leaked out of a pipe and froze around the leak is drawn with, in a lump of its own at one
+    /// spot of the pipe. It reads the pipe's own colour from the mesh.
+    /// </summary>
+    [Export]
+    public Material? FrozenLeak { get; set; }
+
     /// <summary>The model of each component that has one, by look or part id, as <see cref="BoxModel"/>s.</summary>
     [Export]
     public Godot.Collections.Dictionary<string, Resource> Models { get; set; } = [];

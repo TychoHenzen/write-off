@@ -17,6 +17,24 @@ internal static class TubeMesh
         }
     }
 
+    /// <summary>
+    /// Adds <paramref name="tubes"/> to <paramref name="mesh"/> as one surface drawn with <paramref name="material"/>.
+    /// </summary>
+    public static void Commit(ArrayMesh mesh, Material material, IEnumerable<IReadOnlyList<TubeRing>> tubes)
+    {
+        using var tool = new SurfaceTool();
+        tool.Begin(Mesh.PrimitiveType.Triangles);
+        tool.SetMaterial(material);
+        foreach (var tube in tubes)
+        {
+            Add(tool, tube);
+        }
+
+        tool.GenerateNormals();
+        tool.Index();
+        tool.Commit(mesh);
+    }
+
     // Godot treats clockwise triangles as front faces, and seen from outside the tube each pair runs clockwise.
     private static void Join(SurfaceTool tool, TubeRing near, TubeRing far)
     {

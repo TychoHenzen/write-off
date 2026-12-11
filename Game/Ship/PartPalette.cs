@@ -19,6 +19,7 @@ public sealed class PartPalette
     private readonly Dictionary<string, Material> _surfaces;
     private readonly Dictionary<string, ModelLook> _models;
     private readonly ModelLook? _frameModel;
+    private readonly MarkPasses _marks;
 
     public PartPalette(ShipArt art)
     {
@@ -27,6 +28,7 @@ public sealed class PartPalette
         _models = Present(
             art.Models.Select(entry => KeyValuePair.Create(entry.Key, (entry.Value as BoxModel)?.Load())));
         _frameModel = art.FrameModel?.Load();
+        _marks = new MarkPasses(art.Marks);
     }
 
     public Material Surface(Part part, Stream stream) =>
@@ -37,21 +39,35 @@ public sealed class PartPalette
         _art.Finishes.TryGetValue(stream.Id, out var finish) ? finish : _surfaces.GetValueOrDefault(stream.Id);
 
     /// <summary>
-    /// The material drawn over <paramref name="part"/> for its marks, or null when it carries none or is drawn as a
-    /// melted cable, whose own shape shows its mark.
+    /// What is drawn over <paramref name="part"/> for its marks: one pass for each mark it carries that has a
+    /// material, in the order it carries them, or null when there is none. A melted cable's own shape shows its
+    /// melted insulation, so that mark has no pass on one.
     /// </summary>
-    // ASSUMPTION: a part shows its first mark that has a material, because no part carries more than one yet.
-    public Material? Mark(Part part) => Melted(part) is null
-        ? part.Marks
-            .Select(mark => _art.Marks.TryGetValue(mark.ToString(), out var drawn) ? drawn : null)
-            .FirstOrDefault(drawn => drawn is not null)
-        : null;
+    // ASSUMPTION: a part shows every mark it carries that has a material, so a plate shows its pitting and its ice
+    // crust and a scorched plate still shows its scorch under them.
+    public Material? Mark(Part part)
+    {
+        var melted = Melted(part) is not null;
+        var marks = part.Marks
+            .Where(mark => !(melted && mark == PartMark.MeltedInsulation))
+            .Select(mark => mark.ToString());
+        return _marks.For(marks, part.Indoors);
+    }
 
     /// <summary>What <paramref name="part"/> is drawn with as a melted cable, or null when it is not one.</summary>
     // A piece of a melted cable cut at a slant is no box any more, so it keeps its box and wears the mark's overlay.
     public MeltedCableArt? Melted(Part part) => _art.MeltedCable is { } melted
-        && part.Marks.Contains(PartMark.MeltedInsulation) && MeltedCable.Fits(part.Shape)
+        && part.Marks.Contains(PartMark.MeltedInsulation) && RunLine.Fits(part.Shape)
             ? melted
+            : null;
+
+    /// <summary>
+    /// What the fluid that froze around <paramref name="part"/>'s leak is drawn with, or null when it is no pipe that
+    /// leaked.
+    /// </summary>
+    public Material? Leak(Part part) => _art.FrozenLeak is { } ice
+        && part.Marks.Contains(PartMark.FrozenLeak) && RunLine.Fits(part.Shape)
+            ? ice
             : null;
 
     /// <summary>The model <paramref name="part"/> is drawn as, or null to draw its box.</summary>

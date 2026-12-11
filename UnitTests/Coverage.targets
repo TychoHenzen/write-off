@@ -1,0 +1,66 @@
+<Project>
+    <!--
+      The coverage gate on Core, for WriteOff.UnitTests.csproj, which sets Threshold and ThresholdType.
+
+      The coverlet collector gathers the hits inside the test host and hands them to the test platform before the
+      host ends. coverlet.msbuild wrote them when the host process exited, and on a busy machine that write was lost,
+      so a run with every test passing failed the gate at 0%.
+
+      The collector writes its Cobertura report to a new folder under the results folder on every run. The gate
+      takes the one report this run added, copies it to TestResults/coverage.cobertura.xml, where CI uploads it from,
+      and fails the run when there is no such report, when it covers no lines of Core, or when its line or branch
+      total is under its bound.
+    -->
+    <PropertyGroup>
+        <VSTestCollect Condition="'$(CollectCoverage)' == 'true' and '$(VSTestCollect)' == ''">XPlat Code Coverage</VSTestCollect>
+        <CollectsCoverage>$(VSTestCollect.ToLowerInvariant().Contains('xplat code coverage'))</CollectsCoverage>
+        <CoverageRuns>$(MSBuildThisFileDirectory)TestResults/runs/</CoverageRuns>
+        <CoverageReport>$(MSBuildThisFileDirectory)TestResults/coverage.cobertura.xml</CoverageReport>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(CollectsCoverage)' == 'true'">
+        <RunSettingsFilePath>$(MSBuildThisFileDirectory)coverage.runsettings</RunSettingsFilePath>
+        <VSTestResultsDirectory Condition="'$(VSTestResultsDirectory)' == ''">$(CoverageRuns)</VSTestResultsDirectory>
+    </PropertyGroup>
+
+    <!-- Only the folder this file chose is emptied. A results folder the caller named is left as it is. -->
+    <Target Name="CoverageBefore" BeforeTargets="VSTest" Condition="'$(CollectsCoverage)' == 'true'">
+        <RemoveDir Directories="$(CoverageRuns)" Condition="'$(VSTestResultsDirectory)' == '$(CoverageRuns)'" />
+        <ItemGroup>
+            <CoverageEarlier Include="$(VSTestResultsDirectory)**/coverage.cobertura.xml" />
+        </ItemGroup>
+    </Target>
+
+    <Target Name="CoverageGate" AfterTargets="VSTest" Condition="'$(CollectsCoverage)' == 'true'">
+        <ItemGroup>
+            <CoverageNew Include="$(VSTestResultsDirectory)**/coverage.cobertura.xml" Exclude="@(CoverageEarlier)" />
+        </ItemGroup>
+        <Error Condition="'$(ThresholdType)' != 'line,branch'"
+               Text="Coverage gate: ThresholdType holds '$(ThresholdType)', but the gate reads Threshold as a line bound and then a branch bound, so it must hold 'line,branch'." />
+        <Error Condition="'@(CoverageNew->Count())' != '1'"
+               Text="Coverage gate: the run wrote @(CoverageNew->Count()) coverage reports under $(VSTestResultsDirectory), not 1, so Core's coverage is unknown." />
+        <Copy SourceFiles="@(CoverageNew)" DestinationFiles="$(CoverageReport)" />
+        <XmlPeek XmlInputPath="$(CoverageReport)" Query="/coverage/@lines-valid">
+            <Output TaskParameter="Result" PropertyName="CoverageLines" />
+        </XmlPeek>
+        <XmlPeek XmlInputPath="$(CoverageReport)" Query="/coverage/@line-rate">
+            <Output TaskParameter="Result" PropertyName="CoverageLineRate" />
+        </XmlPeek>
+        <XmlPeek XmlInputPath="$(CoverageReport)" Query="/coverage/@branch-rate">
+            <Output TaskParameter="Result" PropertyName="CoverageBranchRate" />
+        </XmlPeek>
+        <Error Condition="'$(CoverageLines)' == '' or '$(CoverageLines)' == '0'"
+               Text="Coverage gate: $(CoverageReport) covers no lines of Core, so the collector measured nothing." />
+        <PropertyGroup>
+            <CoverageLine>$([MSBuild]::Multiply($(CoverageLineRate), 100))</CoverageLine>
+            <CoverageBranch>$([MSBuild]::Multiply($(CoverageBranchRate), 100))</CoverageBranch>
+            <CoverageLineBound>$(Threshold.Split(',')[0])</CoverageLineBound>
+            <CoverageBranchBound>$(Threshold.Split(',')[1])</CoverageBranchBound>
+        </PropertyGroup>
+        <Message Importance="high"
+                 Text="Coverage gate: Core has $(CoverageLine)% line and $(CoverageBranch)% branch coverage, and needs $(CoverageLineBound)% and $(CoverageBranchBound)%. Report: $(CoverageReport)" />
+        <Error Condition="$(CoverageLine) &lt; $(CoverageLineBound)"
+               Text="Coverage gate: Core's line coverage is $(CoverageLine)%, under the $(CoverageLineBound)% it needs." />
+        <Error Condition="$(CoverageBranch) &lt; $(CoverageBranchBound)"
+               Text="Coverage gate: Core's branch coverage is $(CoverageBranch)%, under the $(CoverageBranchBound)% it needs." />
+    </Target>
+</Project>
