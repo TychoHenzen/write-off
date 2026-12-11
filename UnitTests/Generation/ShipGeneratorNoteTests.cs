@@ -26,4 +26,16 @@ public sealed class ShipGeneratorNoteTests
 
         Assert.Contains(documents, document => document.Text == note);
     }
+
+    [Fact]
+    [Trait("Example", "E6")]
+    public static void Define_FirstNote_APartOfTheWreckShowsTheNoteWordForWord()
+    {
+        const string note =
+            "That's the fourth Halvorsen with the same signature on the dump tag. Who signs off on that many ships?";
+
+        var parts = GeneratedShipAssembly.Define(ShipGenerator.ForNote(1, Hauled.Tunables), Hauled.Tunables).Parts;
+
+        Assert.Contains(parts.SelectMany(part => part.Signs), sign => sign.Text.Contains(note, StringComparison.Ordinal));
+    }
 }
