@@ -47,6 +47,20 @@ public partial class HudLayer : CanvasLayer
         Inspection.Text = inspection;
     }
 
+    /// <summary>Hides the suit's readouts and the bay ship's name while the player sits in the shuttle.</summary>
+    public void Board()
+    {
+        System.Array.ForEach(SuitReadouts, label => label.Hide());
+        SetProcess(false);
+    }
+
+    /// <summary>Shows the suit's readouts and the bay ship's name again once the player is back in the suit.</summary>
+    public void Disembark()
+    {
+        System.Array.ForEach(SuitReadouts, label => label.Show());
+        SetProcess(true);
+    }
+
     public override void _Ready() => SetProcess(_player is not null);
 
     public override void _Process(double delta)
@@ -54,6 +68,8 @@ public partial class HudLayer : CanvasLayer
         Speed.Text = string.Create(CultureInfo.InvariantCulture, $"{_player!.Velocity.Length():0.0} m/s");
         Tool.Text = _player.Tools.Readout;
     }
+
+    private Label[] SuitReadouts => [Speed, Tool, Nameplate, Inspection];
 
     public override void _UnhandledInput(InputEvent @event)
     {
