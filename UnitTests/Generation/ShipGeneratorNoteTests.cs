@@ -14,4 +14,16 @@ public sealed class ShipGeneratorNoteTests
 
         Assert.Equal((ShipRole.Hauler, ShipMaker.HalvorsenYards, ShipEra.Early), (stats.Role, stats.Maker, stats.Era));
     }
+
+    [Fact]
+    [Trait("Example", "E6")]
+    public static void ForNote_FirstNote_DocumentsHoldTheNoteWordForWord()
+    {
+        const string note =
+            "That's the fourth Halvorsen with the same signature on the dump tag. Who signs off on that many ships?";
+
+        var documents = ShipGenerator.ForNote(1, Hauled.Tunables).Documents;
+
+        Assert.Contains(documents, document => document.Text == note);
+    }
 }
