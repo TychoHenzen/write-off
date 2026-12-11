@@ -66,6 +66,6 @@ internal sealed class CellGrid
     public readonly record struct Axis(int Stride, int Count)
     {
         /// <summary>How far along this axis <paramref name="cell"/> lies, counted in cells from 0.</summary>
-        public int Along(int cell) => cell / Stride % Count;
+        public int Along(int cell) => cell / this.Stride % this.Count;
     }
 }
