@@ -4,5 +4,6 @@
   "daily_oxygen_kg": 0.85,
   "fresh_food_morale": 1,
   "ration_bricks_cost": 20,
-  "fresh_food_cost": 60
+  "fresh_food_cost": 60,
+  "starting_supplies": { "food_kcal": 13750, "water_litres": 20, "oxygen_kg": 4.25 }
 }

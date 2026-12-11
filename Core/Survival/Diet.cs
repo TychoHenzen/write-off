@@ -7,5 +7,5 @@ public enum Diet
     RationBricks,
 
     /// <summary>The dearest food, which raises morale.</summary>
-    Fresh,
+    FreshFood,
 }
