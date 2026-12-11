@@ -7,7 +7,7 @@ public sealed record LongRangeScan(Estimate Mass)
 {
     public static LongRangeScan Of(ShipDefinition ship)
     {
-        var mass = ship.Parts.Sum(part => part.Mass());
+        var mass = ship.Mass();
         return new LongRangeScan(new Estimate(mass, mass));
     }
 }

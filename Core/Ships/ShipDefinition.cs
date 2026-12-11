@@ -17,6 +17,10 @@ public sealed record ShipDefinition : ITunables
 
     public required IReadOnlyList<JointDefinition> Joints { get; init; }
 
+    /// <summary>The ship's mass in kg: the sum of its parts.</summary>
+    // A method, because the loader takes a property's name as a key of the file and drops its value without a word.
+    public double Mass() => Parts.Sum(part => part.Mass());
+
     public IEnumerable<string> Problems()
     {
         var ids = Parts.Select(part => part.Id).ToList();

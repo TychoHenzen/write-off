@@ -11,7 +11,7 @@ public sealed class LongRangeScanTests
     public static void Of_SeedOneHauler_MassRangeHoldsTheTrueMass()
     {
         var hauler = Hauled.Definition(1);
-        var trueMass = hauler.Parts.Sum(part => part.Mass());
+        var trueMass = hauler.Mass();
 
         var mass = LongRangeScan.Of(hauler).Mass;
 
