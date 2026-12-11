@@ -14,8 +14,15 @@ public sealed record SurvivalTunables : ITunables
     /// <summary>The oxygen a day uses up.</summary>
     public required double DailyOxygenKg { get; init; }
 
+    /// <summary>
+    /// How much a day on fresh food raises morale, in morale points.
+    /// ASSUMPTION: the GDD gives morale no scale yet, so a point is the unit until a morale stat sets one.
+    /// </summary>
+    public required double FreshFoodMorale { get; init; }
+
     public IEnumerable<string> Problems() =>
         TuningChecks.Positive("daily_food_kcal", DailyFoodKcal)
             .Concat(TuningChecks.Positive("daily_water_litres", DailyWaterLitres))
-            .Concat(TuningChecks.Positive("daily_oxygen_kg", DailyOxygenKg));
+            .Concat(TuningChecks.Positive("daily_oxygen_kg", DailyOxygenKg))
+            .Concat(TuningChecks.Positive("fresh_food_morale", FreshFoodMorale));
 }
