@@ -20,9 +20,6 @@ internal static class DeckPlating
         }
     }
 
-    /// <summary>The ids of the deck plates of <paramref name="bay"/>.</summary>
-    public static IEnumerable<string> Ids(RoomBay bay) => Strips(bay.Room).Select(strip => bay.Id(strip.Name));
-
     private static IReadOnlyList<DeckStrip> Strips(Room room) => room.Shape.Trench is { } trench
         ?
         [

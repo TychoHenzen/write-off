@@ -3,19 +3,20 @@ using WriteOff.Core.Ships;
 namespace WriteOff.Core.Generation;
 
 /// <summary>
-/// Leaves the marks of a hauler's years adrift in the ring on the plates that face space and on its pipes.
+/// Leaves the marks of a hauler's years adrift in the ring: pits and a crust of ice on its plates and frozen fluid on
+/// its pipes. It records the hull's rooms and airlocks, out to the plates around them, so the pits and the ice show
+/// only where a plate faces space, as <see cref="Weathering"/> says.
 /// </summary>
 internal static class RingTime
 {
-    public static ShipDefinition Mark(ShipDefinition ship, HullPlan plan)
-    {
-        var inside = Inside(plan).ToHashSet(StringComparer.Ordinal);
-        return ship with { Parts = [.. ship.Parts.Select(part => Age(part, inside))] };
-    }
+    public static ShipDefinition Mark(ShipDefinition ship, HullPlan plan) =>
+        ship with { Parts = [.. ship.Parts.Select(Age)], Indoors = RoomSpaces.Plated(plan) };
 
-    private static PartDefinition Age(PartDefinition part, HashSet<string> inside)
+    // Every plate faces space somewhere, a deck with its underside over the open belly and a wall between rooms where
+    // it stands under that belly or out past a narrower room.
+    private static PartDefinition Age(PartDefinition part)
     {
-        if (FacesSpace(part, inside))
+        if (part.Kind == PartKind.Plate)
         {
             // ASSUMPTION: ice crusts over the pitting, because the crust forms on a hull that is already pitted.
             return Add(part, PartMark.Pitted, PartMark.IceCrust);
@@ -23,9 +24,6 @@ internal static class RingTime
 
         return IsPipe(part) ? Add(part, PartMark.FrozenLeak) : part;
     }
-
-    private static bool FacesSpace(PartDefinition part, HashSet<string> inside) =>
-        part.Kind == PartKind.Plate && !inside.Contains(part.Id);
 
     // ASSUMPTION: the years adrift split every pipe and froze what leaked out, because nothing yet says which lines
     // leaked.
@@ -35,12 +33,4 @@ internal static class RingTime
 
     private static PartDefinition Add(PartDefinition part, params PartMark[] marks) =>
         part with { Marks = [.. part.Marks, .. marks] };
-
-    // Only the decks and the walls between rooms stand inside the hull; every other plate faces space on one side.
-    private static IEnumerable<string> Inside(HullPlan plan)
-    {
-        var decks = plan.Rooms.SelectMany(room => room.Bays).SelectMany(DeckPlating.Ids);
-        var walls = Enumerable.Range(1, plan.Rooms.Count - 1).Select(number => new DoorWall(plan, number));
-        return decks.Concat(walls.SelectMany(Doorway.Ids));
-    }
 }

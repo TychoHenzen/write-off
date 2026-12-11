@@ -1,8 +1,9 @@
 // The pits micrometeorites punched in a plate in its years adrift in the ring,
-// drawn over the plate's own surface and any ice on it: small dark craters of many
-// sizes, each with a pale raised lip, scattered across it. Each crater is a ball in
-// the mesh's own frame, cut by the surface, so the pits move with the part and its
-// slices and a slice through one leaves half a crater.
+// drawn over the plate's own surface and any ice on it where it faces space:
+// small dark craters of many sizes, each with a pale raised lip, scattered
+// across it. Each crater is a ball in the mesh's own frame, cut by the surface,
+// so the pits move with the part and its slices and a slice through one leaves
+// half a crater.
 shader_type spatial;
 render_mode blend_mix, depth_draw_never, cull_back;
 
@@ -31,6 +32,7 @@ void vertex() {
 }
 
 #include "res://Game/Ship/ShipNoise.gdshaderinc"
+#include "res://Game/Ship/Outdoors.gdshaderinc"
 
 // The nearest pit to p in a grid of `cells` a metre, where `share` of the cells
 // hold one: xyz is the way from its middle to p, in metres, and w is that
@@ -60,6 +62,9 @@ vec4 nearest(vec3 p, float cells, float share) {
 }
 
 void fragment() {
+	if (!faces_space(local, face)) {
+		discard;
+	}
 	vec4 small = nearest(local, fine, fine_share);
 	vec4 large = nearest(local + vec3(11.3, 4.7, 2.9), coarse, coarse_share);
 	vec4 pit = large.w < small.w ? large : small;

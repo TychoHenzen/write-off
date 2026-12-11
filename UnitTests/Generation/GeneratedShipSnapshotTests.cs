@@ -53,6 +53,10 @@ public sealed class GeneratedShipSnapshotTests
     }
 
     [Fact]
+    [Trait("Example", "E5")]
+    public static void Define_Seed1234_GivesTheSnapshotsRooms() => Assert.Equal(Snapshot.Ship.Indoors, Made.Indoors);
+
+    [Fact]
     public static void Define_Seed1234_GivesTheSnapshotsJointsInTheirOrder() =>
         Assert.Equal(Snapshot.Ship.Joints, Made.Joints);
 }

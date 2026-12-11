@@ -1,7 +1,8 @@
 // The ice that crusted over a plate in its years adrift in the ring, drawn over
-// the plate's own surface: a thin pale frost over all of it, and a thick white-blue
-// crust in wide patches that covers most of it. The pattern follows the mesh's own
-// corners, so it moves with the part and its slices.
+// the plate's own surface where it faces space: a thin pale frost over all of
+// that, and a thick white-blue crust in wide patches that covers most of it.
+// The pattern follows the mesh's own corners, so it moves with the part and its
+// slices.
 shader_type spatial;
 render_mode blend_mix, depth_draw_never, cull_back;
 
@@ -20,12 +21,15 @@ uniform float grain = 30.0;
 uniform float bumps = 0.35;
 
 varying vec3 local;
+varying vec3 face;
 
 void vertex() {
 	local = VERTEX;
+	face = NORMAL;
 }
 
 #include "res://Game/Ship/ShipNoise.gdshaderinc"
+#include "res://Game/Ship/Outdoors.gdshaderinc"
 
 // The crust's height at a point, for the light its lumps catch.
 float height(vec3 p) {
@@ -33,6 +37,9 @@ float height(vec3 p) {
 }
 
 void fragment() {
+	if (!faces_space(local, face)) {
+		discard;
+	}
 	float n = fbm(local * scale);
 	float crusted = smoothstep(solid - 0.06, solid + 0.03, n);
 	float g = height(local);

@@ -48,9 +48,10 @@ public sealed class PartPalette
     public Material? Mark(Part part)
     {
         var melted = Melted(part) is not null;
-        return _marks.For(part.Marks
+        var marks = part.Marks
             .Where(mark => !(melted && mark == PartMark.MeltedInsulation))
-            .Select(mark => mark.ToString()));
+            .Select(mark => mark.ToString());
+        return _marks.For(marks, part.Indoors);
     }
 
     /// <summary>What <paramref name="part"/> is drawn with as a melted cable, or null when it is not one.</summary>

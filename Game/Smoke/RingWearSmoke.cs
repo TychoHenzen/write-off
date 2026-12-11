@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using WriteOff.Core.Geometry;
 using WriteOff.Core.Ships;
 using WriteOff.Game.Bay;
 using WriteOff.Game.Ship;
@@ -9,10 +10,10 @@ using WriteOff.Game.Ship;
 namespace WriteOff.Game.Smoke;
 
 /// <summary>
-/// A scripted check of the years the hauler the bay starts with spent adrift in the ring: every plate that faces space
-/// is drawn both pitted and crusted with ice, every fuel and coolant pipe is drawn with frozen fluid around its leak, a
-/// plate inside the hull is drawn bare, and the marks lie in a fixed order: ring wear over a fire's scorch, and the
-/// pits over the ice, so they show through it.
+/// A scripted check of the years the hauler the bay starts with spent adrift in the ring: every plate is drawn both
+/// pitted and crusted with ice, and both passes know the rooms the plate borders, so they leave bare its surface that
+/// faces into one; every fuel and coolant pipe is drawn with frozen fluid around its leak; and the marks lie in a fixed
+/// order: ring wear over a fire's scorch, and the pits over the ice, so they show through it.
 /// </summary>
 public partial class RingWearSmoke : Node
 {
@@ -28,23 +29,39 @@ public partial class RingWearSmoke : Node
     {
         await SmokeChecks.PhysicsFrames(GetTree(), SettleFrames);
         var parts = Bay.Ship.Graph.Parts;
-        var outside = parts.Where(part => part.Marks.Contains(PartMark.IceCrust)).ToList();
+        var plates = parts.Where(part => part.Kind == PartKind.Plate).ToList();
         var pipes = parts.Where(part => part.Look.StartsWith("pipe-", StringComparison.Ordinal)).ToList();
-        var inside = parts.Where(part => part.Kind == PartKind.Plate && part.Marks.Count == 0).ToList();
-        SmokeChecks.ExpectAbove(outside.Count, 0, "the plates that face space");
+        SmokeChecks.ExpectAbove(plates.Count, 0, "the plates");
         SmokeChecks.ExpectAbove(pipes.Count, 0, "the fuel and coolant pipes");
-        SmokeChecks.ExpectAbove(inside.Count, 0, "the plates inside the hull");
-        var worn = Drawn(outside, Pitted, IceCrust);
-        SmokeChecks.ExpectEqual(worn, outside.Count, "the outer plates drawn pitted and iced");
+        var worn = plates.Count(part => Wears(part, Pitted) && Wears(part, IceCrust));
+        SmokeChecks.ExpectEqual(worn, plates.Count, "the plates drawn pitted and iced where they face space");
+        var walled = plates.Count(part => part.Indoors.Count > 0);
+        SmokeChecks.ExpectEqual(walled, plates.Count, "the plates that border a room");
         FrozenLeaks.Expect(Bay.Ship, pipes);
-        var bare = inside.Count(part => Overlay(part) is null);
-        SmokeChecks.ExpectEqual(bare, inside.Count, "the inner plates drawn bare");
         ExpectOrder(Scorched, IceCrust, Pitted);
         SmokeChecks.Pass(this);
     }
 
-    private int Drawn(IEnumerable<Part> parts, params string[] marks) =>
-        parts.Count(part => marks.All(MarkPasses.Drawn(Overlay(part)).Contains));
+    // The part's overlay draws the mark once, in a pass that knows the rooms the part borders.
+    private bool Wears(Part part, string mark)
+    {
+        var passes = MarkPasses.Passes(Overlay(part)).Where(pass => pass.ResourceName == mark).ToList();
+        return passes is [ShaderMaterial pass] && Knows(pass, part.Indoors);
+    }
+
+    // The pass holds the low and high corner of each of the rooms, and no more rooms.
+    private static bool Knows(ShaderMaterial pass, IReadOnlyList<Box> rooms) =>
+        pass.GetShaderParameter(PassIndoors.Count).AsInt32() == rooms.Count
+        && Holds(pass, PassIndoors.Low, rooms.Select(room => room.Center - (room.Size / 2)))
+        && Holds(pass, PassIndoors.High, rooms.Select(room => room.Center + (room.Size / 2)));
+
+    private static bool Holds(ShaderMaterial pass, string uniform, IEnumerable<System.Numerics.Vector3> corners)
+    {
+        var wanted = corners.ToList();
+        return pass.GetShaderParameter(uniform).AsVector3Array().Take(wanted.Count)
+            .Select(corner => new System.Numerics.Vector3(corner.X, corner.Y, corner.Z))
+            .SequenceEqual(wanted);
+    }
 
     private Material? Overlay(Part part) => PartNodes.MeshOf(Bay.Ship.Bodies.Of(part.Id), part.Id).MaterialOverlay;
 

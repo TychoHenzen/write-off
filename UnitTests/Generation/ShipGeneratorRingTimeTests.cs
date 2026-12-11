@@ -8,24 +8,34 @@ public sealed class ShipGeneratorRingTimeTests
 {
     [Fact]
     [Trait("Example", "E5")]
-    public static void Define_AHaulerAdrift_PitsEveryPlateThatFacesSpaceAndNothingInside()
+    public static void Define_AHaulerAdrift_PitsEveryPlateAndNothingElse()
     {
         var parts = Hauled.Definition(Hauled.Unburnt).Parts;
 
-        var outside = parts.Where(FacesSpace).ToList();
-        Assert.Contains(outside, plate => plate.Id == "bow-wall");
-        Assert.Contains(outside, plate => plate.Id.Contains("-airlock-", StringComparison.Ordinal));
-        AssertOnlyTheseCarry(PartMark.Pitted, outside, parts);
+        var plates = parts.Where(part => part.Kind == PartKind.Plate).ToList();
+        Assert.Contains(plates, plate => plate.Id == "bow-wall");
+        Assert.Contains(plates, plate => plate.Id.Contains("-deck", StringComparison.Ordinal));
+        Assert.Contains(plates, plate => plate.Id.Contains("-airlock-", StringComparison.Ordinal));
+        AssertOnlyTheseCarry(PartMark.Pitted, plates, parts);
     }
 
     [Fact]
     [Trait("Example", "E5")]
-    public static void Define_AHaulerAdrift_CrustsEveryPlateThatFacesSpaceWithIceAndNothingInside()
+    public static void Define_AHaulerAdrift_CrustsEveryPlateWithIceAndNothingElse()
     {
         var parts = Hauled.Definition(Hauled.Unburnt).Parts;
 
-        var outside = parts.Where(FacesSpace).ToList();
-        AssertOnlyTheseCarry(PartMark.IceCrust, outside, parts);
+        var plates = parts.Where(part => part.Kind == PartKind.Plate).ToList();
+        AssertOnlyTheseCarry(PartMark.IceCrust, plates, parts);
+    }
+
+    [Fact]
+    [Trait("Example", "E5")]
+    public static void Assemble_AHaulerAdrift_GivesEveryPlateTheOneOrTwoRoomsItBorders()
+    {
+        var plates = Hauled.Graph(Hauled.Unburnt).Parts.Where(part => part.Kind == PartKind.Plate);
+
+        Assert.All(plates, plate => Assert.InRange(plate.Indoors.Count, 1, 2));
     }
 
     // ASSUMPTION: years adrift froze and split every fuel and coolant line, so each pipe of those lines has leaked
@@ -49,12 +59,4 @@ public sealed class ShipGeneratorRingTimeTests
         Assert.All(marked, part => Assert.Contains(mark, part.Marks));
         Assert.All(parts.Except(marked), part => Assert.DoesNotContain(mark, part.Marks));
     }
-
-    // Every plate of a hauler faces space on one side, save its decks ("<room>-deck...") and the walls between its
-    // rooms ("wall<n>-..."), which stand inside it: the hull's sides and roofs, its bow and stern walls and the
-    // airlocks that stand out from it.
-    private static bool FacesSpace(PartDefinition part) =>
-        part.Kind == PartKind.Plate
-        && !part.Id.Contains("-deck", StringComparison.Ordinal)
-        && !(part.Id.StartsWith("wall", StringComparison.Ordinal) && char.IsAsciiDigit(part.Id[4]));
 }
