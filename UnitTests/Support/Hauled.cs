@@ -15,7 +15,7 @@ internal static class Hauled
     /// <summary>The first seed whose hauler's past holds nothing.</summary>
     public static readonly int Unburnt = FirstSeed(ship => ship.History.Count == 0);
 
-    /// <summary>The first seed whose hauler's past holds nothing and which no note of the previous owner asks for.</summary>
+    /// <summary>The first seed whose hauler's past holds nothing and which no previous-owner note asks for.</summary>
     public static readonly int Bare = FirstSeed(ship => ship.History.Count == 0 && ship.Notes.Count == 0);
 
     /// <summary>The hauler of <paramref name="seed"/>, with the past the shipped data file makes likely.</summary>

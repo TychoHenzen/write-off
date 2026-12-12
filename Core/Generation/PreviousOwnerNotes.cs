@@ -20,6 +20,6 @@ internal static class PreviousOwnerNotes
         [1] = [new(DocumentKind.Note, First)],
     };
 
-    /// <summary>The notes the ship built from <paramref name="seed"/> holds, none for a seed no note asks for.</summary>
+    /// <summary>The notes the ship built from <paramref name="seed"/> holds, none where no note asks for it.</summary>
     public static IReadOnlyList<Document> Of(int seed) => BySeed.GetValueOrDefault(seed, None);
 }
