@@ -14,7 +14,7 @@ public static class ShipGenerator
         return new GeneratedShip
         {
             Seed = seed,
-            Stats = HaulerBy(maker),
+            Stats = HaulerBy(maker, seed),
             Modules = modules,
             Lines = [.. Enum.GetValues<NetworkKind>().Select(network => Main(network, maker, modules))],
             Fittings = maker.Fittings(modules),
@@ -57,12 +57,13 @@ public static class ShipGenerator
     private static IReadOnlyList<ShipRule> BrokenBy(GeneratedShip ship, GeneratorTunables tunables) =>
         ShipValidation.BrokenRules(GeneratedShipAssembly.Define(ship, tunables), tunables);
 
-    // ASSUMPTION: every hauler is 55 m long, because nothing yet says how a seed picks a length from 30 to 80 m.
-    private static ShipStats HaulerBy(MakerStyle style) =>
+    // ASSUMPTION: every seventh seed gives a Class 1 hauler 25 m long and every other seed a Class 2 hauler 55 m long,
+    // because nothing yet says how a seed picks its class or its length within the class.
+    private static ShipStats HaulerBy(MakerStyle style, int seed) =>
         new ShipStats
         {
             Role = ShipRole.Hauler,
-            Length = 55f,
+            Length = seed % 7 == 0 ? 25f : 55f,
             Maker = style.Maker,
             Era = style.Era,
             FrameMaterial = style.Hull,

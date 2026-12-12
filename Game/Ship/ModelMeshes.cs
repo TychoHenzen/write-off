@@ -19,7 +19,8 @@ public static class ModelMeshes
     /// </summary>
     public static ArrayMesh Fit(ModelLook model, Part part, Material surface)
     {
-        var fit = ModelFit.Into(part, model.Mesh.GetAabb().ToNumerics()).ToGodot();
+        var bounds = model.Mesh.GetAabb().ToNumerics();
+        var fit = (model.FacesRoom ? ModelFacing.Into(part, bounds) : ModelFit.Into(part, bounds)).ToGodot();
         var mesh = new ArrayMesh();
         for (var index = 0; index < model.Mesh.GetSurfaceCount(); index++)
         {

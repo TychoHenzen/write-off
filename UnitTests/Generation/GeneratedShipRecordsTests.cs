@@ -41,8 +41,9 @@ public sealed class GeneratedShipRecordsTests
     public static void Define_ReactorWithoutALogTerminal_FailsNamingTheModule()
     {
         var modules = Hauled.Tunables.Modules;
-        var props = modules.Reactor.Props.Where(prop => prop.Look != "log-terminal");
-        var reactor = modules.Reactor with { Props = [.. props] };
+        var kits = modules.Reactor.Kits.Select(
+            kit => kit with { Props = [.. kit.Props.Where(prop => prop.Look != "log-terminal")] });
+        var reactor = modules.Reactor with { Kits = [.. kits] };
         var tunables = Hauled.Tunables with { Modules = modules with { Reactor = reactor } };
 
         var error = Assert.Throws<InvalidDataException>(
