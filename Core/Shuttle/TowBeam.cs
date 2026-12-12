@@ -1,4 +1,5 @@
 using System.Numerics;
+using WriteOff.Core.Geometry;
 
 namespace WriteOff.Core.Shuttle;
 
@@ -25,7 +26,6 @@ public sealed class TowBeam(TowTunables tunables)
     /// <param name="stretch">How far the wreck is from where the beam holds it, in metres.</param>
     public Vector3 Pull(Vector3 stretch)
     {
-        var force = stretch * tunables.Stiffness;
-        return force * MathF.Min(1, tunables.MaxPull / force.Length());
+        return VectorLength.Clamp(stretch * tunables.Stiffness, tunables.MaxPull);
     }
 }
