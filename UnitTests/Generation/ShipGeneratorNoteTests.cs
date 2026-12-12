@@ -6,36 +6,79 @@ namespace WriteOff.UnitTests.Generation;
 
 public sealed class ShipGeneratorNoteTests
 {
+    private const string FirstNote =
+        "That's the fourth Halvorsen with the same signature on the dump tag. Who signs off on that many ships?";
+
     [Fact]
     [Trait("Example", "E6")]
-    public static void ForNote_FirstNote_BuildsAnEarlyEraHalvorsenYardsHauler()
+    public static void Generate_FirstSeed_BuildsAnEarlyEraHalvorsenYardsHaulerWithoutRebuildingIt()
     {
-        var stats = ShipGenerator.ForNote(1, Hauled.Tunables).Stats;
+        var ship = ShipGenerator.Generate(Hauled.Tunables.Seed, Hauled.Tunables);
 
-        Assert.Equal((ShipRole.Hauler, ShipMaker.HalvorsenYards, ShipEra.Early), (stats.Role, stats.Maker, stats.Era));
+        Assert.Equal(
+            (1, ShipRole.Hauler, ShipMaker.HalvorsenYards, ShipEra.Early),
+            (ship.Seed, ship.Stats.Role, ship.Stats.Maker, ship.Stats.Era));
     }
 
     [Fact]
     [Trait("Example", "E6")]
-    public static void ForNote_FirstNote_DocumentsHoldTheNoteWordForWord()
+    public static void Generate_FirstSeed_DocumentsHoldTheNoteWordForWord()
     {
-        const string note =
-            "That's the fourth Halvorsen with the same signature on the dump tag. Who signs off on that many ships?";
+        var documents = ShipGenerator.Generate(Hauled.Tunables.Seed, Hauled.Tunables).Documents;
 
-        var documents = ShipGenerator.ForNote(1, Hauled.Tunables).Documents;
-
-        Assert.Contains(documents, document => document.Text == note);
+        Assert.Contains(documents, document => document is { Kind: DocumentKind.Note, Text: FirstNote });
     }
 
     [Fact]
     [Trait("Example", "E6")]
-    public static void Define_FirstNote_APartOfTheWreckShowsTheNoteWordForWord()
+    public static void Generate_FirstSeedByItsHistoryOdds_DocumentsHoldTheNoteWordForWord()
     {
-        const string note =
-            "That's the fourth Halvorsen with the same signature on the dump tag. Who signs off on that many ships?";
+        var documents = ShipGenerator.Generate(Hauled.Tunables.Seed, Hauled.Tunables.History).Documents;
 
-        var parts = GeneratedShipAssembly.Define(ShipGenerator.ForNote(1, Hauled.Tunables), Hauled.Tunables).Parts;
+        Assert.Contains(documents, document => document.Text == FirstNote);
+    }
 
-        Assert.Contains(parts.SelectMany(part => part.Signs), sign => sign.Text.Contains(note, StringComparison.Ordinal));
+    [Fact]
+    [Trait("Example", "E6")]
+    public static void Define_FirstSeed_APartOfTheWreckShowsTheNoteWordForWord()
+    {
+        var ship = ShipGenerator.Generate(Hauled.Tunables.Seed, Hauled.Tunables);
+
+        var parts = GeneratedShipAssembly.Define(ship, Hauled.Tunables).Parts;
+        var signs = parts.SelectMany(part => part.Signs);
+
+        Assert.Contains(signs, sign => sign.Text.Contains(FirstNote, StringComparison.Ordinal));
+    }
+
+    [Fact]
+    [Trait("Example", "E6")]
+    public static void Define_FirstSeed_TheReactorRoomsLogTerminalShowsTheNoteUnderItsOwnHeading()
+    {
+        var ship = ShipGenerator.Generate(Hauled.Tunables.Seed, Hauled.Tunables);
+        var parts = GeneratedShipAssembly.Define(ship, Hauled.Tunables).Parts;
+        var terminal = parts.Single(part => part.Id.StartsWith("reactor4-", StringComparison.Ordinal)
+            && part.Look == Records.Terminal);
+
+        var screen = Assert.Single(terminal.Signs);
+
+        Assert.Equal($"NOTE\n{FirstNote}", screen.Text);
+    }
+
+    [Fact]
+    [Trait("Example", "E6")]
+    public static void Generate_OtherSeeds_HoldNoNoteUntilTheirWordsAreWiredIn()
+    {
+        var notes = Enumerable.Range(2, 40).SelectMany(seed => ShipGenerator.Generate(seed, Hauled.Tunables).Notes);
+
+        Assert.Empty(notes);
+    }
+
+    [Fact]
+    public static void Generate_FirstSeedTwice_GivesTheSameDocuments()
+    {
+        var first = ShipGenerator.Generate(Hauled.Tunables.Seed, Hauled.Tunables).Documents;
+        var second = ShipGenerator.Generate(Hauled.Tunables.Seed, Hauled.Tunables).Documents;
+
+        Assert.Equal(first, second);
     }
 }

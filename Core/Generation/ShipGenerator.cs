@@ -4,7 +4,8 @@ namespace WriteOff.Core.Generation;
 public static class ShipGenerator
 {
     /// <summary>
-    /// The ship of <paramref name="seed"/>, with a past the seed draws at the odds <paramref name="history"/> sets.
+    /// The ship of <paramref name="seed"/>, with a past the seed draws at the odds <paramref name="history"/> sets, and
+    /// the previous owner's note when a note asks for this seed.
     /// </summary>
     public static GeneratedShip Generate(int seed, HistoryTunables history)
     {
@@ -19,6 +20,7 @@ public static class ShipGenerator
             Fittings = maker.Fittings(modules),
             History = history.PastOf(seed),
             Condition = history.Condition.Of(seed, maker.Era, modules.Length),
+            Notes = PreviousOwnerNotes.Of(seed),
         };
     }
 
@@ -51,13 +53,6 @@ public static class ShipGenerator
 
         return ship with { Stats = ship.Stats with { Rejected = rejected } };
     }
-
-    /// <summary>The ship built for the previous owner's note number <paramref name="note"/>, from 1 to 10.</summary>
-    public static GeneratedShip ForNote(int note, GeneratorTunables tunables) =>
-        // ASSUMPTION: a note's number is the seed of its wreck, because an odd seed gives Halvorsen and an even seed
-        // Meridian, which is how the ten notes alternate, and nothing yet says how a note picks a seed.
-        // ASSUMPTION: every note reads as the first one, because only the first note's words are built so far.
-        Generate(note, tunables) with { Notes = PreviousOwnerNotes.First };
 
     private static IReadOnlyList<ShipRule> BrokenBy(GeneratedShip ship, GeneratorTunables tunables) =>
         ShipValidation.BrokenRules(GeneratedShipAssembly.Define(ship, tunables), tunables);
