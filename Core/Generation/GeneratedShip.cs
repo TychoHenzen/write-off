@@ -28,7 +28,8 @@ public sealed record GeneratedShip
     public IReadOnlyList<Document> Notes { get; init; } = [];
 
     /// <summary>
-    /// The logs and messages the crew left about <see cref="History"/>, in the same order, then the <see cref="Notes"/>.
+    /// The logs and messages the crew left about <see cref="History"/>, in the same order, then the
+    /// <see cref="Notes"/>.
     /// </summary>
     public IReadOnlyList<Document> Documents => [.. History.SelectMany(served => served.Documents), .. Notes];
 }

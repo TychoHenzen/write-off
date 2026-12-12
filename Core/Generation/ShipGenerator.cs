@@ -3,19 +3,12 @@ namespace WriteOff.Core.Generation;
 /// <summary>Turns a seed into one ship.</summary>
 public static class ShipGenerator
 {
-    private const string FirstNote =
-        "That's the fourth Halvorsen with the same signature on the dump tag. Who signs off on that many ships?";
-
-    private static readonly MakerStyle Halvorsen = new HalvorsenStyle();
-
-    private static readonly MakerStyle Meridian = new MeridianStyle();
-
     /// <summary>
     /// The ship of <paramref name="seed"/>, with a past the seed draws at the odds <paramref name="history"/> sets.
     /// </summary>
     public static GeneratedShip Generate(int seed, HistoryTunables history)
     {
-        var maker = MakerOf(seed);
+        var maker = MakerStyles.Of(seed);
         var modules = HaulerLayout();
         return new GeneratedShip
         {
@@ -64,14 +57,10 @@ public static class ShipGenerator
         // ASSUMPTION: a note's number is the seed of its wreck, because an odd seed gives Halvorsen and an even seed
         // Meridian, which is how the ten notes alternate, and nothing yet says how a note picks a seed.
         // ASSUMPTION: every note reads as the first one, because only the first note's words are built so far.
-        Generate(note, tunables) with { Notes = [new Document(DocumentKind.Note, FirstNote)] };
+        Generate(note, tunables) with { Notes = PreviousOwnerNotes.First };
 
     private static IReadOnlyList<ShipRule> BrokenBy(GeneratedShip ship, GeneratorTunables tunables) =>
         ShipValidation.BrokenRules(GeneratedShipAssembly.Define(ship, tunables), tunables);
-
-    // ASSUMPTION: an odd seed gives a Halvorsen hauler and an even seed a Meridian one, because nothing yet says
-    // how a seed picks its maker.
-    private static MakerStyle MakerOf(int seed) => int.IsOddInteger(seed) ? Halvorsen : Meridian;
 
     // ASSUMPTION: every hauler is 55 m long, because nothing yet says how a seed picks a length from 30 to 80 m.
     private static ShipStats HaulerBy(MakerStyle style) =>
