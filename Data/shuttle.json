@@ -13,5 +13,6 @@
   "approach_reach": 200,
   "approach_speed": 50,
   "standoff": 42,
-  "notice_seconds": 4
+  "notice_seconds": 4,
+  "fuel_per_metre": 0.02
 }
