@@ -36,6 +36,18 @@ public sealed class TowBeamTests
         AssertVector.Near(new Vector3(0, 0.6f, -0.8f), pull / Towing.MaxPull);
     }
 
+    // The heat gauge reads 0 when the beam is cold and 1 when it is full.
+    [Fact]
+    [Trait("Example", "E8")]
+    public static void Heated_QuarterFullAndTowingForHalfAGaugesWorth_ClimbsToThreeQuarters()
+    {
+        var seconds = 0.5f / Towing.HeatRate;
+
+        var heat = Beam.Heated(0.25f, seconds);
+
+        Assert.Equal(0.75, heat, 1e-5);
+    }
+
     private static int PulsesToStop(Vector3 spin)
     {
         var pulses = 0;
