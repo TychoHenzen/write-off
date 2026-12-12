@@ -14,6 +14,12 @@ public sealed record StationDay
     /// <summary>What the player eats through the day.</summary>
     public required Diet Diet { get; init; }
 
+    /// <summary>
+    /// What the food of the days gone has cost, in credits. It is a running total and not a balance, because the
+    /// player has no credits to pay from until the Tender (#134).
+    /// </summary>
+    public required double FoodSpent { get; init; }
+
     /// <summary>The same day with the other food chosen: fresh food for ration bricks, or back again.</summary>
     public StationDay WithOtherDiet() =>
         this with { Diet = Diet == Diet.FreshFood ? Diet.RationBricks : Diet.FreshFood };

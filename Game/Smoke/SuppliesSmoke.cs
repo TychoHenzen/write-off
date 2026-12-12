@@ -11,7 +11,8 @@ namespace WriteOff.Game.Smoke;
 /// <summary>
 /// A scripted check of the supplies panel, which is on the HUD from spawn beside the ship's readout, the speed and the
 /// key help without covering any of them. The help lists the diet and end of day keys, and a day ended on fresh food
-/// lowers each store by a day's use, raises morale and moves the panel on to day 2.
+/// lowers each store by a day's use, raises morale, adds the day's food to what was spent and moves the panel on to
+/// day 2.
 /// </summary>
 public partial class SuppliesSmoke : Node
 {
@@ -45,6 +46,8 @@ public partial class SuppliesSmoke : Node
         ExpectDrop("water", before.Water - after.Water, daily.DailyWaterLitres);
         ExpectDrop("oxygen", before.Oxygen - after.Oxygen, daily.DailyOxygenKg);
         ExpectDrop("morale", after.Morale - before.Morale, daily.FreshFoodMorale);
+        var spent = string.Create(CultureInfo.InvariantCulture, $"Spent on food {daily.FreshFoodCost:N0} cr");
+        SmokeChecks.ExpectEqual(Line("Spent"), spent, "the panel's food spent after a day on fresh food");
         SmokeChecks.Pass(this);
     }
 

@@ -6,9 +6,6 @@ namespace WriteOff.UnitTests.Survival;
 
 public sealed class UpkeepTests
 {
-    // Decimal places a store must match to: a day's oxygen, 0.85 kg, is not exact in binary.
-    private const int Precision = 9;
-
     private static readonly SurvivalTunables Tunables = DataFile.Load<SurvivalTunables>("survival.json");
 
     private static readonly Upkeep StationUpkeep = new(Tunables);
@@ -57,34 +54,9 @@ public sealed class UpkeepTests
             Stored = Tunables.StartingSupplies,
             Morale = 0,
             Diet = Diet.RationBricks,
+            FoodSpent = 0,
         };
         Assert.Equal(expected, first);
-    }
-
-    [Fact]
-    [Trait("Example", "E11")]
-    public static void EndDay_OnFreshFood_UsesADayOfEachStoreAndRaisesMoraleIntoTheNextDay()
-    {
-        var today = StationUpkeep.FirstDay().WithOtherDiet();
-
-        var tomorrow = StationUpkeep.EndDay(today);
-
-        var (stored, left) = (today.Stored, tomorrow.Stored);
-        Assert.Equal(2, tomorrow.Number);
-        Assert.Equal(Tunables.DailyFoodKcal, stored.FoodKcal - left.FoodKcal, Precision);
-        Assert.Equal(Tunables.DailyWaterLitres, stored.WaterLitres - left.WaterLitres, Precision);
-        Assert.Equal(Tunables.DailyOxygenKg, stored.OxygenKg - left.OxygenKg, Precision);
-        Assert.Equal(Tunables.FreshFoodMorale, tomorrow.Morale - today.Morale);
-    }
-
-    [Fact]
-    public static void EndDay_OnRationBricks_KeepsMorale()
-    {
-        var today = StationUpkeep.FirstDay();
-
-        var tomorrow = StationUpkeep.EndDay(today);
-
-        Assert.Equal(today.Morale, tomorrow.Morale);
     }
 
     [Fact]

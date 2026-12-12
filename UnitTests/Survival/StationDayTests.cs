@@ -16,6 +16,7 @@ public sealed class StationDayTests
             Stored = new Supplies { FoodKcal = 1, WaterLitres = 1, OxygenKg = 1 },
             Morale = 0,
             Diet = eating,
+            FoodSpent = 0,
         };
 
         var switched = today.WithOtherDiet();

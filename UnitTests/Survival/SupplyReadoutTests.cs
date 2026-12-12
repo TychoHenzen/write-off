@@ -31,6 +31,7 @@ public sealed class SupplyReadoutTests
             "Water 20 L, uses 4 L a day",
             "Oxygen 4.25 kg, uses 0.85 kg a day",
             "Morale 0",
+            "Spent on food 0 cr",
             "Diet: ration bricks",
             "Fresh food: 60 cr a day, +1 morale a day",
             "Ration bricks: 20 cr a day, no morale",
@@ -40,7 +41,7 @@ public sealed class SupplyReadoutTests
 
     [Fact]
     [Trait("Example", "E11")]
-    public static void Of_DayAfterFreshFood_ShowsTheLowerStoresTheMoraleGainedAndTheDiet()
+    public static void Of_DayAfterFreshFood_ShowsTheLowerStoresTheMoraleGainedTheFoodSpentAndTheDiet()
     {
         var upkeep = new Upkeep(Tunables);
         var tomorrow = upkeep.EndDay(upkeep.FirstDay().WithOtherDiet());
@@ -50,6 +51,8 @@ public sealed class SupplyReadoutTests
         Assert.Equal(
             ["Day 2", "Food 11,000 kcal, uses 2,750 kcal a day", "Water 16 L, uses 4 L a day"],
             lines[..3]);
-        Assert.Equal(["Oxygen 3.4 kg, uses 0.85 kg a day", "Morale 1", "Diet: fresh food"], lines[3..6]);
+        Assert.Equal(
+            ["Oxygen 3.4 kg, uses 0.85 kg a day", "Morale 1", "Spent on food 60 cr", "Diet: fresh food"],
+            lines[3..7]);
     }
 }

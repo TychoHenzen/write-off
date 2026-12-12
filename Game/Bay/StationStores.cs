@@ -27,6 +27,12 @@ public partial class StationStores : Node
 
     public override void _UnhandledInput(InputEvent @event)
     {
+        // Every day or diet change a key makes must show on the panel, and the panel hides while the player is aboard.
+        if (!Hud.Supplies.IsVisibleInTree())
+        {
+            return;
+        }
+
         if (@event.IsActionPressed(UiActions.SwitchDiet))
         {
             Track(_today.WithOtherDiet());
