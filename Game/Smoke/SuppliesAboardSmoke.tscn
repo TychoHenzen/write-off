@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Smoke/SuppliesAboardSmoke.cs" id="1_smoke"]
+[ext_resource type="PackedScene" path="res://Game/Bay/Bay.tscn" id="2_bay"]
+
+[node name="SuppliesAboardSmoke" type="Node" node_paths=PackedStringArray("Bay", "Hangar")]
+script = ExtResource("1_smoke")
+Bay = NodePath("Bay")
+Hangar = NodePath("Bay/ShuttleHangar")
+
+[node name="Bay" parent="." instance=ExtResource("2_bay")]

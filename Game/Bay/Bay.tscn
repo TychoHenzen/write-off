@@ -24,6 +24,7 @@
 [ext_resource type="Shader" path="res://Game/Ship/Pitting.gdshader" id="16_pitting"]
 [ext_resource type="Shader" path="res://Game/Ship/IceCrust.gdshader" id="17_ice"]
 [ext_resource type="Shader" path="res://Game/Ship/FrozenLeak.gdshader" id="18_frozen"]
+[ext_resource type="Script" path="res://Game/Bay/StationStores.cs" id="19_stores"]
 [ext_resource type="PackedScene" path="res://Game/Shuttle/Shuttle.tscn" id="19_shuttle"]
 [ext_resource type="PackedScene" path="res://Game/Shuttle/ShuttleHud.tscn" id="20_cockpit"]
 [ext_resource type="Script" path="res://Game/Shuttle/ShuttleHangar.cs" id="21_hangar"]
@@ -469,6 +470,10 @@ Drops = NodePath("../DropPoints")
 [node name="EvaPlayer" parent="." instance=ExtResource("3_player")]
 
 [node name="Hud" parent="." instance=ExtResource("4_hud")]
+
+[node name="StationStores" type="Node" parent="." node_paths=PackedStringArray("Hud")]
+script = ExtResource("19_stores")
+Hud = NodePath("../Hud")
 
 [node name="BatchPreview" parent="." instance=ExtResource("13_batch")]
 
