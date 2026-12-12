@@ -3,16 +3,13 @@ namespace WriteOff.Core.Generation;
 /// <summary>Turns a seed into one ship.</summary>
 public static class ShipGenerator
 {
-    private static readonly MakerStyle Halvorsen = new HalvorsenStyle();
-
-    private static readonly MakerStyle Meridian = new MeridianStyle();
-
     /// <summary>
-    /// The ship of <paramref name="seed"/>, with a past the seed draws at the odds <paramref name="history"/> sets.
+    /// The ship of <paramref name="seed"/>, with a past the seed draws at the odds <paramref name="history"/> sets, and
+    /// the previous owner's note when a note asks for this seed.
     /// </summary>
     public static GeneratedShip Generate(int seed, HistoryTunables history)
     {
-        var maker = MakerOf(seed);
+        var maker = MakerStyles.Of(seed);
         var modules = HaulerLayout();
         return new GeneratedShip
         {
@@ -23,6 +20,7 @@ public static class ShipGenerator
             Fittings = maker.Fittings(modules),
             History = history.PastOf(seed),
             Condition = history.Condition.Of(seed, maker.Era, modules.Length),
+            Notes = PreviousOwnerNotes.Of(seed),
         };
     }
 
@@ -58,10 +56,6 @@ public static class ShipGenerator
 
     private static IReadOnlyList<ShipRule> BrokenBy(GeneratedShip ship, GeneratorTunables tunables) =>
         ShipValidation.BrokenRules(GeneratedShipAssembly.Define(ship, tunables), tunables);
-
-    // ASSUMPTION: an odd seed gives a Halvorsen hauler and an even seed a Meridian one, because nothing yet says
-    // how a seed picks its maker.
-    private static MakerStyle MakerOf(int seed) => int.IsOddInteger(seed) ? Halvorsen : Meridian;
 
     // ASSUMPTION: every hauler is 55 m long, because nothing yet says how a seed picks a length from 30 to 80 m.
     private static ShipStats HaulerBy(MakerStyle style) =>
