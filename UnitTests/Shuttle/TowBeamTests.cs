@@ -25,6 +25,17 @@ public sealed class TowBeamTests
         Assert.Equal(3, pulses);
     }
 
+    [Fact]
+    [Trait("Example", "E8")]
+    public static void Pull_StretchedTenTimesPastWhereTheSpringReachesTheMaximum_PullsAtTheMaximumAlongTheStretch()
+    {
+        var stretch = new Vector3(0, 0.6f, -0.8f) * (10 * Towing.MaxPull / Towing.Stiffness);
+
+        var pull = Beam.Pull(stretch);
+
+        AssertVector.Near(new Vector3(0, 0.6f, -0.8f), pull / Towing.MaxPull);
+    }
+
     private static int PulsesToStop(Vector3 spin)
     {
         var pulses = 0;
