@@ -22,4 +22,15 @@ public sealed class ShuttleFuelTests
 
         Assert.Equal(2, far / near, 1e-5);
     }
+
+    [Fact]
+    [Trait("Example", "E9")]
+    public static void Burn_SameTripTowingAWreck_BurnsMoreThanWithNothingInTow()
+    {
+        var empty = Fuel.Burn(RoundTrip, 0);
+
+        var towing = Fuel.Burn(RoundTrip, 200_000);
+
+        Assert.True(towing > empty, $"Towing burned {towing} kg, with nothing in tow {empty} kg.");
+    }
 }
