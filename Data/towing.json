@@ -1,5 +1,6 @@
 {
   "pulse_despin": 0.4,
   "stiffness": 5000,
-  "max_pull": 50000
+  "max_pull": 50000,
+  "heat_rate": 0.005
 }

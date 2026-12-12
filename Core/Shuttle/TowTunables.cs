@@ -14,8 +14,12 @@ public sealed record TowTunables : ITunables
     /// <summary>The strongest pull the beam gives, in newtons, however far it is stretched.</summary>
     public required float MaxPull { get; init; }
 
+    /// <summary>How much of the heat gauge each second of towing fills, where 1 is a full gauge.</summary>
+    public required float HeatRate { get; init; }
+
     public IEnumerable<string> Problems() =>
         TuningChecks.Positive("pulse_despin", PulseDespin)
             .Concat(TuningChecks.Positive("stiffness", Stiffness))
-            .Concat(TuningChecks.Positive("max_pull", MaxPull));
+            .Concat(TuningChecks.Positive("max_pull", MaxPull))
+            .Concat(TuningChecks.Positive("heat_rate", HeatRate));
 }

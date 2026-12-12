@@ -28,4 +28,9 @@ public sealed class TowBeam(TowTunables tunables)
     {
         return VectorLength.Clamp(stretch * tunables.Stiffness, tunables.MaxPull);
     }
+
+    /// <summary>The heat gauge after the beam has towed for a while, where 1 is a full gauge.</summary>
+    /// <param name="heat">The gauge before, from 0 when the beam is cold.</param>
+    /// <param name="seconds">How long the beam towed, in seconds.</param>
+    public float Heated(float heat, float seconds) => heat + (tunables.HeatRate * seconds);
 }
