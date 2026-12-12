@@ -1,3 +1,5 @@
 {
-  "pulse_despin": 0.4
+  "pulse_despin": 0.4,
+  "stiffness": 5000,
+  "max_pull": 50000
 }

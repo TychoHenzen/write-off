@@ -2,7 +2,9 @@ using System.Numerics;
 
 namespace WriteOff.Core.Shuttle;
 
-/// <summary>The shuttle's tow beam. Its pulsed shots take the spin off a tumbling wreck.</summary>
+/// <summary>
+/// The shuttle's tow beam: a spring tether with a maximum pull. Its pulsed shots take the spin off a tumbling wreck.
+/// </summary>
 public sealed class TowBeam(TowTunables tunables)
 {
     /// <summary>
@@ -14,5 +16,16 @@ public sealed class TowBeam(TowTunables tunables)
     {
         var rate = spin.Length();
         return rate <= tunables.PulseDespin ? Vector3.Zero : spin * ((rate - tunables.PulseDespin) / rate);
+    }
+
+    /// <summary>
+    /// The force on the wreck, in newtons: the spring's pull along the stretch, never more than
+    /// <see cref="TowTunables.MaxPull"/>. A heavier wreck feels the same force, so it speeds up and slows down slower.
+    /// </summary>
+    /// <param name="stretch">How far the wreck is from where the beam holds it, in metres.</param>
+    public Vector3 Pull(Vector3 stretch)
+    {
+        var force = stretch * tunables.Stiffness;
+        return force * MathF.Min(1, tunables.MaxPull / force.Length());
     }
 }
