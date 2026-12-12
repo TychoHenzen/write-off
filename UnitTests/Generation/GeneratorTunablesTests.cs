@@ -1,5 +1,4 @@
 using WriteOff.Core.Generation;
-using WriteOff.Core.Tuning;
 using WriteOff.UnitTests.Support;
 using Xunit;
 
@@ -35,18 +34,17 @@ public sealed class GeneratorTunablesTests
     [InlineData("\"x\": 0.7, \"y\": 0.6", "\"x\": 0, \"y\": 0.6", "fittings.valve.size.x must be above 0")]
     [InlineData("\"fire_chance\": 0.5", "\"fire_chance\": 1.5", "history.fire_chance must be from 0 to 1")]
     [InlineData("\"fire_chance\": 0.5", "\"fire_chance\": -0.5", "history.fire_chance must be from 0 to 1")]
+    [InlineData("\"sealed_chance\": 0.5", "\"sealed_chance\": 2", "history.condition.sealed_chance must be from 0")]
+    [InlineData("\"pressurised_chance\": 0.5", "\"pressurised_chance\": -1", "condition.pressurised_chance must be")]
+    [InlineData("\"from\": 60, \"to\": 95", "\"from\": 60, \"to\": 50", "history.condition.early_age must run up")]
+    [InlineData("\"from\": 25, \"to\": 60", "\"from\": -5, \"to\": 60", "history.condition.middle_age must run up")]
+    [InlineData("\"from\": 0, \"to\": 40", "\"from\": 50, \"to\": 40", "history.condition.power must run up")]
     [InlineData("\"min_value\": 10000", "\"min_value\": 70000", "value.min_value is above value.max_value")]
     [InlineData("\"max_value\": 60000", "\"max_value\": 0", "value.max_value must be above 0")]
     [InlineData("\"price\": 0.2", "\"price\": 0", "value.prices.ferrous must be above 0")]
-    public static void Parse_UnusableValue_FailsNamingIt(string find, string replace, string problem)
-    {
-        var json = DataFile.Text("generator.json");
-        var broken = json.Replace(find, replace, StringComparison.Ordinal);
-        Assert.NotEqual(json, broken);
-
-        var error = Assert.Throws<InvalidDataException>(() =>
-            TuningJson.Parse<GeneratorTunables>(broken, "generator.json"));
-
-        Assert.Contains(problem, error.Message, StringComparison.Ordinal);
-    }
+    public static void Parse_UnusableValue_FailsNamingIt(string find, string replace, string problem) =>
+        Assert.Contains(
+            problem,
+            DataFile.ProblemOf<GeneratorTunables>("generator.json", new(find, replace)),
+            StringComparison.Ordinal);
 }

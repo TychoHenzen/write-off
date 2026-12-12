@@ -54,8 +54,8 @@ public sealed class GeneratedShipRecordsTests
 
     [Fact]
     [Trait("Example", "E3")]
-    public static void Define_NothingInItsPast_ItsLogTerminalShowsNothing() =>
-        Assert.Empty(Terminal(Hauled.Definition(Hauled.Unburnt)).Signs);
+    public static void Define_NothingInItsPastAndNoNote_ItsLogTerminalShowsNothing() =>
+        Assert.Empty(Terminal(Hauled.Definition(Hauled.Bare)).Signs);
 
     [Fact]
     [Trait("Example", "E3")]
