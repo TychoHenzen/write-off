@@ -14,5 +14,6 @@
   "approach_speed": 50,
   "standoff": 42,
   "notice_seconds": 4,
-  "fuel_per_metre": 0.02
+  "fuel_per_metre": 0.02,
+  "fuel_per_towed_kg_metre": 0.000001
 }

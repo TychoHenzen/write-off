@@ -33,6 +33,11 @@ public sealed record ShuttleTunables : ITunables
     /// <summary>How much reaction mass the shuttle burns for each metre it flies with nothing in tow, in kg.</summary>
     public required float FuelPerMetre { get; init; }
 
+    /// <summary>
+    /// How much reaction mass each kg of towed wreck adds to the burn for each metre the shuttle flies, in kg.
+    /// </summary>
+    public required float FuelPerTowedKgMetre { get; init; }
+
     public IEnumerable<string> Problems() =>
         Flight.Problems()
             .Concat(TuningChecks.Positive("board_reach", BoardReach))
@@ -40,5 +45,6 @@ public sealed record ShuttleTunables : ITunables
             .Concat(TuningChecks.Positive("approach_speed", ApproachSpeed))
             .Concat(TuningChecks.Positive("standoff", Standoff))
             .Concat(TuningChecks.Positive("notice_seconds", NoticeSeconds))
-            .Concat(TuningChecks.Positive("fuel_per_metre", FuelPerMetre));
+            .Concat(TuningChecks.Positive("fuel_per_metre", FuelPerMetre))
+            .Concat(TuningChecks.Positive("fuel_per_towed_kg_metre", FuelPerTowedKgMetre));
 }
