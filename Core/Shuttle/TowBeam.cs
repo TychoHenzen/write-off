@@ -36,14 +36,10 @@ public sealed class TowBeam(TowTunables tunables)
     /// <param name="seconds">How long the beam towed, in seconds.</param>
     public float Heated(float heat, float seconds) => MathF.Min(1, heat + (tunables.HeatRate * seconds));
 
-    /// <summary>
-    /// The heat gauge after the beam has gone without a wreck in tow for a while, which the gauge does not drop
-    /// below 0 for.
-    /// </summary>
+    /// <summary>The heat gauge after the beam held no wreck for a while, where it stops at 0.</summary>
     /// <param name="heat">The gauge before, where 1 is full.</param>
     /// <param name="seconds">How long the beam held nothing, in seconds.</param>
-    // ASSUMPTION: no owner number sets how fast the gauge empties, so cool_rate empties it twice as fast as heat_rate
-    // fills it. What a full gauge does to the pull is the owner's call and is open on #142.
+    // ASSUMPTION: no owner number sets the cooling, so cool_rate is twice heat_rate.
     public float Cooled(float heat, float seconds) => MathF.Max(0, heat - (tunables.CoolRate * seconds));
 
     /// <summary>The lock control: a free beam locks on the wreck ahead when it is within reach.</summary>
