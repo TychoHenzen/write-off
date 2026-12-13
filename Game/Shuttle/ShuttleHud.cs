@@ -79,7 +79,8 @@ public partial class ShuttleHud : CanvasLayer
 
     public override void _Process(double delta)
     {
-        Status.Text = Wording.Invariant($"{ShuttleTrip.Where(_state)}    {_craft!.Velocity.Length():0.0} m/s");
+        Status.Text = Wording.Invariant(
+            $"{ShuttleTrip.Where(_state)}    {_craft!.Velocity.Length():0.0} m/s    fuel used {_craft.FuelUsed:0.0} kg");
         _noticeLeft -= delta;
         Notice.Visible = _noticeLeft > 0;
     }

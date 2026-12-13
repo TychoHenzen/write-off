@@ -13,6 +13,7 @@ public partial class ShuttleCraft : CharacterBody3D
 {
     private Thrusters? _thrusters;
     private ClosePassFlight? _pass;
+    private ShuttleFuel? _fuel;
     private Vector3? _passPoint;
     private Vector3 _wreck;
 
@@ -23,11 +24,15 @@ public partial class ShuttleCraft : CharacterBody3D
     /// <summary>Whether the shuttle is still flying itself in to make a close pass.</summary>
     public bool Passing => _passPoint is not null;
 
+    /// <summary>The reaction mass the flight has burned since the shuttle launched, in kg.</summary>
+    public double FuelUsed { get; private set; }
+
     /// <summary>Gives the shuttle its thrusters. It stays still until it launches.</summary>
     public void Configure(ShuttleTunables tunables)
     {
         _thrusters = new Thrusters(tunables.Flight);
         _pass = new ClosePassFlight(tunables);
+        _fuel = new ShuttleFuel(tunables);
     }
 
     public override void _Ready()
@@ -49,6 +54,12 @@ public partial class ShuttleCraft : CharacterBody3D
         _passPoint = null;
         _thrusters!.Stop();
         SetPhysicsProcess(flight == ShuttleState.Flying);
+
+        // A flight's fuel is counted from its launch, so landing keeps what the flight burned.
+        if (flight == ShuttleState.Flying)
+        {
+            FuelUsed = 0;
+        }
     }
 
     /// <summary>
@@ -73,6 +84,14 @@ public partial class ShuttleCraft : CharacterBody3D
     public override void _UnhandledInput(InputEvent @event) => _thrusters?.Look(@event);
 
     public override void _PhysicsProcess(double delta)
+    {
+        var from = GlobalPosition;
+        Move(delta);
+        // ASSUMPTION: nothing is in tow yet, so the flight burns the fuel of an empty shuttle.
+        FuelUsed += _fuel!.Burn(from.DistanceTo(GlobalPosition), 0);
+    }
+
+    private void Move(double delta)
     {
         if (_passPoint is { } passPoint)
         {
