@@ -8,4 +8,7 @@ public enum TirednessLevel
 
     /// <summary>Waves make the controls go sluggish.</summary>
     Mild,
+
+    /// <summary>Waves make the player doze off, so the held tool stays as it was.</summary>
+    Severe,
 }
