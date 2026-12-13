@@ -38,6 +38,25 @@ public sealed class TirednessTests
         Assert.Equal(1, tiredness.ControlResponse);
     }
 
+    [Fact]
+    [Trait("Example", "E12")]
+    public static void UseKey_HeldIntoASevereWave_DozesOffAndKeepsTheCutterCuttingWhereItPoints()
+    {
+        var tiredness = AwakeUntil(TirednessLevel.Severe);
+        PassUntil(tiredness, TirednessPhase.Clear);
+        for (var seconds = 0.0; tiredness.Phase != TirednessPhase.Wave; seconds += Tick)
+        {
+            Assert.True(seconds < 3 * 3600, "three hours should bring a severe wave");
+            Assert.True(tiredness.UseKey(pressed: true), "an awake player's held use key should reach the cutter");
+            tiredness.Pass(Tick);
+        }
+
+        var cutting = tiredness.UseKey(pressed: false);
+
+        Assert.True(cutting, "a player who dozes off holding the cutter should not let go of it");
+        Assert.Equal(0, tiredness.ControlResponse);
+    }
+
     /// <summary>A player who stays awake, a minute at a time, until tiredness reaches <paramref name="level"/>.</summary>
     private static Tiredness AwakeUntil(TirednessLevel level)
     {
