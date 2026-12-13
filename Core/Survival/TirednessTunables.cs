@@ -12,8 +12,9 @@ public sealed record TirednessTunables : ITunables
     public required double MildAfterSeconds { get; init; }
 
     /// <summary>
-    /// How long mild tiredness lasts before its first wave is announced, in seconds.
-    /// ASSUMPTION: the GDD says only that waves come, so the first one is five minutes after tiredness starts.
+    /// How long mild tiredness stays clear before a wave is announced, in seconds: after tiredness starts and after
+    /// each wave.
+    /// ASSUMPTION: the GDD says only that waves come, so a mild wave comes every five minutes or so.
     /// </summary>
     public required double MildClearSeconds { get; init; }
 
@@ -23,8 +24,22 @@ public sealed record TirednessTunables : ITunables
     /// </summary>
     public required double AnnounceSeconds { get; init; }
 
+    /// <summary>
+    /// How long a mild wave lasts, in seconds.
+    /// ASSUMPTION: the GDD says each wave is short and sluggish controls last "a few seconds", so 4 seconds.
+    /// </summary>
+    public required double MildWaveSeconds { get; init; }
+
+    /// <summary>
+    /// How much of its normal response the player's controls keep during a mild wave, as a fraction of 1.
+    /// ASSUMPTION: the GDD says "sluggish" and gives no number, so the controls keep half.
+    /// </summary>
+    public required double MildWaveResponse { get; init; }
+
     public IEnumerable<string> Problems() =>
         TuningChecks.Positive("mild_after_seconds", MildAfterSeconds)
             .Concat(TuningChecks.Positive("mild_clear_seconds", MildClearSeconds))
-            .Concat(TuningChecks.Positive("announce_seconds", AnnounceSeconds));
+            .Concat(TuningChecks.Positive("announce_seconds", AnnounceSeconds))
+            .Concat(TuningChecks.Positive("mild_wave_seconds", MildWaveSeconds))
+            .Concat(TuningChecks.Positive("mild_wave_response", MildWaveResponse));
 }

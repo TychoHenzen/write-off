@@ -14,17 +14,21 @@ public sealed class Tiredness(TirednessTunables tunables)
     {
         get
         {
-            var sinceMild = _awakeSeconds - tunables.MildAfterSeconds;
-            if (sinceMild < tunables.MildClearSeconds)
+            var cycle = tunables.MildClearSeconds + tunables.AnnounceSeconds + tunables.MildWaveSeconds;
+            var intoCycle = (_awakeSeconds - tunables.MildAfterSeconds) % cycle;
+            if (intoCycle < tunables.MildClearSeconds)
             {
                 return TirednessPhase.Clear;
             }
 
-            return sinceMild < tunables.MildClearSeconds + tunables.AnnounceSeconds
+            return intoCycle < tunables.MildClearSeconds + tunables.AnnounceSeconds
                 ? TirednessPhase.Announced
                 : TirednessPhase.Wave;
         }
     }
+
+    /// <summary>How much of its normal response the player's controls keep: 1 normally, less during a wave.</summary>
+    public double ControlResponse => Phase == TirednessPhase.Wave ? tunables.MildWaveResponse : 1;
 
     /// <summary>Lets the player stay awake for <paramref name="deltaSeconds"/> more seconds.</summary>
     public void Pass(double deltaSeconds) => _awakeSeconds += deltaSeconds;
