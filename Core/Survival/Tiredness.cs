@@ -14,16 +14,15 @@ public sealed class Tiredness(TirednessTunables tunables)
     {
         get
         {
-            var cycle = tunables.MildClearSeconds + tunables.AnnounceSeconds + tunables.MildWaveSeconds;
+            var announceEnds = tunables.MildClearSeconds + tunables.AnnounceSeconds;
+            var cycle = announceEnds + tunables.MildWaveSeconds;
             var intoCycle = (_awakeSeconds - tunables.MildAfterSeconds) % cycle;
             if (intoCycle < tunables.MildClearSeconds)
             {
                 return TirednessPhase.Clear;
             }
 
-            return intoCycle < tunables.MildClearSeconds + tunables.AnnounceSeconds
-                ? TirednessPhase.Announced
-                : TirednessPhase.Wave;
+            return intoCycle < announceEnds ? TirednessPhase.Announced : TirednessPhase.Wave;
         }
     }
 
