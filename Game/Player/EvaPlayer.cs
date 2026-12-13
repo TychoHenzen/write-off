@@ -28,7 +28,7 @@ public partial class EvaPlayer : CharacterBody3D
     public override void _Ready()
     {
         SetPhysicsProcess(_suit is not null);
-        Input.MouseMode = Input.MouseModeEnum.Captured;
+        MouseLook.Capture(this);
     }
 
     public override void _UnhandledInput(InputEvent @event)
@@ -41,7 +41,7 @@ public partial class EvaPlayer : CharacterBody3D
 
         if (@event is InputEventMouseButton { Pressed: true })
         {
-            Input.MouseMode = Input.MouseModeEnum.Captured;
+            MouseLook.Capture(this);
         }
 
         _look += Input.MouseMode == Input.MouseModeEnum.Captured ? MouseTravel(@event) : Vector2.Zero;

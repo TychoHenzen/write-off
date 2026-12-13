@@ -1,4 +1,5 @@
 using Godot;
+using WriteOff.Game.Common;
 
 namespace WriteOff.Game.Feedback;
 
@@ -24,7 +25,15 @@ public partial class FormShield : Control
     {
         Visible = false;
         GetTree().Paused = _before.Paused;
-        Input.MouseMode = _before.Paused ? Input.MouseModeEnum.Visible : Input.MouseModeEnum.Captured;
+        if (_before.Paused)
+        {
+            Input.MouseMode = Input.MouseModeEnum.Visible;
+        }
+        else
+        {
+            MouseLook.Capture(this);
+        }
+
         _before.Focus?.GrabFocus();
     }
 
