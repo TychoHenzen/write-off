@@ -19,10 +19,13 @@ public sealed class Thrusters
     /// <summary>Adds the mouse travel of <paramref name="event"/> to the next tick's look.</summary>
     public void Look(InputEvent @event) => _look += MouseLook.Travel(@event);
 
-    /// <summary>Moves <paramref name="body"/> by one tick of <paramref name="delta"/> seconds.</summary>
-    public void Fly(CharacterBody3D body, double delta)
+    /// <summary>
+    /// Moves <paramref name="body"/> by one tick of <paramref name="delta"/> seconds. The thrust and the look keep
+    /// <paramref name="response"/> of their strength, as a tired player's controls do.
+    /// </summary>
+    public void Fly(CharacterBody3D body, double delta, float response = 1)
     {
-        var input = EvaControls.Read(action => Input.GetActionStrength(action), _look.ToNumerics());
+        var input = EvaControls.Read(action => Input.GetActionStrength(action) * response, _look.ToNumerics() * response);
         _look = Vector2.Zero;
         var before = new EvaPose(body.Quaternion.ToNumerics(), body.Velocity.ToNumerics()) { RollRate = _rollRate };
         var pose = _suit.Step(before, input, (float)delta);

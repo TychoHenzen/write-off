@@ -32,6 +32,9 @@ public partial class ToolBelt : Node
     [Export]
     public CutMark LanceMark { get; set; } = null!;
 
+    /// <summary>The player's tiredness, which lets go of the tool and drifts the hand off the crosshair.</summary>
+    public TirednessDriver Tired { get; set; } = null!;
+
     /// <summary>The tool state. Set by <see cref="Configure"/>.</summary>
     public ToolHand Hand => _hand!;
 
@@ -61,9 +64,9 @@ public partial class ToolBelt : Node
 
     public override void _PhysicsProcess(double delta)
     {
-        var held = Input.IsActionPressed(ToolControls.UseTool) ? (float)delta : 0;
-        var aim = ToolAim.Of(_ship!, ToolAim.Cast(Camera, Hand.Reach, Suit.GetRid()), Camera.GlobalBasis.X);
-        var change = Hand.Step(_ship!.Graph, aim, held);
+        var cast = ToolAim.Cast(Tired.Aim(Camera), Hand.Reach, Suit.GetRid());
+        var aim = ToolAim.Of(_ship!, cast, Camera.GlobalBasis.X);
+        var change = Hand.Step(_ship!.Graph, aim, Tired.Held(delta));
         ShowCut();
         if (change is not null)
         {
