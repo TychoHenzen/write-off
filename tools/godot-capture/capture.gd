@@ -2,7 +2,9 @@ extends Node
 # The capture scene of tools/godot-capture/capture.mjs, which copies this file
 # into _capture/ of a throwaway project copy. It loads the real bay, plays a
 # list of shots and saves the frame of each one as a PNG, then quits. It must
-# run in a window, because a headless run renders nothing.
+# run in a window, because a headless run renders nothing, so it moves that
+# window outside every screen, where it covers nobody's work. Godot puts a
+# window that starts out there back on a screen, so the move happens here.
 #
 #   godot --path <copy> res://_capture/capture.tscn -- --shots=<json> --out=<dir>
 #
@@ -39,11 +41,14 @@ extends Node
 # at a point in the ring's frame. The wreck hits it when the beam tows the
 # wreck that way, which crushes parts and lowers the value on the readout.
 
+const OFF_SCREEN := Vector2i(-20000, -20000)
+
 var shots := []
 var out_dir := "user://capture"
 
 
 func _ready() -> void:
+	get_window().position = OFF_SCREEN
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--shots="):
 			var f := FileAccess.open(a.substr(8), FileAccess.READ)

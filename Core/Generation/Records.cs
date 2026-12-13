@@ -3,17 +3,20 @@ using WriteOff.Core.Ships;
 
 namespace WriteOff.Core.Generation;
 
-/// <summary>Shows the documents about what happened in each room on the screen of the log terminal there.</summary>
+/// <summary>
+/// Shows the documents about what happened in each room, and the previous owner's notes, on the screen of the log
+/// terminal there.
+/// </summary>
 internal static class Records
 {
     /// <summary>The look of the prop that shows a room's documents.</summary>
     public const string Terminal = "log-terminal";
 
     /// <exception cref="InvalidDataException">An event happened in a module that holds no log terminal.</exception>
-    public static ShipDefinition Post(ShipDefinition ship, HullPlan plan, IReadOnlyList<ServiceEvent> history)
+    public static ShipDefinition Post(ShipDefinition ship, HullPlan plan, GeneratedShip made)
     {
         var parts = ship.Parts.ToList();
-        foreach (var room in plan.Rooms.Where(room => DocumentsOf(history, room).Count > 0))
+        foreach (var room in plan.Rooms.Where(room => DocumentsOf(made, room).Count > 0))
         {
             var at = parts.FindIndex(part => IsTerminalOf(part, room));
             if (at < 0)
@@ -22,14 +25,19 @@ internal static class Records
                     $"generator.json: modules.{room.Name.ToLowerInvariant()} has no {Terminal} to show its records");
             }
 
-            parts[at] = Screen(parts[at], DocumentsOf(history, room), plan.Thickness);
+            parts[at] = Screen(parts[at], DocumentsOf(made, room), plan.Thickness);
         }
 
         return ship with { Parts = parts };
     }
 
-    private static List<Document> DocumentsOf(IReadOnlyList<ServiceEvent> history, Room room) =>
-        [.. history.Where(served => served.Module == room.Module.Kind).SelectMany(served => served.Documents)];
+    // ASSUMPTION: the previous owner's notes are on the engineering log terminal, because it is the only log
+    // terminal a hauler has and nothing yet says which room holds a note.
+    private static List<Document> DocumentsOf(GeneratedShip made, Room room) =>
+    [
+        .. made.History.Where(served => served.Module == room.Module.Kind).SelectMany(served => served.Documents),
+        .. room.Module.Kind == ModuleKind.Reactor ? made.Notes : [],
+    ];
 
     private static bool IsTerminalOf(PartDefinition part, Room room) =>
         part.Look == Terminal && part.Id.StartsWith($"{room.Id}-", StringComparison.Ordinal);
