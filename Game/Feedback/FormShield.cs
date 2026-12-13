@@ -25,15 +25,7 @@ public partial class FormShield : Control
     {
         Visible = false;
         GetTree().Paused = _before.Paused;
-        if (_before.Paused)
-        {
-            Input.MouseMode = Input.MouseModeEnum.Visible;
-        }
-        else
-        {
-            MouseLook.Capture();
-        }
-
+        MouseLook.Capture(!_before.Paused);
         _before.Focus?.GrabFocus();
     }
 

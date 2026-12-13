@@ -6,14 +6,15 @@ namespace WriteOff.Game.Common;
 public static class MouseLook
 {
     /// <summary>
-    /// Hides the mouse pointer and holds it in the game's window, so that its travel turns the view. A window that
-    /// cannot take the keyboard focus has nobody playing in it, as when the capture tool renders frames while someone
-    /// works at the machine, so there the pointer stays free.
+    /// Hides the mouse pointer and holds it in the game's window when <paramref name="wanted"/>, so that its travel
+    /// turns the view, and frees it otherwise. A window that cannot take the keyboard focus has nobody playing in it,
+    /// as when the capture tool renders frames while someone works at the machine, so there the pointer stays free.
     /// </summary>
-    public static void Capture()
+    public static void Capture(bool wanted)
     {
         var window = ((SceneTree)Engine.GetMainLoop()).Root;
-        Input.MouseMode = window.Unfocusable ? Input.MouseModeEnum.Visible : Input.MouseModeEnum.Captured;
+        var held = wanted && !window.Unfocusable;
+        Input.MouseMode = held ? Input.MouseModeEnum.Captured : Input.MouseModeEnum.Visible;
     }
 
     /// <summary>
@@ -30,7 +31,7 @@ public static class MouseLook
 
         if (@event is InputEventMouseButton { Pressed: true })
         {
-            Capture();
+            Capture(true);
         }
 
         return Input.MouseMode == Input.MouseModeEnum.Captured && @event is InputEventMouseMotion motion

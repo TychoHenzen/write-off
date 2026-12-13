@@ -85,14 +85,10 @@ public partial class BatchPreview : CanvasLayer
     {
         Visible = !Visible;
         GetTree().Paused = Visible;
+        MouseLook.Capture(!Visible);
         if (Visible)
         {
-            Input.MouseMode = Input.MouseModeEnum.Visible;
             Ships[0].GrabFocus();
-        }
-        else
-        {
-            MouseLook.Capture();
         }
     }
 }

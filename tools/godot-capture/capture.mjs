@@ -14,7 +14,7 @@
 // environment variable. --fixed-fps steps one physics tick per frame, so the
 // same commit and shots give the same frames.
 import { copyFileSync, mkdirSync, readFileSync } from "node:fs";
-import { readdirSync, rmSync, writeFileSync } from "node:fs";
+import { readdirSync, rmSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { copyProject } from "../godot-smoke/copy.mjs";
@@ -23,16 +23,6 @@ import { errorLines, run } from "../godot-smoke/godot.mjs";
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SCENE_FILES = ["capture.gd", "capture.tscn"];
 const WINDOW = ["--resolution", "1280x720", "--windowed", "--fixed-fps", "60"];
-// The window must exist, but it must not disturb whoever is at the machine, so
-// it cannot take the keyboard focus, which also keeps the game from capturing
-// the mouse, and capture.gd moves it outside every screen. Godot reads
-// override.cfg in the project root over project.godot.
-export const OUT_OF_THE_WAY = [
-  "[display]",
-  "",
-  "window/size/no_focus=true",
-  "",
-].join("\n");
 
 function flagsOf(argv) {
   return new Map(
@@ -83,7 +73,7 @@ function capture(copy, options) {
   }
   run("dotnet", ["build", "WriteOff.csproj", "-nologo", "-v:q"], copy);
   run(options.godot, ["--headless", "--path", ".", "--import"], copy);
-  writeFileSync(join(copy, "override.cfg"), OUT_OF_THE_WAY);
+  copyFileSync(join(HERE, "override.cfg"), join(copy, "override.cfg"));
   const scene = ["--path", ".", ...WINDOW, "res://_capture/capture.tscn"];
   const user = ["--", `--shots=${options.shots}`, `--out=${options.out}`];
   return run(options.godot, [...scene, ...user], copy);
