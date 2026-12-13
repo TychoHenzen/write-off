@@ -1,0 +1,15 @@
+{
+  "origin": { "x": 0, "y": 300, "z": -2600 },
+  "wrecks": [
+    { "seed": 2, "position": { "x": 0, "y": 0, "z": 0 }, "turn": 1.35 }
+  ],
+  "debris": {
+    "seed": 11,
+    "count": 4000,
+    "band": { "x": 1600, "y": 60, "z": 1600 },
+    "smallest": 0.4,
+    "largest": 9,
+    "ice_share": 0.35,
+    "clearance": 45
+  }
+}

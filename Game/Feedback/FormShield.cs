@@ -31,7 +31,7 @@ public partial class FormShield : Control
         }
         else
         {
-            MouseLook.Capture(this);
+            MouseLook.Capture();
         }
 
         _before.Focus?.GrabFocus();

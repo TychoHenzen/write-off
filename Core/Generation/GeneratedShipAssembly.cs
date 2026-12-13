@@ -30,8 +30,8 @@ public static class GeneratedShipAssembly
 
         FittingMounts.Add(draft, plan, ship.Fittings);
         Furnishing.Add(draft, plan);
-        var marked = Scorching.Mark(draft.ToDefinition(ship.Stats.Nameplate), plan, ship.History);
-        var definition = Records.Post(marked, plan, ship.History);
+        var marked = RingTime.Mark(Scorching.Mark(draft.ToDefinition(ship.Stats.Nameplate), plan, ship.History), plan);
+        var definition = Records.Post(marked, plan, ship);
         TuningJson.ThrowIfAny(definition.Problems(), definition.Name);
         return definition;
     }

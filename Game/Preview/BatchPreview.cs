@@ -92,7 +92,7 @@ public partial class BatchPreview : CanvasLayer
         }
         else
         {
-            MouseLook.Capture(this);
+            MouseLook.Capture();
         }
     }
 }

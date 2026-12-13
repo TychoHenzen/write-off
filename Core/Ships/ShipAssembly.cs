@@ -30,6 +30,7 @@ public static class ShipAssembly
             Fluids = part.Fluids ?? [],
             Look = part.Look ?? "",
             Marks = part.Marks ?? [],
+            Indoors = Weathering.Bordered(ship.Indoors ?? [], part),
             Signs = part.Signs ?? [],
         });
         var graph = new StructureGraph(new PartId(ship.Keel), parts, ship.Joints.Select(ToJoint));

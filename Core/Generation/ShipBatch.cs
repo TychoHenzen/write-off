@@ -40,7 +40,7 @@ public static class ShipBatch
 
     private static string Stats(ShipStats stats, ShipDefinition definition, ValueTunables value)
     {
-        var mass = definition.Parts.Sum(part => part.Mass());
+        var mass = definition.Mass();
         return string.Create(
             CultureInfo.InvariantCulture,
             $"""

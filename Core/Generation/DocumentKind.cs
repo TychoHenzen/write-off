@@ -8,4 +8,7 @@ public enum DocumentKind
 
     /// <summary>A message one crew member sent another.</summary>
     CrewMessage,
+
+    /// <summary>A short note in the previous owner's own hand.</summary>
+    Note,
 }

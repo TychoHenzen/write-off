@@ -1,0 +1,17 @@
+{
+  "flight": {
+    "thrust_acceleration": 8.0,
+    "top_speed": 40.0,
+    "brake_deceleration": 12.0,
+    "roll_rate": 1.0,
+    "roll_acceleration": 1.0,
+    "roll_brake_deceleration": 1.5,
+    "look_sensitivity": 0.002
+  },
+  "pad": { "x": 8, "y": -1, "z": 39 },
+  "board_reach": 12,
+  "approach_reach": 200,
+  "approach_speed": 50,
+  "standoff": 42,
+  "notice_seconds": 4
+}

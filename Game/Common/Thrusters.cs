@@ -1,0 +1,41 @@
+using Godot;
+using WriteOff.Core.Eva;
+
+namespace WriteOff.Game.Common;
+
+/// <summary>
+/// Flies a body on thrusters, as the suit and the shuttle both fly. Each physics tick it reads the controls and the
+/// mouse travel since the last tick, asks <see cref="EvaSuit"/> for the new orientation and velocity, and lets the
+/// engine move the body and resolve collisions.
+/// </summary>
+public sealed class Thrusters
+{
+    private readonly EvaSuit _suit;
+    private Vector2 _look;
+    private float _rollRate;
+
+    public Thrusters(EvaTunables tunables) => _suit = new EvaSuit(tunables);
+
+    /// <summary>Adds the mouse travel of <paramref name="event"/> to the next tick's look.</summary>
+    public void Look(InputEvent @event) => _look += MouseLook.Travel(@event);
+
+    /// <summary>Moves <paramref name="body"/> by one tick of <paramref name="delta"/> seconds.</summary>
+    public void Fly(CharacterBody3D body, double delta)
+    {
+        var input = EvaControls.Read(action => Input.GetActionStrength(action), _look.ToNumerics());
+        _look = Vector2.Zero;
+        var before = new EvaPose(body.Quaternion.ToNumerics(), body.Velocity.ToNumerics()) { RollRate = _rollRate };
+        var pose = _suit.Step(before, input, (float)delta);
+        body.Quaternion = pose.Orientation.ToGodot();
+        body.Velocity = pose.Velocity.ToGodot();
+        _rollRate = pose.RollRate;
+        body.MoveAndSlide();
+    }
+
+    /// <summary>Forgets the look and the roll gathered so far, as when the body is set down somewhere new.</summary>
+    public void Stop()
+    {
+        _look = Vector2.Zero;
+        _rollRate = 0;
+    }
+}

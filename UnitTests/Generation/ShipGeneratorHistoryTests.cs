@@ -7,6 +7,9 @@ namespace WriteOff.UnitTests.Generation;
 
 public sealed class ShipGeneratorHistoryTests
 {
+    // Ring time pits the hull as well, so these tests look only at the marks a fire leaves.
+    private static readonly PartMark[] FireMarks = [PartMark.Scorched, PartMark.MeltedInsulation];
+
     [Fact]
     [Trait("Example", "E3")]
     public static void Generate_SeedsOneTo200_SomeHaulersHistoryHoldsAFireInEngineering()
@@ -32,8 +35,9 @@ public sealed class ShipGeneratorHistoryTests
 
     [Fact]
     [Trait("Example", "E3")]
-    public static void Define_NothingInItsPast_NoPartCarriesAMark() =>
-        Assert.All(Hauled.Definition(Hauled.Unburnt).Parts, part => Assert.Empty(part.Marks));
+    [Trait("Example", "E5")]
+    public static void Define_NothingInItsPast_NoPartCarriesAFiresMark() =>
+        Assert.All(Hauled.Definition(Hauled.Unburnt).Parts, part => Assert.Empty(part.Marks.Intersect(FireMarks)));
 
     [Fact]
     [Trait("Example", "E3")]
@@ -49,6 +53,7 @@ public sealed class ShipGeneratorHistoryTests
 
     [Fact]
     [Trait("Example", "E3")]
+    [Trait("Example", "E5")]
     public static void Define_FireInEngineering_ScorchesItsPanelsAndMeltsItsCableInsulationThereAlone()
     {
         var ship = BurntInEngineering();
@@ -62,10 +67,10 @@ public sealed class ShipGeneratorHistoryTests
         Assert.NotEmpty(cables);
         Assert.All(panels, panel => Assert.Contains(PartMark.Scorched, panel.Marks));
         Assert.All(cables, cable => Assert.Contains(PartMark.MeltedInsulation, cable.Marks));
-        Assert.All(parts.Except(panels).Except(cables), part => Assert.Empty(part.Marks));
+        Assert.All(parts.Except(panels).Except(cables), part => Assert.Empty(part.Marks.Intersect(FireMarks)));
     }
 
-    private static HistoryTunables Odds(float fire) => new() { FireChance = fire };
+    private static HistoryTunables Odds(float fire) => Hauled.Tunables.History with { FireChance = fire };
 
     private static GeneratedShip BurntInEngineering() =>
         Enumerable.Range(1, 200).Select(Hauled.Ship).First(ship => ship.History.Any(IsFireInEngineering));

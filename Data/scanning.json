@@ -1,0 +1,23 @@
+{
+  "drift": 0.6,
+  "long_range": {
+    "reach": 3000,
+    "cone": 0.35,
+    "mass": { "share": 0.14, "least": 1000, "step": 1000 },
+    "length": { "share": 0.1, "least": 2, "step": 1 },
+    "width": { "share": 0.15, "least": 1, "step": 1 },
+    "outline": { "cell": 1, "blur": 2 },
+    "age": { "share": 0.2, "least": 5, "step": 1 },
+    "power": { "share": 0.3, "least": 3, "step": 1 }
+  },
+  "close_pass": {
+    "reach": 60,
+    "material": { "share": 0.15, "least": 2, "step": 1 },
+    "rooms": { "share": 0.25, "least": 1, "step": 1 },
+    "hazards": { "share": 0.25, "least": 1, "step": 1 }
+  },
+  "hazards": [
+    { "look": "fuel-tank", "name": "fuel" },
+    { "look": "reactor-core", "name": "reactor" }
+  ]
+}

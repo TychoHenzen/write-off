@@ -47,14 +47,20 @@ public static class PartNodes
     }
 
     /// <summary>
-    /// The mesh that shows <paramref name="part"/> in the ship's frame: its box, its model or a melted cable.
+    /// The mesh that shows <paramref name="part"/> in the ship's frame: its box, its model or a melted cable, with the
+    /// frozen fluid around its leak if it is a pipe that leaked.
     /// </summary>
-    public static ArrayMesh MeshFor(Part part, PartLook look) => look switch
+    public static ArrayMesh MeshFor(Part part, PartLook look)
     {
-        { Model: { } model } => ModelMeshes.Fit(model, part, look.Surface),
-        { Melted: { } melted } => MeltedCable.Build(part.Shape, look.Surface, melted),
-        _ => BoxMeshes.Build(part.Shape, look.Surface),
-    };
+        var mesh = look switch
+        {
+            { Model: { } model } => ModelMeshes.Fit(model, part, look.Surface),
+            { Melted: { } melted } => MeltedCable.Build(part.Shape, look.Surface, melted),
+            _ => BoxMeshes.Build(part.Shape, look.Surface),
+        };
+        FrozenLeak.AddTo(mesh, part.Shape, look);
+        return mesh;
+    }
 
     /// <summary>The part's mesh on <paramref name="body"/>.</summary>
     public static MeshInstance3D MeshOf(Node body, PartId part) => body.GetNode<MeshInstance3D>(MeshName(part));

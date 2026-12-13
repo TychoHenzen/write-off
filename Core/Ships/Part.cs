@@ -31,6 +31,12 @@ public sealed record Part
     /// <summary>What the ship's past left on the part. A slice keeps the marks of the plate it came from.</summary>
     public IReadOnlyList<PartMark> Marks { get; init; } = [];
 
+    /// <summary>
+    /// The spaces the hull closes in that the part borders, as boxes in the ship's frame. A slice keeps those of the
+    /// plate it came from. <see cref="Weathering"/> tells by them where the part faces space.
+    /// </summary>
+    public IReadOnlyList<Box> Indoors { get; init; } = [];
+
     /// <summary>The words painted on the part. A plate carries none, so a slice never has to share them out.</summary>
     public IReadOnlyList<PartSign> Signs { get; init; } = [];
 

@@ -76,11 +76,11 @@ jobs:
       - name: Restore dependencies
         run: dotnet restore UnitTests/WriteOff.UnitTests.csproj
 
-      # The test project sets the Core coverage thresholds; CollectCoverage turns the gate on.
+      # The test project sets the Core coverage thresholds; collecting with the coverlet collector turns the gate on.
       - name: Run unit tests with the coverage gate
         run: >-
           dotnet test UnitTests/WriteOff.UnitTests.csproj --no-restore -c Release
-          -p:CollectCoverage=true
+          --collect "XPlat Code Coverage"
 
       - name: Upload the coverage report
         if: always()

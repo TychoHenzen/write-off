@@ -130,10 +130,10 @@ node tools/ci/retry-known-flake.test.mjs
 dotnet format WriteOff.sln --verify-no-changes --exclude addons/
 ```
 
-Unit tests with the coverage gate (job `unit-tests`):
+Unit tests with the coverage gate (job `unit-tests`). The coverlet collector measures Core, and `UnitTests/Coverage.targets` fails the run when it wrote no coverage report or Core is under its bounds:
 
 ```powershell
-dotnet test UnitTests/WriteOff.UnitTests.csproj -c Release -p:CollectCoverage=true
+dotnet test UnitTests/WriteOff.UnitTests.csproj -c Release --collect "XPlat Code Coverage"
 ```
 
 Smoke script fixture and the headless smoke run (job `godot-smoke`). The fixture runs the smoke script against stand-ins for dotnet and Godot. The run works in a copy of the project, so it is safe while the editor is open:
