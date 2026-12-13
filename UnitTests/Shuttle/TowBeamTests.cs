@@ -48,6 +48,22 @@ public sealed class TowBeamTests
         Assert.Equal(0.75, heat, 1e-5);
     }
 
+    [Fact]
+    [Trait("Example", "E8")]
+    public static void Cooled_HalfFullAndHoldingNothingForAQuarterOfAGaugesWorth_FallsToAQuarter()
+    {
+        var seconds = 0.25f / Towing.CoolRate;
+
+        var heat = Beam.Cooled(0.5f, seconds);
+
+        Assert.Equal(0.25, heat, 1e-5);
+    }
+
+    [Fact]
+    [Trait("Example", "E8")]
+    public static void Cooled_HoldingNothingForTenGaugesWorth_StopsAtEmpty() =>
+        Assert.Equal(0, Beam.Cooled(0.3f, 10 / Towing.CoolRate));
+
     private static int PulsesToStop(Vector3 spin)
     {
         var pulses = 0;

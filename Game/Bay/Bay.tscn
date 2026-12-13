@@ -505,12 +505,13 @@ Ice = SubResource("SphereMesh_grain_ice")
 
 [node name="ShuttleHud" parent="." instance=ExtResource("20_cockpit")]
 
-[node name="ShuttleSeat" type="Node" parent="." node_paths=PackedStringArray("Player", "SuitCamera", "Hud", "Craft")]
+[node name="ShuttleSeat" type="Node" parent="." node_paths=PackedStringArray("Player", "SuitCamera", "Hud", "Craft", "Tow")]
 script = ExtResource("24_seat")
 Player = NodePath("../EvaPlayer")
 SuitCamera = NodePath("../EvaPlayer/Camera")
 Hud = NodePath("../Hud")
 Craft = NodePath("../Shuttle")
+Tow = NodePath("../ShuttleTow")
 
 [node name="ShuttleHangar" type="Node" parent="." node_paths=PackedStringArray("Seat", "Craft", "Cockpit", "Ring")]
 script = ExtResource("21_hangar")

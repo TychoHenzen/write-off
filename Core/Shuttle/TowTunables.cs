@@ -20,6 +20,9 @@ public sealed record TowTunables : ITunables
     /// <summary>How much of the heat gauge each second of towing fills, where 1 is a full gauge.</summary>
     public required float HeatRate { get; init; }
 
+    /// <summary>How much of the heat gauge each second without a wreck in tow empties, where 1 is full.</summary>
+    public required float CoolRate { get; init; }
+
     /// <summary>How far ahead of the shuttle the beam holds the middle of the wreck, in metres.</summary>
     public required float HoldDistance { get; init; }
 
@@ -44,6 +47,7 @@ public sealed record TowTunables : ITunables
             .Concat(TuningChecks.Positive("damping", Damping))
             .Concat(TuningChecks.Positive("max_pull", MaxPull))
             .Concat(TuningChecks.Positive("heat_rate", HeatRate))
+            .Concat(TuningChecks.Positive("cool_rate", CoolRate))
             .Concat(TuningChecks.Positive("hold_distance", HoldDistance))
             .Concat(TuningChecks.Positive("lock_reach", LockReach))
             .Concat(TuningChecks.Positive("crush_speed", CrushSpeed))

@@ -16,7 +16,7 @@ public sealed class TowRun(TowTunables tunables)
     /// <summary>The wreck the beam holds, or none.</summary>
     public WreckBody? Wreck { get; private set; }
 
-    /// <summary>The heat gauge, where 1 is full. It stays where it was when the beam lets go.</summary>
+    /// <summary>The heat gauge, where 1 is full. It fills while the beam tows and empties while it is free.</summary>
     public float Heat { get; private set; }
 
     /// <summary>Locks the beam on <paramref name="wreck"/>, <paramref name="distance"/> m off, if it reaches.</summary>
@@ -61,4 +61,7 @@ public sealed class TowRun(TowTunables tunables)
         wreck.ApplyCentralForce(_beam.Pull((hold - wreck.Middle).ToNumerics(), closing.ToNumerics()).ToGodot());
         Heat = _beam.Heated(Heat, (float)delta);
     }
+
+    /// <summary>Cools the beam for the <paramref name="delta"/> seconds it held nothing.</summary>
+    public void Cool(double delta) => Heat = _beam.Cooled(Heat, (float)delta);
 }

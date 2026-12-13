@@ -12,6 +12,7 @@ public sealed class TowTunablesTests
 
     [Theory]
     [InlineData("\"damping\": 20000", "\"damping\": 0", "damping must be above 0")]
+    [InlineData("\"cool_rate\": 0.1", "\"cool_rate\": 0", "cool_rate must be above 0")]
     [InlineData("\"hold_distance\": 90", "\"hold_distance\": 0", "hold_distance must be above 0")]
     [InlineData("\"lock_reach\": 400", "\"lock_reach\": -1", "lock_reach must be above 0")]
     [InlineData("\"crush_speed\": 2", "\"crush_speed\": 0", "crush_speed must be above 0")]

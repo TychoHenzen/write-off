@@ -27,6 +27,9 @@ public partial class ShuttleTow : Node
     {
         _run = new TowRun(DataFiles.Load<TowTunables>("towing.json"));
         SetPhysicsProcess(false);
+
+        // The pulse shares the left mouse button with the suit's tools, so the seat hands the controls over aboard.
+        SetProcessUnhandledInput(false);
     }
 
     public override void _UnhandledInput(InputEvent @event)
@@ -49,6 +52,13 @@ public partial class ShuttleTow : Node
 
     public override void _PhysicsProcess(double delta)
     {
+        if (_run.Wreck is null)
+        {
+            _run.Cool(delta);
+            SetPhysicsProcess(_run.Heat > 0);
+            return;
+        }
+
         if (Scanner.Hangar.State != ShuttleState.Flying)
         {
             Follow(_run.Release());
@@ -74,12 +84,13 @@ public partial class ShuttleTow : Node
         Follow(_run.Lock(wreck, Scanner.Craft.GlobalPosition.DistanceTo(wreck.Middle)));
     }
 
-    // The notice goes up, and the beam's visible parts and the shuttle's towed mass follow what the beam holds now.
+    // The notice goes up, and the beam's visible parts and the shuttle's towed mass follow what the beam holds now. The
+    // beam keeps running while it holds a wreck or has heat to shed.
     private void Follow(string notice)
     {
         Scanner.Cockpit.Say(notice);
         var held = _run.Wreck;
-        SetPhysicsProcess(held is not null);
+        SetPhysicsProcess(held is not null || _run.Heat > 0);
         Scanner.Craft.TowedMass = held?.Mass ?? 0;
         Readout.Visible = held is not null;
         Line.Visible = held is not null;
