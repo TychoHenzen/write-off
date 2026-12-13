@@ -35,6 +35,10 @@ public partial class TirednessDriver : Node
         _tiredness = new Tiredness(_tunables);
         View.Breathe((float)_tunables.BreathSeconds);
         Yawn.Stream ??= YawnTone.Build();
+        if (OS.IsDebugBuild())
+        {
+            AddChild(new TirednessDevKeys { Driver = this });
+        }
     }
 
     /// <summary>
@@ -53,7 +57,7 @@ public partial class TirednessDriver : Node
 
     /// <summary>
     /// Sets how long the player has been awake, in seconds, and shows the view as it stands at once. The next tick
-    /// yawns if a wave is announced. It is how the capture tool and the smoke checks reach a late hour.
+    /// yawns if a wave is announced. It is how the debug keys and the smoke checks reach a late hour.
     /// </summary>
     public void SetAwakeSeconds(double seconds)
     {
