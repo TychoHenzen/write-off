@@ -1,0 +1,5 @@
+{
+  "mild_after_seconds": 50400,
+  "mild_clear_seconds": 300,
+  "announce_seconds": 5
+}
