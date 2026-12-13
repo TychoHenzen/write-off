@@ -21,14 +21,14 @@
   },
   {
     "name": "heavy-wave-cutter-held", "eye": [0, 3, 12], "target": [0, -2, 0],
-    "press": ["dev_tired_heavy"], "hold": ["use_tool"], "wait": 330
+    "press": ["select_cutter", "dev_tired_heavy"], "hold": ["use_tool"], "wait": 330
   },
   {
     "name": "severe-announce-cutter-held", "eye": [0, 3, 12], "target": [0, -2, 0],
-    "press": ["dev_tired_severe"], "hold": ["use_tool"], "wait": 270
+    "press": ["select_cutter", "dev_tired_severe"], "hold": ["use_tool"], "wait": 270
   },
   {
     "name": "severe-wave-cutter-held", "eye": [0, 3, 12], "target": [0, -2, 0],
-    "press": ["dev_tired_severe"], "hold": ["use_tool"], "wait": 390
+    "press": ["select_cutter", "dev_tired_severe"], "hold": ["use_tool"], "wait": 390
   }
 ]
