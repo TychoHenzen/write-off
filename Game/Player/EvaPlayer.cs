@@ -26,7 +26,7 @@ public partial class EvaPlayer : CharacterBody3D
     public override void _Ready()
     {
         SetPhysicsProcess(_thrusters is not null);
-        MouseLook.Capture(true);
+        Input.MouseMode = MouseLook.Held;
     }
 
     public override void _UnhandledInput(InputEvent @event) => _thrusters?.Look(@event);
