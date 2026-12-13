@@ -1,0 +1,52 @@
+using WriteOff.Core.Survival;
+using WriteOff.UnitTests.Support;
+using Xunit;
+
+namespace WriteOff.UnitTests.Survival;
+
+public sealed class TirednessTests
+{
+    private const double Tick = 0.1;
+
+    private static readonly TirednessTunables Tunables = DataFile.Load<TirednessTunables>("tiredness.json");
+
+    [Fact]
+    [Trait("Example", "E12")]
+    public static void Pass_MildTiredness_AnnouncesTheNextWaveAFewSecondsBeforeItStarts()
+    {
+        var tiredness = AwakeUntil(TirednessLevel.Mild);
+
+        PassUntil(tiredness, TirednessPhase.Clear);
+        PassUntil(tiredness, TirednessPhase.Announced);
+        var lead = PassUntil(tiredness, TirednessPhase.Wave);
+
+        Assert.InRange(lead, 2, 10);
+    }
+
+    /// <summary>A player who stays awake, a minute at a time, until tiredness reaches <paramref name="level"/>.</summary>
+    private static Tiredness AwakeUntil(TirednessLevel level)
+    {
+        var tiredness = new Tiredness(Tunables);
+        for (var minutes = 0; tiredness.Level != level; minutes++)
+        {
+            Assert.True(minutes < 48 * 60, $"two days awake should reach {level} tiredness");
+            tiredness.Pass(60);
+        }
+
+        return tiredness;
+    }
+
+    /// <summary>Lets time pass in short ticks until the wave phase is <paramref name="phase"/>, and returns how long.</summary>
+    private static double PassUntil(Tiredness tiredness, TirednessPhase phase)
+    {
+        var seconds = 0.0;
+        while (tiredness.Phase != phase)
+        {
+            Assert.True(seconds < 3 * 3600, $"three hours should reach the {phase} phase");
+            tiredness.Pass(Tick);
+            seconds += Tick;
+        }
+
+        return seconds;
+    }
+}
