@@ -92,7 +92,7 @@ public partial class ShuttleScanner : Node
         SetPhysicsProcess(Craft.Passing);
     }
 
-    private ScanAim Aim() => _target.Aim(
+    public ScanAim Aim() => _target.Aim(
         Hangar.State,
         new Sight(Craft.GlobalPosition.ToNumerics(), (-Craft.GlobalBasis.Z).ToNumerics()),
         [.. Ring.Middles.Select(middle => middle.ToNumerics())]);

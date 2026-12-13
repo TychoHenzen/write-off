@@ -13,4 +13,7 @@ public sealed record WreckSpot
 
     /// <summary>How far the wreck is turned about the ring's up axis, in radians.</summary>
     public required float Turn { get; init; }
+
+    /// <summary>How fast the wreck tumbles when the ring is built, in rad/s about each axis.</summary>
+    public required Vector3 Spin { get; init; }
 }
