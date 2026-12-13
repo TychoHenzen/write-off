@@ -31,6 +31,7 @@
 [ext_resource type="Script" path="res://Game/Shuttle/ShuttleScanner.cs" id="22_scanner"]
 [ext_resource type="Script" path="res://Game/Ring/RingField.cs" id="23_ring"]
 [ext_resource type="Script" path="res://Game/Shuttle/ShuttleSeat.cs" id="24_seat"]
+[ext_resource type="Script" path="res://Game/Shuttle/ShuttleTow.cs" id="25_tow"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_wall"]
 shader = ExtResource("2_grid")
@@ -69,6 +70,11 @@ roughness = 0.45
 albedo_color = Color(0.58, 0.6, 0.62, 1)
 metallic = 0.5
 roughness = 0.6
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_crushed"]
+albedo_color = Color(0.09, 0.08, 0.08, 1)
+metallic = 0.2
+roughness = 1.0
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_component"]
 albedo_color = Color(0.72, 0.66, 0.42, 1)
@@ -246,6 +252,7 @@ script = ExtResource("art_ship")
 Frame = SubResource("StandardMaterial3D_frame")
 Plate = SubResource("StandardMaterial3D_plate")
 Component = SubResource("StandardMaterial3D_component")
+Crushed = SubResource("StandardMaterial3D_crushed")
 Surfaces = Dictionary[String, String]({
 "electronics": "res://Assets/Materials/write-off/electronics.tres",
 "ferrous": "res://Assets/Materials/write-off/steel.tres"
@@ -518,3 +525,9 @@ Hangar = NodePath("../ShuttleHangar")
 Craft = NodePath("../Shuttle")
 Ring = NodePath("../Ring")
 Cockpit = NodePath("../ShuttleHud")
+
+[node name="ShuttleTow" type="Node" parent="." node_paths=PackedStringArray("Scanner", "Readout", "Line")]
+script = ExtResource("25_tow")
+Scanner = NodePath("../ShuttleScanner")
+Readout = NodePath("../ShuttleHud/Tow")
+Line = NodePath("../Shuttle/TowBeam")

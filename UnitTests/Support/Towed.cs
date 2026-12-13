@@ -1,6 +1,6 @@
 using WriteOff.Core.Generation;
-using WriteOff.Core.Shuttle;
 using WriteOff.Core.Ships;
+using WriteOff.Core.Shuttle;
 
 namespace WriteOff.UnitTests.Support;
 

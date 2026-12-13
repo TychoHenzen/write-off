@@ -1,0 +1,64 @@
+using WriteOff.Core.Shuttle;
+using WriteOff.Game.Common;
+using WriteOff.Game.Ring;
+
+namespace WriteOff.Game.Shuttle;
+
+/// <summary>
+/// The shuttle's tow beam at work: which wreck it holds, how hot it is, and what each control does to the wreck. The
+/// rules are <see cref="TowBeam"/>'s, and this applies their answers to the wreck's body.
+/// </summary>
+public sealed class TowRun(TowTunables tunables)
+{
+    private readonly TowBeam _beam = new(tunables);
+    private TowState _state = TowState.Free;
+
+    /// <summary>The wreck the beam holds, or none.</summary>
+    public WreckBody? Wreck { get; private set; }
+
+    /// <summary>The heat gauge, where 1 is full. It stays where it was when the beam lets go.</summary>
+    public float Heat { get; private set; }
+
+    /// <summary>Locks the beam on <paramref name="wreck"/>, <paramref name="distance"/> m off, if it reaches.</summary>
+    public string Lock(WreckBody wreck, float distance)
+    {
+        var step = _beam.Lock(_state, distance);
+        Wreck = step.State == TowState.Locked ? Wreck ?? wreck : null;
+        _state = step.State;
+        return step.Notice;
+    }
+
+    /// <summary>Fires a pulsed shot, which takes spin off the wreck the beam holds.</summary>
+    public string Fire()
+    {
+        var shot = _beam.Fire(_state, Wreck?.AngularVelocity.ToNumerics() ?? default);
+        if (Wreck is { } wreck)
+        {
+            wreck.AngularVelocity = shot.Spin.ToGodot();
+        }
+
+        return shot.Notice;
+    }
+
+    /// <summary>Lets the wreck go.</summary>
+    public string Release()
+    {
+        var step = TowBeam.Release(_state);
+        _state = step.State;
+        Wreck = null;
+        return step.Notice;
+    }
+
+    /// <summary>
+    /// Pulls the wreck toward the point <see cref="TowTunables.HoldDistance"/> ahead of <paramref name="craft"/>, and
+    /// heats the beam for the <paramref name="delta"/> seconds it pulled.
+    /// </summary>
+    public void Tow(ShuttleCraft craft, double delta)
+    {
+        var wreck = Wreck!;
+        var hold = craft.GlobalPosition - (craft.GlobalBasis.Z * tunables.HoldDistance);
+        var closing = wreck.LinearVelocity - craft.Velocity;
+        wreck.ApplyCentralForce(_beam.Pull((hold - wreck.Middle).ToNumerics(), closing.ToNumerics()).ToGodot());
+        Heat = _beam.Heated(Heat, (float)delta);
+    }
+}

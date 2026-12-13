@@ -24,6 +24,9 @@ public partial class ShuttleCraft : CharacterBody3D
     /// <summary>Whether the shuttle is still flying itself in to make a close pass.</summary>
     public bool Passing => _passPoint is not null;
 
+    /// <summary>The mass of the wreck in the tow beam, in kg, or 0 with nothing in tow.</summary>
+    public double TowedMass { get; set; }
+
     /// <summary>The reaction mass the flight has burned since the shuttle launched, in kg.</summary>
     public double FuelUsed { get; private set; }
 
@@ -87,8 +90,7 @@ public partial class ShuttleCraft : CharacterBody3D
     {
         var from = GlobalPosition;
         Move(delta);
-        // ASSUMPTION: nothing is in tow yet, so the flight burns the fuel of an empty shuttle.
-        FuelUsed += _fuel!.Burn(from.DistanceTo(GlobalPosition), 0);
+        FuelUsed += _fuel!.Burn(from.DistanceTo(GlobalPosition), (float)TowedMass);
     }
 
     private void Move(double delta)
