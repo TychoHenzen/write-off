@@ -23,6 +23,21 @@ public sealed class TirednessTests
         Assert.InRange(lead, 2, 10);
     }
 
+    [Fact]
+    [Trait("Example", "E12")]
+    public static void Pass_MildWave_MakesTheControlsSluggishForAFewSecondsOnly()
+    {
+        var tiredness = AwakeUntil(TirednessLevel.Mild);
+        PassUntil(tiredness, TirednessPhase.Wave);
+
+        var during = tiredness.ControlResponse;
+        var length = PassUntil(tiredness, TirednessPhase.Clear);
+
+        Assert.True(during is > 0 and < 1, $"a mild wave should slow the controls, not stop them, but was {during}");
+        Assert.InRange(length, 2, 10);
+        Assert.Equal(1, tiredness.ControlResponse);
+    }
+
     /// <summary>A player who stays awake, a minute at a time, until tiredness reaches <paramref name="level"/>.</summary>
     private static Tiredness AwakeUntil(TirednessLevel level)
     {
