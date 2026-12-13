@@ -7,7 +7,7 @@ extends Node
 #   godot --path <copy> res://_capture/capture.tscn -- --shots=<json> --out=<dir>
 #
 # A shot is { "name", "eye", "target", "ship_frame", "shuttle", "press",
-# "hold", "wait", "awake_seconds" }.
+# "hold", "wait" }.
 # "eye" and "target" place the player and aim the camera, in world
 # coordinates, or in the ship's frame when "ship_frame" is true. "press" taps
 # input actions in order, "hold" keeps actions down while the frame is taken,
@@ -20,11 +20,9 @@ extends Node
 # close-pass panel, which takes about 150 frames. The flight out to the ring
 # takes a minute, so "shuttle" sets the launched shuttle down at a point in
 # the ring's frame, facing the wreck at the ring's origin.
-# "awake_seconds" sets how long the player has been awake, in seconds, before
-# the shot's keys are pressed, so a tired view can be captured without playing
-# for hours. Mild tiredness starts at 50400, heavy at 68400 and severe at 86400
-# (Data/tiredness.json), and a wave comes every 309 seconds after the first:
-# it is announced 300 seconds into the cycle and lasts from 305 to 309.
+# "press" also takes dev_tired_mild, dev_tired_heavy and dev_tired_severe in a
+# debug build, which start the next tiredness wave announcement at that level;
+# the wave itself starts 300 frames later.
 
 var shots := []
 var out_dir := "user://capture"
@@ -86,8 +84,6 @@ func _run(bay) -> void:
 			_place(bay, s)
 		if s.has("shuttle"):
 			_set_down(bay, s)
-		if s.has("awake_seconds"):
-			bay.get_node("TirednessDriver").SetAwakeSeconds(s.awake_seconds)
 		await _press(s.get("press", []))
 		for action in s.get("hold", []):
 			Input.action_press(action)
