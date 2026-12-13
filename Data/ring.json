@@ -1,7 +1,12 @@
 {
   "origin": { "x": 0, "y": 300, "z": -2600 },
   "wrecks": [
-    { "seed": 2, "position": { "x": 0, "y": 0, "z": 0 }, "turn": 1.35 }
+    {
+      "seed": 2,
+      "position": { "x": 0, "y": 0, "z": 0 },
+      "turn": 1.35,
+      "spin": { "x": 0.3, "y": 0.8, "z": 0.4 }
+    }
   ],
   "debris": {
     "seed": 11,
