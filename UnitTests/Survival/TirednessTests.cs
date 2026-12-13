@@ -61,11 +61,11 @@ public sealed class TirednessTests
         for (var seconds = 0.0; tiredness.Phase != TirednessPhase.Wave; seconds += Awake.Tick)
         {
             Assert.True(seconds < 3 * 3600, "three hours should bring a severe wave");
-            Assert.True(tiredness.UseKey(pressed: true), "an awake player's held use key should reach the cutter");
+            Assert.True(tiredness.UseKey(UseKeyState.Held), "an awake player's held use key should reach the cutter");
             tiredness.Pass(Awake.Tick);
         }
 
-        var cutting = tiredness.UseKey(pressed: false);
+        var cutting = tiredness.UseKey(UseKeyState.Released);
 
         Assert.True(cutting, "a player who dozes off holding the cutter should not let go of it");
         Assert.Equal(0, tiredness.ControlResponse);
@@ -77,11 +77,11 @@ public sealed class TirednessTests
     {
         var tiredness = Awake.Until(TirednessLevel.Severe);
         Awake.PassUntil(tiredness, TirednessPhase.Announced);
-        tiredness.UseKey(pressed: true);
+        tiredness.UseKey(UseKeyState.Held);
 
-        tiredness.UseKey(pressed: false);
+        tiredness.UseKey(UseKeyState.Released);
         Awake.PassUntil(tiredness, TirednessPhase.Wave);
 
-        Assert.False(tiredness.UseKey(pressed: false), "a careful player who let go should not be cutting");
+        Assert.False(tiredness.UseKey(UseKeyState.Released), "a careful player who let go should not be cutting");
     }
 }

@@ -11,7 +11,7 @@ internal static class Awake
 
     public static TirednessTunables Tunables { get; } = DataFile.Load<TirednessTunables>("tiredness.json");
 
-    /// <summary>A player who stays awake, a minute at a time, until tiredness reaches <paramref name="level"/>.</summary>
+    /// <summary>A player who stays awake, a minute at a time, until tiredness is at <paramref name="level"/>.</summary>
     public static Tiredness Until(TirednessLevel level)
     {
         var tiredness = new Tiredness(Tunables);
@@ -24,7 +24,7 @@ internal static class Awake
         return tiredness;
     }
 
-    /// <summary>Lets time pass in short ticks until the wave phase is <paramref name="phase"/>, and returns how long.</summary>
+    /// <summary>Lets time pass in ticks until the wave is in <paramref name="phase"/>, and returns how long.</summary>
     public static double PassUntil(Tiredness tiredness, TirednessPhase phase)
     {
         var seconds = 0.0;

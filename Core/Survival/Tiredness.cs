@@ -80,14 +80,14 @@ public sealed class Tiredness(TirednessTunables tunables)
     private WaveClock Clock => new(tunables, _awakeSeconds);
 
     /// <summary>
-    /// Takes whether the player holds the use key, and returns whether the tool is in use. A player who dozes off
+    /// Takes the state of the use key, and returns whether the tool is in use. A player who dozes off
     /// cannot let go, so the tool stays as it was until the wave ends.
     /// </summary>
-    public bool UseKey(bool pressed)
+    public bool UseKey(UseKeyState key)
     {
         if (!Dozing)
         {
-            _useKeyHeld = pressed;
+            _useKeyHeld = key == UseKeyState.Held;
         }
 
         return _useKeyHeld;

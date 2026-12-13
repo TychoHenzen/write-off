@@ -4,7 +4,7 @@ using Xunit;
 
 namespace WriteOff.UnitTests.Survival;
 
-/// <summary>What a player sees and feels of a wave: the softening view, the dozing eyes and the drifting hand.</summary>
+/// <summary>What a player sees of a wave: the softening view and the dozing eyes.</summary>
 public sealed class TirednessViewTests
 {
     [Fact]

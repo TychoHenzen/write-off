@@ -27,7 +27,7 @@ internal readonly struct WaveClock(TirednessTunables tunables, double awakeSecon
         }
     }
 
-    /// <summary>How far through the announcement the player is, from 0 to 1, and 0 while no wave is announced.</summary>
+    /// <summary>How far through the announcement the player is, from 0 to 1, and 0 while none is on.</summary>
     public double Announced => Phase == TirednessPhase.Announced
         ? (IntoCycle - tunables.MildClearSeconds) / tunables.AnnounceSeconds
         : 0;

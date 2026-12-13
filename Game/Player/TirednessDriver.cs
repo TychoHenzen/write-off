@@ -41,10 +41,14 @@ public partial class TirednessDriver : Node
     /// How long the use key counts as held over a tick of <paramref name="delta"/> seconds: the tick if the player
     /// holds it, and also if they have dozed off holding it.
     /// </summary>
-    public float Held(double delta) =>
-        _tiredness.UseKey(Input.IsActionPressed(ToolControls.UseTool)) ? (float)delta : 0;
+    public float Held(double delta)
+    {
+        var held = Input.IsActionPressed(ToolControls.UseTool);
+        var key = held ? UseKeyState.Held : UseKeyState.Released;
+        return _tiredness.UseKey(key) ? (float)delta : 0;
+    }
 
-    /// <summary>The way the hand points from <paramref name="camera"/>, which a heavy wave drifts off the crosshair.</summary>
+    /// <summary>Where the hand points from <paramref name="camera"/>, which a heavy wave drifts off the mark.</summary>
     public AimRay Aim(Camera3D camera) => new(camera, _tiredness.AimDrift);
 
     /// <summary>
