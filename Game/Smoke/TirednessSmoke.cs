@@ -1,4 +1,3 @@
-using System;
 using System.Threading.Tasks;
 using Godot;
 using WriteOff.Core.Survival;
@@ -72,13 +71,8 @@ public partial class TirednessSmoke : Node
     /// How long the player has been awake, in seconds, <paramref name="into"/> seconds into the first wave that comes
     /// after <paramref name="after"/> seconds awake.
     /// </summary>
-    private double WaveAt(double after, double into)
-    {
-        var start = _tunables.MildClearSeconds + _tunables.AnnounceSeconds;
-        var cycle = start + _tunables.MildWaveSeconds;
-        var wave = Math.Ceiling((after - _tunables.MildAfterSeconds) / cycle);
-        return _tunables.MildAfterSeconds + (wave * cycle) + start + into;
-    }
+    private double WaveAt(double after, double into) =>
+        WaveSchedule.NextAnnouncement(_tunables, after) + _tunables.AnnounceSeconds + into;
 
     private static float Drift(TirednessDriver tired)
     {
