@@ -21,9 +21,8 @@ public sealed class TowBeam(TowTunables tunables)
     }
 
     /// <summary>
-    /// The force on the wreck, in newtons: the spring's pull along the stretch, less the drag of the beam on the
-    /// wreck's motion, never more than <see cref="TowTunables.MaxPull"/>. A heavier wreck feels the same force, so it
-    /// speeds up and slows down slower.
+    /// The force on the wreck, in newtons: the spring's pull along the stretch less the drag of the wreck's motion,
+    /// never past <see cref="TowTunables.MaxPull"/>. A heavier wreck feels the same force, so it is slower to move.
     /// </summary>
     /// <param name="stretch">How far the wreck is from where the beam holds it, in metres.</param>
     /// <param name="closing">How fast the wreck moves against the shuttle, in m/s. Left out, it keeps pace.</param>
