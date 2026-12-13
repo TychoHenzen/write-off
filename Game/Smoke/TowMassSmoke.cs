@@ -2,7 +2,6 @@ using System.Threading.Tasks;
 using Godot;
 using WriteOff.Core.Shuttle;
 using WriteOff.Game.Common;
-using WriteOff.Game.Ring;
 using WriteOff.Game.Shuttle;
 
 namespace WriteOff.Game.Smoke;
@@ -29,15 +28,14 @@ public partial class TowMassSmoke : Node
         var tree = GetTree();
         await SmokeChecks.Tap(tree, UiActions.BoardShuttle);
         await SmokeChecks.Tap(tree, UiActions.LaunchShuttle);
-        var wreck = Hangar.Ring.Bodies[0];
 
-        var lightSpeedsUp = await VelocityChange(tree, wreck, Light, 0);
-        var heavySpeedsUp = await VelocityChange(tree, wreck, Heavy, 0);
+        var lightSpeedsUp = await VelocityChange(Light, 0);
+        var heavySpeedsUp = await VelocityChange(Heavy, 0);
         SmokeChecks.ExpectAbove(lightSpeedsUp, 0.1f, "the speed the pull gave the light wreck");
         SmokeChecks.ExpectBelow(heavySpeedsUp, lightSpeedsUp * 0.5f, "the speed the pull gave the heavy wreck");
 
-        var lightSlows = await VelocityChange(tree, wreck, Light, OutwardSpeed);
-        var heavySlows = await VelocityChange(tree, wreck, Heavy, OutwardSpeed);
+        var lightSlows = await VelocityChange(Light, OutwardSpeed);
+        var heavySlows = await VelocityChange(Heavy, OutwardSpeed);
         SmokeChecks.ExpectAbove(lightSlows, 0.1f, "the speed the pull took off the light wreck");
         SmokeChecks.ExpectBelow(heavySlows, lightSlows * 0.5f, "the speed the pull took off the heavy wreck");
         SmokeChecks.Pass(this);
@@ -45,8 +43,10 @@ public partial class TowMassSmoke : Node
 
     // How much the pull changes the wreck's velocity in PullFrames, with the wreck weighing mass and starting
     // outward m/s away from the shuttle, which sits 170 m off and faces it.
-    private async Task<float> VelocityChange(SceneTree tree, WreckBody wreck, float mass, float outward)
+    private async Task<float> VelocityChange(float mass, float outward)
     {
+        var tree = GetTree();
+        var wreck = Hangar.Ring.Bodies[0];
         await SmokeChecks.Tap(tree, UiActions.TowRelease);
         wreck.Mass = mass;
         Hangar.Craft.Place(wreck.Middle + new Vector3(0, 20, 170), wreck.Middle, ShuttleState.Flying);
