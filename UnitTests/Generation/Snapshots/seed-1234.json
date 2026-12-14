@@ -127,11 +127,11 @@
       {"id":"quarters2-airlock-fore-1","kind":"plate","center":{"x":4.875,"y":-1.45,"z":-14.450002},"size":{"x":2.3999999,"y":2.9,"z":0.10000038},"materials":[{"material":"light_alloy","mass":41.760000228881836}],"marks":["pitted","ice_crust"]},
       {"id":"quarters2-airlock-aft-1","kind":"plate","center":{"x":4.875,"y":-1.45,"z":-9.6},"size":{"x":2.3999999,"y":2.9,"z":0.10000038},"materials":[{"material":"light_alloy","mass":41.760000228881836}],"marks":["pitted","ice_crust"]},
       {"id":"quarters2-airlock-hatch-1","kind":"plate","center":{"x":6.0249996,"y":-1.45,"z":-12.025002},"size":{"x":0.099999905,"y":2.9,"z":4.750001},"materials":[{"material":"light_alloy","mass":82.65002059936523}],"look":"airlock","marks":["pitted","ice_crust"]},
-      {"id":"fuel-pipe-bridge1","kind":"component","center":{"x":1.5,"y":-3.5,"z":-23.5},"size":{"x":0.29999995,"y":0.29999995,"z":8},"materials":[{"material":"copper","mass":40},{"material":"polymer","mass":8}],"look":"pipe-fuel","marks":["frozen_leak"]},
-      {"id":"fuel-pipe-quarters2","kind":"component","center":{"x":1.5,"y":-3.5,"z":-14.5},"size":{"x":0.29999995,"y":0.29999995,"z":10},"materials":[{"material":"copper","mass":50},{"material":"polymer","mass":10}],"look":"pipe-fuel","marks":["frozen_leak"]},
-      {"id":"fuel-pipe-cargo3","kind":"component","center":{"x":1.5,"y":-3.5,"z":0.5},"size":{"x":0.29999995,"y":0.29999995,"z":20},"materials":[{"material":"copper","mass":100},{"material":"polymer","mass":20}],"look":"pipe-fuel","marks":["frozen_leak"]},
-      {"id":"fuel-pipe-reactor4","kind":"component","center":{"x":1.5,"y":-3.5,"z":15},"size":{"x":0.29999995,"y":0.29999995,"z":9},"materials":[{"material":"copper","mass":45},{"material":"polymer","mass":9}],"look":"pipe-fuel","marks":["frozen_leak"]},
-      {"id":"fuel-pipe-drive5","kind":"component","center":{"x":1.5,"y":-3.5,"z":23.5},"size":{"x":0.29999995,"y":0.29999995,"z":8},"materials":[{"material":"copper","mass":40},{"material":"polymer","mass":8}],"look":"pipe-fuel","marks":["frozen_leak"]},
+      {"id":"fuel-pipe-bridge1","kind":"component","center":{"x":1.5,"y":-3.5,"z":-23.5},"size":{"x":0.29999995,"y":0.29999995,"z":8},"materials":[{"material":"copper","mass":40},{"material":"polymer","mass":8}],"fluids":[{"fluid":"fuel","mass":16}],"look":"pipe-fuel","marks":["frozen_leak"]},
+      {"id":"fuel-pipe-quarters2","kind":"component","center":{"x":1.5,"y":-3.5,"z":-14.5},"size":{"x":0.29999995,"y":0.29999995,"z":10},"materials":[{"material":"copper","mass":50},{"material":"polymer","mass":10}],"fluids":[{"fluid":"fuel","mass":20}],"look":"pipe-fuel","marks":["frozen_leak"]},
+      {"id":"fuel-pipe-cargo3","kind":"component","center":{"x":1.5,"y":-3.5,"z":0.5},"size":{"x":0.29999995,"y":0.29999995,"z":20},"materials":[{"material":"copper","mass":100},{"material":"polymer","mass":20}],"fluids":[{"fluid":"fuel","mass":40}],"look":"pipe-fuel","marks":["frozen_leak"]},
+      {"id":"fuel-pipe-reactor4","kind":"component","center":{"x":1.5,"y":-3.5,"z":15},"size":{"x":0.29999995,"y":0.29999995,"z":9},"materials":[{"material":"copper","mass":45},{"material":"polymer","mass":9}],"fluids":[{"fluid":"fuel","mass":18}],"look":"pipe-fuel","marks":["frozen_leak"]},
+      {"id":"fuel-pipe-drive5","kind":"component","center":{"x":1.5,"y":-3.5,"z":23.5},"size":{"x":0.29999995,"y":0.29999995,"z":8},"materials":[{"material":"copper","mass":40},{"material":"polymer","mass":8}],"fluids":[{"fluid":"fuel","mass":16}],"look":"pipe-fuel","marks":["frozen_leak"]},
       {"id":"power-cable-bridge1","kind":"component","center":{"x":-2.225,"y":-1.7,"z":-23.6125},"size":{"x":0.20000005,"y":0.20000005,"z":7.575001},"materials":[{"material":"copper","mass":15.150001525878906},{"material":"polymer","mass":4.545000457763671}],"look":"cable-power"},
       {"id":"power-turn-out-bridge1","kind":"component","center":{"x":-1.8125,"y":-1.7,"z":-19.725},"size":{"x":1.0250001,"y":0.20000005,"z":0.20000076},"materials":[{"material":"copper","mass":2.0500001907348633},{"material":"polymer","mass":0.6150000572204589}],"look":"cable-power"},
       {"id":"power-cable-quarters2","kind":"component","center":{"x":-3.225,"y":-1.7,"z":-14.5},"size":{"x":0.20000005,"y":0.20000005,"z":9.350001},"materials":[{"material":"copper","mass":18.700002670288086},{"material":"polymer","mass":5.610000801086426}],"look":"cable-power"},
@@ -696,6 +696,10 @@
       {"center":{"x":0,"y":-0.26250005,"z":22.275},"size":{"x":8.55,"y":5.275,"z":5.450001}},
       {"center":{"x":3.8249998,"y":-1.45,"z":-21.5125},"size":{"x":2.3,"y":2.9,"z":3.7250004}},
       {"center":{"x":4.825,"y":-1.45,"z":-12.025002},"size":{"x":2.3,"y":2.9,"z":4.750001}}
+    ],
+    "pressurised": [
+      {"center":{"x":0,"y":-0.76250005,"z":-23.474998},"size":{"x":5.35,"y":4.275,"z":7.8500004}},
+      {"center":{"x":0,"y":-0.41250002,"z":-14.5},"size":{"x":7.35,"y":4.9750004,"z":9.900001}}
     ]
   }
 }

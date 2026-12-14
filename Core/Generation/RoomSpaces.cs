@@ -19,6 +19,14 @@ internal static class RoomSpaces
     public static IReadOnlyList<Box> Plated(HullPlan plan) =>
         [.. plan.Rooms.Select(room => Plated(plan, room)), .. Airlocks(plan)];
 
+    /// <summary>
+    /// Those rooms of <see cref="Plated(HullPlan)"/> that still hold their air, where <paramref name="air"/> gives the
+    /// air of each room, front to back.
+    /// </summary>
+    // ASSUMPTION: no airlock holds air, because a ship's condition draws the air of its module rooms only.
+    public static IReadOnlyList<Box> Pressurised(HullPlan plan, IReadOnlyList<RoomAir> air) =>
+        [.. plan.Rooms.Where(room => air[room.Index] == RoomAir.Pressurised).Select(room => Plated(plan, room))];
+
     private static IEnumerable<Box> Airlocks(HullPlan plan) => plan.Rooms.SelectMany(room => room.Bays)
         .Where(bay => bay.HasAirlock).Select(bay => Inside(new AirlockSpace(plan, bay)));
 
