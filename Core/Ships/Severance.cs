@@ -1,3 +1,5 @@
+using WriteOff.Core.Materials;
+
 namespace WriteOff.Core.Ships;
 
 /// <summary>
@@ -5,4 +7,12 @@ namespace WriteOff.Core.Ships;
 /// its two parts.
 /// </summary>
 public sealed record Severance(StructureGraph Graph, Joint Severed)
-    : ShipChange(Graph, PieceSplit.Between(Graph, Severed.A, Severed.B));
+    : ShipChange(Graph, PieceSplit.Between(Graph, Severed.A, Severed.B))
+{
+    // ASSUMPTION: only the fluid "fuel" ignites; the other fluids in Data/sorting.json do not.
+    private static readonly Fluid Fuel = new("fuel");
+
+    /// <summary>Whether the cut was live: a part the joint held still has fuel in it, so it ignites.</summary>
+    public bool Ignited => new[] { Severed.A, Severed.B }
+        .Any(id => Graph.Part(id).Fluids.Any(held => held.Fluid == Fuel));
+}
