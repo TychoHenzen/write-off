@@ -43,8 +43,7 @@ public sealed class Wrecker
             CenterOfMass = middle,
             AngularVelocity = spot.Spin.ToGodot(),
             Damage = WreckDamage.Of(definition, _rules.Generator.Value, _rules.Tow),
-            Crushed = _art.Crushed,
-            Thickness = _rules.Tow.CrushedThickness,
+            Look = new CrushedLook(_art.Crushed, _rules.Tow.CrushedThickness),
         };
         var looks = _yard.Looks();
         foreach (var part in _yard.Assemble(definition, Shipyard.GeneratorFile).Parts)

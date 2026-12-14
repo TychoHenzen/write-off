@@ -5,6 +5,7 @@ using WriteOff.Core.Generation;
 using WriteOff.Core.Tools;
 using WriteOff.Game.Bay;
 using WriteOff.Game.Common;
+using WriteOff.Game.Feedback;
 using WriteOff.Game.Ring;
 
 namespace WriteOff.Game.Smoke;
@@ -32,6 +33,8 @@ public static class DockChecks
         SmokeChecks.ExpectEqual(bay.Hud.Nameplate.Text, "The jaws are empty", "the HUD's title of an empty berth");
         SmokeChecks.ExpectEqual(bay.Beams.Emitters.Count > 0, true, "whether the emitters still stand");
         SmokeChecks.ExpectEqual(BeamsOn(bay), 0, "the beams on while the jaws hold nothing");
+        var ship = FeedbackCapture.Take(bay).Scene.Ship;
+        SmokeChecks.ExpectEqual((ship.Parts, ship.Joints), (0, 0), "the parts and joints a report names once let go");
     }
 
     /// <summary>

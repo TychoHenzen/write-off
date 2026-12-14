@@ -1,4 +1,5 @@
 using WriteOff.Core.Ships;
+using WriteOff.Game.Ring;
 
 namespace WriteOff.Game.Bay;
 
@@ -17,4 +18,7 @@ public sealed record Docking
     public required string Readout { get; init; }
 
     public required StructureGraph Graph { get; init; }
+
+    /// <summary>The crushed parts the towed body showed, shown again on the hull. None for a ship not towed.</summary>
+    public CrushedLook? Crush { get; init; }
 }

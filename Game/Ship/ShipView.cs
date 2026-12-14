@@ -25,6 +25,9 @@ public partial class ShipView : Node3D
     /// <summary>The ship being shown, as it stands after the last change. Set by <see cref="Build"/>.</summary>
     public StructureGraph Graph { get; private set; } = null!;
 
+    /// <summary>Whether a ship is shown: false from <see cref="Clear"/> until the next <see cref="Build"/>.</summary>
+    public bool Shown { get; private set; }
+
     /// <summary>Which body carries each part.</summary>
     public ShipBodies Bodies { get; private set; }
 
@@ -36,6 +39,7 @@ public partial class ShipView : Node3D
     {
         Clear();
         Graph = graph;
+        Shown = true;
         _looks = new PartLooks(new PartPalette(Art), overlay);
         var clamped = new StaticBody3D { Name = "Clamped" };
         foreach (var part in graph.Parts)
@@ -57,6 +61,7 @@ public partial class ShipView : Node3D
         Nodes.Discard(GetChildren().OfType<CollisionObject3D>());
         Overlay.Forget();
         Bodies = new ShipBodies(this);
+        Shown = false;
     }
 
     /// <summary>

@@ -1,7 +1,6 @@
 using Godot;
 using WriteOff.Core.Shuttle;
 using WriteOff.Game.Common;
-using WriteOff.Game.Ship;
 
 namespace WriteOff.Game.Ring;
 
@@ -21,11 +20,8 @@ public partial class WreckBody : RigidBody3D
     /// <summary>What hits have done to the wreck: which parts are crushed and what it is worth now.</summary>
     public WreckDamage Damage { get; init; } = null!;
 
-    /// <summary>What a crushed part is drawn with.</summary>
-    public Material Crushed { get; init; } = null!;
-
-    /// <summary>The share of its thickness that a crushed part keeps.</summary>
-    public float Thickness { get; init; }
+    /// <summary>How the wreck shows its crushed parts, which the hull in the berth shows again.</summary>
+    public CrushedLook Look { get; init; } = null!;
 
     /// <summary>Where the wreck's middle is, in the world.</summary>
     public Vector3 Middle => ToGlobal(CenterOfMass);
@@ -67,30 +63,23 @@ public partial class WreckBody : RigidBody3D
         _before = state.LinearVelocity;
     }
 
+    /// <summary>
+    /// A hit of <paramref name="speed"/> m/s at <paramref name="point"/> along <paramref name="normal"/>, both in the
+    /// body's frame: <see cref="Damage"/> counts what it crushes and the body shows those parts flat.
+    /// </summary>
+    public void Hit(Vector3 point, Vector3 normal, float speed)
+    {
+        foreach (var part in Damage.Hit(point.ToNumerics(), speed))
+        {
+            Look.Flatten(this, part, normal);
+        }
+    }
+
     private void Strike(PhysicsDirectBodyState3D state, int contact)
     {
         var normal = state.GetContactLocalNormal(contact);
         var closing = _before - state.GetContactColliderVelocityAtPosition(contact);
         var point = ToLocal(state.GetContactLocalPosition(contact));
-        foreach (var part in Damage.Hit(point.ToNumerics(), Mathf.Abs(closing.Dot(normal))))
-        {
-            Flatten(part, GlobalBasis.Inverse() * normal);
-        }
-    }
-
-    // The part is pressed flat along the way it was hit, about its own middle, and drawn charred over the ice and soot
-    // the ring left on it.
-    private void Flatten(WreckPart part, Vector3 normal)
-    {
-        var slack = 1 - Thickness;
-        var flat = new Basis(
-            Vector3.Right - (slack * normal.X * normal),
-            Vector3.Up - (slack * normal.Y * normal),
-            Vector3.Back - (slack * normal.Z * normal));
-        var middle = part.Space.Center.ToGodot();
-        var mesh = PartNodes.MeshOf(this, part.Id);
-        mesh.Transform = new Transform3D(flat, middle - (flat * middle));
-        mesh.MaterialOverride = Crushed;
-        mesh.MaterialOverlay = null;
+        Hit(point, GlobalBasis.Inverse() * normal, Mathf.Abs(closing.Dot(normal)));
     }
 }

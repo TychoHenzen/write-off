@@ -30,6 +30,7 @@ public sealed class Fitting(BreakingBay bay, BayLayout layout, Shipyard yard)
     public void Fill(Docking docking)
     {
         bay.Ship.Build(docking.Graph, yard.Overlay());
+        docking.Crush?.Show(bay.Ship);
         bay.Beams.Build(_beams, layout.BeamSiteFor(docking.Graph));
         Refit();
         bay.Hud.ShowShip(docking.Ship.Name, docking.Readout);

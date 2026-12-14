@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using WriteOff.Core.Generation;
 using WriteOff.Core.Scanning;
 using WriteOff.Core.Ships;
+using WriteOff.Core.Shuttle;
 using WriteOff.Core.Sorting;
 using WriteOff.Core.Tuning;
 using WriteOff.Game.Common;
@@ -49,14 +50,18 @@ public sealed class Shipyard
         return new Docking { Seed = 0, Ship = ship, Readout = "", Graph = Assemble(ship, file) };
     }
 
-    /// <summary>The generated hauler of <paramref name="seed"/>, ready to dock.</summary>
-    public Docking Hauler(int seed)
+    /// <summary>
+    /// The generated hauler of <paramref name="seed"/>, ready to dock. The <paramref name="damage"/> of a wreck in tow
+    /// sets the value its readout gives, for the parts that collisions crushed are worth less.
+    /// </summary>
+    public Docking Hauler(int seed, WreckDamage? damage = null)
     {
         var hauler = ShipGenerator.Generate(seed, Generator);
         // ASSUMPTION: the title names the seed asked for, as the preview's card does, even when the ship was rebuilt
         // from a later seed.
         var ship = GeneratedShipAssembly.Define(hauler, Generator) with { Name = hauler.Stats.TitleOfSeed(seed) };
-        var readout = ShipInspection.Of(hauler, Generator).Readout;
+        var inspection = ShipInspection.Of(hauler, Generator);
+        var readout = (damage is null ? inspection : inspection with { Value = damage.Value }).Readout;
         var graph = Assemble(ship, GeneratorFile);
         return new Docking { Seed = hauler.Seed, Ship = ship, Readout = readout, Graph = graph };
     }

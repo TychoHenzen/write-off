@@ -50,7 +50,6 @@ public partial class ApproachGuide : Node3D
         wreck is not null && InCaptureZone(wreck.Middle) ? JawsReply() : ReleaseSpot.Adrift;
 
     /// <summary>The jaws take <paramref name="wreck"/>: the ring loses it and the berth draws it in.</summary>
-    // ASSUMPTION: the jaws take the wreck as its seed builds it, so the parts it had crushed do not carry over.
     public void Take(WreckBody wreck)
     {
         Ring.Take(wreck);

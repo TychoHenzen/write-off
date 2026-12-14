@@ -50,6 +50,13 @@ public sealed partial class WreckDraw : Node
         }
     }
 
+    /// <summary>
+    /// Ends every draw still running in <paramref name="bay"/>, as the jaws let go or dock another ship, which a draw
+    /// would later dock its own hauler over. The berth's arrival does not do it, for a draw calls that itself.
+    /// </summary>
+    public static void AbandonAll(BreakingBay bay) =>
+        bay.GetChildren().OfType<WreckDraw>().ToList().ForEach(draw => draw.Abandon());
+
     /// <summary>Ends the draw and takes the wreck's body out of the bay, as it arrived or as the jaws let go.</summary>
     public void Abandon() => Nodes.Discard([_wreck, this]);
 

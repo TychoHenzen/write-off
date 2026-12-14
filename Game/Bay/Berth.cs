@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 using Godot;
 using WriteOff.Core.Bay;
 using WriteOff.Game.Ring;
@@ -38,6 +37,7 @@ public sealed class Berth
         // ASSUMPTION: the hauler after a hand-built ship is the one of the generator file's seed.
         if (file.Length > 0)
         {
+            WreckDraw.AbandonAll(_bay);
             Show(Yard.HandBuilt(file));
             return;
         }
@@ -53,7 +53,11 @@ public sealed class Berth
     }
 
     /// <summary>Docks the generated hauler of the next seed in place of the ship in the bay.</summary>
-    public void DockNext() => Arrive(Yard.Hauler(_nextSeed));
+    public void DockNext()
+    {
+        WreckDraw.AbandonAll(_bay);
+        Arrive(Yard.Hauler(_nextSeed));
+    }
 
     /// <summary>
     /// The jaws lock onto <paramref name="wreck"/>, a body released in the capture zone, and draw it into the berth.
@@ -62,7 +66,8 @@ public sealed class Berth
     public void Receive(WreckBody wreck)
     {
         Holding = true;
-        _bay.AddChild(WreckDraw.Of(_bay, wreck, Yard.Hauler(wreck.Seed)));
+        var docking = Yard.Hauler(wreck.Seed, wreck.Damage) with { Crush = wreck.Look };
+        _bay.AddChild(WreckDraw.Of(_bay, wreck, docking));
     }
 
     /// <summary>Where each emitter's beam meets the keel of <paramref name="docking"/>, in the ship's frame.</summary>
@@ -78,7 +83,7 @@ public sealed class Berth
     /// <summary>The jaws let go: the ship in the bay and any wreck on its way in are gone.</summary>
     public void Clear()
     {
-        _bay.GetChildren().OfType<WreckDraw>().ToList().ForEach(draw => draw.Abandon());
+        WreckDraw.AbandonAll(_bay);
         _fitting.Empty();
         Holding = false;
     }
