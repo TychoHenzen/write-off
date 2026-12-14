@@ -6,13 +6,14 @@ using Xunit;
 namespace WriteOff.UnitTests.Ships;
 
 /// <summary>
-/// What a cut sets off: a part that still holds fuel ignites. <see cref="Tanks.Ship"/>: bolt 1 holds the tank, with
-/// its 400 kg of fuel, to the plate.
+/// What a cut sets off: cutting a joint of a part that still holds fuel ignites it, and cutting a joint of a wall of a
+/// room that still holds air blows the room out.
 /// </summary>
 public sealed class SeveringHazardTests
 {
     // ASSUMPTION: the lance cuts a fuel line or tank by cutting a joint that holds it, so cutting a joint of a part
     // that still holds fuel is cutting it live.
+    // In Tanks.Ship, bolt 1 holds the tank, with its 400 kg of fuel, to the plate.
     [Fact]
     [Trait("Example", "E13")]
     public static void Sever_JointOfAPartThatHoldsFuel_Ignites() =>
