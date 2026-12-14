@@ -27,7 +27,7 @@ public static class Severing
         var parts = graph.Parts.Select(part => Emptied(Slagged(part, cut, slag / 2), blown));
         var joints = graph.Joints.Where(other => other.Id != joint);
         var after = new StructureGraph(graph.Keel, parts, joints);
-        return new Severance(after, cut) { Ignited = held.Any(HoldsFuel), BlewOut = blown.Count > 0 };
+        return new Severance(after, cut) { Ignited = held.Any(HoldsFuel), BlownSpaces = [.. blown] };
     }
 
     private static bool HoldsFuel(Part part) => part.Fluids.Any(fluid => fluid.Fluid == Fuel);

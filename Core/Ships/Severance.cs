@@ -1,3 +1,5 @@
+using WriteOff.Core.Geometry;
+
 namespace WriteOff.Core.Ships;
 
 /// <summary>
@@ -10,6 +12,12 @@ public sealed record Severance(StructureGraph Graph, Joint Severed)
     /// <summary>Whether the cut was live: a part the joint held still had fuel in it, so it ignites.</summary>
     public required bool Ignited { get; init; }
 
-    /// <summary>Whether the cut let a room out: a part the joint held bordered a space still holding its air.</summary>
-    public required bool BlewOut { get; init; }
+    /// <summary>
+    /// The spaces the cut let out, as boxes in the ship's frame: those still holding their air that a part the joint
+    /// held bordered.
+    /// </summary>
+    public required IReadOnlyList<Box> BlownSpaces { get; init; }
+
+    /// <summary>Whether the cut let a room out.</summary>
+    public bool BlewOut => BlownSpaces.Count > 0;
 }
