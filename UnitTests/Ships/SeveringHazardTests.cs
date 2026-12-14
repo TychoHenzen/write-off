@@ -1,3 +1,4 @@
+using System.Numerics;
 using WriteOff.Core.Geometry;
 using WriteOff.Core.Ships;
 using WriteOff.UnitTests.Support;
@@ -61,5 +62,26 @@ public sealed class SeveringHazardTests
         var secondCut = Severing.Sever(firstCut.Graph, new JointId(1), 0);
 
         Assert.False(secondCut.BlewOut);
+    }
+
+    [Fact]
+    [Trait("Example", "E14")]
+    public static void Shove_PlayerOutsideNearACutThatBlewOut_PushesThemAwayFromTheRoomAtTheBlastSpeed()
+    {
+        // KeelAndPlate's weld, at (0, 0.5, 0), holds the plate under a room that holds air. The player floats 1.5 m
+        // from the weld, beside the room, so within the 3 m of the cut that #146 says the blast reaches.
+        var room = new Box(new(0, 1.5f, 0), new(2, 1.9f, 2));
+        var cut = Severing.Sever(
+            ShipFiles.Assemble(ShipFiles.KeelAndPlate with { Indoors = [room], Pressurised = [room] }),
+            new JointId(0),
+            0);
+        var hazards = DataFile.Load<HazardTunables>("hazards.json");
+        var player = new Vector3(1.5f, 0.5f, 0);
+
+        var shove = Blowout.Shove(cut, player, hazards);
+
+        Assert.Equal(hazards.BlastSpeed, shove.Length(), 0.001f);
+        Assert.True(Vector3.Dot(shove, player - room.Center) > 0, $"the shove {shove} points back into the room");
+        Assert.True(Vector3.Dot(shove, player - new Vector3(0, 0.5f, 0)) > 0, $"the shove {shove} points at the cut");
     }
 }
