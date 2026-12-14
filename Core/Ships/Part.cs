@@ -37,6 +37,9 @@ public sealed record Part
     /// </summary>
     public IReadOnlyList<Box> Indoors { get; init; } = [];
 
+    /// <summary>The spaces the part borders that still hold their air, as boxes in the ship's frame.</summary>
+    public IReadOnlyList<Box> Pressurised { get; init; } = [];
+
     /// <summary>The words painted on the part. A plate carries none, so a slice never has to share them out.</summary>
     public IReadOnlyList<PartSign> Signs { get; init; } = [];
 
