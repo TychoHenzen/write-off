@@ -59,17 +59,16 @@
   {
     "name": "cutter-ready-on-the-held-wreck",
     "examples": ["E10"],
-    "eye": [8, 3, 14],
-    "target": [0, -5, -4],
-    "press": ["select_cutter"],
+    "ship_frame": true,
+    "eye": [0, 3, -24.2],
+    "target": [0, 1.475, -25.44],
+    "press": ["select_cutter", "switch_cutter_mode"],
     "wait": 15
   },
   {
     "name": "cutting-the-held-wreck",
     "examples": ["E10"],
-    "eye": [8, 3, 14],
-    "target": [0, -5, -4],
     "hold": ["use_tool"],
-    "wait": 240
+    "wait": 100
   }
 ]
