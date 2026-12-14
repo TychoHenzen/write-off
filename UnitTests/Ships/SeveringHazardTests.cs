@@ -81,6 +81,21 @@ public sealed class SeveringHazardTests
         Assert.True(Vector3.Dot(shove, player - new Vector3(0, 0.5f, 0)) > 0, $"the shove {shove} points at the cut");
     }
 
+    [Fact]
+    [Trait("Example", "E14")]
+    public static void Shove_LooseCrateInsideARoomThatBlewOut_ThrowsItOutThroughTheCutAtTheBlastSpeed()
+    {
+        // A loose crate at the middle of the room, 1 m above the plate that KeelAndPlate's weld, at (0, 0.5, 0), holds.
+        var cut = Severing.Sever(ShipFiles.Assemble(Sealed(ShipFiles.KeelAndPlate)), new JointId(0), 0);
+        var hazards = DataFile.Load<HazardTunables>("hazards.json");
+        var crate = Room.Center;
+
+        var shove = Blowout.Shove(cut, crate, hazards);
+
+        Assert.Equal(hazards.BlastSpeed, shove.Length(), 0.001f);
+        Assert.True(Vector3.Dot(shove, new Vector3(0, 0.5f, 0) - crate) > 0, $"the shove {shove} points off the cut");
+    }
+
     // The ship with Room inside it, still holding its air.
     private static ShipDefinition Sealed(ShipDefinition ship) => ship with { Indoors = [Room], Pressurised = [Room] };
 }
