@@ -47,4 +47,19 @@ public sealed class SeveringHazardTests
         Assert.True(lineCut.Ignited);
         Assert.True(wallCut.BlewOut);
     }
+
+    [Fact]
+    [Trait("Example", "E14")]
+    public static void Sever_SecondJointOfAWallOfARoomThatBlewOut_DoesNotBlowOutAgain()
+    {
+        // KeelAndPlate with a second weld, so the plate under a room that holds air is held by joints 0 and 1.
+        var room = new Box(new(0, 1.5f, 0), new(2, 1.9f, 2));
+        var secondWeld = ShipFiles.Joint(JointKind.Weld, ("keel", "plate"), new(0.5f, 0.5f, 0));
+        var ship = ShipFiles.With([], [secondWeld]) with { Indoors = [room], Pressurised = [room] };
+        var firstCut = Severing.Sever(ShipFiles.Assemble(ship), new JointId(0), 0);
+
+        var secondCut = Severing.Sever(firstCut.Graph, new JointId(1), 0);
+
+        Assert.False(secondCut.BlewOut);
+    }
 }
