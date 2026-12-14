@@ -41,6 +41,11 @@ public sealed record BayLayout : ITunables
     [JsonIgnore]
     public Box CaptureZone => new(CaptureZoneCenter, CaptureZoneSize);
 
+    /// <summary>The guide lights that lead a pilot to the capture zone.</summary>
+    // ASSUMPTION: no owner number sets the corridor, so its rails are as far apart as the zone is wide, they run out
+    // toward the ring, and the lights are spaced so a pilot sees them all from the zone.
+    public ApproachCorridor Approach { get; init; } = new();
+
     public IEnumerable<string> Problems() =>
         TuningChecks.Positive("interior_size", InteriorSize)
             .Concat(TuningChecks.Positive("wall_thickness", WallThickness))

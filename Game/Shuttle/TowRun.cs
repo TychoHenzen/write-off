@@ -1,4 +1,5 @@
 using WriteOff.Core.Shuttle;
+using WriteOff.Game.Bay;
 using WriteOff.Game.Common;
 using WriteOff.Game.Ring;
 
@@ -6,9 +7,10 @@ namespace WriteOff.Game.Shuttle;
 
 /// <summary>
 /// The shuttle's tow beam at work: which wreck it holds, how hot it is, and what each control does to the wreck. The
-/// rules are <see cref="TowBeam"/>'s, and this applies their answers to the wreck's body.
+/// rules are <see cref="TowBeam"/>'s, and this applies their answers to the wreck's body, and to the jaws when the
+/// wreck is let go in the capture zone.
 /// </summary>
-public sealed class TowRun(TowTunables tunables)
+public sealed class TowRun(TowTunables tunables, ApproachGuide guide)
 {
     private readonly TowBeam _beam = new(tunables);
     private TowState _state = TowState.Free;
@@ -19,10 +21,17 @@ public sealed class TowRun(TowTunables tunables)
     /// <summary>The heat gauge, where 1 is full. It fills while the beam tows and empties while it is free.</summary>
     public float Heat { get; private set; }
 
-    /// <summary>Locks the beam on <paramref name="wreck"/>, <paramref name="distance"/> m off, if it reaches.</summary>
-    public string Lock(WreckBody wreck, float distance)
+    /// <summary>Locks the beam on the wreck that <paramref name="scanner"/> aims at, if it reaches.</summary>
+    public string Lock(ShuttleScanner scanner)
     {
-        var step = _beam.Lock(_state, distance);
+        var aim = scanner.Aim();
+        if (aim.Wreck is not { } number)
+        {
+            return aim.Notice;
+        }
+
+        var wreck = scanner.Ring.Bodies[number];
+        var step = _beam.Lock(_state, scanner.Craft.GlobalPosition.DistanceTo(wreck.Middle));
         Wreck = step.State == TowState.Locked ? Wreck ?? wreck : null;
         _state = step.State;
         return step.Notice;
@@ -40,13 +49,20 @@ public sealed class TowRun(TowTunables tunables)
         return shot.Notice;
     }
 
-    /// <summary>Lets the wreck go, and the jaws take it when <paramref name="inCaptureZone"/>.</summary>
-    public TowStep Release(bool inCaptureZone)
+    /// <summary>Lets the wreck go. The jaws take it when its middle is in the capture zone.</summary>
+    // ASSUMPTION: a wreck is in the capture zone when its middle is.
+    public string Release()
     {
-        var step = TowBeam.Release(_state, inCaptureZone);
+        var wreck = Wreck;
+        var step = TowBeam.Release(_state, wreck is not null && guide.InCaptureZone(wreck.Middle));
         _state = step.State;
         Wreck = null;
-        return step;
+        if (step.Docked)
+        {
+            guide.Take(wreck!);
+        }
+
+        return step.Notice;
     }
 
     /// <summary>

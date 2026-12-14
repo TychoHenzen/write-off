@@ -5,7 +5,6 @@ using WriteOff.Core.Controls;
 using WriteOff.Core.Eva;
 using WriteOff.Core.Feedback;
 using WriteOff.Core.Generation;
-using WriteOff.Core.Geometry;
 using WriteOff.Core.Physics;
 using WriteOff.Core.Tools;
 using WriteOff.Game.Common;
@@ -26,7 +25,6 @@ public partial class BreakingBay : Node3D
     private const string ControlsFile = "controls.json";
 
     private Berth _berth = null!;
-    private Box _captureZone;
 
     [Export]
     public EvaPlayer Player { get; set; } = null!;
@@ -63,7 +61,6 @@ public partial class BreakingBay : Node3D
     {
         var controls = LoadControls();
         var layout = DataFiles.Load<BayLayout>("bay.json");
-        _captureZone = layout.CaptureZone;
 
         AddChild(BayFence.Build(layout.Walls()));
         Crater.Build(DataFiles.Load<CraterLayout>("crater.json"), layout.Floor);
@@ -81,9 +78,6 @@ public partial class BreakingBay : Node3D
 
     /// <summary>Docks the generated hauler of <paramref name="seed"/> in place of the ship in the bay.</summary>
     public void Dock(int seed) => _berth.DockSeed(seed);
-
-    /// <summary>Whether the global <paramref name="point"/> is in the capture zone in front of the bay.</summary>
-    public bool InCaptureZone(Vector3 point) => _captureZone.Contains(ToLocal(point).ToNumerics());
 
     public override void _UnhandledInput(InputEvent @event)
     {

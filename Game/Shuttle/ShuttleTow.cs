@@ -18,9 +18,9 @@ public partial class ShuttleTow : Node
     [Export]
     public ShuttleScanner Scanner { get; set; } = null!;
 
-    /// <summary>The bay, whose jaws take a wreck released in its capture zone.</summary>
+    /// <summary>The approach to the jaws, where a wreck let go is taken into the bay.</summary>
     [Export]
-    public BreakingBay Bay { get; set; } = null!;
+    public ApproachGuide Guide { get; set; } = null!;
 
     [Export]
     public TowReadout Readout { get; set; } = null!;
@@ -30,7 +30,7 @@ public partial class ShuttleTow : Node
 
     public override void _Ready()
     {
-        _run = new TowRun(DataFiles.Load<TowTunables>("towing.json"));
+        _run = new TowRun(DataFiles.Load<TowTunables>("towing.json"), Guide);
         SetPhysicsProcess(false);
 
         // The pulse shares the left mouse button with the suit's tools, so the seat hands the controls over aboard.
@@ -41,7 +41,7 @@ public partial class ShuttleTow : Node
     {
         if (@event.IsActionPressed(UiActions.TowLock))
         {
-            Lock();
+            Follow(_run.Lock(Scanner));
         }
 
         if (@event.IsActionPressed(UiActions.TowPulse))
@@ -51,7 +51,7 @@ public partial class ShuttleTow : Node
 
         if (@event.IsActionPressed(UiActions.TowRelease))
         {
-            Release();
+            Follow(_run.Release());
         }
     }
 
@@ -66,7 +66,7 @@ public partial class ShuttleTow : Node
 
         if (Scanner.Hangar.State != ShuttleState.Flying)
         {
-            Follow(_run.Release(inCaptureZone: false).Notice);
+            Follow(_run.Release());
             return;
         }
 
@@ -74,34 +74,6 @@ public partial class ShuttleTow : Node
         _run.Tow(Scanner.Craft, delta);
         Readout.Update(_run.Heat, TowReading.Lines(wreck.AngularVelocity.Length(), wreck.Damage));
         Line.Reach(wreck.Middle);
-    }
-
-    // ASSUMPTION: a wreck is in the capture zone when its middle is.
-    private void Release()
-    {
-        var wreck = _run.Wreck;
-        var inCaptureZone = wreck is not null && Bay.InCaptureZone(wreck.Middle);
-        var step = _run.Release(inCaptureZone);
-        Follow(step.Notice);
-        if (step.Docked)
-        {
-            // ASSUMPTION: the jaws take the wreck as its seed builds it, so the crushed parts do not carry over.
-            Bay.Dock(wreck!.Seed);
-            Scanner.Ring.Take(wreck);
-        }
-    }
-
-    private void Lock()
-    {
-        var aim = Scanner.Aim();
-        if (aim.Wreck is not { } number)
-        {
-            Scanner.Cockpit.Say(aim.Notice);
-            return;
-        }
-
-        var wreck = Scanner.Ring.Bodies[number];
-        Follow(_run.Lock(wreck, Scanner.Craft.GlobalPosition.DistanceTo(wreck.Middle)));
     }
 
     // The notice goes up, and the beam's visible parts and the shuttle's towed mass follow what the beam holds now. The
