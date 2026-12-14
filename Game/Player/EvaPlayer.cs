@@ -31,7 +31,7 @@ public partial class EvaPlayer : CharacterBody3D
     {
         SetPhysicsProcess(_thrusters is not null);
         Tools.Tired = Tired;
-        Input.MouseMode = Input.MouseModeEnum.Captured;
+        Input.MouseMode = MouseLook.Held;
     }
 
     public override void _UnhandledInput(InputEvent @event) => _thrusters?.Look(@event);

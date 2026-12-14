@@ -2,5 +2,14 @@
   "interior_size": { "x": 60, "y": 40, "z": 90 },
   "wall_thickness": 2,
   "player_spawn": { "x": 0, "y": 0, "z": 35 },
-  "ship_origin": { "x": 0, "y": -6, "z": -10 }
+  "ship_origin": { "x": 0, "y": -6, "z": -10 },
+  "capture_zone_center": { "x": 0, "y": 92, "z": -10 },
+  "capture_zone_size": { "x": 120, "y": 50, "z": 120 },
+  "approach": {
+    "direction": { "x": 0, "y": 0.07, "z": -1 },
+    "start": 75,
+    "spacing": 45,
+    "pairs": 12,
+    "width": 120
+  }
 }

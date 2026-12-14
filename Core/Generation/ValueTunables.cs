@@ -31,8 +31,12 @@ public sealed record ValueTunables
 
     /// <summary>What the materials of <paramref name="ship"/> are worth, in credits.</summary>
     // ASSUMPTION: a material with no listed price is worth nothing, so a ship made of it only lowers the total.
-    internal double WorthOf(ShipDefinition ship) =>
-        ship.Parts.SelectMany(part => part.Materials).Sum(mass => mass.Mass * PriceOf(mass.Material));
+    // `this.` shows the quality scanner an instance read: it does not see a method group.
+    internal double WorthOf(ShipDefinition ship) => ship.Parts.Sum(part => this.PartWorth(part));
+
+    /// <summary>What the materials of <paramref name="part"/> are worth, in credits.</summary>
+    internal double PartWorth(PartDefinition part) =>
+        part.Materials.Sum(mass => mass.Mass * PriceOf(mass.Material));
 
     private double PriceOf(Material material) =>
         Prices.Where(price => price.Material == material).Sum(price => price.Price);

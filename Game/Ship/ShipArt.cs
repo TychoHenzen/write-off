@@ -28,6 +28,10 @@ public partial class ShipArt : Resource
     [Export]
     public Godot.Collections.Dictionary<string, Material> Finishes { get; set; } = [];
 
+    /// <summary>What a part is drawn with once a hit has crushed it.</summary>
+    [Export]
+    public Material Crushed { get; set; } = null!;
+
     /// <summary>The material of each part drawn in a look of its own, by look, such as <c>pipe-fuel</c>.</summary>
     [Export]
     public Godot.Collections.Dictionary<string, Material> Looks { get; set; } = [];

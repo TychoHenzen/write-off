@@ -1,0 +1,74 @@
+[
+  {
+    "name": "empty-bay",
+    "examples": ["E10"],
+    "eye": [0, 2, 32],
+    "target": [0, -4, -10],
+    "press": ["clear_berth", "toggle_help"],
+    "wait": 20
+  },
+  {
+    "name": "launched-from-the-empty-bay",
+    "examples": ["E10"],
+    "press": ["board_shuttle", "launch_shuttle"],
+    "wait": 10
+  },
+  {
+    "name": "wreck-in-the-zone-above-the-bay",
+    "examples": ["E10"],
+    "shuttle": [0, -232, 2745],
+    "wreck": { "at": [0, -208, 2590], "spin": [0, 0, 0], "velocity": [0, 0, 0] },
+    "wait": 20
+  },
+  {
+    "name": "beam-locked-on-the-wreck-over-the-empty-jaws",
+    "examples": ["E10"],
+    "beside_wreck": [0, 100, -12],
+    "press": ["tow_lock"],
+    "wait": 10
+  },
+  {
+    "name": "released-the-jaws-beams-reach-out",
+    "examples": ["E10"],
+    "press": ["tow_release"],
+    "wait": 40
+  },
+  {
+    "name": "the-jaws-beams-locked-onto-the-wreck",
+    "examples": ["E10"],
+    "wait": 50
+  },
+  {
+    "name": "the-wreck-drawn-in-by-the-beams",
+    "examples": ["E10"],
+    "wait": 90
+  },
+  {
+    "name": "the-wreck-held-in-the-bay",
+    "examples": ["E10"],
+    "wait": 170
+  },
+  {
+    "name": "held-in-the-bay-close",
+    "examples": ["E10"],
+    "eye": [0, 3, 28],
+    "target": [0, -4, -10],
+    "press": ["launch_shuttle", "board_shuttle"],
+    "wait": 15
+  },
+  {
+    "name": "cutter-ready-on-the-held-wreck",
+    "examples": ["E10"],
+    "ship_frame": true,
+    "eye": [0, 3, -24.2],
+    "target": [0, 1.475, -25.44],
+    "press": ["select_cutter", "switch_cutter_mode"],
+    "wait": 15
+  },
+  {
+    "name": "cutting-the-held-wreck",
+    "examples": ["E10"],
+    "hold": ["use_tool"],
+    "wait": 100
+  }
+]
