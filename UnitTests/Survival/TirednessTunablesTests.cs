@@ -27,7 +27,6 @@ public sealed class TirednessTunablesTests
     [Theory]
     [InlineData("\"heavy_drift_radians\": 0.15", "\"heavy_drift_radians\": 0", "heavy_drift_radians")]
     [InlineData("\"view_ease_seconds\": 0.8", "\"view_ease_seconds\": 0", "view_ease_seconds")]
-    [InlineData("\"breath_seconds\": 6", "\"breath_seconds\": -1", "breath_seconds")]
     [InlineData("\"hard_work_extra\": 1", "\"hard_work_extra\": 0", "hard_work_extra")]
     public static void Parse_ViewDriftOrWorkValueNotAboveZero_FailsNamingIt(string find, string replace, string name)
     {

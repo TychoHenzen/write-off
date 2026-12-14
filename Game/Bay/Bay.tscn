@@ -37,6 +37,7 @@
 [ext_resource type="Shader" path="res://Game/Bay/GuideLight.gdshader" id="28_guide"]
 [ext_resource type="Script" path="res://Game/Player/TirednessDriver.cs" id="25_tired"]
 [ext_resource type="PackedScene" path="res://Game/Player/TirednessView.tscn" id="26_tired_view"]
+[ext_resource type="Script" path="res://Game/Player/Breathing.cs" id="29_breathing"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_wall"]
 shader = ExtResource("2_grid")
@@ -506,6 +507,11 @@ View = NodePath("../TirednessView")
 Yawn = NodePath("Yawn")
 
 [node name="Yawn" type="AudioStreamPlayer" parent="TirednessDriver"]
+
+[node name="Breathing" type="AudioStreamPlayer" parent="TirednessDriver" node_paths=PackedStringArray("View")]
+volume_db = -6.0
+script = ExtResource("29_breathing")
+View = NodePath("../../TirednessView")
 
 [node name="EvaPlayer" parent="." node_paths=PackedStringArray("Tired") instance=ExtResource("3_player")]
 Tired = NodePath("../TirednessDriver")

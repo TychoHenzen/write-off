@@ -63,12 +63,6 @@ public sealed record TirednessTunables : ITunables
     public required double ViewEaseSeconds { get; init; }
 
     /// <summary>
-    /// How long one slow breath takes, as the view's darkened edge swells and shrinks, in seconds.
-    /// ASSUMPTION: the GDD says "your breathing slows" (docs/GDD.md:358) and gives no rate, so a breath takes 6 s.
-    /// </summary>
-    public required double BreathSeconds { get; init; }
-
-    /// <summary>
     /// How many more seconds of tiredness a second of hard work adds than an idle second. Hard work is a tool in use.
     /// ASSUMPTION: the GDD says tiredness builds "faster during hard work" (docs/GDD.md:345) and gives no rate, so
     /// hard work tires twice as fast.
@@ -86,7 +80,6 @@ public sealed record TirednessTunables : ITunables
             .Concat(TuningChecks.Positive("mild_wave_response", MildWaveResponse))
             .Concat(TuningChecks.Positive("heavy_drift_radians", HeavyDriftRadians))
             .Concat(TuningChecks.Positive("view_ease_seconds", ViewEaseSeconds))
-            .Concat(TuningChecks.Positive("breath_seconds", BreathSeconds))
             .Concat(TuningChecks.Positive("hard_work_extra", HardWorkExtra));
 
     private IEnumerable<string> LevelsOutOfOrder()

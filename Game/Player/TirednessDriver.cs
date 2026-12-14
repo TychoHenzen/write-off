@@ -33,7 +33,6 @@ public partial class TirednessDriver : Node
     {
         _tunables = DataFiles.Load<TirednessTunables>("tiredness.json");
         _tiredness = new Tiredness(_tunables);
-        View.Breathe((float)_tunables.BreathSeconds);
         Yawn.Stream ??= YawnTone.Build();
         if (OS.IsDebugBuild())
         {
