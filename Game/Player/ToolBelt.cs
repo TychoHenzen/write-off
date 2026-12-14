@@ -47,7 +47,7 @@ public partial class ToolBelt : Node
         _hand = hand;
         _grades = grades;
         _ship = ship;
-        Beam.Configure(hand, ship);
+        Beam.Configure(hand, ship, Tired);
         SetPhysicsProcess(true);
     }
 

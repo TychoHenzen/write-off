@@ -56,12 +56,12 @@ public partial class TirednessDriver : Node
     public AimRay Aim(Camera3D camera) => new(camera, _tiredness.AimDrift);
 
     /// <summary>
-    /// Sets how long the player has been awake, in seconds, and shows the view as it stands at once. The next tick
-    /// yawns if a wave is announced. It is how the debug keys and the smoke checks reach a late hour.
+    /// Sets how long the player has been awake, in seconds of play, and shows the view as it stands at once. The next
+    /// tick yawns if a wave is announced. Sleep sets it to 0. The debug keys and smoke checks reach a late hour by it.
     /// </summary>
     public void SetAwakeSeconds(double seconds)
     {
-        _tiredness = new Tiredness(_tunables);
+        _tiredness.Rest();
         _tiredness.Pass(seconds);
         _haze = (float)_tiredness.Haze;
         _darkness = _tiredness.Dozing ? 1 : 0;

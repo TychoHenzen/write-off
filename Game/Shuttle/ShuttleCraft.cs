@@ -1,6 +1,7 @@
 using Godot;
 using WriteOff.Core.Shuttle;
 using WriteOff.Game.Common;
+using WriteOff.Game.Player;
 
 namespace WriteOff.Game.Shuttle;
 
@@ -18,6 +19,10 @@ public partial class ShuttleCraft : CharacterBody3D
     /// <summary>The camera in the cockpit, which shows the view while the player is aboard.</summary>
     [Export]
     public Camera3D Cockpit { get; set; } = null!;
+
+    /// <summary>The player's tiredness, whose waves slow the shuttle's thrust and look.</summary>
+    [Export]
+    public TirednessDriver Tired { get; set; } = null!;
 
     /// <summary>Whether the shuttle is still flying itself in to make a close pass.</summary>
     public bool Passing => _pilot is { Active: true };
@@ -57,13 +62,11 @@ public partial class ShuttleCraft : CharacterBody3D
         Velocity = Vector3.Zero;
         _pilot!.Cancel();
         _thrusters!.Stop();
-        SetPhysicsProcess(flight == ShuttleState.Flying);
+        var flying = flight == ShuttleState.Flying;
+        SetPhysicsProcess(flying);
 
         // A flight's fuel is counted from its launch, so landing keeps what the flight burned.
-        if (flight == ShuttleState.Flying)
-        {
-            FuelUsed = 0;
-        }
+        FuelUsed = flying ? 0 : FuelUsed;
     }
 
     /// <summary>
@@ -91,6 +94,6 @@ public partial class ShuttleCraft : CharacterBody3D
             return;
         }
 
-        _thrusters!.Fly(this, delta);
+        _thrusters!.Fly(this, delta, Tired.ControlResponse);
     }
 }

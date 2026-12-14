@@ -15,8 +15,8 @@ public sealed class TirednessTunablesTests
     }
 
     [Theory]
-    [InlineData("\"heavy_after_seconds\": 68400", "\"heavy_after_seconds\": 50400")]
-    [InlineData("\"heavy_after_seconds\": 68400", "\"heavy_after_seconds\": 90000")]
+    [InlineData("\"heavy_after_seconds\": 2375", "\"heavy_after_seconds\": 1750")]
+    [InlineData("\"heavy_after_seconds\": 2375", "\"heavy_after_seconds\": 4000")]
     public static void Parse_HeavyOutsideMildAndSevere_FailsNamingTheOrder(string find, string replace)
     {
         var problem = DataFile.ProblemOf<TirednessTunables>("tiredness.json", new DataFile.Edit(find, replace));
@@ -28,7 +28,8 @@ public sealed class TirednessTunablesTests
     [InlineData("\"heavy_drift_radians\": 0.15", "\"heavy_drift_radians\": 0", "heavy_drift_radians")]
     [InlineData("\"view_ease_seconds\": 0.8", "\"view_ease_seconds\": 0", "view_ease_seconds")]
     [InlineData("\"breath_seconds\": 6", "\"breath_seconds\": -1", "breath_seconds")]
-    public static void Parse_ViewOrDriftValueNotAboveZero_FailsNamingIt(string find, string replace, string name)
+    [InlineData("\"hard_work_extra\": 1", "\"hard_work_extra\": 0", "hard_work_extra")]
+    public static void Parse_ViewDriftOrWorkValueNotAboveZero_FailsNamingIt(string find, string replace, string name)
     {
         var problem = DataFile.ProblemOf<TirednessTunables>("tiredness.json", new DataFile.Edit(find, replace));
 

@@ -7,11 +7,11 @@ namespace WriteOff.UnitTests.Survival;
 public sealed class TirednessTests
 {
     [Fact]
-    public static void Level_AsHoursAwakePass_RisesFromRestedThroughMildAndHeavyToSevere()
+    public static void Level_AsAPlayDayPasses_RisesFromRestedThroughMildAndHeavyToSevere()
     {
         var tiredness = new Tiredness(Awake.Tunables);
         var levels = new List<TirednessLevel>();
-        for (var minutes = 0; minutes < 25 * 60; minutes++)
+        for (var minutes = 0; minutes < 60; minutes++)
         {
             tiredness.Pass(60);
             levels.Add(tiredness.Level);

@@ -8,11 +8,13 @@ namespace WriteOff.Game.Player;
 
 /// <summary>
 /// The grapple in the world: each physics tick it casts its ray, steps <see cref="Grapple"/>, then throws or pulls.
+/// A tired player's hand drifts the ray and the pull, and a player who dozes off cannot let go of the key.
 /// </summary>
 public partial class GrappleBeam : Node
 {
     private ToolHand? _hand;
     private ShipView? _ship;
+    private TirednessDriver? _tired;
     private bool _throw;
 
     [Export]
@@ -25,11 +27,12 @@ public partial class GrappleBeam : Node
     [Export]
     public TetherLine Line { get; set; } = null!;
 
-    /// <summary>Hands the grapple its tool hand and ship. It stays idle until this is called.</summary>
-    public void Configure(ToolHand hand, ShipView ship)
+    /// <summary>Hands the grapple its tool hand, ship and tiredness. It stays idle until this is called.</summary>
+    public void Configure(ToolHand hand, ShipView ship, TirednessDriver tired)
     {
         _hand = hand;
         _ship = ship;
+        _tired = tired;
     }
 
     // A throw waits for the physics tick, after the grapple lets go of a part the strip bench took apart.
@@ -46,9 +49,9 @@ public partial class GrappleBeam : Node
             return;
         }
 
-        var held = Input.IsActionPressed(ToolControls.UseTool) ? (float)delta : 0;
-        var hit = ToolAim.Cast(Camera, _hand.Grapple.Range, Suit.GetRid());
-        _hand.Grapple.Step(_ship!.Graph, ToolAim.HookOf(_ship, hit, Camera.GlobalPosition), held);
+        var hit = ToolAim.Cast(_tired!.Aim(Camera), _hand.Grapple.Range, Suit.GetRid());
+        var target = ToolAim.HookOf(_ship!, hit, Camera.GlobalPosition);
+        _hand.Grapple.Step(_ship!.Graph, target, _tired.Held(delta));
         if (thrown)
         {
             Throw(_hand.Grapple);
@@ -62,7 +65,7 @@ public partial class GrappleBeam : Node
 
     private void Pull(Grapple grapple, Tether tether)
     {
-        var body = Woken(tether);
+        var body = PieceBodies.Woken(_ship!.Bodies, tether.Part);
         var hook = body.ToGlobal(tether.Anchor.ToGodot());
         var state = PieceBodies.StateOf(body);
         var ends = new TetherEnds
@@ -83,17 +86,9 @@ public partial class GrappleBeam : Node
         var kick = grapple.Throw(Forward().ToNumerics());
         if (tether is not null)
         {
-            Woken(tether).LinearVelocity += kick.ToGodot();
+            PieceBodies.Woken(_ship!.Bodies, tether.Part).LinearVelocity += kick.ToGodot();
         }
     }
 
-    // Only a free piece can be hooked, and each free piece has a rigid body of its own. A sleeping body takes no force.
-    private RigidBody3D Woken(Tether tether)
-    {
-        var body = (RigidBody3D)_ship!.Bodies.Of(tether.Part);
-        _ship.Bodies.Free.Wake(body);
-        return body;
-    }
-
-    private Vector3 Forward() => -Camera.GlobalBasis.Z.Normalized();
+    private Vector3 Forward() => _tired!.Aim(Camera).Ahead;
 }

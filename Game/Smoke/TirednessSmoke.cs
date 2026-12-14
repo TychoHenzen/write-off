@@ -39,6 +39,7 @@ public partial class TirednessSmoke : Node
         var peak = (float)_tunables.HeavyDriftRadians;
         SmokeChecks.ExpectAbove(Drift(tired), peak / 2, "how far a heavy wave drifts the hand off the crosshair");
         await CheckDozing(tired);
+        await CheckSleep(tired);
         SmokeChecks.Pass(this);
     }
 
@@ -67,12 +68,16 @@ public partial class TirednessSmoke : Node
         SmokeChecks.ExpectBelow(tired.View.Darkness, Open, "how far the eyes are shut once the wave is over");
     }
 
-    /// <summary>
-    /// How long the player has been awake, in seconds, <paramref name="into"/> seconds into the first wave that comes
-    /// after <paramref name="after"/> seconds awake.
-    /// </summary>
-    private double WaveAt(double after, double into) =>
-        WaveSchedule.NextAnnouncement(_tunables, after) + _tunables.AnnounceSeconds + into;
+    // Ending the day is a night's sleep: a player who has dozed off wakes with the controls back.
+    private async Task CheckSleep(TirednessDriver tired)
+    {
+        tired.SetAwakeSeconds(WaveAt(_tunables.SevereAfterSeconds, 1));
+        SmokeChecks.ExpectBelow(tired.ControlResponse, Open, "how much of the controls a dozing player keeps");
+        await SmokeChecks.Tap(GetTree(), UiActions.EndDay);
+        SmokeChecks.ExpectAbove(tired.ControlResponse, 1 - Open, "how much of the controls a player keeps after sleep");
+    }
+
+    private double WaveAt(double after, double into) => TirednessChecks.WaveAt(_tunables, after, into);
 
     private static float Drift(TirednessDriver tired)
     {

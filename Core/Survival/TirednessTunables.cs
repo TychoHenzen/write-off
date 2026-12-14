@@ -6,20 +6,20 @@ namespace WriteOff.Core.Survival;
 public sealed record TirednessTunables : ITunables
 {
     /// <summary>
-    /// How long the player stays awake before mild tiredness starts, in seconds.
-    /// ASSUMPTION: the GDD gives no hours; a night's sleep is 7 to 8 hours, so mild tiredness shows after 14 awake.
+    /// How long the player plays awake before mild tiredness starts, in seconds of play.
+    /// ASSUMPTION: a play day lasts 50 minutes (docs/GDD.md:35) and is 24 hours, so 14 hours awake is 1750 seconds.
     /// </summary>
     public required double MildAfterSeconds { get; init; }
 
     /// <summary>
-    /// How long the player stays awake before heavy tiredness starts, in seconds.
-    /// ASSUMPTION: the GDD gives no hours, so heavy tiredness shows after 19 hours awake, between mild and severe.
+    /// How long the player plays awake before heavy tiredness starts, in seconds of play.
+    /// ASSUMPTION: the GDD gives no hours, so heavy tiredness shows after 19 hours awake, which is 2375 seconds.
     /// </summary>
     public required double HeavyAfterSeconds { get; init; }
 
     /// <summary>
-    /// How long the player stays awake before severe tiredness starts, in seconds.
-    /// ASSUMPTION: the GDD gives no hours, so severe tiredness shows after a full day awake, 24 hours.
+    /// How long the player plays awake before severe tiredness starts, in seconds of play.
+    /// ASSUMPTION: the GDD gives no hours, so severe tiredness shows after a full day awake, which is 3000 seconds.
     /// </summary>
     public required double SevereAfterSeconds { get; init; }
 
@@ -68,6 +68,13 @@ public sealed record TirednessTunables : ITunables
     /// </summary>
     public required double BreathSeconds { get; init; }
 
+    /// <summary>
+    /// How many more seconds of tiredness a second of hard work adds than an idle second. Hard work is a tool in use.
+    /// ASSUMPTION: the GDD says tiredness builds "faster during hard work" (docs/GDD.md:345) and gives no rate, so
+    /// hard work tires twice as fast.
+    /// </summary>
+    public required double HardWorkExtra { get; init; }
+
     public IEnumerable<string> Problems() =>
         TuningChecks.Positive("mild_after_seconds", MildAfterSeconds)
             .Concat(TuningChecks.Positive("heavy_after_seconds", HeavyAfterSeconds))
@@ -79,7 +86,8 @@ public sealed record TirednessTunables : ITunables
             .Concat(TuningChecks.Positive("mild_wave_response", MildWaveResponse))
             .Concat(TuningChecks.Positive("heavy_drift_radians", HeavyDriftRadians))
             .Concat(TuningChecks.Positive("view_ease_seconds", ViewEaseSeconds))
-            .Concat(TuningChecks.Positive("breath_seconds", BreathSeconds));
+            .Concat(TuningChecks.Positive("breath_seconds", BreathSeconds))
+            .Concat(TuningChecks.Positive("hard_work_extra", HardWorkExtra));
 
     private IEnumerable<string> LevelsOutOfOrder()
     {

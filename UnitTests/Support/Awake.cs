@@ -11,17 +11,35 @@ internal static class Awake
 
     public static TirednessTunables Tunables { get; } = DataFile.Load<TirednessTunables>("tiredness.json");
 
-    /// <summary>A player who stays awake, a minute at a time, until tiredness is at <paramref name="level"/>.</summary>
+    /// <summary>A player who stays awake, a second at a time, until tiredness is at <paramref name="level"/>.</summary>
     public static Tiredness Until(TirednessLevel level)
     {
         var tiredness = new Tiredness(Tunables);
-        for (var minutes = 0; tiredness.Level != level; minutes++)
+        for (var seconds = 0; tiredness.Level != level; seconds++)
         {
-            Assert.True(minutes < 48 * 60, $"two days awake should reach {level} tiredness");
-            tiredness.Pass(60);
+            Assert.True(seconds < 2 * 3600, $"two hours of play should reach {level} tiredness");
+            tiredness.Pass(1);
         }
 
         return tiredness;
+    }
+
+    /// <summary>
+    /// How many seconds of play it takes a player who works the use key as <paramref name="key"/> says, second by
+    /// second, to reach <paramref name="level"/>.
+    /// </summary>
+    public static double SecondsTo(TirednessLevel level, UseKeyState key)
+    {
+        var tiredness = new Tiredness(Tunables);
+        var seconds = 0.0;
+        for (; tiredness.Level != level; seconds++)
+        {
+            Assert.True(seconds < 2 * 3600, $"two hours of play should reach {level} tiredness");
+            tiredness.UseKey(key);
+            tiredness.Pass(1);
+        }
+
+        return seconds;
     }
 
     /// <summary>Lets time pass in ticks until the wave is in <paramref name="phase"/>, and returns how long.</summary>
