@@ -1,6 +1,4 @@
 using Godot;
-using WriteOff.Core.Bay;
-using WriteOff.Core.Geometry;
 using WriteOff.Core.Shuttle;
 using WriteOff.Game.Bay;
 using WriteOff.Game.Common;
@@ -15,7 +13,6 @@ namespace WriteOff.Game.Shuttle;
 public partial class ShuttleTow : Node
 {
     private TowRun _run = null!;
-    private Box _captureZone;
 
     /// <summary>The scanner, which picks the wreck ahead and reaches the shuttle, the ring and the cockpit.</summary>
     [Export]
@@ -34,7 +31,6 @@ public partial class ShuttleTow : Node
     public override void _Ready()
     {
         _run = new TowRun(DataFiles.Load<TowTunables>("towing.json"));
-        _captureZone = DataFiles.Load<BayLayout>("bay.json").CaptureZone;
         SetPhysicsProcess(false);
 
         // The pulse shares the left mouse button with the suit's tools, so the seat hands the controls over aboard.
@@ -84,7 +80,7 @@ public partial class ShuttleTow : Node
     private void Release()
     {
         var wreck = _run.Wreck;
-        var inCaptureZone = wreck is not null && _captureZone.Contains(Bay.ToLocal(wreck.Middle).ToNumerics());
+        var inCaptureZone = wreck is not null && Bay.InCaptureZone(wreck.Middle);
         var step = _run.Release(inCaptureZone);
         Follow(step.Notice);
         if (step.Docked)
