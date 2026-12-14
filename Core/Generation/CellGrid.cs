@@ -5,72 +5,67 @@ namespace WriteOff.Core.Generation;
 
 /// <summary>
 /// Space cut into cells at every box edge on each axis. Cell k of an axis lies between cut k - 1 and cut k, so
-/// cell 0 and the last cell reach out to infinity.
+/// cell 0 and the last cell reach out to infinity. One number names a cell: its place among all the cells, counted
+/// from 0 with z running fastest, so the cells of one x and y stand side by side in an array of every cell.
 /// </summary>
 internal sealed class CellGrid
 {
-    private static readonly Cell[] Steps =
-    [
-        new(1, 0, 0), new(-1, 0, 0), new(0, 1, 0), new(0, -1, 0), new(0, 0, 1), new(0, 0, -1),
-    ];
-
-    private readonly List<float> _x;
-    private readonly List<float> _y;
-    private readonly List<float> _z;
+    private readonly float[] _x;
+    private readonly float[] _y;
+    private readonly float[] _z;
+    private readonly Axis[] _axes;
 
     public CellGrid(List<Extent> boxes)
     {
         _x = CutsAlong(boxes, 0);
         _y = CutsAlong(boxes, 1);
         _z = CutsAlong(boxes, 2);
+        var (high, deep) = (_y.Length + 1, _z.Length + 1);
+        _axes = [new(high * deep, _x.Length + 1), new(deep, high), new(1, deep)];
     }
 
-    public int CellCount => (_x.Count + 1) * (_y.Count + 1) * (_z.Count + 1);
+    public int CellCount => _axes[0].Stride * _axes[0].Count;
 
-    /// <summary>Where a cell stands among all <see cref="CellCount"/> of them, counted from 0.</summary>
-    public int IndexOf(Cell cell) => (((cell.X * (_y.Count + 1)) + cell.Y) * (_z.Count + 1)) + cell.Z;
+    /// <summary>The x, y and z axes, in that order.</summary>
+    public ReadOnlySpan<Axis> Axes => _axes;
 
-    public IEnumerable<Cell> Cells =>
-        from x in Enumerable.Range(0, _x.Count + 1)
-        from y in Enumerable.Range(0, _y.Count + 1)
-        from z in Enumerable.Range(0, _z.Count + 1)
-        select new Cell(x, y, z);
-
-    public IEnumerable<Cell> CellsIn(Extent box) =>
-        from x in Between(_x, box.Low.X, box.High.X)
-        from y in Between(_y, box.Low.Y, box.High.Y)
-        from z in Between(_z, box.Low.Z, box.High.Z)
-        select new Cell(x, y, z);
-
-    // A plain loop, because a query built for every one of a hauler's cells took most of a docking's pause.
-    public IEnumerable<Cell> Neighbours(Cell cell)
+    /// <summary>The cells inside <paramref name="box"/>, as one run along z for each x and y the box spans.</summary>
+    public IEnumerable<Run> RunsIn(Extent box)
     {
-        foreach (var step in Steps)
-        {
-            var next = new Cell(cell.X + step.X, cell.Y + step.Y, cell.Z + step.Z);
-            if (Inside(next.X, _x.Count) && Inside(next.Y, _y.Count) && Inside(next.Z, _z.Count))
-            {
-                yield return next;
-            }
-        }
+        var wide = Between(_x, box.Low.X, box.High.X);
+        var high = Between(_y, box.Low.Y, box.High.Y);
+        var deep = Between(_z, box.Low.Z, box.High.Z);
+        return from x in Enumerable.Range(wide.Start, wide.Length)
+               from y in Enumerable.Range(high.Start, high.Length)
+               select deep with { Start = (x * _axes[0].Stride) + (y * _axes[1].Stride) + deep.Start };
     }
 
     /// <summary>The space of a cell between two cuts on every axis, which no outer cell is.</summary>
-    public Box BoundsOf(Cell cell) => Box.Around(
-    [
-        new Vector3(_x[cell.X - 1], _y[cell.Y - 1], _z[cell.Z - 1]),
-        new Vector3(_x[cell.X], _y[cell.Y], _z[cell.Z]),
-    ]);
+    public Box BoundsOf(int cell)
+    {
+        var (x, y, z) = (_axes[0].Along(cell), _axes[1].Along(cell), _axes[2].Along(cell));
+        return Box.Around([new Vector3(_x[x - 1], _y[y - 1], _z[z - 1]), new Vector3(_x[x], _y[y], _z[z])]);
+    }
 
-    private static List<float> CutsAlong(List<Extent> boxes, int axis) =>
-        boxes.SelectMany(box => new[] { box.Low[axis], box.High[axis] }).Distinct().Order().ToList();
+    private static float[] CutsAlong(List<Extent> boxes, int axis) =>
+        [.. boxes.SelectMany(box => new[] { box.Low[axis], box.High[axis] }).Distinct().Order()];
 
-    private static IEnumerable<int> Between(List<float> cuts, float low, float high) =>
-        Enumerable.Range(cuts.IndexOf(low) + 1, cuts.IndexOf(high) - cuts.IndexOf(low));
-
-    private static bool Inside(int index, int last) => Math.Clamp(index, 0, last) == index;
+    // The cells of one axis between two of its cuts: the first lies past the low cut, the last ends at the high one.
+    private static Run Between(float[] cuts, float low, float high) =>
+        new(Array.IndexOf(cuts, low) + 1, Array.IndexOf(cuts, high) - Array.IndexOf(cuts, low));
 
     public readonly record struct Extent(Vector3 Low, Vector3 High);
 
-    public readonly record struct Cell(int X, int Y, int Z);
+    /// <summary>Cells that follow one another, the first of them at <paramref name="Start"/>.</summary>
+    public readonly record struct Run(int Start, int Length);
+
+    /// <summary>
+    /// One axis of the grid. It has <paramref name="Count"/> cells along it, and the numbers of two cells that touch
+    /// across it are <paramref name="Stride"/> apart.
+    /// </summary>
+    public readonly record struct Axis(int Stride, int Count)
+    {
+        /// <summary>How far along this axis <paramref name="cell"/> lies, counted in cells from 0.</summary>
+        public int Along(int cell) => cell / this.Stride % this.Count;
+    }
 }

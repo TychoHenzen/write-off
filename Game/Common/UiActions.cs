@@ -12,12 +12,23 @@ public static class UiActions
     public static readonly StringName ToggleMaterialOverlay = "toggle_material_overlay";
     public static readonly StringName SendFeedback = "send_feedback";
     public static readonly StringName NextHauler = "next_hauler";
+    public static readonly StringName ClearBerth = "clear_berth";
     public static readonly StringName BatchPreview = "batch_preview";
+    public static readonly StringName BoardShuttle = "board_shuttle";
+    public static readonly StringName LaunchShuttle = "launch_shuttle";
+    public static readonly StringName LongRangeScan = "long_range_scan";
+    public static readonly StringName ClosePass = "close_pass";
+    public static readonly StringName TowLock = "tow_lock";
+    public static readonly StringName TowPulse = "tow_pulse";
+    public static readonly StringName TowRelease = "tow_release";
+    public static readonly StringName SwitchDiet = "switch_diet";
+    public static readonly StringName EndDay = "end_day";
 
     /// <summary>Every action above. The controls file must bind each one.</summary>
     public static IReadOnlyList<string> All { get; } =
     [
         ReleaseMouse, ToggleHelp, ToggleStructureOverlay, ToggleMaterialOverlay, SendFeedback, NextHauler,
-        BatchPreview,
+        ClearBerth, BatchPreview, BoardShuttle, LaunchShuttle, LongRangeScan, ClosePass, TowLock, TowPulse, TowRelease,
+        SwitchDiet, EndDay,
     ];
 }

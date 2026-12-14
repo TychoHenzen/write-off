@@ -73,6 +73,7 @@ function capture(copy, options) {
   }
   run("dotnet", ["build", "WriteOff.csproj", "-nologo", "-v:q"], copy);
   run(options.godot, ["--headless", "--path", ".", "--import"], copy);
+  copyFileSync(join(HERE, "override.cfg"), join(copy, "override.cfg"));
   const scene = ["--path", ".", ...WINDOW, "res://_capture/capture.tscn"];
   const user = ["--", `--shots=${options.shots}`, `--out=${options.out}`];
   return run(options.godot, [...scene, ...user], copy);

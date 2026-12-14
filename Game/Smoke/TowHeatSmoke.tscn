@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Smoke/TowHeatSmoke.cs" id="1_smoke"]
+[ext_resource type="PackedScene" path="res://Game/Bay/Bay.tscn" id="2_bay"]
+
+[node name="TowHeatSmoke" type="Node" node_paths=PackedStringArray("Hangar", "Cockpit", "Readout")]
+script = ExtResource("1_smoke")
+Hangar = NodePath("Bay/ShuttleHangar")
+Cockpit = NodePath("Bay/ShuttleHud")
+Readout = NodePath("Bay/ShuttleHud/Tow")
+
+[node name="Bay" parent="." instance=ExtResource("2_bay")]
+ShipFile = "hauler.json"

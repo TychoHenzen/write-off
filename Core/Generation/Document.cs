@@ -4,6 +4,12 @@ namespace WriteOff.Core.Generation;
 public sealed record Document(DocumentKind Kind, string Text)
 {
     /// <summary>The document as a screen shows it: a heading that says what sort it is, then its words.</summary>
-    public string Shown => string.Concat(
-        Kind == DocumentKind.DamageControlLog ? "DAMAGE CONTROL LOG" : "CREW MESSAGE", "\n", Text);
+    public string Shown => string.Concat(Heading, "\n", Text);
+
+    private string Heading => Kind switch
+    {
+        DocumentKind.DamageControlLog => "DAMAGE CONTROL LOG",
+        DocumentKind.Note => "NOTE",
+        _ => "CREW MESSAGE",
+    };
 }

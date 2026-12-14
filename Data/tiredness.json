@@ -1,0 +1,12 @@
+{
+  "mild_after_seconds": 1750,
+  "heavy_after_seconds": 2375,
+  "severe_after_seconds": 3000,
+  "mild_clear_seconds": 300,
+  "announce_seconds": 5,
+  "mild_wave_seconds": 4,
+  "mild_wave_response": 0.5,
+  "heavy_drift_radians": 0.15,
+  "view_ease_seconds": 0.8,
+  "hard_work_extra": 1
+}

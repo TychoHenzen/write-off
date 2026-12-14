@@ -32,6 +32,10 @@ public partial class HudLayer : CanvasLayer
     [Export]
     public Label Inspection { get; set; } = null!;
 
+    /// <summary>The day, the station's food, water and oxygen with what a day uses, morale and the diet.</summary>
+    [Export]
+    public Label Supplies { get; set; } = null!;
+
     /// <summary>Starts showing the player's speed and tools, and lists every bound action in the help.</summary>
     public void Watch(EvaPlayer player, ControlBindings controls)
     {
@@ -47,6 +51,23 @@ public partial class HudLayer : CanvasLayer
         Inspection.Text = inspection;
     }
 
+    /// <summary>Shows the supplies panel's text.</summary>
+    public void ShowSupplies(string readout) => Supplies.Text = readout;
+
+    /// <summary>Hides the suit's readouts, the supplies and the bay ship's name while the player is aboard.</summary>
+    public void Board()
+    {
+        System.Array.ForEach(SuitReadouts, label => label.Hide());
+        SetProcess(false);
+    }
+
+    /// <summary>Shows the suit's readouts, the supplies and the bay ship's name once the player is out again.</summary>
+    public void Disembark()
+    {
+        System.Array.ForEach(SuitReadouts, label => label.Show());
+        SetProcess(true);
+    }
+
     public override void _Ready() => SetProcess(_player is not null);
 
     public override void _Process(double delta)
@@ -54,6 +75,9 @@ public partial class HudLayer : CanvasLayer
         Speed.Text = string.Create(CultureInfo.InvariantCulture, $"{_player!.Velocity.Length():0.0} m/s");
         Tool.Text = _player.Tools.Readout;
     }
+
+    // ASSUMPTION: the supplies hide in the cockpit too, because its scan column covers the same right edge.
+    private Label[] SuitReadouts => [Speed, Tool, Nameplate, Inspection, Supplies];
 
     public override void _UnhandledInput(InputEvent @event)
     {

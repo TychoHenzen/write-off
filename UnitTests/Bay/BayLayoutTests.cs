@@ -8,13 +8,7 @@ namespace WriteOff.UnitTests.Bay;
 
 public sealed class BayLayoutTests
 {
-    private static readonly BayLayout Layout = new()
-    {
-        InteriorSize = new(10, 6, 20),
-        WallThickness = 1,
-        PlayerSpawn = new(0, 0, 5),
-        ShipOrigin = new(1, 0, -2),
-    };
+    private static readonly BayLayout Layout = BayLayouts.Small;
 
     [Fact]
     public static void Problems_SpawnInside_None() => Assert.Empty(Layout.Problems());
@@ -40,6 +34,12 @@ public sealed class BayLayoutTests
 
         Assert.Equal(["interior_size.y", "wall_thickness", "player_spawn"], names);
     }
+
+    [Fact]
+    public static void Problems_FlatCaptureZone_NamesTheAxis() =>
+        Assert.Equal(
+            ["capture_zone_size.y"],
+            (Layout with { CaptureZoneSize = new(20, 0, 20) }).Problems().Select(problem => problem.Split(' ')[0]));
 
     // The ship's keel is 1 by 1 by 10 m at its origin, and a 2 m square plate 0.1 m thick rests on top of it. The
     // assembly trims every part by the 0.01 m clearance on each side.

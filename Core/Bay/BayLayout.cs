@@ -29,9 +29,28 @@ public sealed record BayLayout : ITunables
     [JsonIgnore]
     public float Floor => -InteriorSize.Y / 2;
 
+    /// <summary>Where the capture zone is centered, in metres from the bay's center.</summary>
+    // ASSUMPTION: no owner number places or sizes the capture zone, so it is a 120 by 50 by 120 m space right over the
+    // bay's mouth, its floor just above the asteroid's top, with room for a Class 2 wreck to sit in it.
+    public required Vector3 CaptureZoneCenter { get; init; }
+
+    /// <summary>The capture zone's full size along each axis, in metres.</summary>
+    public required Vector3 CaptureZoneSize { get; init; }
+
+    /// <summary>The capture zone in front of the bay: a wreck released inside it is taken by the jaws.</summary>
+    [JsonIgnore]
+    public Box CaptureZone => new(CaptureZoneCenter, CaptureZoneSize);
+
+    /// <summary>The guide lights that lead a pilot to the capture zone.</summary>
+    // ASSUMPTION: no owner number sets the corridor, so its rails are as far apart as the zone is wide, they run out
+    // toward the ring, and the lights are spaced so a pilot sees them all from the zone.
+    public required ApproachCorridor Approach { get; init; }
+
     public IEnumerable<string> Problems() =>
         TuningChecks.Positive("interior_size", InteriorSize)
             .Concat(TuningChecks.Positive("wall_thickness", WallThickness))
+            .Concat(TuningChecks.Positive("capture_zone_size", CaptureZoneSize))
+            .Concat(Approach.Problems("approach"))
             .Concat(SpawnProblems());
 
     /// <summary>

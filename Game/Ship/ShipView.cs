@@ -1,4 +1,3 @@
-using System;
 using System.Linq;
 using Godot;
 using WriteOff.Core.Scanning;
@@ -26,6 +25,9 @@ public partial class ShipView : Node3D
     /// <summary>The ship being shown, as it stands after the last change. Set by <see cref="Build"/>.</summary>
     public StructureGraph Graph { get; private set; } = null!;
 
+    /// <summary>Whether a ship is shown: false from <see cref="Clear"/> until the next <see cref="Build"/>.</summary>
+    public bool Shown { get; private set; }
+
     /// <summary>Which body carries each part.</summary>
     public ShipBodies Bodies { get; private set; }
 
@@ -35,10 +37,9 @@ public partial class ShipView : Node3D
     /// </summary>
     public void Build(StructureGraph graph, MaterialOverlay overlay)
     {
-        Nodes.Discard(GetChildren().OfType<CollisionObject3D>());
-        Overlay.Forget();
-        Bodies = new ShipBodies(this);
+        Clear();
         Graph = graph;
+        Shown = true;
         _looks = new PartLooks(new PartPalette(Art), overlay);
         var clamped = new StaticBody3D { Name = "Clamped" };
         foreach (var part in graph.Parts)
@@ -49,6 +50,18 @@ public partial class ShipView : Node3D
 
         Overlay.Mark(clamped, graph.Joints);
         AddChild(clamped);
+    }
+
+    /// <summary>
+    /// Takes the ship and every free piece of it out of the bay. <see cref="Graph"/> stays what it was, for a ship
+    /// that is shown no more has no graph to read.
+    /// </summary>
+    public void Clear()
+    {
+        Nodes.Discard(GetChildren().OfType<CollisionObject3D>());
+        Overlay.Forget();
+        Bodies = new ShipBodies(this);
+        Shown = false;
     }
 
     /// <summary>
@@ -64,7 +77,7 @@ public partial class ShipView : Node3D
             return;
         }
 
-        var touched = Show(change);
+        var touched = ShipChanges.Show(this, change, _looks);
         if (change.Split is not PieceSplit split)
         {
             Bodies.Resettle(touched, Graph);
@@ -73,26 +86,5 @@ public partial class ShipView : Node3D
 
         var piece = Bodies.Divide(split, Graph);
         Overlay.Carry(split.Leaving.SelectMany(Graph.JointsOf).Select(joint => joint.Id).Distinct(), piece);
-    }
-
-    // Shows what the change did, and returns a part of the piece it was made on.
-    private PartId Show(ShipChange change) => change switch
-    {
-        Severance severance => Unmark(severance.Severed),
-        Sliced sliced => Reshape(sliced),
-        Drained drained => drained.Part,
-        _ => throw new ArgumentOutOfRangeException(nameof(change), change, "Unknown kind of change."),
-    };
-
-    private PartId Unmark(Joint severed)
-    {
-        Overlay.Unmark(severed.Id);
-        return severed.A;
-    }
-
-    private PartId Reshape(Sliced sliced)
-    {
-        Bodies.Reshape(sliced, Graph, _looks);
-        return sliced.Part;
     }
 }
