@@ -12,6 +12,7 @@ public static class UiActions
     public static readonly StringName ToggleMaterialOverlay = "toggle_material_overlay";
     public static readonly StringName SendFeedback = "send_feedback";
     public static readonly StringName NextHauler = "next_hauler";
+    public static readonly StringName ClearBerth = "clear_berth";
     public static readonly StringName BatchPreview = "batch_preview";
     public static readonly StringName BoardShuttle = "board_shuttle";
     public static readonly StringName LaunchShuttle = "launch_shuttle";
@@ -27,7 +28,7 @@ public static class UiActions
     public static IReadOnlyList<string> All { get; } =
     [
         ReleaseMouse, ToggleHelp, ToggleStructureOverlay, ToggleMaterialOverlay, SendFeedback, NextHauler,
-        BatchPreview, BoardShuttle, LaunchShuttle, LongRangeScan, ClosePass, TowLock, TowPulse, TowRelease, SwitchDiet,
-        EndDay,
+        ClearBerth, BatchPreview, BoardShuttle, LaunchShuttle, LongRangeScan, ClosePass, TowLock, TowPulse, TowRelease,
+        SwitchDiet, EndDay,
     ];
 }

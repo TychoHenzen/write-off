@@ -41,6 +41,26 @@ public sealed class Shipyard
         return ShipAssembly.Assemble(ship, _structure, source);
     }
 
+    /// <summary>The hand-built ship in <paramref name="file"/>, ready to dock.</summary>
+    public Docking HandBuilt(string file)
+    {
+        var ship = DataFiles.Load<ShipDefinition>(file);
+        // The validation pass only checks generated ships, so a hand-built one has nothing to read out.
+        return new Docking { Seed = 0, Ship = ship, Readout = "", Graph = Assemble(ship, file) };
+    }
+
+    /// <summary>The generated hauler of <paramref name="seed"/>, ready to dock.</summary>
+    public Docking Hauler(int seed)
+    {
+        var hauler = ShipGenerator.Generate(seed, Generator);
+        // ASSUMPTION: the title names the seed asked for, as the preview's card does, even when the ship was rebuilt
+        // from a later seed.
+        var ship = GeneratedShipAssembly.Define(hauler, Generator) with { Name = hauler.Stats.TitleOfSeed(seed) };
+        var readout = ShipInspection.Of(hauler, Generator).Readout;
+        var graph = Assemble(ship, GeneratorFile);
+        return new Docking { Seed = hauler.Seed, Ship = ship, Readout = readout, Graph = graph };
+    }
+
     /// <summary>The scanner's paint for each listed material.</summary>
     public MaterialOverlay Overlay() => new(Sorting.Catalog);
 

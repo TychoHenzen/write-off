@@ -55,14 +55,16 @@ public sealed class TowBeam(TowTunables tunables)
     };
 
     /// <summary>
-    /// The release control: a locked beam lets the wreck go, and the jaws take it when it is in the capture zone.
+    /// The release control: a locked beam lets the wreck go, and the jaws take it when it is in the capture zone and
+    /// they hold nothing. Full jaws refuse the release, so the beam keeps the wreck.
     /// </summary>
     /// <param name="state">Whether the beam holds a wreck now.</param>
-    /// <param name="inCaptureZone">Whether the wreck is in the capture zone in front of the bay.</param>
-    public static TowStep Release(TowState state, bool inCaptureZone = false) => state switch
+    /// <param name="spot">Where the wreck is, and whether the jaws have room for it.</param>
+    public static TowStep Release(TowState state, ReleaseSpot spot = ReleaseSpot.Adrift) => (state, spot) switch
     {
-        TowState.Locked when inCaptureZone => new(TowState.Free, "The jaws hold the wreck", Docked: true),
-        TowState.Locked => new(TowState.Free, "Beam released"),
+        (TowState.Locked, ReleaseSpot.JawsEmpty) => new(TowState.Free, "The jaws hold the wreck", Docked: true),
+        (TowState.Locked, ReleaseSpot.JawsFull) => new(TowState.Locked, "The jaws are full"),
+        (TowState.Locked, _) => new(TowState.Free, "Beam released"),
         _ => new(state, "The beam is not locked"),
     };
 

@@ -1,6 +1,7 @@
 using Godot;
 using WriteOff.Core.Bay;
 using WriteOff.Core.Geometry;
+using WriteOff.Core.Shuttle;
 using WriteOff.Game.Common;
 using WriteOff.Game.Ring;
 
@@ -23,7 +24,7 @@ public partial class ApproachGuide : Node3D
     [Export]
     public Mesh Light { get; set; } = null!;
 
-    /// <summary>The bay, which docks the hauler of a wreck the jaws take.</summary>
+    /// <summary>The bay, whose berth draws in a wreck the jaws take.</summary>
     [Export]
     public BreakingBay Bay { get; set; } = null!;
 
@@ -42,13 +43,21 @@ public partial class ApproachGuide : Node3D
     /// <summary>Whether the global <paramref name="point"/> is in the capture zone in front of the bay.</summary>
     public bool InCaptureZone(Vector3 point) => _zone.Contains(ToLocal(point).ToNumerics());
 
-    /// <summary>The jaws take <paramref name="wreck"/>: the bay docks its hauler and the ring loses it.</summary>
+    /// <summary>
+    /// Where <paramref name="wreck"/> stands as the jaws see it: adrift, or in the zone with room in the jaws or none.
+    /// </summary>
+    public ReleaseSpot SpotOf(WreckBody? wreck) =>
+        wreck is not null && InCaptureZone(wreck.Middle) ? JawsReply() : ReleaseSpot.Adrift;
+
+    /// <summary>The jaws take <paramref name="wreck"/>: the ring loses it and the berth draws it in.</summary>
     // ASSUMPTION: the jaws take the wreck as its seed builds it, so the parts it had crushed do not carry over.
     public void Take(WreckBody wreck)
     {
-        Bay.Dock(wreck.Seed);
         Ring.Take(wreck);
+        Bay.Berth.Receive(wreck);
     }
+
+    private ReleaseSpot JawsReply() => Bay.Berth.Holding ? ReleaseSpot.JawsFull : ReleaseSpot.JawsEmpty;
 
     private MeshInstance3D ZoneFrame() => new()
     {

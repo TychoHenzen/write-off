@@ -66,7 +66,7 @@ public partial class ShuttleTow : Node
 
         if (Scanner.Hangar.State != ShuttleState.Flying)
         {
-            Follow(_run.Release());
+            Follow(_run.Land());
             return;
         }
 

@@ -1,6 +1,6 @@
+using System.Threading.Tasks;
 using Godot;
 using WriteOff.Core.Bay;
-using WriteOff.Core.Generation;
 using WriteOff.Core.Shuttle;
 using WriteOff.Game.Bay;
 using WriteOff.Game.Common;
@@ -11,13 +11,14 @@ namespace WriteOff.Game.Smoke;
 
 /// <summary>
 /// A scripted check of docking: the shuttle locks its beam on the ring's wreck, seed 2's hauler, at rest in the capture
-/// zone in front of the bay, and releases it there. The jaws then hold that hauler in the bay, the ring's wreck is
-/// gone, and the player flies home and leaves the shuttle to cut it.
+/// zone in front of the bay. While the jaws hold the bay's first hauler they refuse the release. Once the player lets
+/// the jaws go and the berth is empty, the release docks: the jaws' beams reach out, lock onto the very body that was
+/// towed and draw it into the berth, where the hauler of its seed takes its place in the same pose. Then the player
+/// flies home and leaves the shuttle to cut it.
 /// </summary>
 public partial class DockSmoke : Node
 {
     private const int SettleFrames = 10;
-    private const string Seed2Title = "Seed 2: Meridian Kinetic, middle, 55 m";
 
     [Export]
     public BreakingBay Bay { get; set; } = null!;
@@ -37,12 +38,14 @@ public partial class DockSmoke : Node
         SetDownInTheCaptureZone(wreck);
         await SmokeChecks.Tap(tree, UiActions.TowLock);
         SmokeChecks.ExpectAbove((float)Hangar.Craft.TowedMass, 0, "the mass in tow");
-        await SmokeChecks.Tap(tree, UiActions.TowRelease);
+        await ExpectRefused(tree);
+        await SmokeChecks.Tap(tree, UiActions.ClearBerth);
         await SmokeChecks.PhysicsFrames(tree, SettleFrames);
+        DockChecks.ExpectEmptyJaws(Bay);
+        await SmokeChecks.Tap(tree, UiActions.TowRelease);
         SmokeChecks.ExpectEqual(Cockpit.Notice.Text, "The jaws hold the wreck", "the notice once released");
-        ExpectSeed2InTheJaws();
-        var adrift = IsInstanceValid(wreck) && wreck.IsInsideTree();
-        SmokeChecks.ExpectEqual(adrift, false, "whether the wreck is still adrift in the ring");
+        SmokeChecks.ExpectEqual(Hangar.Ring.Bodies.Count, 0, "the wrecks left in the ring once released");
+        DockChecks.ExpectSeed2InTheJaws(Bay, await DockChecks.DrawnIn(tree, Bay, wreck));
         await SmokeChecks.Tap(tree, UiActions.LaunchShuttle);
         await SmokeChecks.Tap(tree, UiActions.BoardShuttle);
         SmokeChecks.ExpectEqual(Hangar.State, ShuttleState.Parked, "where the shuttle is once the player leaves it");
@@ -62,11 +65,12 @@ public partial class DockSmoke : Node
         Hangar.Craft.Place(zone + (Vector3.Up * towing.HoldDistance), zone, ShuttleState.Flying);
     }
 
-    private void ExpectSeed2InTheJaws()
+    // Design decision 6: the bay holds its first hauler, so the jaws refuse a second wreck and the pilot keeps it.
+    private async Task ExpectRefused(SceneTree tree)
     {
-        SmokeChecks.ExpectEqual(Bay.Hud.Nameplate.Text, Seed2Title, "the HUD's title");
-        var tunables = DataFiles.Load<GeneratorTunables>(Shipyard.GeneratorFile);
-        var built = GeneratedShipAssembly.Define(ShipGenerator.Generate(2, tunables), tunables);
-        SmokeChecks.ExpectEqual(Bay.Ship.Graph.Parts.Count, built.Parts.Count, "the parts of the ship in the jaws");
+        await SmokeChecks.Tap(tree, UiActions.TowRelease);
+        SmokeChecks.ExpectEqual(Cockpit.Notice.Text, "The jaws are full", "the notice of a release the jaws refuse");
+        SmokeChecks.ExpectAbove((float)Hangar.Craft.TowedMass, 0, "the mass still in tow after the refusal");
+        SmokeChecks.ExpectEqual(Hangar.Ring.Bodies.Count, 1, "the wrecks still in the ring after the refusal");
     }
 }

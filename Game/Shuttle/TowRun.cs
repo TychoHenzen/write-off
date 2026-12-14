@@ -49,21 +49,15 @@ public sealed class TowRun(TowTunables tunables, ApproachGuide guide)
         return shot.Notice;
     }
 
-    /// <summary>Lets the wreck go. The jaws take it when its middle is in the capture zone.</summary>
+    /// <summary>
+    /// Lets the wreck go. The jaws take it when its middle is in the capture zone and they hold nothing, and when they
+    /// hold a wreck already the beam refuses the release and keeps its wreck.
+    /// </summary>
     // ASSUMPTION: a wreck is in the capture zone when its middle is.
-    public string Release()
-    {
-        var wreck = Wreck;
-        var step = TowBeam.Release(_state, wreck is not null && guide.InCaptureZone(wreck.Middle));
-        _state = step.State;
-        Wreck = null;
-        if (step.Docked)
-        {
-            guide.Take(wreck!);
-        }
+    public string Release() => Let(guide.SpotOf(Wreck));
 
-        return step.Notice;
-    }
+    /// <summary>The shuttle has landed, so the beam cannot go on holding the wreck: it lets go where it is.</summary>
+    public string Land() => Let(ReleaseSpot.Adrift);
 
     /// <summary>
     /// Pulls the wreck toward the point <see cref="TowTunables.HoldDistance"/> ahead of <paramref name="craft"/>, and
@@ -80,4 +74,18 @@ public sealed class TowRun(TowTunables tunables, ApproachGuide guide)
 
     /// <summary>Cools the beam for the <paramref name="delta"/> seconds it held nothing.</summary>
     public void Cool(double delta) => Heat = _beam.Cooled(Heat, (float)delta);
+
+    private string Let(ReleaseSpot spot)
+    {
+        var wreck = Wreck;
+        var step = TowBeam.Release(_state, spot);
+        _state = step.State;
+        Wreck = step.State == TowState.Locked ? wreck : null;
+        if (step.Docked)
+        {
+            guide.Take(wreck!);
+        }
+
+        return step.Notice;
+    }
 }

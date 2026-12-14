@@ -1,4 +1,3 @@
-using System;
 using System.Linq;
 using Godot;
 using WriteOff.Core.Scanning;
@@ -35,9 +34,7 @@ public partial class ShipView : Node3D
     /// </summary>
     public void Build(StructureGraph graph, MaterialOverlay overlay)
     {
-        Nodes.Discard(GetChildren().OfType<CollisionObject3D>());
-        Overlay.Forget();
-        Bodies = new ShipBodies(this);
+        Clear();
         Graph = graph;
         _looks = new PartLooks(new PartPalette(Art), overlay);
         var clamped = new StaticBody3D { Name = "Clamped" };
@@ -49,6 +46,17 @@ public partial class ShipView : Node3D
 
         Overlay.Mark(clamped, graph.Joints);
         AddChild(clamped);
+    }
+
+    /// <summary>
+    /// Takes the ship and every free piece of it out of the bay. <see cref="Graph"/> stays what it was, for a ship
+    /// that is shown no more has no graph to read.
+    /// </summary>
+    public void Clear()
+    {
+        Nodes.Discard(GetChildren().OfType<CollisionObject3D>());
+        Overlay.Forget();
+        Bodies = new ShipBodies(this);
     }
 
     /// <summary>
@@ -64,7 +72,7 @@ public partial class ShipView : Node3D
             return;
         }
 
-        var touched = Show(change);
+        var touched = ShipChanges.Show(this, change, _looks);
         if (change.Split is not PieceSplit split)
         {
             Bodies.Resettle(touched, Graph);
@@ -73,26 +81,5 @@ public partial class ShipView : Node3D
 
         var piece = Bodies.Divide(split, Graph);
         Overlay.Carry(split.Leaving.SelectMany(Graph.JointsOf).Select(joint => joint.Id).Distinct(), piece);
-    }
-
-    // Shows what the change did, and returns a part of the piece it was made on.
-    private PartId Show(ShipChange change) => change switch
-    {
-        Severance severance => Unmark(severance.Severed),
-        Sliced sliced => Reshape(sliced),
-        Drained drained => drained.Part,
-        _ => throw new ArgumentOutOfRangeException(nameof(change), change, "Unknown kind of change."),
-    };
-
-    private PartId Unmark(Joint severed)
-    {
-        Overlay.Unmark(severed.Id);
-        return severed.A;
-    }
-
-    private PartId Reshape(Sliced sliced)
-    {
-        Bodies.Reshape(sliced, Graph, _looks);
-        return sliced.Part;
     }
 }

@@ -50,11 +50,9 @@ public sealed class TowBeamLockTests
 
     [Fact]
     [Trait("Example", "E10")]
-    public static void Release_InTheCaptureZone_TheJawsTakeTheWreck()
+    public static void Release_InTheCaptureZoneWithEmptyJaws_TheJawsTakeTheWreck()
     {
-        const bool inCaptureZone = true;
-
-        var step = TowBeam.Release(TowState.Locked, inCaptureZone);
+        var step = TowBeam.Release(TowState.Locked, ReleaseSpot.JawsEmpty);
 
         Assert.Equal(TowState.Free, step.State);
         Assert.True(step.Docked);

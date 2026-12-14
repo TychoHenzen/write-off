@@ -41,6 +41,20 @@ public partial class WreckBody : RigidBody3D
         CenterOfMassMode = CenterOfMassModeEnum.Custom;
     }
 
+    /// <summary>
+    /// The jaws have the wreck: it stops tumbling and drifting, leaves the ring's collisions so nothing it passes
+    /// pushes it or is pushed by it, and moves only as its transform is set.
+    /// </summary>
+    public void Hold()
+    {
+        LinearVelocity = Vector3.Zero;
+        AngularVelocity = Vector3.Zero;
+        CollisionLayer = 0;
+        CollisionMask = 0;
+        FreezeMode = FreezeModeEnum.Kinematic;
+        Freeze = true;
+    }
+
     // The contacts are those of the step that just ran, and the velocity is already what the hit left, so the speed
     // of the hit is what the step took off the velocity of the step before.
     public override void _IntegrateForces(PhysicsDirectBodyState3D state)

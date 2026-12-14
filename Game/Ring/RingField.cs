@@ -71,13 +71,15 @@ public partial class RingField : Node3D
         }
     }
 
-    /// <summary>Takes <paramref name="body"/> and its wreck out of the ring, because the jaws hold it now.</summary>
+    /// <summary>
+    /// Takes <paramref name="body"/> and its wreck out of the ring, because the jaws hold it now. The body stays in
+    /// the scene for the jaws to draw in, and they free it.
+    /// </summary>
     public void Take(WreckBody body)
     {
         var number = _bodies.IndexOf(body);
         _wrecks.RemoveAt(number);
         _bodies.RemoveAt(number);
-        body.QueueFree();
     }
 
     private static MultiMeshInstance3D Scatter(IReadOnlyList<Grain> grains, Mesh mesh)
