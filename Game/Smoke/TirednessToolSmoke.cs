@@ -11,7 +11,7 @@ namespace WriteOff.Game.Smoke;
 /// <summary>
 /// A scripted check of the cutter in a tired player's hand. A heavy wave drifts the slice line off the plate's middle,
 /// where the rested crosshair put it. A severe wave dozes the player off holding the lance, which goes on cutting the
-/// console bolt after they let go.
+/// console bolt after they let go, and a press while dozing does not change the tool in their hand.
 /// </summary>
 public partial class TirednessToolSmoke : Node
 {
@@ -68,6 +68,9 @@ public partial class TirednessToolSmoke : Node
         await SmokeChecks.PhysicsFrames(tree, LetGoFrames);
         Input.ActionRelease(ToolControls.UseTool);
         SmokeChecks.ExpectEqual(BaySmoke.JointAt(Bay, ConsoleBolt) is null, false, "whether the bolt is cut");
+        await SmokeChecks.Tap(tree, ToolControls.SelectGrapple);
+        var held = Bay.Player.Tools.Hand.Selection.Tool;
+        SmokeChecks.ExpectEqual(held, ToolKind.Cutter, "the tool in hand after a press while dozing");
         await SmokeChecks.PhysicsFrames(tree, FinishFrames);
         SmokeChecks.ExpectEqual(BaySmoke.JointAt(Bay, ConsoleBolt), null, "the bolt after dozing off cutting");
     }

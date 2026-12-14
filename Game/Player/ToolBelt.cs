@@ -56,7 +56,8 @@ public partial class ToolBelt : Node
     public override void _UnhandledInput(InputEvent @event)
     {
         var action = ToolControls.Presses.FirstOrDefault(name => @event.IsActionPressed(name));
-        if (action is not null)
+        // A dozing player has no control, so the tool in their hand stays the one they were holding.
+        if (action is not null && Tired.ControlResponse > 0)
         {
             _hand?.Press(action);
         }

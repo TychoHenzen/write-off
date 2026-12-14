@@ -37,7 +37,7 @@ public partial class GrappleBeam : Node
 
     // A throw waits for the physics tick, after the grapple lets go of a part the strip bench took apart.
     public override void _UnhandledInput(InputEvent @event) =>
-        _throw |= @event.IsActionPressed(ToolControls.ThrowPiece);
+        _throw |= _tired?.ControlResponse > 0 && @event.IsActionPressed(ToolControls.ThrowPiece);
 
     public override void _PhysicsProcess(double delta)
     {
