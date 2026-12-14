@@ -29,4 +29,21 @@ public sealed class SeveringHazardTests
 
         Assert.True(Severing.Sever(sealedRoom, new JointId(0), 0).BlewOut);
     }
+
+    // ASSUMPTION: a wall of a room is a part that borders the room's space, as Part.Indoors lists it.
+    [Fact]
+    [Trait("Example", "E13")]
+    public static void Sever_GeneratedHauler_ItsFuelLineIgnitesAndAWallOfARoomThatHoldsAirBlowsOut()
+    {
+        var graph = Hauled.Graph(1);
+        var fuelLine = graph.Parts.First(part => part.Id.Value.StartsWith("fuel-pipe-", StringComparison.Ordinal));
+        var room = Hauled.Definition(1).Pressurised[0];
+        var wall = graph.Parts.First(part => part.Indoors.Contains(room));
+
+        var lineCut = Severing.Sever(graph, graph.JointsOf(fuelLine.Id)[0].Id, 0);
+        var wallCut = Severing.Sever(graph, graph.JointsOf(wall.Id)[0].Id, 0);
+
+        Assert.True(lineCut.Ignited);
+        Assert.True(wallCut.BlewOut);
+    }
 }
