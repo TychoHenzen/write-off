@@ -1,3 +1,5 @@
+using WriteOff.Core.Geometry;
+
 namespace WriteOff.Core.Ships;
 
 /// <summary>Cuts joints out of a ship. The graph never changes in place; each cut returns the ship after it.</summary>
@@ -5,7 +7,8 @@ public static class Severing
 {
     /// <summary>
     /// Removes the joint and adds the slag the cut leaves, half on each of the two parts it held. When that was the
-    /// last joint between them, the piece splits as <see cref="PieceSplit.Between"/> says.
+    /// last joint between them, the piece splits as <see cref="PieceSplit.Between"/> says. A space that either part
+    /// borders and that still holds its air blows out, and holds none after the cut.
     /// </summary>
     /// <param name="graph">The ship before the cut.</param>
     /// <param name="joint">The joint to cut.</param>
@@ -14,10 +17,18 @@ public static class Severing
     public static Severance Sever(StructureGraph graph, JointId joint, double slag)
     {
         var cut = graph.Joint(joint);
-        var parts = graph.Parts.Select(part => Slagged(part, cut, slag / 2));
+        var blown = graph.Part(cut.A).Pressurised.Concat(graph.Part(cut.B).Pressurised).ToHashSet();
+        var parts = graph.Parts.Select(part => Emptied(Slagged(part, cut, slag / 2), blown));
         var joints = graph.Joints.Where(other => other.Id != joint);
-        return new Severance(new StructureGraph(graph.Keel, parts, joints), cut);
+        var after = new StructureGraph(graph.Keel, parts, joints);
+        return new Severance(after, cut) { BlewOut = blown.Count > 0 };
     }
+
+    // A part that borders none of the spaces that blew out stays as it was.
+    private static Part Emptied(Part part, IReadOnlySet<Box> blown) =>
+        part.Pressurised.Any(blown.Contains)
+            ? part with { Pressurised = [.. part.Pressurised.Where(space => !blown.Contains(space))] }
+            : part;
 
     private static Part Slagged(Part part, Joint cut, double slag)
     {
