@@ -2,6 +2,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Godot;
 using WriteOff.Core.Generation;
+using WriteOff.Core.Tools;
 using WriteOff.Game.Bay;
 using WriteOff.Game.Common;
 using WriteOff.Game.Ring;
@@ -12,6 +13,14 @@ namespace WriteOff.Game.Smoke;
 public static class DockChecks
 {
     private const string Seed2Title = "Seed 2: Meridian Kinetic, middle, 55 m";
+
+    // 2.9 s of lance across a plate at 0.75 s a metre, with a few frames to spare.
+    private const int LanceSliceFrames = 185;
+
+    // ASSUMPTION: the bridge's first roof plate is where seed 2's hauler keeps it, 2 m inside the reach of a player
+    // standing above it. The numbers are in the ship's frame.
+    private static readonly Vector3 RoofEye = new(0, 3, -24.2f);
+    private static readonly Vector3 RoofTop = new(0, 1.475f, -25.44f);
 
     /// <summary>How many of the jaws' emitters have their beam on.</summary>
     public static int BeamsOn(BreakingBay bay) =>
@@ -42,6 +51,20 @@ public static class DockChecks
 
         SmokeChecks.ExpectEqual(reached, bay.Beams.Emitters.Count, "the beams that reached out to the wreck");
         return last;
+    }
+
+    /// <summary>The lance slices a roof plate of the docked hauler, and the jaws hold it where it stands.</summary>
+    public static async Task ExpectCutHeld(SceneTree tree, BreakingBay bay)
+    {
+        var (parts, berth) = (bay.Ship.Graph.Parts.Count, bay.Ship.GlobalPosition);
+        await SmokeChecks.Tap(tree, ToolControls.SelectCutter);
+        await SmokeChecks.Tap(tree, ToolControls.SwitchCutterMode);
+        await BaySmoke.LookFrom(bay, RoofEye, RoofTop);
+        await SmokeChecks.Hold(tree, ToolControls.UseTool, LanceSliceFrames);
+        SmokeChecks.ExpectEqual(bay.Ship.Graph.Parts.Count, parts + 1, "the parts of the docked hauler once cut");
+        var loose = bay.Ship.GlobalPosition.DistanceTo(berth);
+        SmokeChecks.ExpectBelow(loose, 0.001f, "how far the cut hauler left its berth");
+        SmokeChecks.ExpectEqual(BeamsOn(bay), bay.Beams.Emitters.Count, "the beams holding the hauler after the cut");
     }
 
     /// <summary>

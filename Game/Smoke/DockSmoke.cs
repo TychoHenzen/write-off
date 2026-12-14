@@ -14,7 +14,7 @@ namespace WriteOff.Game.Smoke;
 /// zone in front of the bay. While the jaws hold the bay's first hauler they refuse the release. Once the player lets
 /// the jaws go and the berth is empty, the release docks: the jaws' beams reach out, lock onto the very body that was
 /// towed and draw it into the berth, where the hauler of its seed takes its place in the same pose. Then the player
-/// flies home and leaves the shuttle to cut it.
+/// flies home, leaves the shuttle and cuts the hull the jaws hold.
 /// </summary>
 public partial class DockSmoke : Node
 {
@@ -49,6 +49,7 @@ public partial class DockSmoke : Node
         await SmokeChecks.Tap(tree, UiActions.LaunchShuttle);
         await SmokeChecks.Tap(tree, UiActions.BoardShuttle);
         SmokeChecks.ExpectEqual(Hangar.State, ShuttleState.Parked, "where the shuttle is once the player leaves it");
+        await DockChecks.ExpectCutHeld(tree, Bay);
         SmokeChecks.Pass(this);
     }
 
