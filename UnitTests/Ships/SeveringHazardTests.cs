@@ -1,3 +1,4 @@
+using WriteOff.Core.Geometry;
 using WriteOff.Core.Ships;
 using WriteOff.UnitTests.Support;
 using Xunit;
@@ -16,4 +17,16 @@ public sealed class SeveringHazardTests
     [Trait("Example", "E13")]
     public static void Sever_JointOfAPartThatHoldsFuel_Ignites() =>
         Assert.True(Severing.Sever(Tanks.Ship, new JointId(1), 0).Ignited);
+
+    // ASSUMPTION: cutting a joint of a part that borders a room is cutting into that room, as with a fuel line.
+    [Fact]
+    [Trait("Example", "E13")]
+    public static void Sever_JointOfAWallOfARoomThatStillHoldsAir_BlowsOut()
+    {
+        // A room 2 m on a side standing on KeelAndPlate's plate, from y 0.55 up, which still holds its air.
+        var room = new Box(new(0, 1.5f, 0), new(2, 1.9f, 2));
+        var sealedRoom = ShipFiles.Assemble(ShipFiles.KeelAndPlate with { Indoors = [room], Pressurised = [room] });
+
+        Assert.True(Severing.Sever(sealedRoom, new JointId(0), 0).BlewOut);
+    }
 }
