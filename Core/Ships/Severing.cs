@@ -1,14 +1,19 @@
 using WriteOff.Core.Geometry;
+using WriteOff.Core.Materials;
 
 namespace WriteOff.Core.Ships;
 
 /// <summary>Cuts joints out of a ship. The graph never changes in place; each cut returns the ship after it.</summary>
 public static class Severing
 {
+    // ASSUMPTION: only the fluid "fuel" ignites; the other fluids in Data/sorting.json do not.
+    private static readonly Fluid Fuel = new("fuel");
+
     /// <summary>
     /// Removes the joint and adds the slag the cut leaves, half on each of the two parts it held. When that was the
     /// last joint between them, the piece splits as <see cref="PieceSplit.Between"/> says. A space that either part
-    /// borders and that still holds its air blows out, and holds none after the cut.
+    /// borders and that still holds its air blows out, and holds none after the cut. Either part still holding fuel
+    /// ignites.
     /// </summary>
     /// <param name="graph">The ship before the cut.</param>
     /// <param name="joint">The joint to cut.</param>
@@ -17,12 +22,15 @@ public static class Severing
     public static Severance Sever(StructureGraph graph, JointId joint, double slag)
     {
         var cut = graph.Joint(joint);
-        var blown = graph.Part(cut.A).Pressurised.Concat(graph.Part(cut.B).Pressurised).ToHashSet();
+        Part[] held = [graph.Part(cut.A), graph.Part(cut.B)];
+        var blown = held.SelectMany(part => part.Pressurised).ToHashSet();
         var parts = graph.Parts.Select(part => Emptied(Slagged(part, cut, slag / 2), blown));
         var joints = graph.Joints.Where(other => other.Id != joint);
         var after = new StructureGraph(graph.Keel, parts, joints);
-        return new Severance(after, cut) { BlewOut = blown.Count > 0 };
+        return new Severance(after, cut) { Ignited = held.Any(HoldsFuel), BlewOut = blown.Count > 0 };
     }
+
+    private static bool HoldsFuel(Part part) => part.Fluids.Any(fluid => fluid.Fluid == Fuel);
 
     // A part that borders none of the spaces that blew out stays as it was.
     private static Part Emptied(Part part, IReadOnlySet<Box> blown) =>
