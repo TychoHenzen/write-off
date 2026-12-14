@@ -13,9 +13,11 @@ public sealed record Severance(StructureGraph Graph, Joint Severed)
     private static readonly Fluid Fuel = new("fuel");
 
     /// <summary>Whether the cut was live: a part the joint held still has fuel in it, so it ignites.</summary>
-    public bool Ignited => new[] { Severed.A, Severed.B }
-        .Any(id => Graph.Part(id).Fluids.Any(held => held.Fluid == Fuel));
+    public bool Ignited => HeldParts.Any(part => part.Fluids.Any(held => held.Fluid == Fuel));
 
     /// <summary>Whether the cut let a room out: a part the joint held borders a space that holds its air.</summary>
-    public bool BlewOut => new[] { Severed.A, Severed.B }.Any(id => Graph.Part(id).Pressurised.Count > 0);
+    public bool BlewOut => HeldParts.Any(part => part.Pressurised.Count > 0);
+
+    /// <summary>The two parts the severed joint held together, as the graph has them after the cut.</summary>
+    private Part[] HeldParts => [Graph.Part(Severed.A), Graph.Part(Severed.B)];
 }
