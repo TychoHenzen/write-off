@@ -40,13 +40,13 @@ public sealed class TowRun(TowTunables tunables)
         return shot.Notice;
     }
 
-    /// <summary>Lets the wreck go.</summary>
-    public string Release()
+    /// <summary>Lets the wreck go, and the jaws take it when <paramref name="inCaptureZone"/>.</summary>
+    public TowStep Release(bool inCaptureZone)
     {
-        var step = TowBeam.Release(_state);
+        var step = TowBeam.Release(_state, inCaptureZone);
         _state = step.State;
         Wreck = null;
-        return step.Notice;
+        return step;
     }
 
     /// <summary>

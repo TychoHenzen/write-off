@@ -76,6 +76,9 @@ public partial class BreakingBay : Node3D
         Feedback.Configure(DataFiles.Load<FeedbackTunables>("feedback.json"), this, new GitHubCli());
     }
 
+    /// <summary>Docks the generated hauler of <paramref name="seed"/> in place of the ship in the bay.</summary>
+    public void Dock(int seed) => _berth.DockSeed(seed);
+
     public override void _UnhandledInput(InputEvent @event)
     {
         if (@event.IsActionPressed(UiActions.NextHauler))

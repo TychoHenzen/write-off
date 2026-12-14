@@ -15,6 +15,9 @@ public partial class WreckBody : RigidBody3D
 
     private Vector3 _before;
 
+    /// <summary>The seed the wreck's hauler was generated from.</summary>
+    public int Seed { get; init; }
+
     /// <summary>What hits have done to the wreck: which parts are crushed and what it is worth now.</summary>
     public WreckDamage Damage { get; init; } = null!;
 

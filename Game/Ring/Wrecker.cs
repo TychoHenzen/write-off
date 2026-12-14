@@ -37,6 +37,7 @@ public sealed class Wrecker
         var body = new WreckBody
         {
             Name = $"Wreck{spot.Seed}",
+            Seed = spot.Seed,
             Transform = new Transform3D(basis, spot.Position.ToGodot() - (basis * middle)),
             Mass = (float)wreck.Mass,
             CenterOfMass = middle,

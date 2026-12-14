@@ -527,8 +527,9 @@ Craft = NodePath("../Shuttle")
 Ring = NodePath("../Ring")
 Cockpit = NodePath("../ShuttleHud")
 
-[node name="ShuttleTow" type="Node" parent="." node_paths=PackedStringArray("Scanner", "Readout", "Line")]
+[node name="ShuttleTow" type="Node" parent="." node_paths=PackedStringArray("Scanner", "Bay", "Readout", "Line")]
 script = ExtResource("25_tow")
 Scanner = NodePath("../ShuttleScanner")
+Bay = NodePath("..")
 Readout = NodePath("../ShuttleHud/Tow")
 Line = NodePath("../Shuttle/TowBeam")
