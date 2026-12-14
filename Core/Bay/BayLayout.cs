@@ -30,8 +30,8 @@ public sealed record BayLayout : ITunables
     public float Floor => -InteriorSize.Y / 2;
 
     /// <summary>Where the capture zone is centered, in metres from the bay's center.</summary>
-    // ASSUMPTION: no owner number places or sizes the capture zone, so it is a 120 by 60 by 120 m space above the bay's
-    // mouth, clear of the asteroid, with room for a Class 2 wreck to sit in it.
+    // ASSUMPTION: no owner number places or sizes the capture zone, so it is a 120 by 50 by 120 m space right over the
+    // bay's mouth, its floor just above the asteroid's top, with room for a Class 2 wreck to sit in it.
     public Vector3 CaptureZoneCenter { get; init; }
 
     /// <summary>The capture zone's full size along each axis, in metres.</summary>
