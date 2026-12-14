@@ -19,6 +19,7 @@ public sealed class BeamTunablesTests
         Pull = 0.5f,
         MaxSpeed = 1,
         RestMargin = 2,
+        Draw = new DrawTunables { ReachSeconds = 1, PullSeconds = 3 },
         Emitters =
         [
             new EmitterArm { Head = new(-10, -10, 0), Foot = new(-12, -10, 0) },
@@ -67,6 +68,14 @@ public sealed class BeamTunablesTests
         var stub = Beams with { Emitters = [Beams.Emitters[0], Beams.Emitters[1] with { Foot = new(10, 5, 0) }] };
 
         Assert.Equal(["emitters[1] has its foot on its head, so it has no arm"], stub.Problems());
+    }
+
+    [Fact]
+    public static void Problems_DrawWithNoTimeToReach_NamesIt()
+    {
+        var slow = Beams with { Draw = Beams.Draw with { ReachSeconds = 0 } };
+
+        Assert.Equal(["draw.reach_seconds must be above 0, was 0"], slow.Problems());
     }
 
     [Fact]

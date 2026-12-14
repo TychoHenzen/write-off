@@ -50,7 +50,10 @@ public partial class ShuttleCraft : CharacterBody3D
     /// </summary>
     public void Place(Vector3 position, Vector3 target, ShuttleState flight)
     {
-        Teleport.Body(this, new Transform3D(Basis.LookingAt(target - position), position));
+        // A look straight up or down has no horizon to keep level, so the shuttle then takes forward as its up.
+        var look = target - position;
+        var up = look.Normalized().Cross(Vector3.Up).IsZeroApprox() ? Vector3.Forward : Vector3.Up;
+        Teleport.Body(this, new Transform3D(Basis.LookingAt(look, up), position));
         Velocity = Vector3.Zero;
         _pilot!.Cancel();
         _thrusters!.Stop();

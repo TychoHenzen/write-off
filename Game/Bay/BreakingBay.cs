@@ -24,7 +24,7 @@ public partial class BreakingBay : Node3D
 {
     private const string ControlsFile = "controls.json";
 
-    private Berth _berth = null!;
+    public Berth Berth { get; private set; } = null!;
 
     [Export]
     public EvaPlayer Player { get; set; } = null!;
@@ -70,9 +70,9 @@ public partial class BreakingBay : Node3D
         Budget.Configure(new ActiveBodyBudget(DataFiles.Load<PhysicsTunables>("physics.json")));
         Hud.Watch(Player, controls);
         var generator = DataFiles.Load<GeneratorTunables>(Shipyard.GeneratorFile);
-        _berth = new Berth(this, layout, new Shipyard(generator, Ship.Art));
-        _berth.Dock(ShipFile);
-        Batch.Configure(_berth);
+        Berth = new Berth(this, layout, new Shipyard(generator, Ship.Art));
+        Berth.Dock(ShipFile);
+        Batch.Configure(Berth);
         Feedback.Configure(DataFiles.Load<FeedbackTunables>("feedback.json"), this, new GitHubCli());
     }
 
@@ -80,7 +80,12 @@ public partial class BreakingBay : Node3D
     {
         if (@event.IsActionPressed(UiActions.NextHauler))
         {
-            _berth.DockNext();
+            Berth.DockNext();
+        }
+
+        if (@event.IsActionPressed(UiActions.ClearBerth))
+        {
+            Berth.Clear();
         }
     }
 

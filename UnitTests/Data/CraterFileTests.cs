@@ -60,5 +60,21 @@ public sealed class CraterFileTests
         Assert.True(CraterRock.Solid(Crater.ChamberCenter - half));
     }
 
+    [Fact]
+    public static void CraterJson_CaptureZone_HoldsNoSolidRock()
+    {
+        var points = Corners(Bay.CaptureZone).Append(Bay.CaptureZone.Center);
+
+        Assert.All(points, point => Assert.False(CraterRock.Solid(point), $"{point} may be in rock."));
+    }
+
+    [Fact]
+    public static void CraterJson_CaptureZone_StandsOverTheBaysMouth()
+    {
+        var overShip = new Vector3(Bay.ShipOrigin.X, Bay.CaptureZone.Center.Y, Bay.ShipOrigin.Z);
+
+        Assert.True(Bay.CaptureZone.Contains(overShip));
+    }
+
     private static IEnumerable<Vector3> Corners(Box box) => Signs.Select(sign => box.Center + (sign * box.Size / 2));
 }

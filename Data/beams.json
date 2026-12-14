@@ -2,6 +2,7 @@
   "pull": 0.1,
   "max_speed": 1,
   "rest_margin": 3,
+  "draw": { "reach_seconds": 1.5, "pull_seconds": 4 },
   "emitters": [
     { "head": { "x": -14.5, "y": 63, "z": -41.5 }, "foot": { "x": -25.5, "y": 51, "z": -64.5 } },
     { "head": { "x": 14.5, "y": 63, "z": -41.5 }, "foot": { "x": 25.5, "y": 51, "z": -64.5 } },

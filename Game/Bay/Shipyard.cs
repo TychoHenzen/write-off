@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using WriteOff.Core.Generation;
 using WriteOff.Core.Scanning;
 using WriteOff.Core.Ships;
+using WriteOff.Core.Shuttle;
 using WriteOff.Core.Sorting;
 using WriteOff.Core.Tuning;
 using WriteOff.Game.Common;
@@ -39,6 +40,30 @@ public sealed class Shipyard
         // A ship may only use the materials the sorting file lists, since each needs a bin.
         TuningJson.ThrowIfAny(Sorting.Unlisted(ship), source);
         return ShipAssembly.Assemble(ship, _structure, source);
+    }
+
+    /// <summary>The hand-built ship in <paramref name="file"/>, ready to dock.</summary>
+    public Docking HandBuilt(string file)
+    {
+        var ship = DataFiles.Load<ShipDefinition>(file);
+        // The validation pass only checks generated ships, so a hand-built one has nothing to read out.
+        return new Docking { Seed = 0, Ship = ship, Readout = "", Graph = Assemble(ship, file) };
+    }
+
+    /// <summary>
+    /// The generated hauler of <paramref name="seed"/>, ready to dock. The <paramref name="damage"/> of a wreck in tow
+    /// sets the value its readout gives, for the parts that collisions crushed are worth less.
+    /// </summary>
+    public Docking Hauler(int seed, WreckDamage? damage = null)
+    {
+        var hauler = ShipGenerator.Generate(seed, Generator);
+        // ASSUMPTION: the title names the seed asked for, as the preview's card does, even when the ship was rebuilt
+        // from a later seed.
+        var ship = GeneratedShipAssembly.Define(hauler, Generator) with { Name = hauler.Stats.TitleOfSeed(seed) };
+        var inspection = ShipInspection.Of(hauler, Generator);
+        var readout = (damage is null ? inspection : inspection with { Value = damage.Value }).Readout;
+        var graph = Assemble(ship, GeneratorFile);
+        return new Docking { Seed = hauler.Seed, Ship = ship, Readout = readout, Graph = graph };
     }
 
     /// <summary>The scanner's paint for each listed material.</summary>
