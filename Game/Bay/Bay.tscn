@@ -35,6 +35,9 @@
 [ext_resource type="Script" path="res://Game/Bay/ApproachGuide.cs" id="26_approach"]
 [ext_resource type="Shader" path="res://Game/Bay/CaptureZone.gdshader" id="27_zone"]
 [ext_resource type="Shader" path="res://Game/Bay/GuideLight.gdshader" id="28_guide"]
+[ext_resource type="Script" path="res://Game/Player/TirednessDriver.cs" id="25_tired"]
+[ext_resource type="PackedScene" path="res://Game/Player/TirednessView.tscn" id="26_tired_view"]
+[ext_resource type="Script" path="res://Game/Player/Breathing.cs" id="29_breathing"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_wall"]
 shader = ExtResource("2_grid")
@@ -495,13 +498,30 @@ Ship = NodePath("../Ship")
 Player = NodePath("../EvaPlayer")
 Drops = NodePath("../DropPoints")
 
-[node name="EvaPlayer" parent="." instance=ExtResource("3_player")]
+[node name="TirednessView" parent="." instance=ExtResource("26_tired_view")]
+
+[node name="TirednessDriver" type="Node" parent="." node_paths=PackedStringArray("View", "Yawn")]
+process_physics_priority = -1
+script = ExtResource("25_tired")
+View = NodePath("../TirednessView")
+Yawn = NodePath("Yawn")
+
+[node name="Yawn" type="AudioStreamPlayer" parent="TirednessDriver"]
+
+[node name="Breathing" type="AudioStreamPlayer" parent="TirednessDriver" node_paths=PackedStringArray("View")]
+volume_db = -6.0
+script = ExtResource("29_breathing")
+View = NodePath("../../TirednessView")
+
+[node name="EvaPlayer" parent="." node_paths=PackedStringArray("Tired") instance=ExtResource("3_player")]
+Tired = NodePath("../TirednessDriver")
 
 [node name="Hud" parent="." instance=ExtResource("4_hud")]
 
-[node name="StationStores" type="Node" parent="." node_paths=PackedStringArray("Hud")]
+[node name="StationStores" type="Node" parent="." node_paths=PackedStringArray("Hud", "Tired")]
 script = ExtResource("19_stores")
 Hud = NodePath("../Hud")
+Tired = NodePath("../TirednessDriver")
 
 [node name="BatchPreview" parent="." instance=ExtResource("13_batch")]
 
@@ -516,7 +536,8 @@ Models = Dictionary[String, Resource]({
 "TankFarm": SubResource("Resource_tanks")
 })
 
-[node name="Shuttle" parent="." instance=ExtResource("19_shuttle")]
+[node name="Shuttle" parent="." node_paths=PackedStringArray("Tired") instance=ExtResource("19_shuttle")]
+Tired = NodePath("../TirednessDriver")
 
 [node name="Ring" type="Node3D" parent="."]
 script = ExtResource("23_ring")
