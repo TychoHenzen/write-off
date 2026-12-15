@@ -18,7 +18,7 @@ public sealed class ToolReadoutDrainTests
     [Fact]
     public static void Of_DrainKitOnAFullTank_TheTimeAndTheFluidsHeld() =>
         Assert.Equal(
-            ["Drain kit", "Drain: 9.4 s", "720 kg, ferrous 41.7%, mixed scrap, holds 400 kg fuel, holds 20 kg water"],
+            ["Drain kit", "Drain: 9.4 s", "720 kg, ferrous 41.7%, mixed scrap", "Holds 400 kg fuel, 20 kg water"],
             Lines(0));
 
     [Fact]

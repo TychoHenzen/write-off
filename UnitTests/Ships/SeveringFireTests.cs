@@ -18,4 +18,22 @@ public sealed class SeveringFireTests
 
         Assert.Equal([FluidMass.Of(Tanks.Water, 20)], cut.Graph.Part(Tanks.TankId).Fluids);
     }
+
+    [Fact]
+    [Trait("Example", "E15")]
+    public static void Sever_JointOfATankThatHoldsFuel_NamesTheTankAsTheBurningPart()
+    {
+        var cut = Severing.Sever(Tanks.Ship, new JointId(1), 0);
+
+        Assert.Equal([Tanks.TankId], cut.Burned);
+    }
+
+    [Fact]
+    [Trait("Example", "E15")]
+    public static void Sever_JointOfADrainedTank_BurnsNothing()
+    {
+        var drained = Draining.Drain(Tanks.Ship, Tanks.TankId).Graph;
+
+        Assert.Empty(Severing.Sever(drained, new JointId(1), 0).Burned);
+    }
 }
