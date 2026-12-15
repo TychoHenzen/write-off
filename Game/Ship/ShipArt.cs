@@ -61,6 +61,12 @@ public partial class ShipArt : Resource
     [Export]
     public PackedScene Flames { get; set; } = null!;
 
+    /// <summary>
+    /// The air of a blown-out room rushing out of its hole, as a scene with a <see cref="BlowoutJet"/> at its root.
+    /// </summary>
+    [Export]
+    public PackedScene Jet { get; set; } = null!;
+
     /// <summary>The model of each component that has one, by look or part id, as <see cref="BoxModel"/>s.</summary>
     [Export]
     public Godot.Collections.Dictionary<string, Resource> Models { get; set; } = [];

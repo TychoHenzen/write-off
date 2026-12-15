@@ -1,7 +1,9 @@
 using System.Linq;
 using Godot;
 using WriteOff.Core.Materials;
+using WriteOff.Core.Ships;
 using WriteOff.Core.Tools;
+using WriteOff.Game.Common;
 using WriteOff.Game.Ship;
 
 namespace WriteOff.Game.Player;
@@ -19,9 +21,9 @@ public partial class ToolBelt : Node
     [Export]
     public Camera3D Camera { get; set; } = null!;
 
-    /// <summary>The suit's body, which the crosshair ray passes through.</summary>
+    /// <summary>The suit's body, which the crosshair ray passes through, and which a blowout can shove.</summary>
     [Export]
-    public CollisionObject3D Suit { get; set; } = null!;
+    public CharacterBody3D Suit { get; set; } = null!;
 
     [Export]
     public GrappleBeam Beam { get; set; } = null!;
@@ -68,6 +70,17 @@ public partial class ToolBelt : Node
         if (change is not null)
         {
             _ship.Apply(change);
+            Shove(change);
+        }
+    }
+
+    // A cut that blew a room out drives the suit away from it, when the suit floats near enough.
+    private void Shove(ShipChange change)
+    {
+        if (change is Severance { BlewOut: true } cut)
+        {
+            var shove = Blowout.Shove(cut, _ship!.ToLocal(Suit.GlobalPosition).ToNumerics(), _ship.Hazards);
+            Suit.Velocity += _ship.GlobalBasis * shove.ToGodot();
         }
     }
 

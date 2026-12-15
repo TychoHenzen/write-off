@@ -1,9 +1,9 @@
-using System;
 using System.Linq;
 using Godot;
 using WriteOff.Core.Scanning;
 using WriteOff.Core.Ships;
 using WriteOff.Game.Common;
+using ShipHazards = WriteOff.Core.Ships.HazardTunables;
 
 namespace WriteOff.Game.Ship;
 
@@ -13,8 +13,6 @@ namespace WriteOff.Game.Ship;
 /// </summary>
 public partial class ShipView : Node3D
 {
-    private PartLooks _looks = null!;
-
     public ShipView() => Bodies = new ShipBodies(this);
 
     [Export]
@@ -29,6 +27,12 @@ public partial class ShipView : Node3D
     /// <summary>Which body carries each part.</summary>
     public ShipBodies Bodies { get; private set; }
 
+    /// <summary>What a live cut sets off: how fast a blowout throws things, and how long fire and air show.</summary>
+    public ShipHazards Hazards { get; } = DataFiles.Load<ShipHazards>("hazards.json");
+
+    /// <summary>How the ship's parts are drawn, as of the last <see cref="Build"/>.</summary>
+    public PartLooks Looks { get; private set; } = null!;
+
     /// <summary>
     /// Builds the ship's nodes in place of those of any ship shown before. Every part reaches the keel, so the ship
     /// starts as one static body.
@@ -39,11 +43,11 @@ public partial class ShipView : Node3D
         Overlay.Forget();
         Bodies = new ShipBodies(this);
         Graph = graph;
-        _looks = new PartLooks(new PartPalette(Art), overlay);
+        Looks = new PartLooks(new PartPalette(Art), overlay);
         var clamped = new StaticBody3D { Name = "Clamped" };
         foreach (var part in graph.Parts)
         {
-            PartNodes.Add(clamped, part, _looks.For(part));
+            PartNodes.Add(clamped, part, Looks.For(part));
             Bodies.Put(part.Id, clamped);
         }
 
@@ -53,18 +57,28 @@ public partial class ShipView : Node3D
 
     /// <summary>
     /// Shows a change: a severed joint loses its marker, a sliced plate takes its new shape with its offcut on the same
-    /// body, a drained part gets lighter, and a stripped part becomes its components. A split-off piece gets a body.
+    /// body, a drained part gets lighter, and a stripped part becomes its components. A split-off piece gets a body. A
+    /// cut that blew a room out then throws what the air catches out through the hole.
     /// </summary>
     public void Apply(ShipChange change)
+    {
+        Show(change);
+        if (change is Severance { BlewOut: true } cut)
+        {
+            RoomBlowout.Open(this, cut);
+        }
+    }
+
+    private void Show(ShipChange change)
     {
         Graph = change.Graph;
         if (change is Stripped stripped)
         {
-            ComponentBodies.Replace(Bodies, stripped, _looks);
+            ComponentBodies.Replace(Bodies, stripped, Looks);
             return;
         }
 
-        var touched = Show(change);
+        var touched = ShipChanges.Show(this, change);
         if (change.Split is not PieceSplit split)
         {
             Bodies.Resettle(touched, Graph);
@@ -73,27 +87,5 @@ public partial class ShipView : Node3D
 
         var piece = Bodies.Divide(split, Graph);
         Overlay.Carry(split.Leaving.SelectMany(Graph.JointsOf).Select(joint => joint.Id).Distinct(), piece);
-    }
-
-    // Shows what the change did, and returns a part of the piece it was made on.
-    private PartId Show(ShipChange change) => change switch
-    {
-        Severance severance => Unmark(severance),
-        Sliced sliced => Reshape(sliced),
-        Drained drained => drained.Part,
-        _ => throw new ArgumentOutOfRangeException(nameof(change), change, "Unknown kind of change."),
-    };
-
-    private PartId Unmark(Severance cut)
-    {
-        Overlay.Unmark(cut.Severed.Id);
-        CutFire.Light(this, cut);
-        return cut.Severed.A;
-    }
-
-    private PartId Reshape(Sliced sliced)
-    {
-        Bodies.Reshape(sliced, Graph, _looks);
-        return sliced.Part;
     }
 }
