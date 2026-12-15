@@ -13,7 +13,7 @@ public static class Severing
     /// Removes the joint and adds the slag the cut leaves, half on each of the two parts it held. When that was the
     /// last joint between them, the piece splits as <see cref="PieceSplit.Between"/> says. A space that either part
     /// borders and that still holds its air blows out, and holds none after the cut. Either part still holding fuel
-    /// ignites.
+    /// ignites, and the fire burns up all the fuel it held.
     /// </summary>
     /// <param name="graph">The ship before the cut.</param>
     /// <param name="joint">The joint to cut.</param>
@@ -24,7 +24,7 @@ public static class Severing
         var cut = graph.Joint(joint);
         Part[] held = [graph.Part(cut.A), graph.Part(cut.B)];
         var blown = held.SelectMany(part => part.Pressurised).ToHashSet();
-        var parts = graph.Parts.Select(part => Emptied(Slagged(part, cut, slag / 2), blown));
+        var parts = graph.Parts.Select(part => Emptied(Burned(Slagged(part, cut, slag / 2), cut), blown));
         var joints = graph.Joints.Where(other => other.Id != joint);
         var after = new StructureGraph(graph.Keel, parts, joints);
         return new Severance(after, cut) { Ignited = held.Any(HoldsFuel), BlownSpaces = [.. blown] };
@@ -36,6 +36,12 @@ public static class Severing
     private static Part Emptied(Part part, IReadOnlySet<Box> blown) =>
         part.Pressurised.Any(blown.Contains)
             ? part with { Pressurised = [.. part.Pressurised.Where(space => !blown.Contains(space))] }
+            : part;
+
+    // The fire burns fuel only, in the parts the joint held, so a part's other fluids stay in it.
+    private static Part Burned(Part part, Joint cut) =>
+        part.Id == cut.A || part.Id == cut.B
+            ? part with { Fluids = [.. part.Fluids.Where(fluid => fluid.Fluid != Fuel)] }
             : part;
 
     private static Part Slagged(Part part, Joint cut, double slag)
