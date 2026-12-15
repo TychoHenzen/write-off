@@ -24,7 +24,7 @@ public static class Severing
         var cut = graph.Joint(joint);
         Part[] held = [graph.Part(cut.A), graph.Part(cut.B)];
         var blown = held.SelectMany(part => part.Pressurised).ToHashSet();
-        var parts = graph.Parts.Select(part => Emptied(Burned(Slagged(part, cut, slag / 2), cut), blown));
+        var parts = graph.Parts.Select(part => Emptied(cut.Holds(part.Id) ? Scarred(part, slag / 2) : part, blown));
         var joints = graph.Joints.Where(other => other.Id != joint);
         var after = new StructureGraph(graph.Keel, parts, joints);
         return new Severance(after, cut) { Ignited = held.Any(HoldsFuel), BlownSpaces = [.. blown] };
@@ -38,15 +38,10 @@ public static class Severing
             ? part with { Pressurised = [.. part.Pressurised.Where(space => !blown.Contains(space))] }
             : part;
 
-    // The fire burns fuel only, in the parts the joint held, so a part's other fluids stay in it.
-    private static Part Burned(Part part, Joint cut) =>
-        part.Id == cut.A || part.Id == cut.B
-            ? part with { Fluids = [.. part.Fluids.Where(fluid => fluid.Fluid != Fuel)] }
-            : part;
-
-    private static Part Slagged(Part part, Joint cut, double slag)
+    // A part the joint held, after the cut. The fire burns fuel only, so the part's other fluids stay in it.
+    private static Part Scarred(Part part, double slag) => part with
     {
-        var held = part.Id == cut.A || part.Id == cut.B;
-        return held ? part with { Slag = part.Slag + slag } : part;
-    }
+        Slag = part.Slag + slag,
+        Fluids = [.. part.Fluids.Where(fluid => fluid.Fluid != Fuel)],
+    };
 }
