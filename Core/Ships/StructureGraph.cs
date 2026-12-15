@@ -59,7 +59,10 @@ public sealed class StructureGraph
     /// <summary>
     /// Every part that <paramref name="start"/> reaches through joints, <paramref name="start"/> included.
     /// </summary>
-    public IReadOnlySet<PartId> ConnectedTo(PartId start)
+    public IReadOnlySet<PartId> ConnectedTo(PartId start) => ConnectedTo(start, (_, _) => true);
+
+    /// <summary>As above, but the walk crosses only a joint whose two parts <paramref name="link"/> accepts.</summary>
+    internal IReadOnlySet<PartId> ConnectedTo(PartId start, Func<PartId, PartId, bool> link)
     {
         var reached = new HashSet<PartId> { start };
         var frontier = new Queue<PartId>(reached);
@@ -69,7 +72,7 @@ public sealed class StructureGraph
             foreach (var joint in _jointsByPart[part])
             {
                 var next = _joints[joint.Value].Other(part);
-                if (reached.Add(next))
+                if (link(part, next) && reached.Add(next))
                 {
                     frontier.Enqueue(next);
                 }

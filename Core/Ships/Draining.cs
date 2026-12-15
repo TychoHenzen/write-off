@@ -11,27 +11,14 @@ public static class Draining
     /// <exception cref="KeyNotFoundException">The ship has no such part.</exception>
     public static Drained Drain(StructureGraph graph, PartId part)
     {
-        var line = Line(graph, part);
+        // ASSUMPTION: one drain empties the whole line, since #146's E15 has the player drain "a fuel line" once, and a
+        // line is the run of parts joined end to end that hold the same fluid.
+        var line = graph.ConnectedTo(part, (from, to) => ShareAFluid(graph.Part(from), graph.Part(to)));
         var parts = graph.Parts.Select(each => line.Contains(each.Id) ? each with { Fluids = [] } : each);
-        var pumped = line.SelectMany(id => graph.Part(id).Fluids).ToList();
+        var pumped = graph.Parts.Where(each => line.Contains(each.Id)).SelectMany(each => each.Fluids).ToList();
         return new Drained(new StructureGraph(graph.Keel, parts, graph.Joints), part, pumped);
     }
 
-    // ASSUMPTION: one drain empties the whole line, since #146's E15 has the player drain "a fuel line" once, and a
-    // line is the run of parts joined end to end that hold the same fluid. Parts come in the order the walk met them.
-    private static List<PartId> Line(StructureGraph graph, PartId start)
-    {
-        var line = new List<PartId> { start };
-        for (var at = 0; at < line.Count; at++)
-        {
-            var held = graph.Part(line[at]);
-            var joined = graph.JointsOf(held.Id).Select(joint => graph.Part(joint.Other(held.Id)));
-            line.AddRange(joined.Where(other => Shares(held, other)).Select(other => other.Id).Except(line).ToList());
-        }
-
-        return line;
-    }
-
-    private static bool Shares(Part held, Part other) =>
-        other.Fluids.Any(fluid => held.Fluids.Any(mine => mine.Fluid == fluid.Fluid));
+    private static bool ShareAFluid(Part one, Part other) =>
+        one.Fluids.Any(held => other.Fluids.Any(fluid => fluid.Fluid == held.Fluid));
 }
