@@ -36,4 +36,34 @@ public sealed class SeveringFireTests
 
         Assert.Empty(Severing.Sever(drained, new JointId(1), 0).Burned);
     }
+
+    // The shipped generator's tank holds 400 kg of fuel and no other fluid, so the fire leaves it empty.
+    [Fact]
+    [Trait("Example", "E15")]
+    public static void Sever_JointOfAGeneratedHaulersFuelTank_LeavesItEmpty()
+    {
+        var (graph, tank) = Generated(part => part.Look == "fuel-tank");
+
+        var cut = Severing.Sever(graph, graph.JointsOf(tank.Id)[0].Id, 0);
+
+        Assert.Empty(cut.Graph.Part(tank.Id).Fluids);
+    }
+
+    [Fact]
+    [Trait("Example", "E15")]
+    public static void Sever_JointOfAGeneratedHaulersFuelLine_BurnsUpItsFuel()
+    {
+        var (graph, line) = Generated(part => part.Id.Value.StartsWith("fuel-pipe-", StringComparison.Ordinal));
+
+        var cut = Severing.Sever(graph, graph.JointsOf(line.Id)[0].Id, 0);
+
+        Assert.DoesNotContain(cut.Graph.Part(line.Id).Fluids, entry => entry.Fluid == Tanks.Fuel);
+    }
+
+    // Seed 1's hauler, with the first of its parts that the pick names.
+    private static (StructureGraph Graph, Part Part) Generated(Func<Part, bool> pick)
+    {
+        var graph = Hauled.Graph(1);
+        return (graph, graph.Parts.First(pick));
+    }
 }

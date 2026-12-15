@@ -46,6 +46,29 @@ public sealed class SeveringHazardTests
     }
 
     [Fact]
+    [Trait("Example", "E13")]
+    public static void Sever_GeneratedHauler_ItsFuelTankIgnites()
+    {
+        var graph = Hauled.Graph(1);
+        var tank = graph.Parts.First(part => part.Look == "fuel-tank");
+
+        var tankCut = Severing.Sever(graph, graph.JointsOf(tank.Id)[0].Id, 0);
+
+        Assert.Contains(tank.Id, tankCut.Burned);
+    }
+
+    [Fact]
+    [Trait("Example", "E14")]
+    public static void Sever_JointOfAWallOfARoomThatBlewOut_LeavesTheRoomHoldingNoAir()
+    {
+        var sealedRoom = ShipFiles.Assemble(HeldAir.Sealed(ShipFiles.KeelAndPlate));
+
+        var cut = Severing.Sever(sealedRoom, new JointId(0), 0);
+
+        Assert.All(cut.Graph.Parts, part => Assert.Empty(part.Pressurised));
+    }
+
+    [Fact]
     [Trait("Example", "E14")]
     public static void Sever_SecondJointOfAWallOfARoomThatBlewOut_DoesNotBlowOutAgain()
     {
