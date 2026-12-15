@@ -57,6 +57,10 @@ public partial class ShipArt : Resource
     [Export]
     public Material? FrozenLeak { get; set; }
 
+    /// <summary>The flames of a live cut, as a scene with a <see cref="CutFire"/> at its root.</summary>
+    [Export]
+    public PackedScene Flames { get; set; } = null!;
+
     /// <summary>The model of each component that has one, by look or part id, as <see cref="BoxModel"/>s.</summary>
     [Export]
     public Godot.Collections.Dictionary<string, Resource> Models { get; set; } = [];

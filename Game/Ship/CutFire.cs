@@ -10,10 +10,8 @@ namespace WriteOff.Game.Ship;
 /// </summary>
 public partial class CutFire : CpuParticles3D
 {
-    private const string Scene = "res://Game/Ship/CutFire.tscn";
-
     /// <summary>Lights the fire of <paramref name="cut"/> on <paramref name="ship"/>, when the cut was live.</summary>
-    public static void Light(Node3D ship, Severance cut)
+    public static void Light(ShipView ship, Severance cut)
     {
         if (!cut.Ignited)
         {
@@ -22,7 +20,7 @@ public partial class CutFire : CpuParticles3D
 
         // ASSUMPTION: the fire stays at the joint in the ship's frame, even when the cut sets a piece adrift, since
         // #146 gives no rule for where the flames travel and the burn lasts only a few seconds.
-        var fire = ResourceLoader.Load<PackedScene>(Scene).Instantiate<CutFire>();
+        var fire = ship.Art.Flames.Instantiate<CutFire>();
         fire.Position = cut.Severed.Position.ToGodot();
         ship.AddChild(fire);
     }

@@ -32,6 +32,7 @@
 [ext_resource type="Script" path="res://Game/Ring/RingField.cs" id="23_ring"]
 [ext_resource type="Script" path="res://Game/Shuttle/ShuttleSeat.cs" id="24_seat"]
 [ext_resource type="Script" path="res://Game/Shuttle/ShuttleTow.cs" id="25_tow"]
+[ext_resource type="PackedScene" path="res://Game/Ship/CutFire.tscn" id="26_fire"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_wall"]
 shader = ExtResource("2_grid")
@@ -253,6 +254,7 @@ Frame = SubResource("StandardMaterial3D_frame")
 Plate = SubResource("StandardMaterial3D_plate")
 Component = SubResource("StandardMaterial3D_component")
 Crushed = SubResource("StandardMaterial3D_crushed")
+Flames = ExtResource("26_fire")
 Surfaces = Dictionary[String, String]({
 "electronics": "res://Assets/Materials/write-off/electronics.tres",
 "ferrous": "res://Assets/Materials/write-off/steel.tres"
