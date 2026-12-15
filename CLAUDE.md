@@ -60,7 +60,7 @@ Work moves through the GitHub Project linked to this repository:
 - `dod-guard:refine-backlog-item` researches it, writes its step plan, and moves the refined PBI to **Todo**.
 - `dod-guard:next-ticket` implements one issue on one issue branch and pushes it.
 - `dod-guard:submit-draft-pr` opens the draft pull request.
-- `dod-guard:review-pr` reviews it. The review stays read-only until the user explicitly accepts the findings.
+- `dod-guard:review-pr` reviews it. Review needs no approval from the user. The reviewer posts its findings, the agent then makes one fix pass on the findings that hold up, and `dod-guard:complete-pr` merges the pull request once the required checks pass. The cap on how many findings a review posts still applies.
 - `dod-guard:complete-pr` alone marks it ready, merges it, confirms the linked issue, and deletes the branch.
 
 `main` is protected: every change lands through a pull request whose checks pass on its current head.
