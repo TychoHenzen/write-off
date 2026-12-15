@@ -26,6 +26,17 @@ public sealed class DistressCallTests
         Assert.Equal(18 * Survival.DailyWaterLitres, morning.Stored.WaterLitres, Precision);
     }
 
+    [Fact]
+    [Trait("Example", "E14")]
+    public static void Rescue_OneDayOfFoodAndWaterAndNoAir_WakesWithTwoDaysOfEachStore()
+    {
+        var morning = Call.Rescue(OutOfAir(1));
+
+        Assert.Equal(2 * Survival.DailyFoodKcal, morning.Stored.FoodKcal, Precision);
+        Assert.Equal(2 * Survival.DailyWaterLitres, morning.Stored.WaterLitres, Precision);
+        Assert.Equal(2 * Survival.DailyOxygenKg, morning.Stored.OxygenKg, Precision);
+    }
+
     // A day on which the station's air has run out with this many days of food and water still in store.
     private static StationDay OutOfAir(double days) =>
         new Upkeep(Survival).FirstDay() with
