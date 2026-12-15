@@ -78,16 +78,17 @@ public partial class ShipView : Node3D
     // Shows what the change did, and returns a part of the piece it was made on.
     private PartId Show(ShipChange change) => change switch
     {
-        Severance severance => Unmark(severance.Severed),
+        Severance severance => Unmark(severance),
         Sliced sliced => Reshape(sliced),
         Drained drained => drained.Part,
         _ => throw new ArgumentOutOfRangeException(nameof(change), change, "Unknown kind of change."),
     };
 
-    private PartId Unmark(Joint severed)
+    private PartId Unmark(Severance cut)
     {
-        Overlay.Unmark(severed.Id);
-        return severed.A;
+        Overlay.Unmark(cut.Severed.Id);
+        CutFire.Light(this, cut);
+        return cut.Severed.A;
     }
 
     private PartId Reshape(Sliced sliced)
