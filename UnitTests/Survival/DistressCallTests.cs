@@ -1,0 +1,40 @@
+using WriteOff.Core.Survival;
+using WriteOff.UnitTests.Support;
+using Xunit;
+
+namespace WriteOff.UnitTests.Survival;
+
+public sealed class DistressCallTests
+{
+    // Decimal places a store must match to: a tenth of a store is not exact in binary.
+    private const int Precision = 9;
+
+    private static readonly SurvivalTunables Survival = DataFile.Load<SurvivalTunables>("survival.json");
+
+    private static readonly DistressCall Call = new(Survival, DataFile.Load<DistressTunables>("distress.json"));
+
+    [Fact]
+    [Trait("Example", "E14")]
+    public static void Rescue_TwentyDaysOfFoodAndWater_WakesTheNextMorningWithEighteen()
+    {
+        var today = OutOfAir(20);
+
+        var morning = Call.Rescue(today);
+
+        Assert.Equal(today.Number + 1, morning.Number);
+        Assert.Equal(18 * Survival.DailyFoodKcal, morning.Stored.FoodKcal, Precision);
+        Assert.Equal(18 * Survival.DailyWaterLitres, morning.Stored.WaterLitres, Precision);
+    }
+
+    // A day on which the station's air has run out with this many days of food and water still in store.
+    private static StationDay OutOfAir(double days) =>
+        new Upkeep(Survival).FirstDay() with
+        {
+            Stored = new Supplies
+            {
+                FoodKcal = days * Survival.DailyFoodKcal,
+                WaterLitres = days * Survival.DailyWaterLitres,
+                OxygenKg = 0,
+            },
+        };
+}
