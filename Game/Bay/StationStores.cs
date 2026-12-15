@@ -16,9 +16,8 @@ public partial class StationStores : Node
     private SurvivalTunables _tunables = null!;
     private Upkeep _upkeep = null!;
     private StationDay _today = null!;
-    private DistressTunables _distressTunables = null!;
     private DistressCall _distress = null!;
-    private double _suitAirSeconds;
+    private SuitAir _suitAir = null!;
 
     [Export]
     public HudLayer Hud { get; set; } = null!;
@@ -34,20 +33,16 @@ public partial class StationStores : Node
     {
         _tunables = DataFiles.Load<SurvivalTunables>("survival.json");
         _upkeep = new Upkeep(_tunables);
-        _distressTunables = DataFiles.Load<DistressTunables>("distress.json");
-        _distress = new DistressCall(_tunables, _distressTunables);
+        var distressTunables = DataFiles.Load<DistressTunables>("distress.json");
+        _distress = new DistressCall(_tunables, distressTunables);
+        _suitAir = new SuitAir(distressTunables);
         Track(_upkeep.FirstDay());
     }
 
     public override void _PhysicsProcess(double delta)
     {
-        if (_today.Stored.OxygenKg > 0)
-        {
-            return;
-        }
-
-        _suitAirSeconds += delta;
-        if (_suitAirSeconds >= _distressTunables.SuitAirSeconds)
+        _suitAir.Breathe(_today.Stored, delta);
+        if (_suitAir.Gone)
         {
             Rescue();
         }
@@ -77,7 +72,7 @@ public partial class StationStores : Node
     private void Rescue()
     {
         Bay.Berth.Clear();
-        _suitAirSeconds = 0;
+        _suitAir.Refill();
         Track(_distress.Rescue(_today));
     }
 

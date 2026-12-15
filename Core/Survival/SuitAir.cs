@@ -1,0 +1,25 @@
+namespace WriteOff.Core.Survival;
+
+/// <summary>The air in the player's suit tanks, which they live on once the station has no oxygen left.</summary>
+public sealed class SuitAir(DistressTunables tunables)
+{
+    private double _usedSeconds;
+
+    /// <summary>Whether the suit tanks are empty, which is when the distress call comes.</summary>
+    public bool Gone => _usedSeconds >= tunables.SuitAirSeconds;
+
+    /// <summary>
+    /// Lets the player breathe for <paramref name="deltaSeconds"/> seconds of play: from <paramref name="station"/>
+    /// while it has oxygen, and from the suit tanks once it has none.
+    /// </summary>
+    public void Breathe(Supplies station, double deltaSeconds)
+    {
+        if (station.OxygenKg <= 0)
+        {
+            _usedSeconds += deltaSeconds;
+        }
+    }
+
+    /// <summary>Fills the suit tanks again.</summary>
+    public void Refill() => _usedSeconds = 0;
+}
