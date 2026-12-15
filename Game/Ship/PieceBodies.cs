@@ -19,6 +19,16 @@ public static class PieceBodies
         return new BodyState(rigid.GlobalTransform * rigid.CenterOfMass, motion);
     }
 
+    /// <summary>
+    /// The rigid body that carries <paramref name="part"/>, a free piece, awake: a sleeping body takes no force.
+    /// </summary>
+    public static RigidBody3D Woken(ShipBodies bodies, PartId part)
+    {
+        var body = (RigidBody3D)bodies.Of(part);
+        bodies.Free.Wake(body);
+        return body;
+    }
+
     /// <summary>Where the centre of mass of <paramref name="body"/> is, in world space.</summary>
     public static Vector3 CenterOf(RigidBody3D body) => body.GlobalTransform * body.CenterOfMass;
 

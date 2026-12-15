@@ -54,11 +54,19 @@ public sealed class TowBeam(TowTunables tunables)
             Wording.Invariant($"The wreck is {distance:0} m away. Lock from within {tunables.LockReach:0} m")),
     };
 
-    /// <summary>The release control: a locked beam lets the wreck go.</summary>
+    /// <summary>
+    /// The release control: a locked beam lets the wreck go, and the jaws take it when it is in the capture zone and
+    /// they hold nothing. Full jaws refuse the release, so the beam keeps the wreck.
+    /// </summary>
     /// <param name="state">Whether the beam holds a wreck now.</param>
-    public static TowStep Release(TowState state) => state == TowState.Locked
-        ? new(TowState.Free, "Beam released")
-        : new(state, "The beam is not locked");
+    /// <param name="spot">Where the wreck is, and whether the jaws have room for it.</param>
+    public static TowStep Release(TowState state, ReleaseSpot spot = ReleaseSpot.Adrift) => (state, spot) switch
+    {
+        (TowState.Locked, ReleaseSpot.JawsEmpty) => new(TowState.Free, "The jaws hold the wreck", Docked: true),
+        (TowState.Locked, ReleaseSpot.JawsFull) => new(TowState.Locked, "The jaws are full"),
+        (TowState.Locked, _) => new(TowState.Free, "Beam released"),
+        _ => new(state, "The beam is not locked"),
+    };
 
     /// <summary>The fire control: a locked beam fires a pulsed shot, which takes spin off the wreck.</summary>
     /// <param name="state">Whether the beam holds a wreck now.</param>

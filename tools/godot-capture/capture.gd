@@ -40,6 +40,9 @@ extends Node
 # "rock" is { "at", "radius" }, which puts a boulder of that radius in metres
 # at a point in the ring's frame. The wreck hits it when the beam tows the
 # wreck that way, which crushes parts and lowers the value on the readout.
+# "press" also takes dev_tired_mild, dev_tired_heavy and dev_tired_severe in a
+# debug build, which start the next tiredness wave announcement at that level;
+# the wave itself starts 300 frames later.
 
 const OFF_SCREEN := Vector2i(-20000, -20000)
 

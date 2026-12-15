@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Player/TirednessView.cs" id="1_view"]
+[ext_resource type="Shader" path="res://Game/Player/TirednessVeil.gdshader" id="2_veil"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_veil"]
+shader = ExtResource("2_veil")
+shader_parameter/haze = 0.0
+shader_parameter/darkness = 0.0
+shader_parameter/breath_seconds = 6.0
+shader_parameter/softest_level = 2.6
+shader_parameter/edge_shade = 0.85
+shader_parameter/breath_reach = 0.12
+shader_parameter/glimpse = 0.03
+
+[node name="TirednessView" type="CanvasLayer" node_paths=PackedStringArray("Veil")]
+layer = 0
+script = ExtResource("1_view")
+Veil = NodePath("Veil")
+
+[node name="Veil" type="ColorRect" parent="."]
+visible = false
+material = SubResource("ShaderMaterial_veil")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2

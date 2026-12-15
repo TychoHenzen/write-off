@@ -1,0 +1,54 @@
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using WriteOff.Core.Bay;
+using WriteOff.Core.Grappling;
+using WriteOff.Core.Sorting;
+using WriteOff.Core.Tools;
+using WriteOff.Game.Common;
+
+namespace WriteOff.Game.Bay;
+
+/// <summary>
+/// Fits the bay out for the ship in the jaws, or for none: the ship's nodes, the beams that hold it, and fresh tools,
+/// tanks and drop points, so nothing of the ship before it lives on.
+/// </summary>
+public sealed class Fitting(BreakingBay bay, BayLayout layout, Shipyard yard)
+{
+    private readonly BeamTunables _beams = DataFiles.Load<BeamTunables>("beams.json");
+    private readonly ToolTunables _tools = DataFiles.Load<ToolTunables>("tools.json");
+    private readonly GrappleTunables _grapple = DataFiles.Load<GrappleTunables>("grapple.json");
+
+    /// <summary>Where each emitter's beam meets the keel of <paramref name="docking"/>, in the ship's frame.</summary>
+    public IEnumerable<Vector3> HoldsOf(Docking docking)
+    {
+        var clamp = layout.BeamSiteFor(docking.Graph).Clamp;
+        return _beams.HoldPoints(clamp).Select(hold => bay.Ship.ToLocal(bay.ToGlobal(hold.ToGodot())));
+    }
+
+    /// <summary>Shows the ship of <paramref name="docking"/> held by the beams, in place of any ship.</summary>
+    public void Fill(Docking docking)
+    {
+        bay.Ship.Build(docking.Graph, yard.Overlay());
+        docking.Crush?.Show(bay.Ship);
+        bay.Beams.Build(_beams, layout.BeamSiteFor(docking.Graph));
+        Refit();
+        bay.Hud.ShowShip(docking.Ship.Name, docking.Readout);
+    }
+
+    /// <summary>Takes the ship and every piece of it out of the bay, and leaves the emitters waiting.</summary>
+    public void Empty()
+    {
+        bay.Ship.Clear();
+        bay.Beams.Stand(_beams, layout.ShipOrigin.ToGodot());
+        Refit();
+        bay.Hud.ShowShip("The jaws are empty", "");
+    }
+
+    private void Refit()
+    {
+        var tanks = new TankFarm();
+        bay.Player.Tools.Configure(new ToolHand(_tools, _grapple, tanks), yard.Sorting.Grades, bay.Ship);
+        bay.Drops.Build(yard.Sorting, tanks, bay.Ship);
+    }
+}

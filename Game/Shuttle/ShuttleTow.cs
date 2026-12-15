@@ -1,13 +1,14 @@
 using Godot;
 using WriteOff.Core.Shuttle;
+using WriteOff.Game.Bay;
 using WriteOff.Game.Common;
 
 namespace WriteOff.Game.Shuttle;
 
 /// <summary>
 /// The shuttle's tractor beam. Its controls lock the beam on the wreck ahead, fire a pulsed shot that slows the wreck's
-/// spin, and release the wreck. While the beam holds a wreck it pulls it along, heats up, draws a line to it and shows
-/// the wreck's spin and value on the cockpit's tow readout.
+/// spin, and release the wreck, which the jaws take when it is in the capture zone. While the beam holds a wreck it
+/// pulls it along, heats up, draws a line to it and shows the wreck's spin and value on the cockpit's tow readout.
 /// </summary>
 public partial class ShuttleTow : Node
 {
@@ -17,6 +18,10 @@ public partial class ShuttleTow : Node
     [Export]
     public ShuttleScanner Scanner { get; set; } = null!;
 
+    /// <summary>The approach to the jaws, where a wreck let go is taken into the bay.</summary>
+    [Export]
+    public ApproachGuide Guide { get; set; } = null!;
+
     [Export]
     public TowReadout Readout { get; set; } = null!;
 
@@ -25,7 +30,7 @@ public partial class ShuttleTow : Node
 
     public override void _Ready()
     {
-        _run = new TowRun(DataFiles.Load<TowTunables>("towing.json"));
+        _run = new TowRun(DataFiles.Load<TowTunables>("towing.json"), Guide);
         SetPhysicsProcess(false);
 
         // The pulse shares the left mouse button with the suit's tools, so the seat hands the controls over aboard.
@@ -36,7 +41,7 @@ public partial class ShuttleTow : Node
     {
         if (@event.IsActionPressed(UiActions.TowLock))
         {
-            Lock();
+            Follow(_run.Lock(Scanner));
         }
 
         if (@event.IsActionPressed(UiActions.TowPulse))
@@ -61,7 +66,7 @@ public partial class ShuttleTow : Node
 
         if (Scanner.Hangar.State != ShuttleState.Flying)
         {
-            Follow(_run.Release());
+            Follow(_run.Land());
             return;
         }
 
@@ -69,19 +74,6 @@ public partial class ShuttleTow : Node
         _run.Tow(Scanner.Craft, delta);
         Readout.Update(_run.Heat, TowReading.Lines(wreck.AngularVelocity.Length(), wreck.Damage));
         Line.Reach(wreck.Middle);
-    }
-
-    private void Lock()
-    {
-        var aim = Scanner.Aim();
-        if (aim.Wreck is not { } number)
-        {
-            Scanner.Cockpit.Say(aim.Notice);
-            return;
-        }
-
-        var wreck = Scanner.Ring.Bodies[number];
-        Follow(_run.Lock(wreck, Scanner.Craft.GlobalPosition.DistanceTo(wreck.Middle)));
     }
 
     // The notice goes up, and the beam's visible parts and the shuttle's towed mass follow what the beam holds now. The

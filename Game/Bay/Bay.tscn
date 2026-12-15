@@ -34,6 +34,12 @@
 [ext_resource type="Script" path="res://Game/Shuttle/ShuttleTow.cs" id="25_tow"]
 [ext_resource type="PackedScene" path="res://Game/Ship/CutFire.tscn" id="26_fire"]
 [ext_resource type="PackedScene" path="res://Game/Ship/BlowoutJet.tscn" id="27_jet"]
+[ext_resource type="Script" path="res://Game/Bay/ApproachGuide.cs" id="26_approach"]
+[ext_resource type="Shader" path="res://Game/Bay/CaptureZone.gdshader" id="27_zone"]
+[ext_resource type="Shader" path="res://Game/Bay/GuideLight.gdshader" id="28_guide"]
+[ext_resource type="Script" path="res://Game/Player/TirednessDriver.cs" id="25_tired"]
+[ext_resource type="PackedScene" path="res://Game/Player/TirednessView.tscn" id="26_tired_view"]
+[ext_resource type="Script" path="res://Game/Player/Breathing.cs" id="29_breathing"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_wall"]
 shader = ExtResource("2_grid")
@@ -415,6 +421,24 @@ height = 1.0
 radial_segments = 6
 rings = 3
 
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_zone"]
+render_priority = 0
+shader = ExtResource("27_zone")
+
+[sub_resource type="BoxMesh" id="BoxMesh_zone"]
+material = SubResource("ShaderMaterial_zone")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_guide"]
+render_priority = 0
+shader = ExtResource("28_guide")
+
+[sub_resource type="SphereMesh" id="SphereMesh_guide"]
+material = SubResource("ShaderMaterial_guide")
+radius = 2.5
+height = 5.0
+radial_segments = 8
+rings = 4
+
 [node name="Bay" type="Node3D" node_paths=PackedStringArray("Player", "Hud", "Ship", "Drops", "Beams", "Budget", "Feedback", "Crater", "Batch")]
 script = ExtResource("1_bay")
 Player = NodePath("EvaPlayer")
@@ -478,13 +502,30 @@ Ship = NodePath("../Ship")
 Player = NodePath("../EvaPlayer")
 Drops = NodePath("../DropPoints")
 
-[node name="EvaPlayer" parent="." instance=ExtResource("3_player")]
+[node name="TirednessView" parent="." instance=ExtResource("26_tired_view")]
+
+[node name="TirednessDriver" type="Node" parent="." node_paths=PackedStringArray("View", "Yawn")]
+process_physics_priority = -1
+script = ExtResource("25_tired")
+View = NodePath("../TirednessView")
+Yawn = NodePath("Yawn")
+
+[node name="Yawn" type="AudioStreamPlayer" parent="TirednessDriver"]
+
+[node name="Breathing" type="AudioStreamPlayer" parent="TirednessDriver" node_paths=PackedStringArray("View")]
+volume_db = -6.0
+script = ExtResource("29_breathing")
+View = NodePath("../../TirednessView")
+
+[node name="EvaPlayer" parent="." node_paths=PackedStringArray("Tired") instance=ExtResource("3_player")]
+Tired = NodePath("../TirednessDriver")
 
 [node name="Hud" parent="." instance=ExtResource("4_hud")]
 
-[node name="StationStores" type="Node" parent="." node_paths=PackedStringArray("Hud")]
+[node name="StationStores" type="Node" parent="." node_paths=PackedStringArray("Hud", "Tired")]
 script = ExtResource("19_stores")
 Hud = NodePath("../Hud")
+Tired = NodePath("../TirednessDriver")
 
 [node name="BatchPreview" parent="." instance=ExtResource("13_batch")]
 
@@ -499,7 +540,8 @@ Models = Dictionary[String, Resource]({
 "TankFarm": SubResource("Resource_tanks")
 })
 
-[node name="Shuttle" parent="." instance=ExtResource("19_shuttle")]
+[node name="Shuttle" parent="." node_paths=PackedStringArray("Tired") instance=ExtResource("19_shuttle")]
+Tired = NodePath("../TirednessDriver")
 
 [node name="Ring" type="Node3D" parent="."]
 script = ExtResource("23_ring")
@@ -531,8 +573,16 @@ Craft = NodePath("../Shuttle")
 Ring = NodePath("../Ring")
 Cockpit = NodePath("../ShuttleHud")
 
-[node name="ShuttleTow" type="Node" parent="." node_paths=PackedStringArray("Scanner", "Readout", "Line")]
+[node name="ApproachGuide" type="Node3D" parent="." node_paths=PackedStringArray("Bay", "Ring")]
+script = ExtResource("26_approach")
+Bay = NodePath("..")
+Ring = NodePath("../Ring")
+Frame = SubResource("BoxMesh_zone")
+Light = SubResource("SphereMesh_guide")
+
+[node name="ShuttleTow" type="Node" parent="." node_paths=PackedStringArray("Scanner", "Guide", "Readout", "Line")]
 script = ExtResource("25_tow")
 Scanner = NodePath("../ShuttleScanner")
+Guide = NodePath("../ApproachGuide")
 Readout = NodePath("../ShuttleHud/Tow")
 Line = NodePath("../Shuttle/TowBeam")

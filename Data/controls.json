@@ -29,6 +29,7 @@
     { "action": "tow_pulse", "label": "Shuttle: fire a pulsed beam shot to slow the wreck's spin", "keys": ["P", "MouseLeft"] },
     { "action": "tow_release", "label": "Shuttle: release the wreck from the tractor beam", "keys": ["U"] },
     { "action": "next_hauler", "label": "Dock the next hauler", "keys": ["N"] },
+    { "action": "clear_berth", "label": "Let the jaws go of the wreck in the bay", "keys": ["J"] },
     { "action": "switch_diet", "label": "Switch diet", "keys": ["V"] },
     { "action": "end_day", "label": "End the day", "keys": ["Enter"] },
     { "action": "batch_preview", "label": "Batch preview (pauses the game)", "keys": ["B"] },
