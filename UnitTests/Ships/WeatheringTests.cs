@@ -33,6 +33,14 @@ public sealed class WeatheringTests
     }
 
     [Fact]
+    public static void Assemble_PressurisedLeftOut_GivesNoPartAny()
+    {
+        var ship = ShipFiles.Assemble(ShipFiles.KeelAndPlate with { Pressurised = null! });
+
+        Assert.All(ship.Parts, part => Assert.Empty(part.Pressurised));
+    }
+
+    [Fact]
     [Trait("Example", "E5")]
     public static void Slice_PlateUnderARoom_BothHalvesKeepTheRoom()
     {
