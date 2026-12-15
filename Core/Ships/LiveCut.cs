@@ -26,8 +26,8 @@ public sealed record LiveCut
     public bool IsLive => Fuelled.Count > 0 || Spaces.Count > 0;
 
     /// <summary>
-    /// What the tool panel says of the cut before it is made, such as <c>Live: room holds air, holds 400 kg fuel</c>, or
-    /// nothing when the cut is safe.
+    /// What the tool panel says of the cut before it is made, such as <c>Live: room holds air, holds 400 kg fuel</c>,
+    /// or nothing when the cut is safe.
     /// </summary>
     public string Warning => IsLive ? $"Live: {string.Join(", ", Hazards())}" : string.Empty;
 

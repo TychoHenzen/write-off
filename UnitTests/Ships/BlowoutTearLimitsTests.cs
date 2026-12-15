@@ -5,8 +5,9 @@ using Xunit;
 namespace WriteOff.UnitTests.Ships;
 
 /// <summary>
-/// What the air of a blown-out room leaves alone: a crate's bolt to the deck, a weld of two frames, a plate with no crate
-/// before it, a cut that blew nothing out, and the room once it is empty. Same hold as <see cref="BlowoutTearTests"/>.
+/// What the air of a blown-out room leaves alone: a crate's bolt to the deck, a weld of two frames, a plate with no
+/// crate before it, a cut that blew nothing out, and the room once it is empty. Same hold as
+/// <see cref="BlowoutTearTests"/>.
 /// </summary>
 public sealed class BlowoutTearLimitsTests
 {
