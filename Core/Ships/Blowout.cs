@@ -20,7 +20,9 @@ public static class Blowout
 
         var inside = cut.BlownSpaces.Any(space => space.Contains(at));
         var reached = inside || Vector3.Distance(at, cut.Severed.Position) <= hazards.BlastReach;
-        return reached ? Opening.Of(cut).Drive(at, inside) * hazards.BlastSpeed : Vector3.Zero;
+        var hole = Opening.Of(cut);
+        Func<Vector3, Vector3> drive = inside ? hole.Through : hole.Away;
+        return reached ? drive(at) * hazards.BlastSpeed : Vector3.Zero;
     }
 
     /// <summary>
@@ -32,8 +34,8 @@ public static class Blowout
 
     /// <summary>
     /// The cuts the air makes after <paramref name="cut"/> blew a room out, in the order the ship takes them: it tears
-    /// off the plate of the room's shell that the cut opened, and the loose prop nearest the cut that stands in front of
-    /// the hole, so the prop flies out through it. Each leaves no slag.
+    /// off the plate of the room's shell that the cut opened, and the loose prop nearest the cut that stands in front
+    /// of the hole, so the prop flies out through it. Each leaves no slag.
     /// </summary>
     public static IReadOnlyList<Torn> Tear(Severance cut, HazardTunables hazards)
     {
@@ -48,7 +50,7 @@ public static class Blowout
         return [.. Chain(cut.Graph, joints).Select(tear => new Torn(tear, Flung(opening, tear, hazards)))];
     }
 
-    // The piece a cut sets loose flies out through the hole when it is the torn plate, and through it when it is a prop.
+    // The torn plate flies out along the air, and a prop flies to the hole and out through it.
     private static Vector3 Flung(Opening opening, Severance freed, HazardTunables hazards)
     {
         if (freed.Split is not { } split)
@@ -58,7 +60,7 @@ public static class Blowout
 
         var piece = freed.Graph.PieceOf(split.Leaving[0]);
         var plate = piece.Parts.Any(part => part.Id == opening.Plate);
-        return (plate ? opening.Outward : opening.Drive(piece.CenterOfMass, inside: true)) * hazards.BlastSpeed;
+        return (plate ? opening.Outward : opening.Through(piece.CenterOfMass)) * hazards.BlastSpeed;
     }
 
     private static List<Severance> Chain(StructureGraph graph, IEnumerable<JointId> joints)

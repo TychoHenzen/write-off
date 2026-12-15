@@ -34,12 +34,15 @@ public readonly record struct Opening(Vector3 Center, Vector3 Outward, Vector3 S
     }
 
     /// <summary>
-    /// The unit direction the air drives what floats at <paramref name="at"/>: through the hole for what is inside the
-    /// room, and out and away from the hole for what is outside it.
+    /// The unit direction the air drives what floats at <paramref name="at"/> inside the room: to the hole.
     /// </summary>
-    public Vector3 Drive(Vector3 at, bool inside) => inside
-        ? Unit(Center - at, Outward)
-        : Unit(Outward + Unit(at - Center, Vector3.Zero), Outward);
+    public Vector3 Through(Vector3 at) => Unit(Center - at, Outward);
+
+    /// <summary>
+    /// The unit direction the air drives what floats at <paramref name="at"/> outside the room: out and away from the
+    /// hole.
+    /// </summary>
+    public Vector3 Away(Vector3 at) => Unit(Outward + Unit(at - Center, Vector3.Zero), Outward);
 
     // The plate of the room's shell that the joint held, when it joined two parts of the shell: an inner wall's
     // furniture bolted to the deck is no part of it, so a cut there tears no plate off.

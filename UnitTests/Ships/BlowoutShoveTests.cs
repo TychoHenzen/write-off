@@ -25,7 +25,8 @@ public sealed class BlowoutShoveTests
         var shove = Blowout.Shove(Cut, player, Hold.Hazards);
 
         Assert.Equal(Hold.Hazards.BlastSpeed, shove.Length(), 0.001f);
-        Assert.True(Vector3.Dot(shove, player - HeldAir.Room.Center) > 0, $"the shove {shove} points back into the room");
+        var inward = Vector3.Dot(shove, player - HeldAir.Room.Center) > 0;
+        Assert.True(inward, $"the shove {shove} points back into the room");
         Assert.True(Vector3.Dot(shove, player - new Vector3(0, 0.5f, 0)) > 0, $"the shove {shove} points at the cut");
     }
 
@@ -44,8 +45,12 @@ public sealed class BlowoutShoveTests
 
     [Fact]
     [Trait("Example", "E14")]
-    public static void Shove_PlayerBeyondTheReachOfTheCut_NotMoved() =>
-        Assert.Equal(Vector3.Zero, Blowout.Shove(Cut, new Vector3(0.5f + Hold.Hazards.BlastReach, 0.5f, 0), Hold.Hazards));
+    public static void Shove_PlayerBeyondTheReachOfTheCut_NotMoved()
+    {
+        var beyond = new Vector3(0.5f + Hold.Hazards.BlastReach, 0.5f, 0);
+
+        Assert.Equal(Vector3.Zero, Blowout.Shove(Cut, beyond, Hold.Hazards));
+    }
 
     [Fact]
     [Trait("Example", "E14")]

@@ -7,8 +7,8 @@ internal static class Props
 {
     /// <summary>
     /// The prop inside a room that <paramref name="cut"/> blew out, standing straight in front of
-    /// <paramref name="opening"/> on its side of the room, that lies nearest the cut, or null when there is none. A prop holding a fluid is no
-    /// prop here, so freeing one never lights a fire.
+    /// <paramref name="opening"/> on its side of the room, that lies nearest the cut, or null when there is none. A
+    /// prop holding a fluid is no prop here, so freeing one never lights a fire.
     /// </summary>
     public static Part? Before(Severance cut, Opening opening) => opening.Plate is null
         ? null

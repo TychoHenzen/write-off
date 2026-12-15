@@ -38,8 +38,12 @@ public sealed class ToolReadoutLiveTests
     }
 
     [Fact]
-    public static void Of_CutterOnAPlateWithNoJointNear_NoWarning() =>
-        Assert.DoesNotContain(Lines(Tanks.Ship, new PartId("plate"), new(0.9f, 0.55f, 0.9f)), line => line.StartsWith("Live"));
+    public static void Of_CutterOnAPlateWithNoJointNear_NoWarning()
+    {
+        var lines = Lines(Tanks.Ship, new PartId("plate"), new(0.9f, 0.55f, 0.9f));
+
+        Assert.DoesNotContain(lines, line => line.StartsWith("Live"));
+    }
 
     [Fact]
     public static void Of_DriverOnAWeld_NoWarningForAJobItCannotDo()
@@ -56,7 +60,8 @@ public sealed class ToolReadoutLiveTests
     public static void Of_WholeHauler_AddsUpTheFluidsOfEveryPartOnOneLine()
     {
         var hauler = Hauled.Graph(1);
-        var fuel = hauler.Parts.SelectMany(part => part.Fluids).Where(entry => entry.FluidId == "fuel").Sum(e => e.Mass);
+        var fluids = hauler.Parts.SelectMany(part => part.Fluids);
+        var fuel = fluids.Where(entry => entry.FluidId == "fuel").Sum(entry => entry.Mass);
 
         var holds = Assert.Single(Lines(hauler, hauler.Keel, Vector3.Zero), line => line.StartsWith("Holds"));
 
