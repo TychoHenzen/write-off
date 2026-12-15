@@ -15,15 +15,20 @@ public static class Breakup
 
     /// <summary>
     /// Cuts every joint but the welds between two parts other than the keel. Each ring of frames floats off as one
-    /// welded cluster, and each plate and component floats off on its own.
+    /// welded cluster, and each plate and component floats off on its own. The ship has no air by then, so the first
+    /// cut into a room blows nothing out: the checks measure how pieces float apart, and the blowout of a room is
+    /// checked on its own.
     /// </summary>
     public static void Unbolt(ShipView ship)
     {
         var keel = ship.Graph.Keel;
         var cuts = ship.Graph.Joints.Where(joint => joint.Kind != JointKind.Weld || joint.A == keel || joint.B == keel);
+        var graph = Vented(ship.Graph);
         foreach (var joint in cuts.ToList())
         {
-            ship.Apply(Severing.Sever(ship.Graph, joint.Id, 0));
+            var cut = Severing.Sever(graph, joint.Id, 0);
+            ship.Apply(cut);
+            graph = cut.Graph;
         }
     }
 
@@ -35,6 +40,9 @@ public static class Breakup
             ship.Apply(Slicing.Slice(ship.Graph, new PartSlice(plate.Id, AcrossLongestSide(plate)), 0));
         }
     }
+
+    private static StructureGraph Vented(StructureGraph graph) =>
+        new(graph.Keel, graph.Parts.Select(part => part with { Pressurised = [] }), graph.Joints);
 
     // The plane square to the longest side of the part's bounds, through their middle. A plate spans that whole
     // side, so the plane always leaves some of it on each side.

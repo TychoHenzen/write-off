@@ -21,6 +21,11 @@ public sealed record LineTunables
     /// <summary>What one metre of it is made of.</summary>
     public required IReadOnlyList<MaterialMass> MaterialsPerMetre { get; init; }
 
+    /// <summary>What one metre of it holds. Left out, it holds no fluid.</summary>
+    // ASSUMPTION: Data/generator.json puts 2 kg in a metre of fuel pipe, because nothing yet says how much a fuel
+    // line holds.
+    public IReadOnlyList<FluidMass> FluidsPerMetre { get; init; } = [];
+
     internal IEnumerable<string> Problems(string name) =>
         TuningChecks.Positive($"{name}.size", Size)
             .Concat(MaterialChecks.Of(name, MaterialsPerMetre));

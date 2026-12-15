@@ -21,14 +21,20 @@ internal static class Stock
         return Part(PartKind.Plate, id, box) with { Materials = [MaterialMass.Of(plan.Stats.PlateMaterial, mass)] };
     }
 
-    /// <summary>A stretch of cable or pipe, made of as much of each material as its length takes.</summary>
+    /// <summary>
+    /// A stretch of cable or pipe, made of as much of each material, and holding as much of each fluid, as its length
+    /// takes.
+    /// </summary>
     public static PartDefinition Run(LineTunables line, string id, Box box)
     {
         var length = Longest(box);
         var materials = line.MaterialsPerMetre
             .Select(entry => entry with { Mass = entry.Mass * length })
             .ToList();
-        return Part(PartKind.Component, id, box) with { Materials = materials };
+        var fluids = line.FluidsPerMetre
+            .Select(entry => entry with { Mass = entry.Mass * length })
+            .ToList();
+        return Part(PartKind.Component, id, box) with { Materials = materials, Fluids = fluids };
     }
 
     public static PartDefinition Part(PartKind kind, string id, Box box) =>

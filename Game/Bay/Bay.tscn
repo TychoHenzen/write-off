@@ -32,6 +32,8 @@
 [ext_resource type="Script" path="res://Game/Ring/RingField.cs" id="23_ring"]
 [ext_resource type="Script" path="res://Game/Shuttle/ShuttleSeat.cs" id="24_seat"]
 [ext_resource type="Script" path="res://Game/Shuttle/ShuttleTow.cs" id="25_tow"]
+[ext_resource type="PackedScene" path="res://Game/Ship/CutFire.tscn" id="26_fire"]
+[ext_resource type="PackedScene" path="res://Game/Ship/BlowoutJet.tscn" id="27_jet"]
 [ext_resource type="Script" path="res://Game/Bay/ApproachGuide.cs" id="26_approach"]
 [ext_resource type="Shader" path="res://Game/Bay/CaptureZone.gdshader" id="27_zone"]
 [ext_resource type="Shader" path="res://Game/Bay/GuideLight.gdshader" id="28_guide"]
@@ -259,6 +261,8 @@ Frame = SubResource("StandardMaterial3D_frame")
 Plate = SubResource("StandardMaterial3D_plate")
 Component = SubResource("StandardMaterial3D_component")
 Crushed = SubResource("StandardMaterial3D_crushed")
+Flames = ExtResource("26_fire")
+Jet = ExtResource("27_jet")
 Surfaces = Dictionary[String, String]({
 "electronics": "res://Assets/Materials/write-off/electronics.tres",
 "ferrous": "res://Assets/Materials/write-off/steel.tres"

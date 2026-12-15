@@ -32,4 +32,19 @@ public sealed class DrainingTests
     [Fact]
     public static void Drain_UnknownPart_Throws() =>
         Assert.Throws<KeyNotFoundException>(() => Draining.Drain(Tanks.Ship, new PartId("nose")));
+
+    // ASSUMPTION: the player drains a fuel line by working the drain kit once on one of its pipes, and may then cut any
+    // joint of that pipe, also the bolts to the next pipes of the line.
+    [Fact]
+    [Trait("Example", "E15")]
+    public static void Drain_FuelLineOfAGeneratedHauler_LeavesItSafeToCut()
+    {
+        var hauler = Hauled.Graph(1);
+        var pipe = hauler.Parts.First(part => part.Id.Value.StartsWith("fuel-pipe-", StringComparison.Ordinal)).Id;
+
+        var drained = Draining.Drain(hauler, pipe).Graph;
+
+        var cuts = drained.JointsOf(pipe).Select(joint => Severing.Sever(drained, joint.Id, 0));
+        Assert.DoesNotContain(cuts, cut => cut.Ignited || cut.BlewOut);
+    }
 }
