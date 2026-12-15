@@ -1,4 +1,5 @@
 {
   "supply_loss_fraction": 0.1,
-  "minimum_days": 2
+  "minimum_days": 2,
+  "suit_air_seconds": 600
 }

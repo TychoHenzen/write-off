@@ -14,7 +14,14 @@ public sealed record DistressTunables : ITunables
     /// </summary>
     public required double MinimumDays { get; init; }
 
+    /// <summary>
+    /// How long the player lives on suit air once the station's air is gone, in seconds of play, before the rescue
+    /// comes. Design decision 3 of #147 sets about 10 minutes.
+    /// </summary>
+    public required double SuitAirSeconds { get; init; }
+
     public IEnumerable<string> Problems() =>
         TuningChecks.Positive("supply_loss_fraction", SupplyLossFraction)
-            .Concat(TuningChecks.Positive("minimum_days", MinimumDays));
+            .Concat(TuningChecks.Positive("minimum_days", MinimumDays))
+            .Concat(TuningChecks.Positive("suit_air_seconds", SuitAirSeconds));
 }
