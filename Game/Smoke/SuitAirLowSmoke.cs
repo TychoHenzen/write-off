@@ -1,9 +1,6 @@
-using System;
 using System.Linq;
-using System.Threading.Tasks;
 using Godot;
 using WriteOff.Game.Bay;
-using WriteOff.Game.Common;
 
 namespace WriteOff.Game.Smoke;
 
@@ -34,35 +31,24 @@ public partial class SuitAirLowSmoke : Node
         var tree = GetTree();
         await SmokeChecks.PhysicsFrames(tree, 2);
         await SmokeChecks.Tap(tree, SuitAirLow);
-        for (var day = 0; day < StartingDays; day++)
-        {
-            await SmokeChecks.Tap(tree, UiActions.EndDay);
-        }
-
+        await StationChecks.EndDays(tree, StartingDays);
         ExpectPanel("full suit tanks after the key was pressed with oxygen in the station", Full);
 
         await SmokeChecks.Tap(tree, SuitAirLow);
         ExpectPanel("the last 3 minutes of suit air after the key", Low);
 
-        await PlayFast(EarliestFrames);
+        await StationChecks.PlayFast(tree, Speed, EarliestFrames);
         ExpectPanel("the same day 8 seconds after the key", "Day 6");
-        await PlayFast(LatestFrames - EarliestFrames);
+        await StationChecks.PlayFast(tree, Speed, LatestFrames - EarliestFrames);
         ExpectPanel("the morning after the rescue 12 seconds after the key", "Day 7");
         SmokeChecks.Pass(this);
-    }
-
-    private async Task PlayFast(int frames)
-    {
-        Engine.TimeScale = Speed;
-        await SmokeChecks.PhysicsFrames(GetTree(), frames);
-        Engine.TimeScale = 1;
     }
 
     // The supplies panel has a line that starts with one of these.
     private void ExpectPanel(string what, params string[] starts)
     {
         var panel = Bay.Hud.Supplies.Text;
-        var shown = starts.Any(start => $"\n{panel}".Contains($"\n{start}", StringComparison.Ordinal));
+        var shown = starts.Any(start => StationChecks.PanelLine(Bay, start) is not null);
         SmokeChecks.ExpectEqual(shown, true, $"whether the panel shows {what} ({panel.Replace('\n', '|')})");
     }
 }

@@ -1,9 +1,7 @@
 using System;
 using System.Globalization;
-using System.Linq;
 using Godot;
 using WriteOff.Game.Bay;
-using WriteOff.Game.Common;
 
 namespace WriteOff.Game.Smoke;
 
@@ -33,19 +31,13 @@ public partial class SuitAirSmoke : Node
     {
         var tree = GetTree();
         await SmokeChecks.PhysicsFrames(tree, 2);
-        for (var day = 0; day < DaysWithOxygen; day++)
-        {
-            await SmokeChecks.Tap(tree, UiActions.EndDay);
-        }
-
+        await StationChecks.EndDays(tree, DaysWithOxygen);
         SmokeChecks.ExpectEqual(SuitAirLine(), null, "the panel's suit air while the station has oxygen");
 
-        await SmokeChecks.Tap(tree, UiActions.EndDay);
+        await StationChecks.EndDays(tree, 1);
         ExpectMinutesLeft(FullMinutes, FullSlack);
 
-        Engine.TimeScale = Speed;
-        await SmokeChecks.PhysicsFrames(tree, FiveMinutesInFrames);
-        Engine.TimeScale = 1;
+        await StationChecks.PlayFast(tree, Speed, FiveMinutesInFrames);
         ExpectMinutesLeft(HalfMinutes, HalfSlack);
         SmokeChecks.Pass(this);
     }
@@ -60,8 +52,7 @@ public partial class SuitAirSmoke : Node
     }
 
     // The panel's line for the suit air, or null when it has none.
-    private string? SuitAirLine() =>
-        Bay.Hud.Supplies.Text.Split('\n').FirstOrDefault(line => line.StartsWith(Start, StringComparison.Ordinal));
+    private string? SuitAirLine() => StationChecks.PanelLine(Bay, Start);
 
     // The minutes in a line such as "Suit air 1 h 30 min left", which is 90.
     private static double Minutes(string line)

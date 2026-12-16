@@ -1,9 +1,6 @@
-using System;
-using System.Linq;
 using System.Threading.Tasks;
 using Godot;
 using WriteOff.Game.Bay;
-using WriteOff.Game.Common;
 
 namespace WriteOff.Game.Smoke;
 
@@ -30,11 +27,7 @@ public partial class DistressSmoke : Node
     {
         var tree = GetTree();
         await SmokeChecks.PhysicsFrames(tree, 2);
-        for (var day = 0; day < StartingDays; day++)
-        {
-            await SmokeChecks.Tap(tree, UiActions.EndDay);
-        }
-
+        await StationChecks.EndDays(tree, StartingDays);
         ExpectPanel(LastDay, "Oxygen 0 kg");
 
         await Play(EarliestSeconds);
@@ -48,12 +41,8 @@ public partial class DistressSmoke : Node
     }
 
     // Lets some seconds of play pass, with the engine's clock sped up.
-    private async Task Play(double seconds)
-    {
-        Engine.TimeScale = Speed;
-        await SmokeChecks.PhysicsFrames(GetTree(), (int)(seconds * Engine.PhysicsTicksPerSecond / Speed));
-        Engine.TimeScale = 1;
-    }
+    private Task Play(double seconds) =>
+        StationChecks.PlayFast(GetTree(), Speed, (int)(seconds * Engine.PhysicsTicksPerSecond / Speed));
 
     // The supplies panel has a line that starts with each of these.
     private void ExpectPanel(params string[] starts)
@@ -61,7 +50,7 @@ public partial class DistressSmoke : Node
         var panel = Bay.Hud.Supplies.Text;
         foreach (var start in starts)
         {
-            var shown = panel.Split('\n').Any(line => line.StartsWith(start, StringComparison.Ordinal));
+            var shown = StationChecks.PanelLine(Bay, start) is not null;
             SmokeChecks.ExpectEqual(shown, true, $"whether \"{start}\" shows on the panel, which reads:\n{panel}\n");
         }
     }
