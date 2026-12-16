@@ -39,23 +39,23 @@ public partial class RescueNoticeSmoke : Node
         var tree = GetTree();
         await SmokeChecks.PhysicsFrames(tree, 2);
         await RunOutOfAir(tree);
-        ExpectNotice(false, "before the rescue");
+        ExpectHidden("before the rescue");
 
         await Play(tree);
-        ExpectNotice(true, "12 seconds in, 2 seconds after the rescue");
+        ExpectShown("12 seconds in, 2 seconds after the rescue");
         SmokeChecks.ExpectEqual(Bay.Hud.Rescue.Text, string.Join('\n', Words), "the notice's words");
         SmokeChecks.ExpectEqual(Bay.Berth.Holding, false, "whether the jaws still hold the wreck");
         await Play(tree);
-        ExpectNotice(true, "24 seconds in, 14 seconds after the rescue");
+        ExpectShown("24 seconds in, 14 seconds after the rescue");
         await Play(tree);
-        ExpectNotice(false, "36 seconds in, 26 seconds after the rescue");
+        ExpectHidden("36 seconds in, 26 seconds after the rescue");
 
         await SmokeChecks.Tap(tree, UiActions.BoardShuttle);
         SmokeChecks.ExpectEqual(Hangar.State, ShuttleState.Boarded, "the shuttle after the board key");
         await RunOutOfAir(tree);
         await Play(tree);
         SmokeChecks.ExpectEqual(Bay.Hud.Supplies.IsVisibleInTree(), false, "whether the supplies show in the cockpit");
-        ExpectNotice(true, "in the cockpit, 2 seconds after the second rescue");
+        ExpectShown("in the cockpit, 2 seconds after the second rescue");
         SmokeChecks.Pass(this);
     }
 
@@ -67,6 +67,9 @@ public partial class RescueNoticeSmoke : Node
 
     private static Task Play(SceneTree tree) => StationChecks.PlayFast(tree, Speed, DozenSeconds);
 
-    private void ExpectNotice(bool shown, string when) =>
-        SmokeChecks.ExpectEqual(Bay.Hud.Rescue.IsVisibleInTree(), shown, $"whether the notice shows {when}");
+    private void ExpectShown(string when) =>
+        SmokeChecks.ExpectEqual(Bay.Hud.Rescue.IsVisibleInTree(), true, $"whether the notice shows {when}");
+
+    private void ExpectHidden(string when) =>
+        SmokeChecks.ExpectEqual(Bay.Hud.Rescue.IsVisibleInTree(), false, $"whether the notice shows {when}");
 }

@@ -62,7 +62,7 @@ public sealed class DevStock(BreakingBay bay)
         Place(wet, Point(point => point.Kind == DropKind.PartsRack), -Shelf);
     }
 
-    // The drop point that fits, or null.
+    // Found by what each point takes, not by its id, so the stock follows a sorting file that renames its points.
     private DropPoint? Point(Func<DropPoint, bool> fits) =>
         bay.Drops.Reports.Select(report => report.Point).FirstOrDefault(fits);
 
