@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using WriteOff.Core.Grappling;
 using WriteOff.Core.Ships;
@@ -27,6 +28,21 @@ public sealed class ShipBodies
         grapple.Tether is { } tether ? _bodies.GetValueOrDefault(tether.Part) as RigidBody3D : null;
 
     public void Put(PartId part, CollisionObject3D body) => _bodies[part] = body;
+
+    /// <summary>Whether <paramref name="body"/> is one of the free pieces <paramref name="kept"/>, which stay.</summary>
+    public static bool Stays(CollisionObject3D body, IReadOnlyCollection<RigidBody3D> kept) =>
+        body is RigidBody3D piece && kept.Contains(piece);
+
+    /// <summary>
+    /// Forgets every body that does not stay, and the parts and free pieces it carries, as the ship leaves the bay but
+    /// for the free pieces <paramref name="kept"/>. It does not take the bodies out of the scene.
+    /// </summary>
+    public void Keep(IReadOnlyCollection<RigidBody3D> kept)
+    {
+        _bodies.Where(entry => !Stays(entry.Value, kept)).Select(entry => entry.Key).ToList()
+            .ForEach(part => _bodies.Remove(part));
+        Free.All.Where(piece => !kept.Contains(piece)).ToList().ForEach(Free.Forget);
+    }
 
     /// <summary>
     /// Takes away the body of <paramref name="part"/>, a free piece of one part that the strip bench took apart. The

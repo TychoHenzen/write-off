@@ -18,6 +18,7 @@ public sealed class Fitting(BreakingBay bay, BayLayout layout, Shipyard yard)
     private readonly BeamTunables _beams = DataFiles.Load<BeamTunables>("beams.json");
     private readonly ToolTunables _tools = DataFiles.Load<ToolTunables>("tools.json");
     private readonly GrappleTunables _grapple = DataFiles.Load<GrappleTunables>("grapple.json");
+    private TankFarm _tanks = new();
 
     /// <summary>Where each emitter's beam meets the keel of <paramref name="docking"/>, in the ship's frame.</summary>
     public IEnumerable<Vector3> HoldsOf(Docking docking)
@@ -36,19 +37,26 @@ public sealed class Fitting(BreakingBay bay, BayLayout layout, Shipyard yard)
         bay.Hud.ShowShip(docking.Ship.Name, docking.Readout);
     }
 
-    /// <summary>Takes the ship and every piece of it out of the bay, and leaves the emitters waiting.</summary>
+    /// <summary>
+    /// Takes the ship and every piece of it out of the bay, and leaves the emitters waiting. The sorted stock stays: the
+    /// pieces in the drop points' fields, the drop points and the tanks.
+    /// </summary>
     public void Empty()
     {
-        bay.Ship.Clear();
+        bay.Ship.Clear(bay.Drops.Caught().ToList());
         bay.Beams.Stand(_beams, layout.ShipOrigin.ToGodot());
-        Refit();
+        Equip();
         bay.Hud.ShowShip("The jaws are empty", "");
     }
 
     private void Refit()
     {
-        var tanks = new TankFarm();
-        bay.Player.Tools.Configure(new ToolHand(_tools, _grapple, tanks), yard.Sorting.Grades, bay.Ship);
-        bay.Drops.Build(yard.Sorting, tanks, bay.Ship);
+        _tanks = new TankFarm();
+        Equip();
+        bay.Drops.Build(yard.Sorting, _tanks, bay.Ship);
     }
+
+    // Fresh tools, which hold nothing of the ship before, on the tanks the bay has.
+    private void Equip() =>
+        bay.Player.Tools.Configure(new ToolHand(_tools, _grapple, _tanks), yard.Sorting.Grades, bay.Ship);
 }
