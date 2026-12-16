@@ -1,3 +1,4 @@
+using System.Globalization;
 using WriteOff.Core.Readouts;
 
 namespace WriteOff.Core.Survival;
@@ -28,25 +29,23 @@ public sealed class DistressCall(SurvivalTunables survival, DistressTunables tun
     {
         var before = today.Stored;
         var after = Rescue(today).Stored;
-        var food = Wording.Invariant($"{before.FoodKcal - after.FoodKcal:N0} kcal");
-        var water = Wording.Invariant($"{before.WaterLitres - after.WaterLitres:0.#} L");
-        var oxygen = Wording.Invariant($"{before.OxygenKg - after.OxygenKg:0.##} kg");
         string[] lines =
         [
             "The Tender took you in",
             "The wreck in the jaws is lost",
-            StoreLine("Food", before.FoodKcal, after.FoodKcal, food),
-            StoreLine("Water", before.WaterLitres, after.WaterLitres, water),
-            StoreLine("Oxygen", before.OxygenKg, after.OxygenKg, oxygen),
+            StoreLine("Food", before.FoodKcal - after.FoodKcal, "#,0 kcal"),
+            StoreLine("Water", before.WaterLitres - after.WaterLitres, "0.# L"),
+            StoreLine("Oxygen", before.OxygenKg - after.OxygenKg, "0.## kg"),
         ];
         return string.Join('\n', lines);
     }
 
-    // One store's line: what it lost, or that it was raised to the fewest days because the cut would have left less.
-    private string StoreLine(string store, double before, double after, string lost) =>
-        after > before
+    // One store's line: what it lost, as a number format with its unit words it. A store that lost less than nothing
+    // was raised to the fewest days, because the cut would have left it with less.
+    private string StoreLine(string store, double lost, string format) =>
+        lost < 0
             ? Wording.Invariant($"{store}: raised to {tunables.MinimumDays:0.#} days")
-            : $"{store}: lost {lost}";
+            : $"{store}: lost {lost.ToString(format, CultureInfo.InvariantCulture)}";
 
     /// <summary>What a store holds after the rescue's cut, but never less than the fewest days of its use.</summary>
     private double Remaining(double stored, double dailyUse) =>
