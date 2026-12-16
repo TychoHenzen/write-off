@@ -28,6 +28,22 @@ public sealed class ShipGeneratorTests
     }
 
     [Fact]
+    [Trait("Example", "E4")]
+    public static void Generate_SeedsOneTo200_AreClassOneUpTo30MetresOrClassTwoFrom30To80Metres()
+    {
+        var stats = Enumerable.Range(1, 200).Select(seed => Hauled.Ship(seed).Stats).ToArray();
+
+        Assert.Contains(stats, ship => ship.Class == ShipClass.One);
+        Assert.Contains(stats, ship => ship.Class == ShipClass.Two);
+        Assert.All(stats, ship =>
+        {
+            var (shortest, longest) = ship.Class == ShipClass.One ? (0f, 30f) : (30f, 80f);
+            Assert.InRange(ship.Length, shortest, longest);
+            Assert.NotEqual(0f, ship.Length);
+        });
+    }
+
+    [Fact]
     [Trait("Example", "E2")]
     public static void Generate_SeedsOneTo200_BridgeAndQuartersForwardCargoMidshipsReactorAndDriveAft() =>
         Assert.All(Enumerable.Range(1, 200), seed =>

@@ -4,17 +4,28 @@ using WriteOff.Core.Ships;
 
 namespace WriteOff.Core.Generation;
 
-/// <summary>Stands each module's things on its deck, or bolts them behind the stern wall.</summary>
+/// <summary>
+/// Furnishes each module from one of its room kits, picked by the ship's seed among the kits for its maker and class,
+/// and stands each thing of the kit on its deck or bolts it behind the stern wall. A thing that belongs to a crew
+/// member stands only when the ship carried that many crew.
+/// </summary>
 internal static class Furnishing
 {
     public static void Add(ShipDraft draft, HullPlan plan)
     {
         var fixtures = plan.Rooms
-            .SelectMany(room => room.Shape.Props.Select((prop, at) => new Fixture(room, prop, at)));
+            .SelectMany(room => Kit(room, plan).Props.Select((prop, at) => new Fixture(room, prop, at)))
+            .Where(fixture => fixture.Prop.Crew <= plan.Crew);
         foreach (var fixture in fixtures)
         {
             Place(draft, plan, fixture);
         }
+    }
+
+    private static KitTunables Kit(Room room, HullPlan plan)
+    {
+        var kits = room.Shape.KitsFor(plan.Stats);
+        return kits[SeedRoll.Below(kits.Count, plan.Seed, new Vector3(room.Index, 1, 0))];
     }
 
     private static void Place(ShipDraft draft, HullPlan plan, Fixture fixture)

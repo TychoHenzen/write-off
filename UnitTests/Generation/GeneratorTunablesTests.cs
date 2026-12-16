@@ -20,8 +20,14 @@ public sealed class GeneratorTunablesTests
     [InlineData("\"length_share\": 20", "\"length_share\": 0", "modules.cargo.length_share must be above 0")]
     [InlineData("\"to\": 2.1", "\"to\": 5", "modules.cargo.trench reaches the wall")]
     [InlineData("\"to\": 2.1", "\"to\": 0.5", "modules.cargo.trench width must be above 0")]
-    [InlineData("\"along\": 0.32", "\"along\": 2", "modules.bridge.props[1].along must be from 0 to 1")]
-    [InlineData("\"look\": \"chair\"", "\"look\": \"\"", "modules.bridge.props[1].look is empty")]
+    [InlineData("\"along\": 0.42", "\"along\": 2", "modules.bridge.kits[0].props[1].along must be from 0 to 1")]
+    [InlineData("\"look\": \"chair\"", "\"look\": \"\"", "modules.bridge.kits[0].props[1].look is empty")]
+    [InlineData("\"crew\": 2, \"mat", "\"crew\": -1, \"mat",
+        "modules.quarters.kits[0].props[1].crew must be 0 or more")]
+    [InlineData("\"fewest\": 1", "\"fewest\": 0", "crew.class_one.fewest must be above 0")]
+    [InlineData("\"most\": 3", "\"most\": 1", "crew.class_two.most is below crew.class_two.fewest")]
+    [InlineData("\"class\": \"one\"", "\"class\": \"two\"",
+        "modules.drive.kits has none for halvorsen_yards ships of class one")]
     [InlineData("[{ \"material\": \"ferrous\", \"mass\": 60 }]", "[]", "has no materials")]
     [InlineData("\"mass\": 8 }, { \"material\": \"polymer\", \"mass\": 4 }", "\"mass\": 0 }", "fittings.breaker")]
     [InlineData("\"size\": 0.2, \"offset\": -1", "\"size\": 0.4, \"offset\": -1", "lines.power.size must be below")]

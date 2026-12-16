@@ -14,6 +14,7 @@ public sealed class ContactTests
     [Theory]
     [InlineData(1f)]
     [InlineData(1.000001f)]
+    [InlineData(1.019f)]
     public static void Spread_PatchTwiceTheInsetLong_GivesItsMiddleAlone(float length)
     {
         var patch = new Box(Middle, new Vector3(0, 0, length));

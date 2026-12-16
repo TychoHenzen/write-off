@@ -73,7 +73,8 @@ public sealed class GeneratedShipAssemblyTests
     public static void Define_ThingStandingOverAnOpenChannel_FailsNamingIt()
     {
         var cargo = Hauled.Tunables.Modules.Cargo;
-        var astray = cargo with { Props = [cargo.Props[0] with { X = 1.5f }] };
+        var kit = cargo.Kits[0];
+        var astray = cargo with { Kits = [kit with { Props = [kit.Props[0] with { X = 1.5f }] }] };
         var tunables = Hauled.Tunables with { Modules = Hauled.Tunables.Modules with { Cargo = astray } };
 
         var error = Assert.Throws<InvalidDataException>(() =>

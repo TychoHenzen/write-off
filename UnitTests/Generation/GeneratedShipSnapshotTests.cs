@@ -30,11 +30,13 @@ public sealed class GeneratedShipSnapshotTests
     }
 
     [Fact]
+    [Trait("Example", "E4")]
     public static void Define_Seed1234_GivesTheSnapshotsPartsInTheirOrder() =>
         Assert.Equal(Snapshot.Ship.Parts.Select(part => part.Id), Made.Parts.Select(part => part.Id));
 
     [Theory]
     [MemberData(nameof(PartIds))]
+    [Trait("Example", "E4")]
     [Trait("Example", "E5")]
     public static void Define_Seed1234_GivesEachSnapshotPartItsFields(string id)
     {
@@ -57,6 +59,7 @@ public sealed class GeneratedShipSnapshotTests
     public static void Define_Seed1234_GivesTheSnapshotsRooms() => Assert.Equal(Snapshot.Ship.Indoors, Made.Indoors);
 
     [Fact]
+    [Trait("Example", "E4")]
     public static void Define_Seed1234_GivesTheSnapshotsJointsInTheirOrder() =>
         Assert.Equal(Snapshot.Ship.Joints, Made.Joints);
 }

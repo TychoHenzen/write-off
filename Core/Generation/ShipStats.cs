@@ -12,6 +12,9 @@ public sealed record ShipStats
     /// <summary>The ship's length from bow to stern, in metres.</summary>
     public required float Length { get; init; }
 
+    /// <summary>The size band the ship's length puts it in: Class 1 up to 30 m, Class 2 beyond.</summary>
+    public ShipClass Class => this.Length <= 30f ? ShipClass.One : ShipClass.Two;
+
     /// <summary>The company that built the ship.</summary>
     public required ShipMaker Maker { get; init; }
 

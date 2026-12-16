@@ -27,11 +27,20 @@ public static class ModelFit
     public static Matrix4x4 Upright(Box model, Box part)
     {
         Require(model);
-        var size = model.Size;
-        var straight = Growth(size, part.Size);
-        var turned = Growth(new Vector3(size.Z, size.Y, size.X), part.Size);
-        var turn = turned > straight ? Matrix4x4.CreateRotationY(MathF.PI / 2) : Matrix4x4.Identity;
-        var growth = MathF.Max(straight, turned);
+        var straight = Growth(model.Size, part.Size);
+        var turned = Growth(new Vector3(model.Size.Z, model.Size.Y, model.Size.X), part.Size);
+        return Standing(model, part, turned > straight ? Matrix4x4.CreateRotationY(MathF.PI / 2) : Matrix4x4.Identity);
+    }
+
+    /// <summary>
+    /// Keeps the model's Y axis up and its proportions, turns it by <paramref name="turn"/>, a whole number of quarter
+    /// turns about Y, then grows it until it meets the box, centred across the box and resting on its floor.
+    /// </summary>
+    internal static Matrix4x4 Standing(Box model, Box part, Matrix4x4 turn)
+    {
+        Require(model);
+        var size = Vector3.Abs(Vector3.TransformNormal(model.Size, turn));
+        var growth = Growth(size, part.Size);
         var floor = part.Center - (Vector3.UnitY * ((part.Size.Y - (size.Y * growth)) / 2));
         return Matrix4x4.CreateTranslation(-model.Center) * turn * Matrix4x4.CreateScale(growth) *
             Matrix4x4.CreateTranslation(floor);
