@@ -62,7 +62,7 @@ public sealed class DropSurveyTests
         var full = survey.Reports[4].Text;
 
         Assert.Equal("Tank farm\nEmpty", empty);
-        Assert.Equal("Tank farm\n15 kg hydraulic oil\n8 kg water", full);
+        Assert.Equal("Tank farm\n15 kg hydraulic oil\n8 kg water\nWorth 92 credits", full);
     }
 
     [Fact]
@@ -70,7 +70,7 @@ public sealed class DropSurveyTests
     {
         var odd = Drops.Point((DropKind)99, 24);
         var rules = Drops.Rules with { DropPoints = [.. Drops.Rules.DropPoints, odd] };
-        var survey = new DropSurvey(rules, new TankFarm(), new StripBench(rules));
+        var survey = new DropSurvey(rules, Pricing.List, new Stations(new TankFarm(), new StripBench(rules)));
 
         Assert.Throws<ArgumentOutOfRangeException>(() => survey.Reports);
     }

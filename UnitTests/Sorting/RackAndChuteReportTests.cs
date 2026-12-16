@@ -34,19 +34,20 @@ public sealed class RackAndChuteReportTests
     [Fact]
     public static void Chute_TwoPieces_CountAndMass()
     {
-        var report = ChuteReport.Of(Drops.Chute, [Pump, Console]);
+        var report = ChuteReport.Of(Drops.Chute, [Pump, Console], Pricing.List);
 
         Assert.Equal(2, report.Count);
         Assert.Equal(130, report.Mass);
+        Assert.Equal(65, report.Worth);
     }
 
     [Fact]
     public static void Chute_Text_CountMassAndWhatItPays() =>
         Assert.Equal(
-            "Mixed chute\n1 piece, 70 kg, pays as mixed scrap",
-            ChuteReport.Of(Drops.Chute, [Pump]).Text);
+            "Mixed chute\n1 piece, 70 kg, pays as mixed scrap\nWorth 35 credits",
+            ChuteReport.Of(Drops.Chute, [Pump], Pricing.List).Text);
 
     [Fact]
     public static void Chute_TextWhenEmpty_Empty() =>
-        Assert.Equal("Mixed chute\nEmpty", ChuteReport.Of(Drops.Chute, []).Text);
+        Assert.Equal("Mixed chute\nEmpty", ChuteReport.Of(Drops.Chute, [], Pricing.List).Text);
 }
