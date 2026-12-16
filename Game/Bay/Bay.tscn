@@ -513,7 +513,7 @@ Yawn = NodePath("Yawn")
 [node name="Yawn" type="AudioStreamPlayer" parent="TirednessDriver"]
 
 [node name="Breathing" type="AudioStreamPlayer" parent="TirednessDriver" node_paths=PackedStringArray("View")]
-volume_db = -6.0
+volume_db = -16.0
 script = ExtResource("29_breathing")
 View = NodePath("../../TirednessView")
 

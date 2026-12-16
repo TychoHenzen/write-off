@@ -8,11 +8,10 @@
 //   node tools/godot-capture/capture.mjs --godot=<Godot .NET console exe>
 //     --shots=<shots.json> --out=<folder> [--project=<folder>]
 //
-// capture.gd describes the shots file. --project renders another checkout,
-// such as the base of a branch, with this checkout's capture scene; it
-// defaults to the current folder. The Godot path can also come from the GODOT
-// environment variable. --fixed-fps steps one physics tick per frame, so the
-// same commit and shots give the same frames.
+// capture.gd describes the shots file. --project (default: this folder) renders
+// another checkout, such as a branch's base, with this one's capture scene.
+// GODOT can hold the Godot path. --fixed-fps steps one physics tick per frame,
+// so the same shots give the same frames. The run plays no sound.
 import { copyFileSync, mkdirSync, readFileSync } from "node:fs";
 import { readdirSync, rmSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -23,6 +22,7 @@ import { errorLines, run } from "../godot-smoke/godot.mjs";
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SCENE_FILES = ["capture.gd", "capture.tscn"];
 const WINDOW = ["--resolution", "1280x720", "--windowed", "--fixed-fps", "60"];
+const SILENT = ["--audio-driver", "Dummy"];
 
 function flagsOf(argv) {
   return new Map(
@@ -74,9 +74,9 @@ function capture(copy, options) {
   run("dotnet", ["build", "WriteOff.csproj", "-nologo", "-v:q"], copy);
   run(options.godot, ["--headless", "--path", ".", "--import"], copy);
   copyFileSync(join(HERE, "override.cfg"), join(copy, "override.cfg"));
-  const scene = ["--path", ".", ...WINDOW, "res://_capture/capture.tscn"];
+  const scene = [...WINDOW, ...SILENT, "res://_capture/capture.tscn"];
   const user = ["--", `--shots=${options.shots}`, `--out=${options.out}`];
-  return run(options.godot, [...scene, ...user], copy);
+  return run(options.godot, ["--path", ".", ...scene, ...user], copy);
 }
 
 function main() {
