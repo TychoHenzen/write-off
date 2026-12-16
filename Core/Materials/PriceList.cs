@@ -22,7 +22,7 @@ public sealed record PriceList : ITunables
     [JsonPropertyName("grade_multipliers")]
     public required GradeMultipliers Grades { get; init; }
 
-    /// <summary>What <paramref name="mass"/> kg in the <paramref name="material"/> bin pays at <paramref name="grade"/>.</summary>
+    /// <summary>What a load of this mass in this material's bin pays at this grade, in credits.</summary>
     /// <exception cref="InvalidOperationException">The material has no price.</exception>
     public double BinWorth(Material material, Grade grade, double mass) =>
         grade == Grade.MixedScrap ? ScrapWorth(mass) : mass * PerKg(Materials, material.Id) * Grades.Of(grade);
