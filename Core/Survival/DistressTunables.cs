@@ -32,10 +32,22 @@ public sealed record DistressTunables : ITunables
     /// </summary>
     public required double SuitAirLowMinutes { get; init; }
 
+    /// <summary>
+    /// How long the rescue's notice stays on the screen, in seconds of play. Its lines take about 8 seconds to read.
+    /// </summary>
+    public required double NoticeSeconds { get; init; }
+
+    /// <summary>
+    /// The days of food and water the debug input <c>dev_stores_20_days</c> sets the stores to. Its name says 20.
+    /// </summary>
+    public required double StoresDays { get; init; }
+
     public IEnumerable<string> Problems() =>
         TuningChecks.Positive("supply_loss_fraction", SupplyLossFraction)
             .Concat(TuningChecks.Positive("minimum_days", MinimumDays))
             .Concat(TuningChecks.Positive("suit_air_seconds", SuitAirSeconds))
             .Concat(TuningChecks.Positive("suit_air_hours", SuitAirHours))
-            .Concat(TuningChecks.Positive("suit_air_low_minutes", SuitAirLowMinutes));
+            .Concat(TuningChecks.Positive("suit_air_low_minutes", SuitAirLowMinutes))
+            .Concat(TuningChecks.Positive("notice_seconds", NoticeSeconds))
+            .Concat(TuningChecks.Positive("stores_days", StoresDays));
 }
