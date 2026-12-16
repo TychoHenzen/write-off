@@ -20,7 +20,7 @@ public partial class Breathing : AudioStreamPlayer
     [Export]
     public TirednessView View { get; set; } = null!;
 
-    /// <summary>The pace of the breathing before a single breath's own variation, where 1 is a rested player's.</summary>
+    /// <summary>The pace of the breathing without a single breath's own variation. 1 is a rested player's.</summary>
     public float Pace => (float)(_tunables.RestedBreathSeconds / _tunables.BreathSeconds(View.Haze));
 
     public override void _Ready()

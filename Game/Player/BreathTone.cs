@@ -5,8 +5,8 @@ namespace WriteOff.Game.Player;
 
 /// <summary>
 /// A placeholder breath, made from moving air: a swell in, a softer and darker breath out, then a short rest. It
-/// stands in for the time before a recorded one is exported into the assets. Setting a stream on the breathing player in the
-/// scene replaces it.
+/// stands in until a recorded one is exported into the assets. Setting a stream on the breathing player in the scene
+/// replaces it.
 /// </summary>
 public static class BreathTone
 {
