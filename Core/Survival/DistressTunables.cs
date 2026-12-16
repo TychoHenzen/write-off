@@ -20,8 +20,15 @@ public sealed record DistressTunables : ITunables
     /// </summary>
     public required double SuitAirSeconds { get; init; }
 
+    /// <summary>
+    /// The hours of suit air the supplies panel shows for a full suit, which the countdown then runs down over
+    /// <see cref="SuitAirSeconds"/> of play. Design decision 3 of #147 calls 3 hours a starting value.
+    /// </summary>
+    public required double SuitAirHours { get; init; }
+
     public IEnumerable<string> Problems() =>
         TuningChecks.Positive("supply_loss_fraction", SupplyLossFraction)
             .Concat(TuningChecks.Positive("minimum_days", MinimumDays))
-            .Concat(TuningChecks.Positive("suit_air_seconds", SuitAirSeconds));
+            .Concat(TuningChecks.Positive("suit_air_seconds", SuitAirSeconds))
+            .Concat(TuningChecks.Positive("suit_air_hours", SuitAirHours));
 }

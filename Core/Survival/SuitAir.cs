@@ -1,3 +1,5 @@
+using WriteOff.Core.Readouts;
+
 namespace WriteOff.Core.Survival;
 
 /// <summary>The air in the player's suit tanks, which they live on once the station has no oxygen left.</summary>
@@ -17,6 +19,16 @@ public sealed class SuitAir(DistressTunables tunables)
         if (station.OxygenKg <= 0)
         {
             _usedSeconds += deltaSeconds;
+        }
+    }
+
+    /// <summary>The supplies panel's line for the suit air left, in hours and minutes.</summary>
+    public string Readout
+    {
+        get
+        {
+            var left = TimeSpan.FromHours(tunables.SuitAirHours);
+            return Wording.Invariant($"Suit air {(int)left.TotalHours} h {left.Minutes} min left");
         }
     }
 
