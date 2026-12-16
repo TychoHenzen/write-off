@@ -80,13 +80,15 @@ public partial class StationStores : Node
         }
     }
 
-    // The suit air is gone: the notice says why, the jaws let go of the wreck, and the next morning starts.
+    // The suit air is gone: the notice says why, the jaws let go of the wreck, and the next morning starts rested.
     private void Rescue()
     {
-        Hud.ShowRescue(_distress.Notice(_today), _distress.NoticeSeconds);
+        var jaws = Bay.Berth.Holding ? JawsState.Full : JawsState.Empty;
+        Hud.ShowRescue(_distress.Notice(_today, jaws), _distress.NoticeSeconds);
         Bay.Berth.Clear();
         _suitAir.Refill();
         Track(_distress.Rescue(_today));
+        Tired.SetAwakeSeconds(0);
     }
 
     private void Track(StationDay today)

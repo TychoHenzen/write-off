@@ -44,17 +44,17 @@ public sealed class DistressCall(SurvivalTunables survival, DistressTunables tun
 
     /// <summary>
     /// The notice that explains the rescue of <paramref name="today"/>: that the distress call was answered by the
-    /// Tender, that the wreck in the jaws is lost, and what each store lost and what share of it that was, or that
-    /// the rescue raised it to the fewest days of its use.
+    /// Tender, that the wreck in the jaws is lost (or that the jaws were empty, so no wreck is), and what each store
+    /// lost and what share of it that was, or that the rescue raised it to the fewest days of its use.
     /// </summary>
-    public string Notice(StationDay today)
+    public string Notice(StationDay today, JawsState jaws)
     {
         var before = today.Stored;
         var after = Rescue(today).Stored;
         string[] lines =
         [
             "Your distress call was answered: the Tender took you in",
-            "The wreck in your jaws is lost",
+            jaws == JawsState.Full ? "The wreck in your jaws is lost" : "Your jaws were empty, so no wreck is lost",
             Line(new Store("Food", "#,0 kcal", before.FoodKcal, after.FoodKcal)),
             Line(new Store("Water", "0.# L", before.WaterLitres, after.WaterLitres)),
             Line(new Store("Oxygen", "0.## kg", before.OxygenKg, after.OxygenKg)),

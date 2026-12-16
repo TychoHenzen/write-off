@@ -66,7 +66,7 @@ public partial class ShipView : Node3D
     public void Clear(IReadOnlyCollection<RigidBody3D> kept)
     {
         Bodies.Discard(GetChildren().OfType<CollisionObject3D>().Except(kept).ToHashSet());
-        Overlay.Forget();
+        Overlay.Forget(kept);
         Shown = false;
     }
 
