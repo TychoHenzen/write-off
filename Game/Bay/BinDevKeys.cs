@@ -23,9 +23,9 @@ public partial class BinDevKeys : Node
     // piece, and the action then does nothing.
     private static readonly PartId Piece = new("data-turn-in-quarters2");
 
-    // In the bay's frame, from the bin's centre: 1.5 m over the bin's top, which is 3 m up, and to one side so it misses
-    // a pipe that lies along the bin's middle. It drops in at 2 m/s, because the field sees only a body that crosses
-    // into it.
+    // In the bay's frame, from the bin's centre: 1.5 m over the bin's top, which is 3 m up, and to one side so it
+    // misses a pipe that lies along the bin's middle. It drops in at 2 m/s, because the field sees only a body that
+    // crosses into it.
     private static readonly Vector3 DropFrom = new(3, 4.5f, 3);
     private static readonly Vector3 DropVelocity = new(0, -2, 0);
 
