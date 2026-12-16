@@ -85,10 +85,10 @@ public partial class StationStores : Node
         ShowPanel();
     }
 
-    // The day's lines, and below them the suit air left once the station has no oxygen to breathe.
+    // The day's lines, and below them the suit air left while the player lives on it.
     private void ShowPanel()
     {
         var panel = SupplyReadout.Of(_today, _tunables);
-        Hud.ShowSupplies(_today.Stored.OxygenKg <= 0 ? $"{panel}\n{_suitAir.Readout}" : panel);
+        Hud.ShowSupplies(SuitAir.InUse(_today.Stored) ? $"{panel}\n{_suitAir.Readout}" : panel);
     }
 }

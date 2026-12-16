@@ -10,13 +10,16 @@ public sealed class SuitAir(DistressTunables tunables)
     /// <summary>Whether the suit tanks are empty, which is when the distress call comes.</summary>
     public bool Gone => _usedSeconds >= tunables.SuitAirSeconds;
 
+    /// <summary>Whether the player lives on suit air, because <paramref name="station"/> has no oxygen left.</summary>
+    public static bool InUse(Supplies station) => station.OxygenKg <= 0;
+
     /// <summary>
     /// Lets the player breathe for <paramref name="deltaSeconds"/> seconds of play: from <paramref name="station"/>
     /// while it has oxygen, and from the suit tanks once it has none.
     /// </summary>
     public void Breathe(Supplies station, double deltaSeconds)
     {
-        if (station.OxygenKg <= 0)
+        if (InUse(station))
         {
             _usedSeconds += deltaSeconds;
         }
