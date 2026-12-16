@@ -1,3 +1,4 @@
+using WriteOff.Core.Readouts;
 using WriteOff.Core.Survival;
 using WriteOff.UnitTests.Support;
 using Xunit;
@@ -35,6 +36,22 @@ public sealed class DistressCallTests
         Assert.Equal(2 * Survival.DailyFoodKcal, morning.Stored.FoodKcal, Precision);
         Assert.Equal(2 * Survival.DailyWaterLitres, morning.Stored.WaterLitres, Precision);
         Assert.Equal(2 * Survival.DailyOxygenKg, morning.Stored.OxygenKg, Precision);
+    }
+
+    [Fact]
+    [Trait("Example", "E16")]
+    public static void Notice_TwentyDaysOfFoodAndWater_NamesTheTenderTheLostWreckAndTwoDaysLostOfEach()
+    {
+        string[] lines = Call.Notice(OutOfAir(20)).Split('\n');
+
+        string[] expected =
+        [
+            "The Tender took you in",
+            "The wreck in the jaws is lost",
+            Wording.Invariant($"Food: lost {2 * Survival.DailyFoodKcal:N0} kcal"),
+            Wording.Invariant($"Water: lost {2 * Survival.DailyWaterLitres:0.#} L"),
+        ];
+        Assert.Equal(expected, lines[..expected.Length]);
     }
 
     // A day on which the station's air has run out with this many days of food and water still in store.
