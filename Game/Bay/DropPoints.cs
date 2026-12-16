@@ -3,7 +3,6 @@ using System.Linq;
 using Godot;
 using WriteOff.Core.Scanning;
 using WriteOff.Core.Sorting;
-using WriteOff.Core.Tuning;
 using WriteOff.Game.Common;
 using WriteOff.Game.Player;
 using WriteOff.Game.Ship;
@@ -34,6 +33,9 @@ public partial class DropPoints : Node3D
     [Export]
     public EvaPlayer Player { get; set; } = null!;
 
+    /// <summary>The station's tanks, which the tank farm shows and the drain kit pumps into.</summary>
+    public TankFarm Tanks { get; private set; } = new();
+
     /// <summary>What each drop point held at the last physics frame, in the sorting file's order.</summary>
     public IReadOnlyList<DropReport> Reports => _signs.Reports;
 
@@ -44,9 +46,8 @@ public partial class DropPoints : Node3D
     /// </summary>
     public void Build(SortingRules rules, TankFarm tanks, ShipView ship)
     {
-        // A sign cannot price a material the price file leaves out, so a mismatch stops the bay here, naming it.
-        TuningJson.ThrowIfAny(rules.PriceProblems(_prices), "prices.json");
         Nodes.Discard(GetChildren());
+        Tanks = tanks;
         _signs = new DropSigns();
         _held = new HeldPiece();
         _fields = new CatchFields(rules.Catch);

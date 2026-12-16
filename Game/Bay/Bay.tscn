@@ -528,10 +528,11 @@ Tired = NodePath("../TirednessDriver")
 
 [node name="Hud" parent="." instance=ExtResource("4_hud")]
 
-[node name="StationStores" type="Node" parent="." node_paths=PackedStringArray("Hud", "Tired")]
+[node name="StationStores" type="Node" parent="." node_paths=PackedStringArray("Hud", "Tired", "Bay")]
 script = ExtResource("19_stores")
 Hud = NodePath("../Hud")
 Tired = NodePath("../TirednessDriver")
+Bay = NodePath("..")
 
 [node name="BatchPreview" parent="." instance=ExtResource("13_batch")]
 

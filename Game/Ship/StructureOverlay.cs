@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using WriteOff.Core.Ships;
 using WriteOff.Game.Common;
@@ -49,8 +50,14 @@ public partial class StructureOverlay : Node
         }
     }
 
-    /// <summary>Forgets every marker, once the bodies that carry them are gone.</summary>
-    public void Forget() => _markers.Clear();
+    /// <summary>
+    /// Forgets every marker but those on <paramref name="kept"/>, which stay in play and still carry theirs.
+    /// </summary>
+    public void Forget(IReadOnlyCollection<RigidBody3D> kept)
+    {
+        var gone = _markers.Where(entry => entry.Value.GetParent() is not RigidBody3D body || !kept.Contains(body));
+        gone.Select(entry => entry.Key).ToList().ForEach(joint => _markers.Remove(joint));
+    }
 
     /// <summary>Removes the marker of a joint that has been undone.</summary>
     public void Unmark(JointId joint)

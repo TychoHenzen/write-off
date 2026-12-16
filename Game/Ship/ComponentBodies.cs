@@ -28,7 +28,7 @@ public static class ComponentBodies
             bodies.Settle(body, stripped.Graph.PieceOf(component), before);
         }
 
-        bodies.Remove(stripped.Part);
+        bodies.Discard(new HashSet<CollisionObject3D> { whole });
     }
 
     /// <summary>

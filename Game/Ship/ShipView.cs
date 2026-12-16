@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using WriteOff.Core.Scanning;
@@ -28,7 +29,7 @@ public partial class ShipView : Node3D
     public bool Shown { get; private set; }
 
     /// <summary>Which body carries each part.</summary>
-    public ShipBodies Bodies { get; private set; }
+    public ShipBodies Bodies { get; }
 
     /// <summary>What a live cut sets off: how fast a blowout throws things, and how long fire and air show.</summary>
     public ShipHazards Hazards { get; } = DataFiles.Load<ShipHazards>("hazards.json");
@@ -42,7 +43,7 @@ public partial class ShipView : Node3D
     /// </summary>
     public void Build(StructureGraph graph, MaterialOverlay overlay)
     {
-        Clear();
+        Clear([]);
         Graph = graph;
         Shown = true;
         Looks = new PartLooks(new PartPalette(Art), overlay);
@@ -58,14 +59,14 @@ public partial class ShipView : Node3D
     }
 
     /// <summary>
-    /// Takes the ship and every free piece of it out of the bay. <see cref="Graph"/> stays what it was, for a ship
-    /// that is shown no more has no graph to read.
+    /// Takes the ship and every free piece of it out of the bay, but the free pieces <paramref name="kept"/>, which
+    /// stay where they lie. <see cref="Graph"/> stays what it was, for a ship that is shown no more has no graph to
+    /// read, and the pieces kept still carry its parts.
     /// </summary>
-    public void Clear()
+    public void Clear(IReadOnlyCollection<RigidBody3D> kept)
     {
-        Nodes.Discard(GetChildren().OfType<CollisionObject3D>());
-        Overlay.Forget();
-        Bodies = new ShipBodies(this);
+        Bodies.Discard(GetChildren().OfType<CollisionObject3D>().Except(kept).ToHashSet());
+        Overlay.Forget(kept);
         Shown = false;
     }
 

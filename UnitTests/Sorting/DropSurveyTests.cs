@@ -74,4 +74,15 @@ public sealed class DropSurveyTests
 
         Assert.Throws<ArgumentOutOfRangeException>(() => survey.Reports);
     }
+
+    [Fact]
+    public static void Constructor_PriceListLeavesOutAMaterial_ThrowsNamingIt()
+    {
+        var prices = Pricing.List with { Materials = new Dictionary<string, double> { ["ferrous"] = 1 } };
+        var stations = new Stations(new TankFarm(), new StripBench(Drops.Rules));
+
+        var thrown = Assert.Throws<InvalidDataException>(() => new DropSurvey(Drops.Rules, prices, stations));
+
+        Assert.Contains("materials.light_alloy is listed in sorting.json but has no price", thrown.Message);
+    }
 }
