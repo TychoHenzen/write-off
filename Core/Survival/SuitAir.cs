@@ -27,7 +27,7 @@ public sealed class SuitAir(DistressTunables tunables)
     {
         get
         {
-            var left = TimeSpan.FromHours(tunables.SuitAirHours);
+            var left = TimeSpan.FromHours(tunables.SuitAirHours * (1 - (_usedSeconds / tunables.SuitAirSeconds)));
             return Wording.Invariant($"Suit air {(int)left.TotalHours} h {left.Minutes} min left");
         }
     }

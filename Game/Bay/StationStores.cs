@@ -46,6 +46,9 @@ public partial class StationStores : Node
         {
             Rescue();
         }
+
+        // The suit air falls with every frame of play, so the panel's line for it must follow.
+        ShowPanel();
     }
 
     public override void _UnhandledInput(InputEvent @event)
@@ -79,6 +82,13 @@ public partial class StationStores : Node
     private void Track(StationDay today)
     {
         _today = today;
-        Hud.ShowSupplies(SupplyReadout.Of(today, _tunables));
+        ShowPanel();
+    }
+
+    // The day's lines, and below them the suit air left once the station has no oxygen to breathe.
+    private void ShowPanel()
+    {
+        var panel = SupplyReadout.Of(_today, _tunables);
+        Hud.ShowSupplies(_today.Stored.OxygenKg <= 0 ? $"{panel}\n{_suitAir.Readout}" : panel);
     }
 }
