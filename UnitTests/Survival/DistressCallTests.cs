@@ -54,6 +54,15 @@ public sealed class DistressCallTests
         Assert.Equal(expected, lines[..expected.Length]);
     }
 
+    [Fact]
+    [Trait("Example", "E16")]
+    public static void Notice_OneDayOfFoodAndWaterAndNoAir_SaysEachStoreWasRaisedToTwoDays()
+    {
+        var lines = Call.Notice(OutOfAir(1)).Split('\n');
+
+        Assert.Equal(["Food: raised to 2 days", "Water: raised to 2 days", "Oxygen: raised to 2 days"], lines[2..]);
+    }
+
     // A day on which the station's air has run out with this many days of food and water still in store.
     private static StationDay OutOfAir(double days) =>
         new Upkeep(Survival).FirstDay() with
