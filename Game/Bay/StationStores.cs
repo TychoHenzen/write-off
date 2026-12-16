@@ -13,11 +13,11 @@ namespace WriteOff.Game.Bay;
 /// </summary>
 public partial class StationStores : Node
 {
-    private SurvivalTunables _tunables = null!;
     private Upkeep _upkeep = null!;
     private StationDay _today = null!;
     private DistressCall _distress = null!;
     private SuitAir _suitAir = null!;
+    private SuppliesPanel _panel = null!;
 
     [Export]
     public HudLayer Hud { get; set; } = null!;
@@ -31,14 +31,18 @@ public partial class StationStores : Node
 
     public override void _Ready()
     {
-        _tunables = DataFiles.Load<SurvivalTunables>("survival.json");
-        _upkeep = new Upkeep(_tunables);
+        var tunables = DataFiles.Load<SurvivalTunables>("survival.json");
         var distressTunables = DataFiles.Load<DistressTunables>("distress.json");
-        _distress = new DistressCall(_tunables, distressTunables);
+        _upkeep = new Upkeep(tunables);
+        _distress = new DistressCall(tunables, distressTunables);
         _suitAir = new SuitAir(distressTunables);
+        _panel = new SuppliesPanel(Hud, tunables, _suitAir);
         if (OS.IsDebugBuild())
         {
-            AddChild(new SuitAirDevKey { Pressed = () => _suitAir.DropToLow(_today.Stored) });
+            // No key and no line in the controls file: the capture tool's "press" list and the smoke checks send them.
+            DevKey.AddTo(this, "dev_suit_air_low", () => _suitAir.DropToLow(_today.Stored));
+            DevKey.AddTo(this, "dev_stores_20_days", () => Track(_distress.WithoutAir(_today)));
+            DevKey.AddTo(this, "dev_sort_stock", new DevStock(Bay).Sort);
         }
 
         Track(_upkeep.FirstDay());
@@ -53,7 +57,7 @@ public partial class StationStores : Node
         }
 
         // The suit air falls with every frame of play, so the panel's line for it must follow.
-        ShowPanel();
+        _panel.Show(_today);
     }
 
     public override void _UnhandledInput(InputEvent @event)
@@ -76,9 +80,10 @@ public partial class StationStores : Node
         }
     }
 
-    // The suit air is gone: the Tender takes the player in, the jaws let go of the wreck, and the next morning starts.
+    // The suit air is gone: the notice says why, the jaws let go of the wreck, and the next morning starts.
     private void Rescue()
     {
+        Hud.ShowRescue(_distress.Notice(_today), _distress.NoticeSeconds);
         Bay.Berth.Clear();
         _suitAir.Refill();
         Track(_distress.Rescue(_today));
@@ -87,13 +92,6 @@ public partial class StationStores : Node
     private void Track(StationDay today)
     {
         _today = today;
-        ShowPanel();
-    }
-
-    // The day's lines, and below them the suit air left while the player lives on it.
-    private void ShowPanel()
-    {
-        var panel = SupplyReadout.Of(_today, _tunables);
-        Hud.ShowSupplies(SuitAir.InUse(_today.Stored) ? $"{panel}\n{_suitAir.Readout}" : panel);
+        _panel.Show(today);
     }
 }

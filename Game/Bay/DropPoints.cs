@@ -31,6 +31,9 @@ public partial class DropPoints : Node3D
     [Export]
     public EvaPlayer Player { get; set; } = null!;
 
+    /// <summary>The station's tanks, which the tank farm shows and the drain kit pumps into.</summary>
+    public TankFarm Tanks { get; private set; } = new();
+
     /// <summary>What each drop point held at the last physics frame, in the sorting file's order.</summary>
     public IReadOnlyList<DropReport> Reports => _signs.Reports;
 
@@ -42,6 +45,7 @@ public partial class DropPoints : Node3D
     public void Build(SortingRules rules, TankFarm tanks, ShipView ship)
     {
         Nodes.Discard(GetChildren());
+        Tanks = tanks;
         _signs = new DropSigns();
         _held = new HeldPiece();
         _fields = new CatchFields(rules.Catch);

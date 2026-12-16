@@ -8,8 +8,8 @@ using WriteOff.Game.Player;
 namespace WriteOff.Game.Hud;
 
 /// <summary>
-/// The crosshair, the ship's nameplate and what the validation pass found on it, the speed readout, the tool panel
-/// and the controls help, which the controls file writes.
+/// The crosshair, the ship's nameplate and what the validation pass found on it, the speed readout, the tool panel,
+/// the rescue's notice and the controls help, which the controls file writes.
 /// </summary>
 public partial class HudLayer : CanvasLayer
 {
@@ -36,6 +36,10 @@ public partial class HudLayer : CanvasLayer
     [Export]
     public Label Supplies { get; set; } = null!;
 
+    /// <summary>The notice of a rescue, which stays up for some seconds of play wherever the player is.</summary>
+    [Export]
+    public RescueNotice Rescue { get; set; } = null!;
+
     /// <summary>Starts showing the player's speed and tools, and lists every bound action in the help.</summary>
     public void Watch(EvaPlayer player, ControlBindings controls)
     {
@@ -53,6 +57,9 @@ public partial class HudLayer : CanvasLayer
 
     /// <summary>Shows the supplies panel's text.</summary>
     public void ShowSupplies(string readout) => Supplies.Text = readout;
+
+    /// <summary>Shows what the rescue was and cost for <paramref name="seconds"/> of play, then hides it.</summary>
+    public void ShowRescue(string notice, double seconds) => Rescue.Announce(notice, seconds);
 
     /// <summary>Hides the suit's readouts, the supplies and the bay ship's name while the player is aboard.</summary>
     public void Board()

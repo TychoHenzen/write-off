@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://Game/Hud/HudLayer.cs" id="1_hud"]
+[ext_resource type="Script" path="res://Game/Hud/RescueNotice.cs" id="2_rescue"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_supplies"]
 bg_color = Color(0, 0, 0, 0.55)
@@ -13,7 +14,23 @@ content_margin_top = 8.0
 content_margin_right = 12.0
 content_margin_bottom = 8.0
 
-[node name="Hud" type="CanvasLayer" node_paths=PackedStringArray("Speed", "Tool", "Help", "Nameplate", "Inspection", "Supplies")]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rescue"]
+bg_color = Color(0, 0, 0, 0.8)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.72, 0.25, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+content_margin_left = 14.0
+content_margin_top = 6.0
+content_margin_right = 14.0
+content_margin_bottom = 6.0
+
+[node name="Hud" type="CanvasLayer" node_paths=PackedStringArray("Speed", "Tool", "Help", "Nameplate", "Inspection", "Supplies", "Rescue")]
 script = ExtResource("1_hud")
 Speed = NodePath("Speed")
 Tool = NodePath("Tool")
@@ -21,6 +38,7 @@ Help = NodePath("Help")
 Nameplate = NodePath("Nameplate")
 Inspection = NodePath("Inspection")
 Supplies = NodePath("Supplies")
+Rescue = NodePath("RescueNotice")
 
 [node name="Crosshair" type="Label" parent="."]
 anchors_preset = 8
@@ -117,3 +135,21 @@ theme_override_constants/line_spacing = -3
 theme_override_constants/outline_size = 6
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 vertical_alignment = 2
+
+[node name="RescueNotice" type="Label" parent="."]
+visible = false
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -640.0
+offset_top = -10.0
+offset_right = -16.0
+offset_bottom = -10.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_rescue")
+autowrap_mode = 3
+script = ExtResource("2_rescue")
