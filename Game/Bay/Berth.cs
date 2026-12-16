@@ -80,7 +80,9 @@ public sealed class Berth
         _nextSeed = docking.Seed + 1;
     }
 
-    /// <summary>The jaws let go: the ship in the bay and any wreck on its way in are gone.</summary>
+    /// <summary>
+    /// The jaws let go: the ship in the bay and any wreck on its way in are gone, but the sorted stock stays.
+    /// </summary>
     public void Clear()
     {
         WreckDraw.AbandonAll(_bay);
