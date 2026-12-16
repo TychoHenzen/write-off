@@ -35,6 +35,19 @@ public sealed class SuitAir(DistressTunables tunables)
         }
     }
 
+    /// <summary>
+    /// Drops the suit tanks at once to their last <see cref="DistressTunables.SuitAirLowMinutes"/> minutes while the
+    /// player lives on suit air, and does nothing while <paramref name="station"/> has oxygen.
+    /// </summary>
+    public void DropToLow(Supplies station)
+    {
+        if (InUse(station))
+        {
+            var leftHours = TimeSpan.FromMinutes(tunables.SuitAirLowMinutes).TotalHours;
+            _usedSeconds = tunables.SuitAirSeconds * (1 - (leftHours / tunables.SuitAirHours));
+        }
+    }
+
     /// <summary>Fills the suit tanks again.</summary>
     public void Refill() => _usedSeconds = 0;
 }

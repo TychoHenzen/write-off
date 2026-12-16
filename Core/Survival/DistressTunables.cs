@@ -26,9 +26,16 @@ public sealed record DistressTunables : ITunables
     /// </summary>
     public required double SuitAirHours { get; init; }
 
+    /// <summary>
+    /// The minutes the supplies panel shows when the debug input <c>dev_suit_air_low</c> drops the suit air to its
+    /// last stretch, so the rescue comes after a few seconds of play. Example E15 of #147 says 3.
+    /// </summary>
+    public required double SuitAirLowMinutes { get; init; }
+
     public IEnumerable<string> Problems() =>
         TuningChecks.Positive("supply_loss_fraction", SupplyLossFraction)
             .Concat(TuningChecks.Positive("minimum_days", MinimumDays))
             .Concat(TuningChecks.Positive("suit_air_seconds", SuitAirSeconds))
-            .Concat(TuningChecks.Positive("suit_air_hours", SuitAirHours));
+            .Concat(TuningChecks.Positive("suit_air_hours", SuitAirHours))
+            .Concat(TuningChecks.Positive("suit_air_low_minutes", SuitAirLowMinutes));
 }
