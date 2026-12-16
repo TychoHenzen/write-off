@@ -38,6 +38,9 @@ public sealed record ConditionTunables
 
     // ASSUMPTION: a ship's age, its power and the air of each room are drawn from its seed alone, because nothing
     // yet says how its service life sets them.
+    // ASSUMPTION: design decision 5 of #146 gives every hauler a room that holds air, so the room that came nearest to
+    // sealing holds it when none rolled it. A sealed_chance of 0 turns that off, since it is how a ship whose rooms all
+    // open to space is asked for.
 
     /// <summary>
     /// The state the years left the ship of <paramref name="seed"/> in, with its <paramref name="rooms"/> rooms.
@@ -46,8 +49,19 @@ public sealed record ConditionTunables
     {
         Age = (era == ShipEra.Early ? EarlyAge : MiddleAge).At(Roll(seed, 0)),
         Power = Power.At(Roll(seed, 1)),
-        Rooms = [.. Enumerable.Range(0, rooms).Select(room => AirOf(seed, RoomRolls * (room + 1)))],
+        Rooms = Aired(seed, rooms),
     };
+
+    private List<RoomAir> Aired(int seed, int rooms)
+    {
+        var air = Enumerable.Range(0, rooms).Select(room => AirOf(seed, RoomRolls * (room + 1))).ToList();
+        if (SealedChance > 0 && rooms > 0 && !air.Contains(RoomAir.Pressurised))
+        {
+            air[Enumerable.Range(0, rooms).MinBy(room => Roll(seed, RoomRolls * (room + 1)))] = RoomAir.Pressurised;
+        }
+
+        return air;
+    }
 
     private RoomAir AirOf(int seed, int roll)
     {

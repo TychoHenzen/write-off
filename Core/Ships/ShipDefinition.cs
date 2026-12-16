@@ -24,6 +24,11 @@ public sealed record ShipDefinition : ITunables
     /// </summary>
     public IReadOnlyList<Box> Indoors { get; init; } = [];
 
+    /// <summary>
+    /// The spaces of <see cref="Indoors"/> that still hold their air, as boxes in the same frame. Left out, none does.
+    /// </summary>
+    public IReadOnlyList<Box> Pressurised { get; init; } = [];
+
     /// <summary>The ship's mass in kg: the sum of its parts.</summary>
     // A method, because the loader takes a property's name as a key of the file and drops its value without a word.
     public double Mass() => Parts.Sum(part => part.Mass());
