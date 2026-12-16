@@ -1,0 +1,20 @@
+{
+  "mixed_scrap": 0.5,
+  "materials": {
+    "ferrous": 1,
+    "light_alloy": 4,
+    "copper": 4,
+    "electronics": 4,
+    "polymer": 1,
+    "insulation_foam": 0.5
+  },
+  "fluids": {
+    "fuel": 4,
+    "oxidiser": 4,
+    "coolant": 4,
+    "water": 4,
+    "hydraulic_oil": 4,
+    "breathing_gas": 4
+  },
+  "grade_multipliers": { "a": 1, "b": 0.6, "c": 0.3 }
+}

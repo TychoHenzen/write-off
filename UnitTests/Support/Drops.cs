@@ -25,7 +25,7 @@ internal static class Drops
     public static SortingRules Rules { get; } = new SortingRules
     {
         Catalog = [Listing("ferrous", "#c8423b"), Listing("light_alloy", "#4fa3e0")],
-        FluidIds = ["fuel", "water"],
+        FluidIds = ["fuel", "water", "hydraulic_oil"],
         Grades = Grades,
         PartsRack = new RackRule { Kinds = [PartKind.Component] },
         StripBench = new StripRule

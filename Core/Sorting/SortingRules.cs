@@ -72,4 +72,20 @@ public sealed record SortingRules : ITunables
                      select $"{part.Id} holds {entry.FluidId}, which is not a listed fluid";
         return materials.Concat(fluids);
     }
+
+    /// <summary>
+    /// A problem for each material or fluid this file lists that <paramref name="prices"/> leaves unpriced, and for
+    /// each one it prices that this file does not list.
+    /// </summary>
+    public IEnumerable<string> PriceProblems(PriceList prices) =>
+        Mismatches("materials", MaterialIds, prices.Materials.Keys)
+            .Concat(Mismatches("fluids", FluidIds, prices.Fluids.Keys));
+
+    private static IEnumerable<string> Mismatches(string name, IEnumerable<string> listed, IEnumerable<string> priced)
+    {
+        var unpriced = listed.Except(priced).Select(id => $"{name}.{id} is listed in sorting.json but has no price");
+        var unlisted = priced.Except(listed).Order(StringComparer.Ordinal)
+            .Select(id => $"{name}.{id} is priced but sorting.json does not list it");
+        return unpriced.Concat(unlisted);
+    }
 }
