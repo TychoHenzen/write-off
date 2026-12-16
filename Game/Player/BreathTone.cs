@@ -4,8 +4,8 @@ using Godot;
 namespace WriteOff.Game.Player;
 
 /// <summary>
-/// A placeholder breath, made from moving air: a swell in, a softer and darker breath out, then a short rest. It loops,
-/// for the time before a recorded one is exported into the assets. Setting a stream on the breathing player in the
+/// A placeholder breath, made from moving air: a swell in, a softer and darker breath out, then a short rest. It
+/// stands in for the time before a recorded one is exported into the assets. Setting a stream on the breathing player in the
 /// scene replaces it.
 /// </summary>
 public static class BreathTone
@@ -17,15 +17,8 @@ public static class BreathTone
     private const double OutLoudness = 0.75;
     private const double Loudness = 0.6;
 
-    /// <summary>One breath that lasts <paramref name="seconds"/>, as a looping stream.</summary>
-    public static AudioStreamWav Build(double seconds)
-    {
-        var samples = Samples((int)(seconds * MonoWav.MixRate));
-        var stream = MonoWav.From(samples);
-        stream.LoopMode = AudioStreamWav.LoopModeEnum.Forward;
-        stream.LoopEnd = samples.Length;
-        return stream;
-    }
+    /// <summary>One breath that lasts <paramref name="seconds"/>, as a stream that plays once.</summary>
+    public static AudioStreamWav Build(double seconds) => MonoWav.From(Samples((int)(seconds * MonoWav.MixRate)));
 
     private static short[] Samples(int count)
     {

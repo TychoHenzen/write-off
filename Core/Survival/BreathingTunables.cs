@@ -18,6 +18,12 @@ public sealed record BreathingTunables : ITunables
     public required double SlowBreathSeconds { get; init; }
 
     /// <summary>
+    /// How far one breath's length and pitch may stray from the usual, as a share.
+    /// ASSUMPTION: #187 asks for slight variations and gives no figure, so a breath strays up to 10%.
+    /// </summary>
+    public required double BreathVariation { get; init; }
+
+    /// <summary>
     /// How long one breath takes, in seconds, when the view has softened by <paramref name="haze"/>, from 0 to 1: the
     /// breathing slows along with the softening view.
     /// </summary>
@@ -25,7 +31,9 @@ public sealed record BreathingTunables : ITunables
         RestedBreathSeconds + ((SlowBreathSeconds - RestedBreathSeconds) * haze);
 
     public IEnumerable<string> Problems() =>
-        TuningChecks.Positive("rested_breath_seconds", RestedBreathSeconds).Concat(SlowNotSlower());
+        TuningChecks.Positive("rested_breath_seconds", RestedBreathSeconds)
+            .Concat(TuningChecks.Positive("breath_variation", BreathVariation))
+            .Concat(SlowNotSlower());
 
     private IEnumerable<string> SlowNotSlower()
     {

@@ -23,6 +23,7 @@ public sealed class BreathingTunablesTests
     [Theory]
     [InlineData("\"rested_breath_seconds\": 4", "\"rested_breath_seconds\": 0", "must be above 0")]
     [InlineData("\"slow_breath_seconds\": 6", "\"slow_breath_seconds\": 4", "must be above rested_breath_seconds")]
+    [InlineData("\"breath_variation\": 0.1", "\"breath_variation\": 0", "must be above 0")]
     public static void Parse_BreathThatCannotSlow_FailsNamingIt(string find, string replace, string expected)
     {
         var problem = DataFile.ProblemOf<BreathingTunables>("breathing.json", new DataFile.Edit(find, replace));

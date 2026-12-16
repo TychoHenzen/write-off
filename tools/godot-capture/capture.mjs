@@ -23,6 +23,8 @@ import { errorLines, run } from "../godot-smoke/godot.mjs";
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SCENE_FILES = ["capture.gd", "capture.tscn"];
 const WINDOW = ["--resolution", "1280x720", "--windowed", "--fixed-fps", "60"];
+// The window is off-screen, so whoever is at the machine must not hear it.
+const SILENT = ["--audio-driver", "Dummy"];
 
 function flagsOf(argv) {
   return new Map(
@@ -74,7 +76,8 @@ function capture(copy, options) {
   run("dotnet", ["build", "WriteOff.csproj", "-nologo", "-v:q"], copy);
   run(options.godot, ["--headless", "--path", ".", "--import"], copy);
   copyFileSync(join(HERE, "override.cfg"), join(copy, "override.cfg"));
-  const scene = ["--path", ".", ...WINDOW, "res://_capture/capture.tscn"];
+  const game = ["--path", ".", ...WINDOW, ...SILENT];
+  const scene = [...game, "res://_capture/capture.tscn"];
   const user = ["--", `--shots=${options.shots}`, `--out=${options.out}`];
   return run(options.godot, [...scene, ...user], copy);
 }
