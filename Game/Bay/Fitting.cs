@@ -38,8 +38,8 @@ public sealed class Fitting(BreakingBay bay, BayLayout layout, Shipyard yard)
     }
 
     /// <summary>
-    /// Takes the ship and every piece of it out of the bay, and leaves the emitters waiting. The sorted stock stays: the
-    /// pieces in the drop points' fields, the drop points and the tanks.
+    /// Takes the ship and every piece of it out of the bay, and leaves the emitters waiting. The sorted stock stays:
+    /// the pieces in the drop points' fields, the drop points and the tanks.
     /// </summary>
     public void Empty()
     {

@@ -3,7 +3,6 @@ using System.Linq;
 using Godot;
 using WriteOff.Core.Scanning;
 using WriteOff.Core.Ships;
-using WriteOff.Game.Common;
 
 namespace WriteOff.Game.Ship;
 
@@ -54,15 +53,14 @@ public partial class ShipView : Node3D
     }
 
     /// <summary>
-    /// Takes the ship and every free piece of it out of the bay, but the free pieces <paramref name="kept"/>, which stay
-    /// where they lie. <see cref="Graph"/> stays what it was, for a ship that is shown no more has no graph to read,
-    /// and the pieces kept still carry its parts.
+    /// Takes the ship and every free piece of it out of the bay, but the free pieces <paramref name="kept"/>, which
+    /// stay where they lie. <see cref="Graph"/> stays what it was, for a ship that is shown no more has no graph to
+    /// read, and the pieces kept still carry its parts.
     /// </summary>
     public void Clear(IReadOnlyCollection<RigidBody3D> kept)
     {
-        Nodes.Discard(GetChildren().OfType<CollisionObject3D>().Where(body => !ShipBodies.Stays(body, kept)));
+        Bodies.Discard(GetChildren().OfType<CollisionObject3D>().Except(kept).ToHashSet());
         Overlay.Forget();
-        Bodies.Keep(kept);
         Shown = false;
     }
 

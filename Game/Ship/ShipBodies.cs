@@ -3,6 +3,7 @@ using System.Linq;
 using Godot;
 using WriteOff.Core.Grappling;
 using WriteOff.Core.Ships;
+using WriteOff.Game.Common;
 
 namespace WriteOff.Game.Ship;
 
@@ -29,32 +30,16 @@ public sealed class ShipBodies
 
     public void Put(PartId part, CollisionObject3D body) => _bodies[part] = body;
 
-    /// <summary>Whether <paramref name="body"/> is one of the free pieces <paramref name="kept"/>, which stay.</summary>
-    public static bool Stays(CollisionObject3D body, IReadOnlyCollection<RigidBody3D> kept) =>
-        body is RigidBody3D piece && kept.Contains(piece);
-
     /// <summary>
-    /// Forgets every body that does not stay, and the parts and free pieces it carries, as the ship leaves the bay but
-    /// for the free pieces <paramref name="kept"/>. It does not take the bodies out of the scene.
+    /// Takes the bodies <paramref name="gone"/> out of the scene tree at once, so no ray finds them again, and forgets
+    /// the parts and free pieces they carry.
     /// </summary>
-    public void Keep(IReadOnlyCollection<RigidBody3D> kept)
+    public void Discard(IReadOnlySet<CollisionObject3D> gone)
     {
-        _bodies.Where(entry => !Stays(entry.Value, kept)).Select(entry => entry.Key).ToList()
-            .ForEach(part => _bodies.Remove(part));
-        Free.All.Where(piece => !kept.Contains(piece)).ToList().ForEach(Free.Forget);
-    }
-
-    /// <summary>
-    /// Takes away the body of <paramref name="part"/>, a free piece of one part that the strip bench took apart. The
-    /// body leaves the scene tree at once, so no ray finds it again.
-    /// </summary>
-    public void Remove(PartId part)
-    {
-        var body = (RigidBody3D)_bodies[part];
-        _bodies.Remove(part);
-        Free.Forget(body);
-        _ship.RemoveChild(body);
-        body.QueueFree();
+        var parts = _bodies.Where(entry => gone.Contains(entry.Value)).Select(entry => entry.Key).ToList();
+        parts.ForEach(part => _bodies.Remove(part));
+        gone.OfType<RigidBody3D>().ToList().ForEach(Free.Forget);
+        Nodes.Discard(gone);
     }
 
     /// <summary>After a slice: the plate takes its new shape, and its offcut joins its body.</summary>
