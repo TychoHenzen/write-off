@@ -9,12 +9,16 @@ extends Node
 #   godot --path <copy> res://_capture/capture.tscn -- --shots=<json> --out=<dir>
 #
 # A shot is { "name", "eye", "target", "ship_frame", "shuttle", "beside_wreck",
-# "wreck", "rock", "press", "hold", "wait" }.
+# "wreck", "rock", "press", "hold", "press_held", "wait" }.
 # "eye" and "target" place the player and aim the camera, in world
 # coordinates, or in the ship's frame when "ship_frame" is true. "press" taps
 # input actions in order, "hold" keeps actions down while the frame is taken,
-# and "wait" is the number of physics frames before the capture (20 when
-# left out). The player spawns at (0,0,35) and the ship sits at (0,-6,-10).
+# "press_held" taps actions in order once the holds are down, and "wait" is the
+# number of physics frames before the capture (20 when left out). "press" taps
+# before the holds go down, so a shot that holds use_tool on the grapple and then
+# taps throw_piece, which the grapple reads as an input event, lists the throw in
+# "press_held". The holds go up when the shot ends. The player spawns at (0,0,35)
+# and the ship sits at (0,-6,-10).
 # The shuttle is parked within boarding reach of the spawn: "board_shuttle"
 # boards it, "launch_shuttle" lifts it off its pad under the thrusters, so
 # "hold" flies it, "long_range_scan" opens the long-range panel and
@@ -40,6 +44,9 @@ extends Node
 # "rock" is { "at", "radius" }, which puts a boulder of that radius in metres
 # at a point in the ring's frame. The wreck hits it when the beam tows the
 # wreck that way, which crushes parts and lowers the value on the readout.
+# "press" also takes dev_dock_worn_hauler in a debug build, which docks the
+# hand-built hauler of Data/hauler.json, the ship with the wall panel
+# panel-port-1a, in the jaws with its console bolted at 90% condition.
 # "press" also takes dev_tired_mild, dev_tired_heavy and dev_tired_severe in a
 # debug build, which start the next tiredness wave announcement at that level;
 # the wave itself starts 300 frames later.
@@ -160,6 +167,7 @@ func _run(bay) -> void:
 		await _press(s.get("press", []))
 		for action in s.get("hold", []):
 			Input.action_press(action)
+		await _press(s.get("press_held", []))
 		await _frames(int(s.get("wait", 20)))
 		var img := get_viewport().get_texture().get_image()
 		var path: String = out_dir.path_join("%02d-%s.png" % [i, s.get("name", "shot")])

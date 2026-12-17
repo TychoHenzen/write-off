@@ -19,6 +19,7 @@ public partial class KnockSmoke : Node
 {
     // Two thirds of a second for the piece to cross the gap and hit, and a little longer to settle.
     private const int FlightFrames = 45;
+    private const string DockKey = "dev_dock_worn_hauler";
 
     private static readonly PartId Console = new("console");
     private static readonly PartId Panel = new("panel-port-1a");
@@ -36,13 +37,13 @@ public partial class KnockSmoke : Node
 
     public override async void _Ready()
     {
-        await DockWithConsoleAt(0.9);
+        await DockWithConsoleAt90();
         await ThrowAndWait(Panel, PanelFrom, Throw);
         SmokeChecks.ExpectEqual(Percent(Panel), 90, "the thrown panel's condition, in percent");
         SmokeChecks.ExpectEqual(Percent(Console), 80, "the console's condition after the panel hit it, in percent");
         await ExpectConsoleLine("Part value 684 credits at 80% condition, scrap value 285 credits");
 
-        await DockWithConsoleAt(0.9);
+        await DockWithConsoleAt90();
         await ThrowAndWait(Console, ConsoleFrom, -Throw);
         SmokeChecks.ExpectEqual(Percent(Hull), 84, "the hull plate's condition after the console hit it, in percent");
         SmokeChecks.ExpectEqual(Percent(Console), 74, "the thrown console's condition, in percent");
@@ -50,12 +51,12 @@ public partial class KnockSmoke : Node
         SmokeChecks.Pass(this);
     }
 
-    private async Task DockWithConsoleAt(double condition)
+    // The debug input the capture tool presses, so the frames and this check dock the same ship.
+    private async Task DockWithConsoleAt90()
     {
-        var docking = Bay.Berth.Yard.HandBuilt("hauler.json");
-        var worn = docking.Graph.Parts.Select(part => part.Id == Console ? part with { Condition = condition } : part);
-        Bay.Berth.Arrive(docking with { Graph = new StructureGraph(docking.Graph.Keel, worn, docking.Graph.Joints) });
+        await SmokeChecks.Tap(GetTree(), DockKey);
         await SmokeChecks.PhysicsFrames(GetTree(), 2);
+        SmokeChecks.ExpectEqual(Percent(Console), 90, "the console's condition on arrival, in percent");
     }
 
     // Cuts the part free, sets its middle at a point of the ship's frame and its velocity in that frame, and waits for
