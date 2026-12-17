@@ -1,11 +1,10 @@
 using WriteOff.Core.Ships;
 using WriteOff.Core.Sorting;
 namespace WriteOff.Core.Field;
-/// <summary>A part of a wreck that can be cut off in the field, and the stock it becomes once it is home.</summary>
-/// <param name="Id">The part's id, which names it in the wreck.</param>
-/// <param name="Mass">The part's mass, in kg.</param>
-/// <param name="Worth">What the part's materials are worth, in credits, which ranks the parts.</param>
-/// <param name="Lot">What the part is as stock: a part for the rack, or a plate for its material's bin.</param>
+/// <summary>
+/// A part of a wreck that can be cut off in the field: its id in the wreck, its mass in kg, what its materials are
+/// worth in credits (which ranks the parts) and the stock it becomes once it is home.
+/// </summary>
 public readonly record struct StripPart(string Id, double Mass, double Worth, StockLot Lot)
 {
     /// <summary>The part <paramref name="part"/> of a wreck, or null when it cannot be cut off in the field.</summary>
