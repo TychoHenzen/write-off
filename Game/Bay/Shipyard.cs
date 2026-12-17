@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using WriteOff.Core.Feedback;
 using WriteOff.Core.Generation;
 using WriteOff.Core.Materials;
 using WriteOff.Core.Scanning;
@@ -51,7 +52,8 @@ public sealed class Shipyard
     {
         var ship = DataFiles.Load<ShipDefinition>(file);
         // The validation pass only checks generated ships, so a hand-built one has nothing to read out.
-        return new Docking { Seed = 0, Ship = ship, Readout = "", Graph = Assemble(ship, file) };
+        var named = new DockedShip { Name = ship.Name };
+        return new Docking { Seed = 0, Ship = ship, Named = named, Readout = "", Graph = Assemble(ship, file) };
     }
 
     /// <summary>
@@ -67,7 +69,9 @@ public sealed class Shipyard
         var inspection = ShipInspection.Of(hauler, Generator);
         var readout = (damage is null ? inspection : inspection with { Value = damage.Value }).Readout;
         var graph = Assemble(ship, GeneratorFile);
-        return new Docking { Seed = hauler.Seed, Ship = ship, Readout = readout, Graph = graph };
+        // ASSUMPTION: a report names the seed the title does, so a reader finds the ship under the HUD's number.
+        var named = new DockedShip { Name = hauler.Stats.Nameplate, Seed = seed };
+        return new Docking { Seed = hauler.Seed, Ship = ship, Named = named, Readout = readout, Graph = graph };
     }
 
     /// <summary>What the tool panel reads besides the tool hand: the grades, and what a part is worth.</summary>

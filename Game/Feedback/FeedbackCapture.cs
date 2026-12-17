@@ -70,6 +70,7 @@ public sealed class FeedbackCapture
         var shown = bay.Ship.Shown;
         return new ShipState
         {
+            Docked = bay.Berth.Fitting.Docked?.Named,
             Parts = shown ? bay.Ship.Graph.Parts.Count : 0,
             Joints = shown ? bay.Ship.Graph.Joints.Count : 0,
             FreePieces = pieces.Count,

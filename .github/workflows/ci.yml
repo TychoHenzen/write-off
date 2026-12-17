@@ -178,6 +178,9 @@ jobs:
       - name: Run the smoke script fixture
         run: node tools/godot-smoke/smoke.test.mjs
 
+      - name: Run the capture script fixture
+        run: node tools/godot-capture/capture.test.mjs
+
       - name: Run the stress watcher fixture
         run: node tools/godot-stress/watch.test.mjs
 

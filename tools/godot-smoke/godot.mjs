@@ -9,6 +9,16 @@ const ERROR_LINE = /^(ERROR|SCRIPT ERROR|USER ERROR)\b|Unhandled exception/;
 const LINE_BREAK = /\r?\n/;
 const SPAWN = { encoding: "utf8", windowsHide: true, maxBuffer: 1 << 26 };
 
+// Without node reuse every MSBuild worker is a child of this build, so ending
+// the build ends them and none is left working in the copy.
+export const BUILD = [
+  "build",
+  "WriteOff.csproj",
+  "-nologo",
+  "-v:q",
+  "-nodeReuse:false",
+];
+
 export function run(command, args, cwd) {
   const result = spawnSync(command, args, { ...SPAWN, cwd });
   const output = `${result.stdout ?? ""}${result.stderr ?? ""}`;

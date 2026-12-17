@@ -51,6 +51,7 @@ public sealed class FeedbackMarkdownTests
             - Player position: (1.00, 2.50, -3.00) m
             - Player velocity: (0.00, 0.25, 0.00) m/s
             - Player facing: (0.00, 0.00, -1.00)
+            - Docked ship: Halvorsen Yards, early, 55 m, seed 2
             - Ship: 120 parts, 1 joint
             - Free pieces: 12, 3 awake, cap 200
 

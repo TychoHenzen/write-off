@@ -1,3 +1,4 @@
+using WriteOff.Core.Feedback;
 using WriteOff.Core.Ships;
 using WriteOff.Game.Ring;
 
@@ -13,6 +14,9 @@ public sealed record Docking
     public required int Seed { get; init; }
 
     public required ShipDefinition Ship { get; init; }
+
+    /// <summary>How a feedback report names the ship, and the seed it was generated from when it was.</summary>
+    public required DockedShip Named { get; init; }
 
     /// <summary>What the validation pass found on the ship, or empty for a hand-built one.</summary>
     public required string Readout { get; init; }

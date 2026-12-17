@@ -57,6 +57,7 @@ public static class FeedbackMarkdown
             $"- Player position: {Vector(player.Position)} m",
             $"- Player velocity: {Vector(player.Velocity)} m/s",
             $"- Player facing: {Vector(player.Facing)}",
+            $"- Docked ship: {Named(ship.Docked)}",
             $"- Ship: {Wording.Counted(ship.Parts, "part")}, {Wording.Counted(ship.Joints, "joint")}",
             Wording.Invariant($"- Free pieces: {ship.FreePieces}, {ship.AwakePieces} awake, cap {ship.AwakeCap}"),
             string.Empty,
@@ -65,6 +66,14 @@ public static class FeedbackMarkdown
             .. Fenced([player.Tool]),
         ]);
     }
+
+    private static string Named(DockedShip? docked) =>
+        docked switch
+        {
+            null => "none",
+            { Seed: { } seed } => Wording.Invariant($"{docked.Name}, seed {seed}"),
+            _ => $"{docked.Name}, no seed",
+        };
 
     private static string Log(IReadOnlyList<string> log) =>
         Lines(["## Recent log", string.Empty, .. log.Count == 0 ? ["No log lines."] : Fenced(log)]);
