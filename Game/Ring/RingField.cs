@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using WriteOff.Core.Field;
 using WriteOff.Core.Generation;
 using WriteOff.Core.Ring;
 using WriteOff.Core.Scanning;
@@ -56,12 +57,11 @@ public partial class RingField : Node3D
         AddChild(Scatter([.. grains.Where(grain => grain.Kind == GrainKind.Rock)], Rock));
         AddChild(Scatter([.. grains.Where(grain => grain.Kind == GrainKind.Ice)], Ice));
         AddChild(GrainBodies.Of(grains));
-        var wrecker = new Wrecker(
-            new WreckRules(
-                DataFiles.Load<GeneratorTunables>(Shipyard.GeneratorFile),
-                DataFiles.Load<ScanTunables>("scanning.json").Hazards,
-                DataFiles.Load<TowTunables>("towing.json")),
-            Art);
+        var rules = new WreckRules(
+            DataFiles.Load<GeneratorTunables>(Shipyard.GeneratorFile),
+            DataFiles.Load<ScanTunables>("scanning.json").Hazards,
+            DataFiles.Load<TowTunables>("towing.json"));
+        var wrecker = new Wrecker(rules, Art, DataFiles.Load<FieldTunables>("field.json"));
         foreach (var spot in _layout.Wrecks)
         {
             var (wreck, body) = wrecker.Build(spot);

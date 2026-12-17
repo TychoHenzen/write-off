@@ -59,6 +59,13 @@ public partial class StructureOverlay : Node
         gone.Select(entry => entry.Key).ToList().ForEach(joint => _markers.Remove(joint));
     }
 
+    /// <summary>Forgets the markers on <paramref name="gone"/>, the bodies that leave play with them.</summary>
+    public void ForgetOn(IReadOnlyCollection<RigidBody3D> gone)
+    {
+        var lost = _markers.Where(entry => entry.Value.GetParent() is RigidBody3D body && gone.Contains(body));
+        lost.Select(entry => entry.Key).ToList().ForEach(joint => _markers.Remove(joint));
+    }
+
     /// <summary>Removes the marker of a joint that has been undone.</summary>
     public void Unmark(JointId joint)
     {

@@ -24,6 +24,8 @@ public sealed record BinReport : DropReport
 
     public override string Text => string.Join('\n', Lines());
 
+    public override string? Vacant => Graded is null ? Empty : null;
+
     /// <summary>The report on <paramref name="contents"/>, what the bin at <paramref name="point"/> holds.</summary>
     public static BinReport Of(DropPoint point, BinContents contents, BinTerms terms)
     {
@@ -51,7 +53,7 @@ public sealed record BinReport : DropReport
         yield return Point.Title;
         if (Graded is not { } graded)
         {
-            yield return "Empty";
+            yield return Empty;
             yield break;
         }
 

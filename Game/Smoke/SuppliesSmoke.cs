@@ -37,7 +37,7 @@ public partial class SuppliesSmoke : Node
         await SmokeChecks.Tap(tree, UiActions.SwitchDiet);
         SmokeChecks.ExpectEqual(Line("Diet:"), "Diet: fresh food", "the panel's diet after the diet key");
         var before = Readings();
-        await SmokeChecks.Tap(tree, UiActions.EndDay);
+        await StationChecks.EndDays(tree, 1);
         var after = Readings();
 
         var daily = DataFiles.Load<SurvivalTunables>("survival.json");

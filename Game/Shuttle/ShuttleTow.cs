@@ -1,4 +1,5 @@
 using Godot;
+using WriteOff.Core.Field;
 using WriteOff.Core.Shuttle;
 using WriteOff.Game.Bay;
 using WriteOff.Game.Common;
@@ -30,7 +31,10 @@ public partial class ShuttleTow : Node
 
     public override void _Ready()
     {
-        _run = new TowRun(DataFiles.Load<TowTunables>("towing.json"), Guide);
+        _run = new TowRun(
+            DataFiles.Load<TowTunables>("towing.json"),
+            Guide,
+            DataFiles.Load<FieldTunables>("field.json"));
         SetPhysicsProcess(false);
 
         // The pulse shares the left mouse button with the suit's tools, so the seat hands the controls over aboard.

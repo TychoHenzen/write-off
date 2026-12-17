@@ -36,6 +36,18 @@ internal sealed class ReportBuilder
         _ => throw new ArgumentOutOfRangeException(nameof(point), point.Kind, "Unknown kind of drop point."),
     };
 
+    /// <summary>
+    /// The pieces of <paramref name="inside"/>, the pieces in the box at <paramref name="point"/>, that
+    /// <see cref="ReportStock"/> counts as stock to sell: all of a bin's or the chute's, and the parts the rack takes.
+    /// The bench holds work in hand, and the tank farm takes no pieces.
+    /// </summary>
+    public IEnumerable<Piece> ForSale(DropPoint point, IReadOnlyList<Piece> inside) => point.Kind switch
+    {
+        DropKind.Bin or DropKind.MixedChute => inside,
+        DropKind.PartsRack => inside.Where(piece => _values.Rack.Refusal(piece) is null),
+        _ => [],
+    };
+
     /// <summary>Whether what <paramref name="report"/> read besides its box's pieces has changed since.</summary>
     public bool Outdated(DropReport report) => report switch
     {
