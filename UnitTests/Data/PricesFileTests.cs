@@ -35,6 +35,18 @@ public sealed class PricesFileTests
         Assert.Equal(new GradeMultipliers { A = 1, B = 0.6, C = 0.3 }, Prices.Grades);
 
     [Fact]
+    public static void PricesJson_PartMultiplier_AWholePartPaysThreeTimesItsScrapValue() =>
+        Assert.Equal(3, Prices.PartMultiplier);
+
+    [Fact]
+    public static void PricesJson_NoPartMultiplier_FailsTheLoad() =>
+        Assert.Contains(
+            "part_multiplier must be above 0, was 0",
+            DataFile.ProblemOf<PriceList>(
+                "prices.json",
+                new DataFile.Edit("\"part_multiplier\": 3", "\"part_multiplier\": 0")));
+
+    [Fact]
     public static void PricesJson_MultiplierBelowAPrice_FailsTheLoad() =>
         Assert.Contains(
             "grade_multipliers.c must be above 0, was 0",

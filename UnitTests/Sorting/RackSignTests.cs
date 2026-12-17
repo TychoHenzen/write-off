@@ -9,7 +9,7 @@ namespace WriteOff.UnitTests.Sorting;
 public sealed class RackSignTests
 {
     private static readonly StockLot Battery = new("parts", null, 140, "reactor4-battery-bank-1");
-    private static readonly RackReport Empty = RackReport.Of(Drops.Rack, [], Drops.Rules.PartsRack);
+    private static readonly RackReport Empty = RackReport.Of(Drops.Rack, [], Pricing.Values);
 
     [Fact]
     [Trait("Example", "E18")]
@@ -35,11 +35,13 @@ public sealed class RackSignTests
     [Trait("Example", "E18")]
     public static void SignWith_ALoosePartAndAStoredOne_ListsBoth()
     {
-        var rack = RackReport.Of(Drops.Rack, [Drops.Lump("pump", 70, 0)], Drops.Rules.PartsRack);
+        var rack = RackReport.Of(Drops.Rack, [Drops.Lump("pump", 70, 0)], Pricing.Values);
 
         var sign = rack.SignWith(Stockroom.Empty.Plus([Battery]));
 
-        Assert.Equal("Parts rack\n1 part: pump\nIn store: 1 part, 140 kg: reactor4-battery-bank-1", sign);
+        Assert.Equal(
+            "Parts rack\n1 part: pump\nWorth 210 credits\nIn store: 1 part, 140 kg: reactor4-battery-bank-1",
+            sign);
     }
 
     [Fact]
@@ -50,7 +52,7 @@ public sealed class RackSignTests
     public static void SignWith_ARefusedPieceWhileStocked_KeepsTheRefusal()
     {
         var tank = new Piece([Tanks.Ship.Part(Tanks.TankId)]);
-        var rack = RackReport.Of(Drops.Rack, [tank], Drops.Rules.PartsRack);
+        var rack = RackReport.Of(Drops.Rack, [tank], Pricing.Values);
 
         var sign = rack.SignWith(Stockroom.Empty.Plus([Battery]));
 

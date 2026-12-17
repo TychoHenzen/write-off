@@ -9,19 +9,19 @@ namespace WriteOff.UnitTests.Tools;
 
 public sealed class ToolReadoutTests
 {
-    private static readonly GradeScale Grades = new() { A = 0.98, B = 0.9, C = 0.75 };
-
     private static readonly Aim OnTheBolt = new(new PartId("b-bracket"), new Vector3(0, 0.65f, 0), Vector3.UnitX);
 
     private static readonly Aim OnThePlate = new(new PartId("plate"), new Vector3(0.3f, 0.5f, 0), Vector3.UnitX);
 
     [Fact]
     public static void Of_NothingAimed_TheToolAlone() =>
-        Assert.Equal("Driver", ToolReadout.Of(ToolNumbers.Hand(), Grades));
+        Assert.Equal("Driver", ToolReadout.Of(ToolNumbers.Hand(), ToolNumbers.Panel));
 
     [Fact]
-    public static void Of_DriverOnABolt_TheTimeItTakesAndThePiece() =>
-        Assert.Equal(["Driver", "Bolt: 1.5 s", "400 kg, ferrous 100%, grade A"], Lines(ShipFiles.Chain, OnTheBolt, 0));
+    public static void Of_DriverOnABolt_TheTimeItTakesThePieceAndThePartsScrapValue() =>
+        Assert.Equal(
+            ["Driver", "Bolt: 1.5 s", "400 kg, ferrous 100%, grade A", "Scrap value 100 credits"],
+            Lines(ShipFiles.Chain, OnTheBolt, 0));
 
     [Fact]
     public static void Of_WhileWorking_HowFarAlong() =>
@@ -39,7 +39,7 @@ public sealed class ToolReadoutTests
 
         hand.Step(ShipFiles.Chain, new Aim(new PartId("plate"), new Vector3(0.7f, 0.6f, 0), Vector3.UnitX), 0);
 
-        Assert.Equal("Slice: 4 s", ToolReadout.Of(hand, Grades).Split('\n')[1]);
+        Assert.Equal("Slice: 4 s", ToolReadout.Of(hand, ToolNumbers.Panel).Split('\n')[1]);
     }
 
     [Fact]
@@ -49,7 +49,7 @@ public sealed class ToolReadoutTests
 
         hand.Press(ToolControls.SwitchCutterMode);
 
-        Assert.Equal("Cutter, lance", ToolReadout.Of(hand, Grades));
+        Assert.Equal("Cutter, lance", ToolReadout.Of(hand, ToolNumbers.Panel));
     }
 
     [Theory]
@@ -62,7 +62,7 @@ public sealed class ToolReadoutTests
     {
         var hand = ToolNumbers.Hand();
         hand.Step(graph, aim, held);
-        return ToolReadout.Of(hand, Grades).Split('\n');
+        return ToolReadout.Of(hand, ToolNumbers.Panel).Split('\n');
     }
 
     private static StructureGraph PlateOf(double ferrous, double copper)

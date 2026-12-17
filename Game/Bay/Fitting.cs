@@ -71,5 +71,5 @@ public sealed class Fitting(BreakingBay bay, BayLayout layout, Shipyard yard)
 
     // Fresh tools, which hold nothing of the ship before, on the tanks the bay has.
     private void Equip() =>
-        bay.Player.Tools.Configure(new ToolHand(_tools, _grapple, _tanks), yard.Sorting.Grades, bay.Ship);
+        bay.Player.Tools.Configure(new ToolHand(_tools, _grapple, _tanks), yard.ReadoutTerms(), bay.Ship);
 }
