@@ -1,0 +1,26 @@
+using WriteOff.Core.Materials;
+namespace WriteOff.Core.Sorting;
+/// <summary>Reads what the drop points hold as stock the Tender buys, one lot for each thing it buys.</summary>
+public static class ReportStock
+{
+    /// <summary>The channel of the intact parts the parts rack holds.</summary>
+    public const string Parts = "parts";
+    /// <summary>The channel of the fluids in the tank farm.</summary>
+    public const string Fluids = "fluids";
+    /// <summary>The channel of what pays as mixed scrap: the mixed chute, and any bin graded below C.</summary>
+    public const string MixedScrap = "mixed_scrap";
+    /// <summary>The lots the <paramref name="reports"/> read, not counting a drop point with nothing to sell.</summary>
+    public static IReadOnlyList<StockLot> Of(IEnumerable<DropReport> reports) =>
+        [.. reports.Select(Lot).Where(lot => lot.Kilograms > 0)];
+    private static StockLot Lot(DropReport report) =>
+        report switch
+        {
+            BinReport { Graded: { Grade: Grade.MixedScrap } } bin => new(MixedScrap, null, bin.Mass),
+            BinReport { Graded: { } graded } bin => new(bin.Point.MaterialId!, graded.Grade, bin.Mass),
+            ChuteReport chute => new(MixedScrap, null, chute.Mass),
+            RackReport rack => new(Parts, null, rack.TakenMass),
+            TankReport tanks => new(Fluids, null, tanks.Contents.Sum(fluid => fluid.Mass)),
+            // The strip bench holds work in hand, not stock: what it strips is in the bins.
+            _ => new(MixedScrap, null, 0),
+        };
+}

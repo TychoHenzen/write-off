@@ -9,6 +9,9 @@ public sealed record RackReport : DropReport
     /// <summary>The names of the parts the rack takes, in name order.</summary>
     public required IReadOnlyList<string> Taken { get; init; }
 
+    /// <summary>The mass of the parts the rack takes, in kg.</summary>
+    public double TakenMass { get; init; }
+
     /// <summary>Why the rack refuses each other piece, in name order.</summary>
     public required IReadOnlyList<string> Refused { get; init; }
 
@@ -18,10 +21,12 @@ public sealed record RackReport : DropReport
     public static RackReport Of(DropPoint point, IReadOnlyList<Piece> pieces, RackRule rule)
     {
         var named = pieces.OrderBy(piece => piece.Name, StringComparer.Ordinal).ToList();
+        var taken = named.Where(piece => rule.Refusal(piece) is null).ToList();
         return new RackReport
         {
             Point = point,
-            Taken = named.Where(piece => rule.Refusal(piece) is null).Select(piece => piece.Name).ToList(),
+            Taken = taken.Select(piece => piece.Name).ToList(),
+            TakenMass = taken.Sum(piece => piece.Mass),
             Refused = named.Select(rule.Refusal).OfType<string>().ToList(),
         };
     }

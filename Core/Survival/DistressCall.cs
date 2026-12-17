@@ -19,7 +19,7 @@ public sealed class DistressCall(SurvivalTunables survival, DistressTunables tun
     public StationDay WithoutAir(StationDay today) =>
         today with
         {
-            Stored = new Supplies
+            Stored = today.Stored with
             {
                 FoodKcal = tunables.StoresDays * survival.DailyFoodKcal,
                 WaterLitres = tunables.StoresDays * survival.DailyWaterLitres,
@@ -34,7 +34,7 @@ public sealed class DistressCall(SurvivalTunables survival, DistressTunables tun
         today with
         {
             Number = today.Number + 1,
-            Stored = new Supplies
+            Stored = today.Stored with
             {
                 FoodKcal = Remaining(today.Stored.FoodKcal, survival.DailyFoodKcal),
                 WaterLitres = Remaining(today.Stored.WaterLitres, survival.DailyWaterLitres),

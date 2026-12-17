@@ -1,3 +1,4 @@
+using WriteOff.Core.Sorting;
 namespace WriteOff.Core.Survival;
 
 /// <summary>One day at the station: the day's number, the stores, the player's morale and what they eat.</summary>
@@ -16,9 +17,16 @@ public sealed record StationDay
 
     /// <summary>
     /// What the food of the days gone has cost, in credits. It is a running total and not a balance, because the
-    /// player has no credits to pay from until the Tender (#134).
+    /// Tender sells the food for credits and the day's diet adds only to this tally.
     /// </summary>
     public required double FoodSpent { get; init; }
+
+    /// <summary>The credits the player holds, which the Tender pays for sorted stock and charges supplies to.</summary>
+    // ASSUMPTION: the food of the day is not paid from the credits, because #133 sets the diet cost as a tally only.
+    public double Credits { get; init; }
+
+    /// <summary>The sorted stock the station holds for the Tender, moved out of the bins by each new wreck.</summary>
+    public Stockroom Stock { get; init; } = Stockroom.Empty;
 
     /// <summary>The same day with the other food chosen: fresh food for ration bricks, or back again.</summary>
     public StationDay WithOtherDiet() =>
