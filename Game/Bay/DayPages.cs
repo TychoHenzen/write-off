@@ -49,7 +49,7 @@ public sealed class DayPages(TradeTunables trade, SurvivalTunables survival, Con
         return $"{text}\n\n{sell}   {buys}: buy food, water, oxygen, fuel";
     }
 
-    private string Hint(StringName action, string what) => $"{Keys(action)}: {what}";
+    private string Hint(StringName action, string what) => string.Concat(Keys(action), ": ", what);
 
     private string Keys(StringName action) =>
         InputBindings.Describe(controls.Actions.First(binding => binding.Action == action.ToString()));
