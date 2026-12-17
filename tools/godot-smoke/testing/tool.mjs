@@ -1,13 +1,15 @@
-// Stands in for dotnet and Godot in the smoke fixture. A phase is build,
-// import or scene. FAKE_FAIL names the phase that fails: a build exits 1 and
-// a scene never says it passed. FAKE_HANG names the phase that stays busy
-// until something ends it, and writes the FAKE_BUSY file once it is.
-// FAKE_LINGER names the phase that leaves a process behind in its folder.
+// Stands in for dotnet and Godot in the smoke and capture fixtures. A phase is
+// build, import or scene. FAKE_FAIL names the phase that fails: a build exits
+// 1, a smoke scene never says it passed and the capture scene saves no shot.
+// FAKE_HANG names the phase that stays busy until something ends it, and
+// writes the FAKE_BUSY file once it is. FAKE_LINGER names the phase that leaves
+// a process behind in its folder.
 import { spawn } from "node:child_process";
-import { existsSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const [tool, ...args] = process.argv.slice(2);
+const CAPTURE_SCENE = "res://_capture/capture.tscn";
 
 function phaseOf() {
   if (tool === "dotnet") return "build";
@@ -44,10 +46,24 @@ function passScene() {
   if (check) console.log(`SMOKE OK: ${check}`);
 }
 
+// The capture scene saves one PNG per shot of --shots into the --out folder.
+function saveShots() {
+  const flag = (name) => args.find((arg) => arg.startsWith(`--${name}=`));
+  const shots = JSON.parse(readFileSync(flag("shots").slice(8), "utf8"));
+  const out = flag("out").slice(6);
+  const file = (shot, at) => `${String(at).padStart(2, "0")}-${shot.name}.png`;
+  shots.forEach((shot, at) => writeFileSync(join(out, file(shot, at)), ""));
+}
+
+function playScene() {
+  if (args.includes(CAPTURE_SCENE)) saveShots();
+  else passScene();
+}
+
 const WORK = {
   build: () => {},
   import: () => writeUids(process.cwd()),
-  scene: passScene,
+  scene: playScene,
 };
 
 function fail(phase) {
