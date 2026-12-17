@@ -14,6 +14,9 @@ public sealed record TradeTunables : ITunables
     // ASSUMPTION: the GDD sets no starting cash, so the player starts with about three days of supplies in credits.
     public required double StartingCredits { get; init; }
 
+    /// <summary>How long the notice of a sale or a purchase stays on the screen, in seconds of play.</summary>
+    public required double NoticeSeconds { get; init; }
+
     /// <summary>How far a price drifts from its base each day, as a share of the base, from 0 to 1.</summary>
     public required double Drift { get; init; }
 
@@ -42,6 +45,7 @@ public sealed record TradeTunables : ITunables
         TuningChecks.Positive("tender_first_day", TenderFirstDay)
             .Concat(TuningChecks.Positive("tender_every_days", TenderEveryDays))
             .Concat(TuningChecks.Positive("starting_credits", StartingCredits))
+            .Concat(TuningChecks.Positive("notice_seconds", NoticeSeconds))
             .Concat(TuningChecks.Positive("drift", Drift))
             .Concat(Drift < 1 ? [] : [$"drift must be below 1, was {Drift}"])
             .Concat(TuningChecks.Repeated("buyers", Buyers.Select(buyer => buyer.Channel)))

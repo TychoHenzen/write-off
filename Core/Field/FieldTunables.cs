@@ -20,6 +20,13 @@ public sealed record FieldTunables : ITunables
     /// <summary>Whether a wreck of <paramref name="mass"/> kg is too big to tow.</summary>
     public bool TooBig(double mass) => mass > MaxTowMass;
 
+    /// <summary>What the cockpit says of a wreck that the beam can tow, which needs no stripping.</summary>
+    public const string TowableNotice = "This wreck is light enough to tow: lock the tractor beam on it";
+
+    /// <summary>What the cockpit says when the shuttle is <paramref name="distance"/> metres from the wreck.</summary>
+    public string TooFarNotice(float distance) =>
+        Wording.Invariant($"The wreck is {distance:0} m away. Strip it from within {StripReach:0} m");
+
     /// <summary>The tow beam's refusal to lock on a wreck of <paramref name="mass"/> kg that is too big.</summary>
     public string TooBigNotice(double mass) =>
         Wording.Invariant(

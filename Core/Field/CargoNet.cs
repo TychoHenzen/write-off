@@ -29,6 +29,17 @@ public sealed class CargoNet(FieldTunables tunables)
         _held.Add(part);
     }
 
+    /// <summary>What to say once the net's <paramref name="lots"/> are unloaded in the bay.</summary>
+    public static string Unloaded(IReadOnlyList<StockLot> lots)
+    {
+        var racked = lots.Count(lot => lot.Channel == ReportStock.Parts);
+        var kilograms = lots.Sum(lot => lot.Kilograms);
+        var racks = Wording.Counted(racked, "part");
+        var plates = Wording.Counted(lots.Count - racked, "plate");
+        return Wording.Invariant(
+            $"Unloaded the net, {kilograms:#,0} kg: {racks} to the parts rack, {plates} to the bins");
+    }
+
     /// <summary>Takes everything out of the net, as the stock it is, for the station to store.</summary>
     public IReadOnlyList<StockLot> Unload()
     {

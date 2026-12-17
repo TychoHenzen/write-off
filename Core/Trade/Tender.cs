@@ -55,7 +55,8 @@ public sealed class Tender(TradeTunables trade)
         return new(bought, Wording.Invariant($"Bought a pack of {name} for {pack.Price:0.0} cr"));
     }
 
-    private string Away(StationDay today) =>
+    /// <summary>What to tell the player on a day the Tender does not call, and when it calls next.</summary>
+    public string Away(StationDay today) =>
         Wording.Invariant(
             $"The Tender does not call on day {today.Number}. It calls next on day {trade.NextCall(today.Number)}");
 

@@ -28,6 +28,12 @@ public sealed record StationDay
     /// <summary>The sorted stock the station holds for the Tender, moved out of the bins by each new wreck.</summary>
     public Stockroom Stock { get; init; } = Stockroom.Empty;
 
+    /// <summary>The same day with <paramref name="lots"/> added to the sorted stock the station holds.</summary>
+    public StationDay Stowed(IEnumerable<StockLot> lots) => this with { Stock = Stock.Plus(lots) };
+
+    /// <summary>The same day after a flight burned <paramref name="kilograms"/> of the shuttle's fuel.</summary>
+    public StationDay Flown(double kilograms) => this with { Stored = Stored.Burned(kilograms) };
+
     /// <summary>The same day with the other food chosen: fresh food for ration bricks, or back again.</summary>
     public StationDay WithOtherDiet() =>
         this with { Diet = Diet == Diet.FreshFood ? Diet.RationBricks : Diet.FreshFood };

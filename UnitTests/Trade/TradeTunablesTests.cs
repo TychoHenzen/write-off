@@ -37,6 +37,7 @@ public sealed class TradeTunablesTests
 
     [Theory]
     [InlineData("\"tender_every_days\": 3", "\"tender_every_days\": 0", "tender_every_days must be above 0")]
+    [InlineData("\"notice_seconds\": 8", "\"notice_seconds\": 0", "notice_seconds must be above 0")]
     [InlineData("\"drift\": 0.2", "\"drift\": 1", "drift must be below 1")]
     [InlineData("\"channel\": \"copper\"", "\"channel\": \"ferrous\"", "buyers lists ferrous more than once")]
     [InlineData("\"price\": 40", "\"price\": 0", "supplies.Fuel.price must be above 0")]
