@@ -19,14 +19,20 @@ public sealed record PartValues(RackRule Rack, PriceList Prices)
     /// The tool panel's line on <paramref name="part"/>. A part of a kind the rack takes shows its part value and its
     /// scrap value, and any other part its scrap value alone.
     /// </summary>
-    public string Line(Part part) => Rack.Takes(part)
-        ? $"Part value {Paid(part)}, scrap value {Wording.Credits(Scrap(part))}"
-        : $"Scrap value {Wording.Credits(Scrap(part))}";
+    public string Line(Part part)
+    {
+        var scrap = Wording.Credits(Scrap(part));
+        if (!Rack.Takes(part))
+        {
+            return $"Scrap value {scrap}";
+        }
+
+        var whole = RackRule.IsScorched(part)
+            ? "none, scorched by the lance"
+            : Wording.Invariant($"{Wording.Credits(Whole(part))} at {part.Condition * 100:0}% condition");
+        return $"Part value {whole}, scrap value {scrap}";
+    }
 
     // Slag and held fluid add nothing, because only a material pays, each at its grade A price.
     private double Scrap(Part part) => Prices.ScrapOf(part.Composition);
-
-    private string Paid(Part part) => RackRule.IsScorched(part)
-        ? "none, scorched by the lance"
-        : Wording.Invariant($"{Wording.Credits(Whole(part))} at {part.Condition * 100:0}% condition");
 }
