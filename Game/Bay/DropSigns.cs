@@ -8,6 +8,7 @@ namespace WriteOff.Game.Bay;
 public sealed class DropSigns
 {
     private readonly List<Label3D> _signs = [];
+    private Stockroom _stored = Stockroom.Empty;
 
     /// <summary>The reports the signs read.</summary>
     public IReadOnlyList<DropReport> Reports { get; private set; } = [];
@@ -19,18 +20,25 @@ public sealed class DropSigns
         return _signs[^1];
     }
 
-    /// <summary>Writes each of <paramref name="reports"/> on its sign.</summary>
-    // A sign whose report is the same object as last time already reads it, so only a changed report is written.
-    public void Show(IReadOnlyList<DropReport> reports)
+    /// <summary>
+    /// Writes each of <paramref name="reports"/> on its sign with the lines for what <paramref name="stored"/> holds,
+    /// so a sign never says it holds nothing while stock is stored there.
+    /// </summary>
+    // A sign whose report and store are the same objects as last time already reads them, so only a change is written.
+    public void Show(IReadOnlyList<DropReport> reports, Stockroom stored)
     {
         for (var index = 0; index < _signs.Count; index++)
         {
-            if (index >= Reports.Count || !ReferenceEquals(Reports[index], reports[index]))
+            if (Changed(index, reports, stored))
             {
-                _signs[index].Text = reports[index].Text;
+                _signs[index].Text = reports[index].SignWith(stored);
             }
         }
 
         Reports = reports;
+        _stored = stored;
     }
+
+    private bool Changed(int index, IReadOnlyList<DropReport> reports, Stockroom stored) =>
+        !ReferenceEquals(_stored, stored) || index >= Reports.Count || !ReferenceEquals(Reports[index], reports[index]);
 }

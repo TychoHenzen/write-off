@@ -23,6 +23,21 @@ public sealed class ControlBindingsTests
     }
 
     [Fact]
+    public static void Listed_ActionLeftOutOfTheHelp_IsNotListed()
+    {
+        const string json = """
+            { "actions": [
+                { "action": "brake", "label": "Brake", "keys": ["Shift"] },
+                { "action": "buy", "label": "Buy", "keys": ["7"], "listed": false }] }
+            """;
+
+        var bindings = TuningJson.Parse<ControlBindings>(json, "controls.json");
+
+        Assert.Equal(["brake"], bindings.Listed.Select(binding => binding.Action));
+        Assert.Equal(["brake", "buy"], bindings.Actions.Select(binding => binding.Action));
+    }
+
+    [Fact]
     public static void Parse_NullKeys_ReportsNoKeys()
     {
         const string json = """{ "actions": [{ "action": "brake", "label": "Brake", "keys": null }] }""";

@@ -73,7 +73,7 @@ public partial class TirednessSmoke : Node
     {
         tired.SetAwakeSeconds(WaveAt(_tunables.SevereAfterSeconds, 1));
         SmokeChecks.ExpectBelow(tired.ControlResponse, Open, "how much of the controls a dozing player keeps");
-        await SmokeChecks.Tap(GetTree(), UiActions.EndDay);
+        await StationChecks.EndDays(GetTree(), 1);
         SmokeChecks.ExpectAbove(tired.ControlResponse, 1 - Open, "how much of the controls a player keeps after sleep");
     }
 

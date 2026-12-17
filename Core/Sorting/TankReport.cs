@@ -14,6 +14,8 @@ public sealed record TankReport : DropReport
 
     public override string Text => string.Join('\n', Lines());
 
+    public override string? Vacant => Contents.Count == 0 ? Empty : null;
+
     /// <summary>The report on <paramref name="contents"/>, what <paramref name="point"/> holds.</summary>
     public static TankReport Of(DropPoint point, IReadOnlyList<FluidMass> contents, PriceList prices) =>
         new TankReport { Point = point, Contents = contents, Worth = prices.FluidWorth(contents) };
@@ -23,7 +25,7 @@ public sealed record TankReport : DropReport
         yield return Point.Title;
         if (Contents.Count == 0)
         {
-            yield return "Empty";
+            yield return Empty;
             yield break;
         }
 

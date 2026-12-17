@@ -1,4 +1,5 @@
 using Godot;
+using WriteOff.Core.Field;
 using WriteOff.Core.Generation;
 using WriteOff.Core.Ring;
 using WriteOff.Core.Scanning;
@@ -15,12 +16,16 @@ public sealed class Wrecker
     private readonly WreckRules _rules;
     private readonly ShipArt _art;
     private readonly Shipyard _yard;
+    private readonly FieldTunables _field;
+    private readonly StripPricing _pricing;
 
-    public Wrecker(WreckRules rules, ShipArt art)
+    public Wrecker(WreckRules rules, ShipArt art, FieldTunables field)
     {
         _rules = rules;
         _art = art;
+        _field = field;
         _yard = new Shipyard(rules.Generator, art);
+        _pricing = new StripPricing(rules.Generator.Value, _yard.Sorting.Grades);
     }
 
     /// <summary>
@@ -44,6 +49,8 @@ public sealed class Wrecker
             AngularVelocity = spot.Spin.ToGodot(),
             Damage = WreckDamage.Of(definition, _rules.Generator.Value, _rules.Tow),
             Look = new CrushedLook(_art.Crushed, _rules.Tow.CrushedThickness),
+            // A wreck the beam cannot tow is worked in the field, where its valuable parts are cut off.
+            Strip = _field.TooBig(wreck.Mass) ? FieldStrip.Of(definition, _pricing, _field) : null,
         };
         var looks = _yard.Looks();
         foreach (var part in _yard.Assemble(definition, Shipyard.GeneratorFile).Parts)

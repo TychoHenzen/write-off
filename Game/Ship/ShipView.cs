@@ -70,6 +70,13 @@ public partial class ShipView : Node3D
         Shown = false;
     }
 
+    /// <summary>Takes the free pieces <paramref name="gone"/> out of the bay, and the markers they carried.</summary>
+    public void Discard(IReadOnlyCollection<RigidBody3D> gone)
+    {
+        Overlay.ForgetOn(gone);
+        Bodies.Discard(gone.ToHashSet<CollisionObject3D>());
+    }
+
     /// <summary>
     /// Shows a change: a severed joint loses its marker, a sliced plate takes its new shape with its offcut on the same
     /// body, a drained part gets lighter, and a stripped part becomes its components. A split-off piece gets a body. A

@@ -12,19 +12,20 @@ namespace WriteOff.Game.Bay;
 public sealed class Berth
 {
     private readonly BreakingBay _bay;
-    private readonly Fitting _fitting;
     private int _nextSeed;
 
     public Berth(BreakingBay bay, BayLayout layout, Shipyard yard)
     {
         _bay = bay;
-        _fitting = new Fitting(bay, layout, yard);
+        Fitting = new Fitting(bay, layout, yard);
         Yard = yard;
         _nextSeed = yard.Generator.Seed;
     }
 
     /// <summary>Where the berth's ships are built.</summary>
     public Shipyard Yard { get; }
+
+    public Fitting Fitting { get; }
 
     /// <summary>Whether the jaws hold a ship or are drawing a wreck in. The ship's graph is the last shown.</summary>
     public bool Holding { get; private set; }
@@ -71,7 +72,7 @@ public sealed class Berth
     }
 
     /// <summary>Where each emitter's beam meets the keel of <paramref name="docking"/>, in the ship's frame.</summary>
-    public IEnumerable<Vector3> HoldsOf(Docking docking) => _fitting.HoldsOf(docking);
+    public IEnumerable<Vector3> HoldsOf(Docking docking) => Fitting.HoldsOf(docking);
 
     /// <summary>Shows the hauler of <paramref name="docking"/> in the berth in place of any ship in it.</summary>
     public void Arrive(Docking docking)
@@ -86,13 +87,13 @@ public sealed class Berth
     public void Clear()
     {
         WreckDraw.AbandonAll(_bay);
-        _fitting.Empty();
+        Fitting.Empty();
         Holding = false;
     }
 
     private void Show(Docking docking)
     {
-        _fitting.Fill(docking);
+        Fitting.Fill(docking);
         Holding = true;
     }
 }
