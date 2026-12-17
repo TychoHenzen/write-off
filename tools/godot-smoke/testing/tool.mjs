@@ -56,8 +56,8 @@ function saveShots() {
 }
 
 function playScene() {
-  if (args.includes(CAPTURE_SCENE)) saveShots();
-  else passScene();
+  if (args.includes(CAPTURE_SCENE)) return saveShots();
+  return passScene();
 }
 
 const WORK = {
