@@ -6,17 +6,21 @@ using WriteOff.Game.Bay;
 namespace WriteOff.Game.Smoke;
 
 /// <summary>
-/// A scripted check: with the hauler in the bay, the beam each tractor beam emitter sends to hold the wreck is at
-/// least twice as wide where it meets the wreck as where it leaves the emitter.
+/// A scripted check: with the hauler in the bay, the beam each tractor beam emitter sends to hold the wreck leaves the
+/// emitter as wide as its lens, 2.3 m across, and is at least 9.2 m across where it meets the wreck.
 /// </summary>
 public partial class BeamConeSmoke : Node
 {
-    private const float Widening = 2f;
+    // The width of an emitter's lens, which is how wide its beam leaves it, in metres.
+    private const float LensWidth = 2.3f;
+
+    // How wide a beam is at least where it meets the wreck, in metres.
+    private const float WreckWidth = 9.2f;
 
     // How far from a beam's end a point of its mesh may lie and still count toward its width there, in metres.
     private const float EndBand = 0.05f;
 
-    // How much narrower than twice the emitter's width the far end may measure, for rounding, in metres.
+    // How far a measured width may fall short of or pass its stated value, for rounding, in metres.
     private const float Slack = 0.01f;
 
     [Export]
@@ -33,9 +37,11 @@ public partial class BeamConeSmoke : Node
             var atEmitter = WidthAt(spots, spots.Min(spot => spot.Along));
             var atWreck = WidthAt(spots, spots.Max(spot => spot.Along));
             SmokeChecks.ExpectAbove(
-                atWreck,
-                (Widening * atEmitter) - Slack,
-                $"the width in metres where emitter {emitter.Name}'s beam meets the wreck, {atEmitter} at the emitter");
+                atEmitter, LensWidth - Slack, $"the width in metres where emitter {emitter.Name}'s beam leaves it");
+            SmokeChecks.ExpectBelow(
+                atEmitter, LensWidth + Slack, $"the width in metres where emitter {emitter.Name}'s beam leaves it");
+            SmokeChecks.ExpectAbove(
+                atWreck, WreckWidth - Slack, $"the width in metres where emitter {emitter.Name}'s beam ends");
         }
 
         SmokeChecks.Pass(this);
