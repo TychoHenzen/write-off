@@ -8,10 +8,8 @@ namespace WriteOff.Core.Field;
 /// <param name="Lot">What the part is as stock: a part for the rack, or a plate for its material's bin.</param>
 public readonly record struct StripPart(string Id, double Mass, double Worth, StockLot Lot)
 {
-    /// <summary>
-    /// The part <paramref name="part"/> of a wreck, or null when it cannot be cut off in the field. A frame carries
-    /// the wreck's load, and a part that holds fluid is live, so it would have to be drained before the net.
-    /// </summary>
+    /// <summary>The part <paramref name="part"/> of a wreck, or null when it cannot be cut off in the field.</summary>
+    // A frame carries the wreck's load, and a part that holds fluid is live, so it would have to be drained first.
     internal static StripPart? Of(PartDefinition part, StripPricing pricing)
     {
         if (part.Kind == PartKind.Frame || part.Fluids.Count > 0)

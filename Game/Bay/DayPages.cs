@@ -26,14 +26,16 @@ public sealed class DayPages(TradeTunables trade, SurvivalTunables survival, Con
     {
         var runway = _runway.Days(today, _relay.Board(today.Number));
         var hints = $"{Hint(UiActions.EndDay, "sleep until dawn")}   {Hint(UiActions.PriceBoard, "today's prices")}";
-        return $"{NightReadout.Of(today, runway, trade)}\n\n{hints}";
+        var night = NightReadout.Of(today, runway, trade);
+        return $"{night}\n\n{hints}";
     }
 
     /// <summary>The dawn of <paramref name="today"/>: the day's prices, and the keys that put them away.</summary>
     public string Dawn(StationDay today)
     {
         var hints = new[] { Hint(UiActions.EndDay, "start the day"), Hint(UiActions.OpenTender, "the Tender's call") };
-        return $"{DawnReadout.Of(_relay.Board(today.Number), trade)}\n\n{string.Join("   ", hints)}";
+        var dawn = DawnReadout.Of(_relay.Board(today.Number), trade);
+        return $"{dawn}\n\n{string.Join("   ", hints)}";
     }
 
     /// <summary>

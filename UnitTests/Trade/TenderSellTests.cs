@@ -50,10 +50,7 @@ public sealed class TenderSellTests
 
     [Theory]
     [Trait("Example", "E16")]
-    [InlineData(1)]
-    [InlineData(2)]
-    [InlineData(4)]
-    [InlineData(5)]
+    [MemberData(nameof(Trading.AwayDays), MemberType = typeof(Trading))]
     public static void Sell_OnADayTheTenderDoesNotCall_SellsNothingAndSaysWhenItCallsNext(int day)
     {
         var today = Trading.OnDay(Trading.FirstDay(), day);

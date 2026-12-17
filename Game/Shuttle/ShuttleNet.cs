@@ -35,22 +35,26 @@ public partial class ShuttleNet : Node
 
     public override void _PhysicsProcess(double delta)
     {
+        Work(delta);
         var flying = Scanner.Hangar.State == ShuttleState.Flying;
-        if (flying && Input.IsActionPressed(UiActions.FieldStrip))
-        {
-            _work.Hold(delta);
-        }
-        else
-        {
-            _work.Let();
-        }
-
         if (_flying && !flying)
         {
             Land();
         }
 
         _flying = flying;
+    }
+
+    // The strip control cuts while the shuttle flies, and a cut half made is dropped when it is let go.
+    private void Work(double delta)
+    {
+        if (Scanner.Hangar.State == ShuttleState.Flying && Input.IsActionPressed(UiActions.FieldStrip))
+        {
+            _work.Hold(delta);
+            return;
+        }
+
+        _work.Let();
     }
 
     private void Land()

@@ -12,10 +12,7 @@ public sealed class TenderCallTests
 
     [Theory]
     [Trait("Example", "E16")]
-    [InlineData(1)]
-    [InlineData(2)]
-    [InlineData(4)]
-    [InlineData(5)]
+    [MemberData(nameof(Trading.AwayDays), MemberType = typeof(Trading))]
     public static void Calls_OtherDays_IsFalse(int day) => Assert.False(Trading.Tender.Calls(day));
 
     [Theory]

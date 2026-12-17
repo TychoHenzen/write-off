@@ -2,6 +2,7 @@ using WriteOff.Core.Materials;
 using WriteOff.Core.Sorting;
 using WriteOff.Core.Survival;
 using WriteOff.Core.Trade;
+using Xunit;
 namespace WriteOff.UnitTests.Support;
 /// <summary>The real trade file with the Tender, the price relay and the runway built on it.</summary>
 internal static class Trading
@@ -11,6 +12,9 @@ internal static class Trading
     public static readonly Tender Tender = new(Trade);
     public static readonly PriceRelay Relay = new(Trade);
     public static readonly Runway Runway = new(Survival);
+
+    /// <summary>The days the Tender does not call, among the first five.</summary>
+    public static TheoryData<int> AwayDays => new() { 1, 2, 4, 5 };
 
     /// <summary>The first day, as the game opens it: the starting stores and the starting credits.</summary>
     public static StationDay FirstDay() => Tender.Opening(new Upkeep(Survival).FirstDay());
