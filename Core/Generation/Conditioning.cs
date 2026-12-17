@@ -32,9 +32,9 @@ internal static class Conditioning
     public static IEnumerable<string> Problems(SpanTunables span) =>
         span.Problems("part_condition").Concat(Inside(span));
 
-    // A condition of 0 would make a part worth nothing whole, and one above 1 would make it better than new. A roll under
-    // half a percent rounds to 0 in Mark, so the span starts at a whole percent: it also rounds half to even, so a span
-    // from 0.005 would still roll 0.
+    // A condition of 0 would make a part worth nothing whole, and one above 1 would make it better than new. A roll
+    // under half a percent rounds to 0 in Mark, so the span starts at a whole percent: it also rounds half to even, so
+    // a span from 0.005 would still roll 0.
     private static IEnumerable<string> Inside(SpanTunables span) =>
         span.From >= OnePercent && span.To <= 1
             ? []
