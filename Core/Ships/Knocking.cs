@@ -7,12 +7,9 @@ namespace WriteOff.Core.Ships;
 public static class Knocking
 {
     /// <summary>
-    /// The energy of a hit, in joules: half the lighter body's mass times the closing speed squared. A body that cannot
-    /// move, such as the ship clamped in the jaws, has an infinite mass.
+    /// The energy of a hit, in joules: half the lighter body's mass times the closing speed squared. A body that
+    /// cannot move, such as the ship clamped in the jaws, has an infinite mass. Masses are in kg, the speed in m/s.
     /// </summary>
-    /// <param name="massOne">One body's mass, in kg.</param>
-    /// <param name="massOther">The other body's mass, in kg.</param>
-    /// <param name="closingSpeed">How fast the bodies approach each other, in m/s.</param>
     public static double Energy(double massOne, double massOther, double closingSpeed) =>
         Math.Min(massOne, massOther) * closingSpeed * closingSpeed / 2;
 

@@ -90,6 +90,9 @@ public sealed class HaulerKnockTests
     }
 
     // A hit at the grapple's throw speed between a free part and a part of the clamped ship, which cannot move.
-    private static Blow Strike(StructureGraph ship, string thrown, string struck) =>
-        Worn.Hit(Knocking.Energy(ship.Part(new PartId(thrown)).Mass, double.PositiveInfinity, GrappleThrow), thrown, struck);
+    private static Blow Strike(StructureGraph ship, string thrown, string struck)
+    {
+        var mass = ship.Part(new PartId(thrown)).Mass;
+        return Worn.Hit(Knocking.Energy(mass, double.PositiveInfinity, GrappleThrow), thrown, struck);
+    }
 }

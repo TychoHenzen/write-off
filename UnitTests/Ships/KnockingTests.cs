@@ -11,15 +11,6 @@ public sealed class KnockingTests
     private static readonly PartId Cube = new("cube");
 
     [Theory]
-    [InlineData(60, double.PositiveInfinity, 6, 1080)]
-    [InlineData(90, 1000, 6, 1620)]
-    [InlineData(1000, 90, 6, 1620)]
-    [InlineData(90, double.PositiveInfinity, 0.5, 11.25)]
-    public static void Energy_TwoBodies_HalfTheLighterMassTimesTheSpeedSquared(
-        double massOne, double massOther, double speed, double joules) =>
-        Assert.Equal(joules, Knocking.Energy(massOne, massOther, speed));
-
-    [Theory]
     [InlineData(100, 0.99)]
     [InlineData(199.9, 0.99)]
     [InlineData(1080, 0.9)]

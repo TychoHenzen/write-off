@@ -2,7 +2,7 @@ using WriteOff.Core.Ships;
 
 namespace WriteOff.UnitTests.Support;
 
-/// <summary>Ships whose parts are at a chosen condition, for tests that start from a state the data files lack.</summary>
+/// <summary>Ships whose parts are at a chosen condition, for tests that start from a state the files lack.</summary>
 internal static class Worn
 {
     /// <summary>The knock tunables as shipped.</summary>
