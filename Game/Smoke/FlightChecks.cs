@@ -16,8 +16,10 @@ public static class FlightChecks
     // A part in the net is within this many metres of the net's origin.
     private const float InNet = 1.5f;
 
-    // While the strip control is held, the flight is looked at every this many frames.
+    // While the strip control stays held, the flight is looked at every this many frames, for this many frames after
+    // the first cut: they run past the second cut, which comes 180 frames of holding after the first.
     private const int Look = 5;
+    private const int Held = 295;
 
     // The frames from one look at a single flight to the next: the part is a third of a second old at the first look
     // and nearly three seconds old at the last, and a little later it is at rest.
@@ -45,12 +47,14 @@ public static class FlightChecks
     }
 
     /// <summary>
-    /// Looks every few frames over <paramref name="frames"/> while the strip control is held: a part is on its way at
-    /// every look, with its glow in the window, so the player sees one whichever moment a frame is taken.
+    /// Looks every few frames over the <see cref="Held"/> frames after the first cut, while the strip control stays
+    /// held: a part is on its way at every look, with its glow in the window, so the player sees one whichever moment
+    /// a frame is taken.
     /// </summary>
-    public static async Task ExpectOneAlwaysFlying(SceneTree tree, ShuttleCraft craft, NetModel net, int frames)
+    public static async Task ExpectOneAlwaysFlying(SceneTree tree, ShuttleCraft craft, ShuttleNet gear)
     {
-        for (var frame = 0; frame < frames; frame += Look)
+        var net = gear.Cargo;
+        for (var frame = 0; frame < Held; frame += Look)
         {
             ExpectAbove(net.Load.Glows.Count(), 0, $"the parts on their way {frame} frames after the first cut");
             foreach (var glow in net.Load.Glows)

@@ -12,9 +12,8 @@ namespace WriteOff.Game.Smoke;
 /// </summary>
 public partial class FieldHoldSmoke : Node
 {
-    // The first cut is done after 180 frames of holding. The looks run on past the second cut, which is 180 frames on.
+    // The first cut is done after 180 frames of holding.
     private const int FirstCutFrames = 185;
-    private const int LookedFrames = 295;
 
     [Export]
     public ShuttleHangar Hangar { get; set; } = null!;
@@ -30,7 +29,7 @@ public partial class FieldHoldSmoke : Node
         SlotChecks.ExpectSlotsApart();
         Input.ActionPress(UiActions.FieldStrip);
         await PhysicsFrames(tree, FirstCutFrames);
-        await FlightChecks.ExpectOneAlwaysFlying(tree, Hangar.Craft, Net.Cargo, LookedFrames);
+        await FlightChecks.ExpectOneAlwaysFlying(tree, Hangar.Craft, Net);
         Input.ActionRelease(UiActions.FieldStrip);
         ExpectEqual(Net.Net.Held.Count, 2, "the parts in the net after two cuts");
         ExpectEqual(Net.Cargo.Load.Meshes.Count(), 2, "the part meshes in the net after two cuts");
