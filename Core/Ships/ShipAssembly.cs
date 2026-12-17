@@ -27,6 +27,7 @@ public static class ShipAssembly
             Kind = part.Kind,
             Shape = Prism.FromBox(part.Center, part.Size - new Vector3(gap)),
             Composition = part.Materials,
+            Condition = part.Condition ?? 1,
             Fluids = part.Fluids ?? [],
             Look = part.Look ?? "",
             Marks = part.Marks ?? [],
