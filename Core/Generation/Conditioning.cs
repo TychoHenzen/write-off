@@ -13,6 +13,8 @@ internal static class Conditioning
 
     private const int WholePercent = 2;
 
+    private const float OnePercent = 0.01f;
+
     // ASSUMPTION: only a component rolls a condition, because condition lowers a part value and only a component has
     // one. The roll is kept to a whole percent, the finest the readouts show, so what they show is what is stored.
     public static ShipDefinition Mark(ShipDefinition ship, SpanTunables span, int seed)
@@ -30,11 +32,13 @@ internal static class Conditioning
     public static IEnumerable<string> Problems(SpanTunables span) =>
         span.Problems("part_condition").Concat(Inside(span));
 
-    // A condition of 0 or less would make a part worth nothing whole, and one above 1 would make it better than new.
+    // A condition of 0 would make a part worth nothing whole, and one above 1 would make it better than new. A roll under
+    // half a percent rounds to 0 in Mark, so the span starts at a whole percent: it also rounds half to even, so a span
+    // from 0.005 would still roll 0.
     private static IEnumerable<string> Inside(SpanTunables span) =>
-        span.From > 0 && span.To <= 1
+        span.From >= OnePercent && span.To <= 1
             ? []
-            : [Invariant($"part_condition must stay above 0 and up to 1, was {span.From} to {span.To}")];
+            : [Invariant($"part_condition must stay from {OnePercent} up to 1, was {span.From} to {span.To}")];
 
     private static string Invariant(FormattableString text) => text.ToString(CultureInfo.InvariantCulture);
 }

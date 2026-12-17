@@ -64,14 +64,30 @@ public sealed class ConditioningTests
         Assert.All(Components(ship), part => Assert.Equal(0.7, part.Condition));
     }
 
+    // A roll is kept to a whole percent, so a span that can roll under half a percent would store a condition of 0.
     [Theory]
     [InlineData(0, 1)]
+    [InlineData(0.001, 0.004)]
+    [InlineData(0.005, 1)]
     [InlineData(0.5, 1.5)]
     [InlineData(-0.5, 1)]
-    public static void Problems_SpanOutsideZeroToOne_NamesIt(float from, float to) =>
+    public static void Problems_SpanOutsideOnePercentToOne_NamesIt(float from, float to) =>
         Assert.Contains(
             Conditioning.Problems(new SpanTunables { From = from, To = to }),
-            problem => problem.StartsWith("part_condition must stay above 0 and up to 1", StringComparison.Ordinal));
+            problem => problem.StartsWith("part_condition must stay from 0.01 up to 1", StringComparison.Ordinal));
+
+    [Theory]
+    [MemberData(nameof(Seeds))]
+    public static void Define_SpanAtOnePercent_EveryComponentBuilds(int seed)
+    {
+        var span = new SpanTunables { From = 0.01f, To = 0.02f };
+        var tunables = Hauled.Tunables with { PartCondition = span };
+
+        var ship = GeneratedShipAssembly.Define(Hauled.Ship(seed), tunables);
+
+        Assert.Empty(Conditioning.Problems(span));
+        Assert.All(Components(ship), part => Assert.InRange(part.Condition!.Value, 0.01, 0.02));
+    }
 
     private static IEnumerable<PartDefinition> Components(ShipDefinition ship) =>
         ship.Parts.Where(part => part.Kind == PartKind.Component);
