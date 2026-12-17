@@ -16,6 +16,17 @@ public static class ReportStock
     public static StockLot Graded(string material, Grade grade, double kilograms) =>
         grade == Grade.MixedScrap ? new(MixedScrap, null, kilograms) : new(material, grade, kilograms);
 
+    /// <summary>The channel <paramref name="point"/> takes stock of, or null for a point that holds none.</summary>
+    public static string? ChannelOf(DropPoint point) =>
+        point.Kind switch
+        {
+            DropKind.Bin => point.MaterialId,
+            DropKind.PartsRack => Parts,
+            DropKind.MixedChute => MixedScrap,
+            DropKind.TankFarm => Fluids,
+            _ => null,
+        };
+
     private static StockLot Lot(DropReport report) =>
         report switch
         {

@@ -1,5 +1,6 @@
 using WriteOff.Core.Materials;
 using WriteOff.Core.Sorting;
+using WriteOff.UnitTests.Support;
 using Xunit;
 namespace WriteOff.UnitTests.Sorting;
 public sealed class StockroomTests
@@ -40,5 +41,17 @@ public sealed class StockroomTests
     {
         Assert.Equal("light alloy, grade B", new StockLot("light_alloy", Grade.B, 1).Name);
         Assert.Equal("mixed scrap", new StockLot("mixed_scrap", null, 1).Name);
+    }
+
+    [Fact]
+    [Trait("Example", "E18")]
+    public static void LinesAt_BinOfAStoredStream_SaysWhatIsInStoreAndItsGrade()
+    {
+        var room = Stockroom.Empty.Plus([new StockLot("ferrous", Grade.B, 391), new StockLot("parts", null, 5)]);
+
+        Assert.Equal(["In store: 391 kg, grade B"], room.LinesAt(Drops.FerrousBin));
+        Assert.Equal(["In store: 5 kg"], room.LinesAt(Drops.Rack));
+        Assert.Empty(room.LinesAt(Drops.AlloyBin));
+        Assert.Empty(room.LinesAt(Drops.Bench));
     }
 }
