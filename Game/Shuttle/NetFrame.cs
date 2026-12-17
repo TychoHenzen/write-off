@@ -1,77 +1,62 @@
-using System.Collections.Generic;
-using System.Linq;
 using Godot;
 
 namespace WriteOff.Game.Shuttle;
 
 /// <summary>
-/// The shape of the shuttle's cargo net, in its own frame with the origin at the middle of its floor: a floor of cords,
-/// four posts, and two rims of cord round the top and the middle. Parts rest on the floor in a grid of slots.
+/// The shape of the shuttle's cargo net, in its own frame with the origin at the middle of its floor and the open front
+/// toward the pilot (+z): a box of cord mesh with a rim, a dark backing behind the far wall, and parts that rest on
+/// the floor in a grid of slots, the row nearest the pilot first.
 /// </summary>
 public static class NetFrame
 {
     /// <summary>How wide a slot is, in metres, which is as big as a part may be in the net.</summary>
-    public const float Cell = 0.3f;
+    public const float Cell = 0.5f;
 
+    internal const float Cord = 0.035f;
+    private const float Margin = 0.08f;
     private const int Across = 3;
+    private const int Rows = 4;
     private const int Layers = 2;
-    private const float Margin = 0.09f;
-    private const float Height = 0.7f;
-    private const float Cord = 0.035f;
-    private const float Width = (Across * Cell) + (2 * Margin);
+
+    /// <summary>How many parts the net holds inside its box. A part past that stacks above it.</summary>
+    public const int Slots = Across * Rows * Layers;
+
+    /// <summary>How wide the net is, in metres.</summary>
+    internal const float Width = (Across * Cell) + (2 * Margin);
+
+    /// <summary>How deep the net is, in metres, from the pilot's side to the far wall.</summary>
+    internal const float Depth = (Rows * Cell) + (2 * Margin);
+
+    /// <summary>How tall the net is, in metres: its layers of parts and room above them.</summary>
+    internal const float Height = (Layers * Cell) + 0.2f;
 
     /// <summary>The box the net fills, in its own frame.</summary>
-    public static Aabb Bounds { get; } = new(new Vector3(-Width / 2, 0, -Width / 2), new Vector3(Width, Height, Width));
+    public static Aabb Bounds { get; } = new(new Vector3(-Width / 2, 0, -Depth / 2), new Vector3(Width, Height, Depth));
 
-    /// <summary>The cords of the net as one mesh, each a stretched unit box in <paramref name="material"/>.</summary>
-    public static MultiMeshInstance3D Build(Material material)
+    /// <summary>Where the sign hangs, in the net's frame: over the top rim at the pilot's side.</summary>
+    public static Vector3 SignAt { get; } = new(0, Height + 0.15f, Depth / 2);
+
+    /// <summary>
+    /// The dark panel behind the far wall of cord, in <paramref name="material"/>, so the rocks of the ring do not show
+    /// through the mesh and the parts stand out against it.
+    /// </summary>
+    public static MeshInstance3D Backing(Material material) => new()
     {
-        var cords = Floor().Concat(Posts()).Concat(Rims()).ToList();
-        var boxes = new MultiMesh
-        {
-            TransformFormat = MultiMesh.TransformFormatEnum.Transform3D,
-            Mesh = new BoxMesh { Size = Vector3.One, Material = material },
-            InstanceCount = cords.Count,
-            CustomAabb = Bounds,
-        };
-        for (var index = 0; index < cords.Count; index++)
-        {
-            boxes.SetInstanceTransform(index, cords[index]);
-        }
+        Name = "Backing",
+        Mesh = new QuadMesh { Size = new Vector2(Width, Height), Material = material },
+        Position = new Vector3(0, Height / 2, (-Depth / 2) - Cord),
+    };
 
-        return new MultiMeshInstance3D { Name = "Cords", Multimesh = boxes };
-    }
-
-    /// <summary>The middle of the <paramref name="index"/>th slot, in the net's frame.</summary>
+    /// <summary>
+    /// The middle of the <paramref name="index"/>th slot, in the net's frame. The slots fill row by row from the
+    /// pilot's side, and a part past the last slot of the floor stacks on top, so no two parts share a slot.
+    /// </summary>
     public static Vector3 SlotOf(int index)
     {
-        var slot = index % (Across * Across * Layers);
-        var column = slot % Across;
-        var row = slot / Across % Across;
-        var layer = slot / (Across * Across);
-        var corner = new Vector3((-Width / 2) + Margin, Cord, (-Width / 2) + Margin);
-        return corner + (new Vector3(column + 0.5f, layer + 0.5f, row + 0.5f) * Cell);
+        var column = index % Across;
+        var row = index / Across % Rows;
+        var layer = index / (Across * Rows);
+        var corner = new Vector3((-Width / 2) + Margin, Cord, (Depth / 2) - Margin);
+        return corner + (new Vector3(column + 0.5f, layer + 0.5f, -(row + 0.5f)) * Cell);
     }
-
-    private static IEnumerable<Transform3D> Floor() =>
-        Enumerable.Range(0, Across + 1).SelectMany(line =>
-        {
-            var at = (-Width / 2) + (line * Width / Across);
-            return new[] { Rod(new(0, 0, at), new(Width, Cord, Cord)), Rod(new(at, 0, 0), new(Cord, Cord, Width)) };
-        });
-
-    private static IEnumerable<Transform3D> Posts() =>
-        Corners().Select(corner => Rod(corner + new Vector3(0, Height / 2, 0), new(Cord, Height, Cord)));
-
-    private static IEnumerable<Transform3D> Rims() =>
-        new[] { Height / 2, Height }.SelectMany(height => new[] { -1, 1 }.SelectMany(side => new[]
-        {
-            Rod(new(0, height, side * Width / 2), new(Width, Cord, Cord)),
-            Rod(new(side * Width / 2, height, 0), new(Cord, Cord, Width)),
-        }));
-
-    private static IEnumerable<Vector3> Corners() =>
-        new[] { -1, 1 }.SelectMany(x => new[] { -1, 1 }.Select(z => new Vector3(x, 0, z) * (Width / 2)));
-
-    private static Transform3D Rod(Vector3 centre, Vector3 size) => new(Basis.FromScale(size), centre);
 }

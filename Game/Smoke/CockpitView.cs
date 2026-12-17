@@ -23,6 +23,16 @@ public static class CockpitView
         return corners.Aggregate(new Rect2(corners.First(), Vector2.Zero), (all, corner) => all.Expand(corner));
     }
 
+    /// <summary>
+    /// How many pixels of the real window one unit of the camera's screen coordinates is. The project's stretch setting
+    /// draws a 1280 x 720 window in 1152 x 648 coordinates, so the unit is bigger than a pixel.
+    /// </summary>
+    public static float Scale(Camera3D camera) => (float)camera.GetWindow().Size.X / Window(camera).Size.X;
+
+    /// <summary><paramref name="rect"/>, a rectangle in the camera's screen units, in real window pixels.</summary>
+    public static Rect2 Real(Camera3D camera, Rect2 rect) =>
+        new(rect.Position * Scale(camera), rect.Size * Scale(camera));
+
     /// <summary>Whether <paramref name="point"/> is in front of the camera and inside the window.</summary>
     public static bool Sees(Camera3D camera, Vector3 point) =>
         !camera.IsPositionBehind(point) && Window(camera).HasPoint(camera.UnprojectPosition(point));

@@ -38,6 +38,7 @@ public partial class ShuttleNet : Node
     {
         var field = DataFiles.Load<FieldTunables>("field.json");
         Net = new CargoNet(field);
+        Cargo.Follow(Net, field.CutSeconds);
         _work = new StripWork(Scanner, field, new StripGear(Net, Rig, Cargo));
     }
 
