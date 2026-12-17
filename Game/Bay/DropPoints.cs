@@ -73,6 +73,10 @@ public partial class DropPoints : Node3D
     /// <summary>Each free piece that touches a drop point's field, and so is being drawn in.</summary>
     public IEnumerable<RigidBody3D> Caught() => _fields?.Caught() ?? [];
 
+    /// <summary>The free pieces the Tender pays for when it buys the sorted stock.</summary>
+    public IReadOnlyList<RigidBody3D> ForSale() =>
+        _survey is { } survey && _feed is { } feed ? feed.BodiesOf(survey.ForSale()) : [];
+
     public override void _Ready()
     {
         // After the player's tools, so a part the bench strips is gone before the next frame's rays look for it.

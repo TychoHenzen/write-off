@@ -51,10 +51,14 @@ public sealed class Fitting(BreakingBay bay, BayLayout layout, Shipyard yard)
         bay.Hud.ShowShip("The jaws are empty", "");
     }
 
-    /// <summary>The Tender takes the sorted stock: the pieces in the drop points' fields and the tank fluids.</summary>
+    /// <summary>
+    /// The Tender takes the sorted stock it paid for: the pieces <see cref="DropPoints.ForSale"/> names and the tank
+    /// fluids. The parts the rack refused and the work on the strip bench stay in the bay, to be caught again by the
+    /// drop points built anew.
+    /// </summary>
     public void EmptyStock()
     {
-        bay.Ship.Discard([.. bay.Drops.Caught()]);
+        bay.Ship.Discard(bay.Drops.ForSale());
         Refit();
     }
 

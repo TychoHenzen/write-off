@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using System.Threading.Tasks;
 using Godot;
+using WriteOff.Core.Ships;
 using WriteOff.Game.Bay;
 using WriteOff.Game.Common;
 using WriteOff.Game.Hud;
@@ -11,12 +12,15 @@ namespace WriteOff.Game.Smoke;
 /// <summary>
 /// A scripted check of the Tender's calls. The Tender is away on days 1 and 2 and calls on day 3, and is away again on
 /// day 4. On the call the sorted stock in the bay sells for credits and leaves the bins and the rack, and a pack of
-/// food bought with credits adds to the stores.
+/// food bought with credits adds to the stores. A plate on the strip bench is no stock, so the Tender does not buy it
+/// and the sale leaves it in the bay.
 /// </summary>
 public partial class TenderSmoke : Node
 {
     // Half a second for the fields to draw each piece in and the signs to read it.
     private const int SettleFrames = 30;
+
+    private RigidBody3D _benchPlate = null!;
 
     [Export]
     public BreakingBay Bay { get; set; } = null!;
@@ -28,8 +32,10 @@ public partial class TenderSmoke : Node
         await SmokeChecks.PhysicsFrames(tree, 2);
         var page = Bay.Hud.GetNode<PageScreen>("Page");
         await SmokeChecks.Tap(tree, "dev_sort_stock");
+        LayPlateOnBench();
         await SmokeChecks.PhysicsFrames(tree, SettleFrames);
-        SmokeChecks.ExpectAbove(Bay.Drops.Caught().Count(), 0, "the pieces sorted in the bay");
+        SmokeChecks.ExpectAbove(Bay.Drops.Caught().Count(), 1, "the pieces sorted in the bay and on the bench");
+        SmokeChecks.ExpectEqual(Bay.Drops.Caught().Contains(_benchPlate), true, "whether the bench holds its plate");
 
         await ExpectAway(tree, page, 1);
         await StationChecks.EndDays(tree, 1);
@@ -40,6 +46,15 @@ public partial class TenderSmoke : Node
         await StationChecks.EndDays(tree, 1);
         await ExpectAway(tree, page, 4);
         SmokeChecks.Pass(this);
+    }
+
+    // A second plate of the wreck, cut free and laid on the strip bench. The bench strips only a part of several
+    // materials, so a plate of one material stays on it, and the stock lists no lot that it belongs to.
+    private void LayPlateOnBench()
+    {
+        var plate = new PartCutter(Bay.Ship).CutFree(part => part.Kind == PartKind.Plate);
+        SmokeChecks.ExpectEqual(plate is not null, true, "whether a plate was left to cut free for the bench");
+        _benchPlate = DropSmoke.Place(Bay, plate!.Id, DropSmoke.Center(Bay, "strip_bench"));
     }
 
     private async Task ExpectAway(SceneTree tree, PageScreen page, int day)
@@ -64,7 +79,8 @@ public partial class TenderSmoke : Node
         await SmokeChecks.Tap(tree, UiActions.TenderSell);
         await SmokeChecks.PhysicsFrames(tree, SettleFrames);
         SmokeChecks.ExpectAbove((float)Bay.Stores.Today.Credits, (float)credits, "the credits after the sale");
-        SmokeChecks.ExpectEqual(Bay.Drops.Caught().Count(), 0, "the pieces left in the bay after the sale");
+        SmokeChecks.ExpectEqual(Bay.Drops.Caught().Count(), 1, "the pieces left in the bay after the sale");
+        SmokeChecks.ExpectEqual(Bay.Drops.Caught().Contains(_benchPlate), true, "whether the bench kept its plate");
         SmokeChecks.ExpectEqual(Bay.Stores.Today.Stock.IsEmpty, true, "whether any stock is held after the sale");
 
         var before = Bay.Stores.Today;
