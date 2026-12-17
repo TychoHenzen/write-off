@@ -10,13 +10,17 @@ namespace WriteOff.Core.Tools;
 public static class ToolReadout
 {
     /// <summary>
-    /// One line each for the tool, the work, the warning when the joint in the crosshair is live, the piece, and the
-    /// fluids it holds. A line with nothing to show is left out.
+    /// One line each for the tool, the work, the warning when the joint in the crosshair is live, the piece, the
+    /// fluids it holds, and what the aimed part is worth. A line with nothing to show is left out.
     /// </summary>
-    public static string Of(ToolHand hand, GradeScale grades)
+    public static string Of(ToolHand hand, PanelTerms terms)
     {
         var piece = Aimed(hand);
-        string[] lines = [Tool(hand.Selection), Work(hand), Live(hand, piece), Piece(piece, grades), Holds(piece)];
+        string[] lines =
+        [
+            Tool(hand.Selection), Work(hand), Live(hand, piece), Piece(piece, terms.Grades), Holds(piece),
+            hand.Aimed is { } aimed ? terms.Values.Line(aimed.Part) : string.Empty,
+        ];
         return string.Join('\n', lines.Where(line => line.Length > 0));
     }
 
@@ -34,7 +38,7 @@ public static class ToolReadout
         : string.Empty;
 
     private static Piece? Aimed(ToolHand hand) =>
-        hand.Selection.Tool == ToolKind.Grapple ? hand.Grapple.Sight?.Piece : hand.AimedPiece;
+        hand.Selection.Tool == ToolKind.Grapple ? hand.Grapple.Sight?.Piece : hand.Aimed?.Piece;
 
     private static string Effort(ToolJob? job, WorkProgress? progress) =>
         progress is not null ? Wording.Invariant($"{progress.Fraction * 100:0}%")

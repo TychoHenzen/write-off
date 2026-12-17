@@ -1,5 +1,4 @@
 using System.Numerics;
-using WriteOff.Core.Materials;
 using WriteOff.Core.Tools;
 using WriteOff.UnitTests.Support;
 using Xunit;
@@ -11,14 +10,18 @@ namespace WriteOff.UnitTests.Tools;
 /// </summary>
 public sealed class ToolReadoutDrainTests
 {
-    private static readonly GradeScale Grades = new() { A = 0.98, B = 0.9, C = 0.75 };
-
     private static readonly Aim OnTheTank = new(Tanks.TankId, new Vector3(0, 0.9f, 0.25f), Vector3.UnitX);
 
     [Fact]
-    public static void Of_DrainKitOnAFullTank_TheTimeAndTheFluidsHeld() =>
+    public static void Of_DrainKitOnAFullTank_TheTimeTheFluidsHeldAndTheTanksWorth() =>
         Assert.Equal(
-            ["Drain kit", "Drain: 9.4 s", "720 kg, ferrous 41.7%, mixed scrap", "Holds 400 kg fuel, 20 kg water"],
+            [
+                "Drain kit",
+                "Drain: 9.4 s",
+                "720 kg, ferrous 41.7%, mixed scrap",
+                "Holds 400 kg fuel, 20 kg water",
+                "Part value 300 credits at 100% condition, scrap value 100 credits",
+            ],
             Lines(0));
 
     [Fact]
@@ -31,6 +34,6 @@ public sealed class ToolReadoutDrainTests
 
         hand.Step(Tanks.Ship, OnTheTank, heldSeconds);
 
-        return ToolReadout.Of(hand, Grades).Split('\n');
+        return ToolReadout.Of(hand, ToolNumbers.Panel).Split('\n');
     }
 }

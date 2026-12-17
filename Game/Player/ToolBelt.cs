@@ -1,6 +1,5 @@
 using System.Linq;
 using Godot;
-using WriteOff.Core.Materials;
 using WriteOff.Core.Ships;
 using WriteOff.Core.Tools;
 using WriteOff.Game.Common;
@@ -15,7 +14,7 @@ namespace WriteOff.Game.Player;
 public partial class ToolBelt : Node
 {
     private ToolHand? _hand;
-    private GradeScale? _grades;
+    private PanelTerms? _terms;
     private ShipView? _ship;
 
     [Export]
@@ -41,13 +40,13 @@ public partial class ToolBelt : Node
     public ToolHand Hand => _hand!;
 
     /// <summary>The tool panel's text.</summary>
-    public string Readout => ToolReadout.Of(Hand, _grades!);
+    public string Readout => ToolReadout.Of(Hand, _terms!);
 
     /// <summary>Gives the suit its tools. They stay idle until this is called.</summary>
-    public void Configure(ToolHand hand, GradeScale grades, ShipView ship)
+    public void Configure(ToolHand hand, PanelTerms terms, ShipView ship)
     {
         _hand = hand;
-        _grades = grades;
+        _terms = terms;
         _ship = ship;
         Beam.Configure(hand, ship, Tired);
         SetPhysicsProcess(true);
