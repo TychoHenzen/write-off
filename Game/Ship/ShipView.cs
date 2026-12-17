@@ -16,6 +16,9 @@ public partial class ShipView : Node3D
 {
     public ShipView() => Bodies = new ShipBodies(this);
 
+    // The pieces wear where they hit, for as long as the view stands.
+    public override void _Ready() => AddChild(new PieceKnocks { Ship = this });
+
     [Export]
     public ShipArt Art { get; set; } = null!;
 
@@ -79,8 +82,9 @@ public partial class ShipView : Node3D
 
     /// <summary>
     /// Shows a change: a severed joint loses its marker, a sliced plate takes its new shape with its offcut on the same
-    /// body, a drained part gets lighter, and a stripped part becomes its components. A split-off piece gets a body. A
-    /// cut that blew a room out then throws what the air catches out through the hole.
+    /// body, a drained part gets lighter, a stripped part becomes its components, and a knocked part shows its new
+    /// condition. A split-off piece gets a body. A cut that blew a room out then throws what the air catches out
+    /// through the hole.
     /// </summary>
     public void Apply(ShipChange change)
     {
