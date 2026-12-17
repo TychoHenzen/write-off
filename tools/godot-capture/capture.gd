@@ -47,6 +47,12 @@ extends Node
 # "press" also takes dev_dock_worn_hauler in a debug build, which docks the
 # hand-built hauler of Data/hauler.json, the ship with the wall panel
 # panel-port-1a, in the jaws with its console bolted at 90% condition.
+# "press" also takes dev_hold_use_tool and dev_release_use_tool in a debug build,
+# which put use_tool down and up without a shot's "hold", so the use_tool of the
+# driver or the grapple stays down from one shot to the next and a later shot can
+# tap reel_in or throw_piece. The render check runs the default branch's copy of
+# this script and refuses a shot key it does not read, so a shots file made for
+# it uses these two inputs and not "press_held".
 # "press" also takes dev_tired_mild, dev_tired_heavy and dev_tired_severe in a
 # debug build, which start the next tiredness wave announcement at that level;
 # the wave itself starts 300 frames later.

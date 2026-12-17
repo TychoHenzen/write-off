@@ -16,6 +16,10 @@ public partial class KnockGrappleSmoke : Node
     // Two thirds of a second for the panel to cross the gap and hit, and a little longer to settle.
     private const int FlightFrames = 45;
 
+    // The debug inputs the capture tool presses to keep the grapple on the piece between shots.
+    private const string HoldTool = "dev_hold_use_tool";
+    private const string ReleaseTool = "dev_release_use_tool";
+
     private static readonly PartId Console = new("console");
     private static readonly PartId Panel = new("panel-port-1a");
 
@@ -35,12 +39,14 @@ public partial class KnockGrappleSmoke : Node
         var tree = GetTree();
         await SmokeChecks.Tap(tree, ToolControls.SelectGrapple);
         await BaySmoke.LookFrom(Bay, Eye, PanelAt);
-        Input.ActionPress(ToolControls.UseTool);
+        await SmokeChecks.Tap(tree, HoldTool);
         await SmokeChecks.PhysicsFrames(tree, 2);
+        SmokeChecks.ExpectEqual(Input.IsActionPressed(ToolControls.UseTool), true, "the use-tool key held down");
         SmokeChecks.ExpectEqual(Bay.Player.Tools.Hand.Grapple.Tether?.Part, Panel, "the part on the grapple");
         await SmokeChecks.Tap(tree, ToolControls.ThrowPiece);
         await SmokeChecks.PhysicsFrames(tree, FlightFrames);
-        Input.ActionRelease(ToolControls.UseTool);
+        await SmokeChecks.Tap(tree, ReleaseTool);
+        SmokeChecks.ExpectEqual(Input.IsActionPressed(ToolControls.UseTool), false, "use-tool after the release");
 
         // The hauler docks with the console at 80%, and the panel as new.
         var console = (float)Bay.Ship.Graph.Part(Console).Condition;
