@@ -43,6 +43,7 @@
 [ext_resource type="PackedScene" path="res://Game/Player/TirednessView.tscn" id="26_tired_view"]
 [ext_resource type="Script" path="res://Game/Player/Breathing.cs" id="29_breathing"]
 [ext_resource type="Script" path="res://Game/Bay/StoredShelf.cs" id="30_shelf"]
+[ext_resource type="Script" path="res://Game/Bay/BinDevKeys.cs" id="30_bin_dev"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_wall"]
 shader = ExtResource("2_grid")
@@ -514,6 +515,11 @@ Drops = NodePath("../DropPoints")
 script = ExtResource("8_budget")
 Ship = NodePath("../Ship")
 Player = NodePath("../EvaPlayer")
+Drops = NodePath("../DropPoints")
+
+[node name="BinDevKeys" type="Node" parent="." node_paths=PackedStringArray("Ship", "Drops")]
+script = ExtResource("30_bin_dev")
+Ship = NodePath("../Ship")
 Drops = NodePath("../DropPoints")
 
 [node name="TirednessView" parent="." instance=ExtResource("26_tired_view")]

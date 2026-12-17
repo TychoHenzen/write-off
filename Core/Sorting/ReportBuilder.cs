@@ -1,3 +1,4 @@
+using WriteOff.Core.Materials;
 using WriteOff.Core.Ships;
 
 namespace WriteOff.Core.Sorting;
@@ -6,27 +7,31 @@ namespace WriteOff.Core.Sorting;
 internal sealed class ReportBuilder
 {
     private readonly SortingRules _rules;
+    private readonly PriceList _prices;
+    private readonly BinTerms _terms;
     private readonly TankFarm _tanks;
     private readonly StripBench _bench;
 
     /// <param name="rules">The drop points and their rules.</param>
-    /// <param name="tanks">The tanks the drain kit pumps into, which the tank farm shows.</param>
-    /// <param name="bench">The strip bench, whose work its report shows.</param>
-    public ReportBuilder(SortingRules rules, TankFarm tanks, StripBench bench)
+    /// <param name="prices">What the boxes' contents sell for.</param>
+    /// <param name="stations">The tanks the tank farm shows, and the bench, whose work its report shows.</param>
+    public ReportBuilder(SortingRules rules, PriceList prices, Stations stations)
     {
         _rules = rules;
-        _tanks = tanks;
-        _bench = bench;
+        _prices = prices;
+        _terms = new BinTerms(rules.Grades, prices);
+        _tanks = stations.Tanks;
+        _bench = stations.Bench;
     }
 
     /// <summary>The report on <paramref name="inside"/>, the pieces in the box at <paramref name="point"/>.</summary>
     /// <exception cref="ArgumentOutOfRangeException">The point is of a kind the survey does not know.</exception>
     public DropReport Build(DropPoint point, IReadOnlyList<Piece> inside) => point.Kind switch
     {
-        DropKind.Bin => BinReport.Of(point, new BinContents { Pieces = inside }, _rules.Grades),
+        DropKind.Bin => BinReport.Of(point, new BinContents { Pieces = inside }, _terms),
         DropKind.PartsRack => RackReport.Of(point, inside, _rules.PartsRack),
-        DropKind.MixedChute => ChuteReport.Of(point, inside),
-        DropKind.TankFarm => new TankReport { Point = point, Contents = _tanks.Contents },
+        DropKind.MixedChute => ChuteReport.Of(point, inside, _prices),
+        DropKind.TankFarm => TankReport.Of(point, _tanks.Contents, _prices),
         DropKind.StripBench => BenchReport.Of(point, inside, _bench),
         _ => throw new ArgumentOutOfRangeException(nameof(point), point.Kind, "Unknown kind of drop point."),
     };

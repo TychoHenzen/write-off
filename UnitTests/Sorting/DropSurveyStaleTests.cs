@@ -18,7 +18,7 @@ public sealed class DropSurveyStaleTests
         tanks.Pump([FluidMass.Of(Tanks.Water, 8)]);
 
         Assert.Equal([0, 1, 2, 3, 5], Surveys.Kept(before, survey.Reports));
-        Assert.Equal("Tank farm\n8 kg water", survey.Reports[4].Text);
+        Assert.Equal("Tank farm\n8 kg water\nWorth 32 credits", survey.Reports[4].Text);
     }
 
     [Fact]

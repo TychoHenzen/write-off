@@ -1,4 +1,3 @@
-using WriteOff.Core.Materials;
 using WriteOff.Core.Readouts;
 
 namespace WriteOff.Core.Sorting;
@@ -20,12 +19,15 @@ public sealed record BinReport : DropReport
     /// <summary>The name of the piece whose removal would raise the purity most, or null when none would.</summary>
     public string? Worst { get; init; }
 
+    /// <summary>What the bin's whole mass would sell for at its grade, in credits. 0 while it is empty.</summary>
+    public double Worth { get; init; }
+
     public override string Text => string.Join('\n', Lines());
 
     public override string? Vacant => Graded is null ? Empty : null;
 
     /// <summary>The report on <paramref name="contents"/>, what the bin at <paramref name="point"/> holds.</summary>
-    public static BinReport Of(DropPoint point, BinContents contents, GradeScale grades)
+    public static BinReport Of(DropPoint point, BinContents contents, BinTerms terms)
     {
         if (contents.IsEmpty)
         {
@@ -33,14 +35,16 @@ public sealed record BinReport : DropReport
         }
 
         var load = new BinLoad(contents, point.Material);
+        var graded = new BinGrade(load.Purity, terms.Grades.GradeOf(load.Purity));
         return new BinReport
         {
             Point = point,
             Count = contents.Pieces.Count,
             Mass = load.Total,
             Stripped = contents.Stripped,
-            Graded = new BinGrade(load.Purity, grades.GradeOf(load.Purity)),
+            Graded = graded,
             Worst = load.Worst()?.Name,
+            Worth = terms.Prices.BinWorth(point.Material, graded.Grade, load.Total),
         };
     }
 
@@ -64,6 +68,7 @@ public sealed record BinReport : DropReport
         }
 
         yield return Wording.Invariant($"{graded.Purity * 100:0.#}% {Point.Material.Name}, {Wording.Of(graded.Grade)}");
+        yield return Wording.Worth(Worth);
         if (Worst is not null)
         {
             yield return $"Dragging it down: {Worst}";
