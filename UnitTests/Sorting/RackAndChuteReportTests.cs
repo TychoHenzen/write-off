@@ -15,21 +15,22 @@ public sealed class RackAndChuteReportTests
     [Fact]
     public static void Rack_TwoTakenOneRefused_EachListedByName()
     {
-        var report = RackReport.Of(Drops.Rack, [Tank, Pump, Console], Drops.Rules.PartsRack);
+        var report = RackReport.Of(Drops.Rack, [Tank, Pump, Console], Pricing.Values);
 
         Assert.Equal(["console", "pump"], report.Taken);
         Assert.Equal(["tank still holds 400 kg fuel and 20 kg water; drain it first"], report.Refused);
     }
 
     [Fact]
-    public static void Rack_Text_TakenThenEachRefusal() =>
+    public static void Rack_Text_TakenWhatItIsWorthThenEachRefusal() =>
         Assert.Equal(
-            "Parts rack\n1 part: pump\nRefused: tank still holds 400 kg fuel and 20 kg water; drain it first",
-            RackReport.Of(Drops.Rack, [Pump, Tank], Drops.Rules.PartsRack).Text);
+            "Parts rack\n1 part: pump\nWorth 210 credits\n" +
+            "Refused: tank still holds 400 kg fuel and 20 kg water; drain it first",
+            RackReport.Of(Drops.Rack, [Pump, Tank], Pricing.Values).Text);
 
     [Fact]
     public static void Rack_TextWhenEmpty_NoParts() =>
-        Assert.Equal("Parts rack\nNo parts", RackReport.Of(Drops.Rack, [], Drops.Rules.PartsRack).Text);
+        Assert.Equal("Parts rack\nNo parts", RackReport.Of(Drops.Rack, [], Pricing.Values).Text);
 
     [Fact]
     public static void Chute_TwoPieces_CountAndMass()

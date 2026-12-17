@@ -22,10 +22,21 @@ public sealed record PriceList : ITunables
     [JsonPropertyName("grade_multipliers")]
     public required GradeMultipliers Grades { get; init; }
 
+    /// <summary>What a whole part pays, as a multiple of its scrap value, before its condition lowers it.</summary>
+    [JsonPropertyName("part_multiplier")]
+    public required double PartMultiplier { get; init; }
+
     /// <summary>What a load of this mass in this material's bin pays at this grade, in credits.</summary>
     /// <exception cref="InvalidOperationException">The material has no price.</exception>
     public double BinWorth(Material material, Grade grade, double mass) =>
         grade == Grade.MixedScrap ? ScrapWorth(mass) : mass * PerKg(Materials, material.Id) * Grades.Of(grade);
+
+    /// <summary>
+    /// What <paramref name="composition"/> pays once each material is sorted into its own bin at grade A, in credits.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">A material has no price.</exception>
+    public double ScrapOf(IEnumerable<MaterialMass> composition) =>
+        composition.Sum(entry => BinWorth(entry.Material, Grade.A, entry.Mass));
 
     /// <summary>What <paramref name="mass"/> kg of mixed scrap pays, in credits.</summary>
     public double ScrapWorth(double mass) => mass * MixedScrap;
@@ -37,6 +48,7 @@ public sealed record PriceList : ITunables
 
     public IEnumerable<string> Problems() =>
         TuningChecks.Positive("mixed_scrap", MixedScrap)
+            .Concat(TuningChecks.Positive("part_multiplier", PartMultiplier))
             .Concat(PositivePrices("materials", Materials))
             .Concat(PositivePrices("fluids", Fluids))
             .Concat(Grades.Problems().Select(problem => $"grade_multipliers.{problem}"));

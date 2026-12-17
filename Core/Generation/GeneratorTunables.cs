@@ -37,6 +37,9 @@ public sealed record GeneratorTunables : ITunables
     /// <summary>How many seeds the batch preview shows.</summary>
     public required int BatchSize { get; init; }
 
+    /// <summary>The span of conditions that a generated ship's components are rolled from, from 0 to 1.</summary>
+    public required SpanTunables PartCondition { get; init; }
+
     public required MakerSetTunables Makers { get; init; }
 
     public required ModuleSetTunables Modules { get; init; }
@@ -63,6 +66,7 @@ public sealed record GeneratorTunables : ITunables
             .Concat(TuningChecks.Positive("suit_width", SuitWidth))
             .Concat(TuningChecks.Positive("max_rejects", MaxRejects))
             .Concat(TuningChecks.Positive("batch_size", BatchSize))
+            .Concat(Conditioning.Problems(PartCondition))
             .Concat(Makers.Problems())
             .Concat(Modules.Problems())
             .Concat(Lines.Problems())

@@ -19,7 +19,7 @@ public sealed class ToolHandGrappleTests
         Assert.Null(hand.Step(ShipFiles.Chain, OnTheBolt, 100));
         Assert.Null(hand.Target);
         Assert.Null(hand.Job);
-        Assert.Null(hand.AimedPiece);
+        Assert.Null(hand.Aimed);
         Assert.Null(hand.Progress);
     }
 

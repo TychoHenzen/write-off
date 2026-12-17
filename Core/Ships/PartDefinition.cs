@@ -35,6 +35,11 @@ public sealed record PartDefinition
     /// <summary>The words painted on the part. Left out, it carries none.</summary>
     public IReadOnlyList<PartSign> Signs { get; init; } = [];
 
+    /// <summary>
+    /// How much of its worth the part kept, above 0 and up to 1: 0.8 is 80% condition. Left out, the part is as new.
+    /// </summary>
+    public double? Condition { get; init; }
+
     /// <summary>The part's mass in kg: its materials and fluids.</summary>
     // A method, because the loader takes a property's name as a key of the file and drops its value without a word.
     public double Mass() => Materials.Sum(entry => entry.Mass) + Fluids.Sum(entry => entry.Mass);
@@ -55,6 +60,12 @@ public sealed record PartDefinition
             .Concat(held)
             .Concat(fluids.SelectMany(entry => TuningChecks.Positive($"{Id}.{entry.FluidId}", entry.Mass)))
             .Concat(TuningChecks.Repeated(Id, fluids.Select(entry => entry.FluidId)))
-            .Concat(Fluid.Ids.Blank($"{Id}.fluids", fluids.Select(entry => entry.FluidId)));
+            .Concat(Fluid.Ids.Blank($"{Id}.fluids", fluids.Select(entry => entry.FluidId)))
+            .Concat(Kept());
     }
+
+    private IEnumerable<string> Kept() =>
+        Condition is { } kept && !(kept is > 0 and <= 1)
+            ? [FormattableString.Invariant($"{Id}.condition must be above 0 and at most 1, was {kept}")]
+            : [];
 }

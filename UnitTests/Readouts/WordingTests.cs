@@ -43,6 +43,14 @@ public sealed class WordingTests
     public static void Worth_Fraction_RoundedAwayFromZeroAndSingularForOne(double credits, string expected) =>
         Assert.Equal(expected, Wording.Worth(credits));
 
+    [Theory]
+    [InlineData(684, "684 credits")]
+    [InlineData(3600, "3,600 credits")]
+    [InlineData(1, "1 credit")]
+    [InlineData(0.4, "0 credits")]
+    public static void Credits_Amount_WholeNumberWithAThousandsComma(double credits, string expected) =>
+        Assert.Equal(expected, Wording.Credits(credits));
+
     [Fact]
     public static void Invariant_Fraction_PointNotComma() => Assert.Equal("0.5 kg", Wording.Invariant($"{0.5} kg"));
 }

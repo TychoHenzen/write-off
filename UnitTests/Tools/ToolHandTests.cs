@@ -24,7 +24,7 @@ public sealed class ToolHandTests
 
         Assert.Null(hand.Step(Chain, null, 1));
         Assert.Null(hand.Target);
-        Assert.Null(hand.AimedPiece);
+        Assert.Null(hand.Aimed);
         Assert.Null(hand.Progress);
     }
 
@@ -37,7 +37,7 @@ public sealed class ToolHandTests
 
         Assert.Equal(1, hand.Target?.Id.Value);
         Assert.Equal(new SeverJob(new JointId(1), 1.5f, 0), hand.Job);
-        Assert.Equal(4, hand.AimedPiece?.Parts.Count);
+        Assert.Equal(4, hand.Aimed?.Piece.Parts.Count);
     }
 
     [Fact]
