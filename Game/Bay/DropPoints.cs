@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 using Godot;
 using WriteOff.Core.Scanning;
 using WriteOff.Core.Sorting;
@@ -23,7 +22,7 @@ public partial class DropPoints : Node3D
     private CatchFields? _fields;
     private DropSurvey? _survey;
     private SurveyFeed? _feed;
-    private StripBench? _bench;
+    private BenchWork? _work;
     private ShipView? _ship;
 
     [Export]
@@ -54,9 +53,10 @@ public partial class DropPoints : Node3D
         _signs = new DropSigns();
         _held = new HeldPiece();
         _fields = new CatchFields(rules.Catch);
-        _bench = new StripBench(rules);
-        _survey = new DropSurvey(rules, _prices, new Stations(tanks, _bench));
+        var bench = new StripBench(rules);
+        _survey = new DropSurvey(rules, _prices, new Stations(tanks, bench));
         _feed = new SurveyFeed(_survey, _fields, ship.Bodies.Free);
+        _work = new BenchWork(bench, _survey, _feed);
         _ship = ship;
         var overlay = new MaterialOverlay(rules.Catalog);
         foreach (var point in rules.DropPoints)
@@ -85,16 +85,9 @@ public partial class DropPoints : Node3D
         var held = _held.Follow(_ship!.Bodies.HeldBy(Player.Tools.Hand.Grapple));
         _fields!.DrawIn(this, _ship.Bodies.Free.Awake, held);
         _feed!.Refresh(this);
-        var stripped = _bench!.Step(_ship!.Graph, _survey!.OnBench(), (float)delta);
-        if (stripped is not null)
-        {
-            _ship.Apply(stripped);
-            var left = stripped.Components.Select(part => (RigidBody3D)_ship.Bodies.Of(part)).ToList();
-            ComponentBodies.MoveInto(_bench, this, left);
-            _feed.Refresh(this);
-        }
+        _work!.Step(_ship, this, (float)delta);
 
         // After the step, which moves the bench's work, and a strip, which changes what lies on the bench.
-        _signs.Show(_survey.Reports, Stored);
+        _signs.Show(_survey!.Reports, Stored);
     }
 }
