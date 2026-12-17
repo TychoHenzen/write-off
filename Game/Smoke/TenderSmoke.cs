@@ -1,0 +1,91 @@
+using System;
+using System.Linq;
+using System.Threading.Tasks;
+using Godot;
+using WriteOff.Core.Ships;
+using WriteOff.Game.Bay;
+using WriteOff.Game.Common;
+using WriteOff.Game.Hud;
+
+namespace WriteOff.Game.Smoke;
+
+/// <summary>
+/// A scripted check of the Tender's calls. The Tender is away on days 1 and 2 and calls on day 3, and is away again on
+/// day 4. On the call the sorted stock in the bay sells for credits and leaves the bins and the rack, and a pack of
+/// food bought with credits adds to the stores. A plate on the strip bench is no stock, so the Tender does not buy it
+/// and the sale leaves it in the bay.
+/// </summary>
+public partial class TenderSmoke : Node
+{
+    // Half a second for the fields to draw each piece in and the signs to read it.
+    private const int SettleFrames = 30;
+
+    private RigidBody3D _benchPlate = null!;
+
+    [Export]
+    public BreakingBay Bay { get; set; } = null!;
+
+    public override async void _Ready()
+    {
+        var tree = GetTree();
+        SmokeGui.SizeWindow(tree);
+        await SmokeChecks.PhysicsFrames(tree, 2);
+        var page = Bay.Hud.GetNode<PageScreen>("Page");
+        await SmokeChecks.Tap(tree, "dev_sort_stock");
+        LayPlateOnBench();
+        await SmokeChecks.PhysicsFrames(tree, SettleFrames);
+        SmokeChecks.ExpectAbove(Bay.Drops.Caught().Count(), 1, "the pieces sorted in the bay and on the bench");
+        SmokeChecks.ExpectEqual(Bay.Drops.Caught().Contains(_benchPlate), true, "whether the bench holds its plate");
+
+        await ExpectAway(tree, page, 1);
+        await StationChecks.EndDays(tree, 1);
+        await ExpectAway(tree, page, 2);
+        await StationChecks.EndDays(tree, 1);
+        await ExpectCall(tree, page);
+        await SmokeChecks.Tap(tree, UiActions.OpenTender);
+        await StationChecks.EndDays(tree, 1);
+        await ExpectAway(tree, page, 4);
+        SmokeChecks.Pass(this);
+    }
+
+    // A second plate of the wreck, cut free and laid on the strip bench. The bench strips only a part of several
+    // materials, so a plate of one material stays on it, and the stock lists no lot that it belongs to.
+    private void LayPlateOnBench()
+    {
+        var plate = new PartCutter(Bay.Ship).CutFree(part => part.Kind == PartKind.Plate);
+        SmokeChecks.ExpectEqual(plate is not null, true, "whether a plate was left to cut free for the bench");
+        _benchPlate = DropSmoke.Place(Bay, plate!.Id, DropSmoke.Center(Bay, "strip_bench"));
+    }
+
+    private async Task ExpectAway(SceneTree tree, PageScreen page, int day)
+    {
+        var credits = Bay.Stores.Today.Credits;
+        SmokeChecks.ExpectEqual(Bay.Stores.Today.Number, day, "the day");
+        await SmokeChecks.Tap(tree, UiActions.OpenTender);
+        await SmokeChecks.Tap(tree, UiActions.TenderSell);
+        SmokeChecks.ExpectEqual(page.IsOpen, false, $"whether the Tender's page is up on day {day}");
+        SmokeChecks.ExpectEqual(Bay.Stores.Today.Credits, credits, $"the credits after a sale on day {day}");
+    }
+
+    private async Task ExpectCall(SceneTree tree, PageScreen page)
+    {
+        SmokeChecks.ExpectEqual(Bay.Stores.Today.Number, 3, "the day");
+        await SmokeChecks.Tap(tree, UiActions.OpenTender);
+        var call = page.Text;
+        SmokeChecks.ExpectEqual(call.Contains("The Tender is here, day 3"), true, $"the Tender's call {call}");
+        PageChecks.ExpectNoHeadline(page, "the Tender's call");
+
+        var credits = Bay.Stores.Today.Credits;
+        await SmokeChecks.Tap(tree, UiActions.TenderSell);
+        await SmokeChecks.PhysicsFrames(tree, SettleFrames);
+        SmokeChecks.ExpectAbove((float)Bay.Stores.Today.Credits, (float)credits, "the credits after the sale");
+        SmokeChecks.ExpectEqual(Bay.Drops.Caught().Count(), 1, "the pieces left in the bay after the sale");
+        SmokeChecks.ExpectEqual(Bay.Drops.Caught().Contains(_benchPlate), true, "whether the bench kept its plate");
+        SmokeChecks.ExpectEqual(Bay.Stores.Today.Stock.IsEmpty, true, "whether any stock is held after the sale");
+
+        var before = Bay.Stores.Today;
+        await SmokeChecks.Tap(tree, UiActions.BuyFood);
+        SmokeChecks.ExpectAbove((float)Bay.Stores.Today.Stored.FoodKcal, (float)before.Stored.FoodKcal, "the food");
+        SmokeChecks.ExpectBelow((float)Bay.Stores.Today.Credits, (float)before.Credits, "the credits after buying");
+    }
+}

@@ -44,5 +44,6 @@ public sealed record SurvivalTunables : ITunables
             .Concat(TuningChecks.Positive("fresh_food_cost", FreshFoodCost))
             .Concat(TuningChecks.Positive("starting_supplies.food_kcal", StartingSupplies.FoodKcal))
             .Concat(TuningChecks.Positive("starting_supplies.water_litres", StartingSupplies.WaterLitres))
-            .Concat(TuningChecks.Positive("starting_supplies.oxygen_kg", StartingSupplies.OxygenKg));
+            .Concat(TuningChecks.Positive("starting_supplies.oxygen_kg", StartingSupplies.OxygenKg))
+            .Concat(TuningChecks.Positive("starting_supplies.fuel_kg", StartingSupplies.FuelKg));
 }

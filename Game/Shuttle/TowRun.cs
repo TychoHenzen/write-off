@@ -1,3 +1,4 @@
+using WriteOff.Core.Field;
 using WriteOff.Core.Shuttle;
 using WriteOff.Game.Bay;
 using WriteOff.Game.Common;
@@ -10,7 +11,7 @@ namespace WriteOff.Game.Shuttle;
 /// rules are <see cref="TowBeam"/>'s, and this applies their answers to the wreck's body, and to the jaws when the
 /// wreck is let go in the capture zone.
 /// </summary>
-public sealed class TowRun(TowTunables tunables, ApproachGuide guide)
+public sealed class TowRun(TowTunables tunables, ApproachGuide guide, FieldTunables field)
 {
     private readonly TowBeam _beam = new(tunables);
     private TowState _state = TowState.Free;
@@ -31,6 +32,10 @@ public sealed class TowRun(TowTunables tunables, ApproachGuide guide)
         }
 
         var wreck = scanner.Ring.Bodies[number];
+        if (wreck.Strip is not null)
+        {
+            return field.TooBigNotice(wreck.Mass);
+        }
         var step = _beam.Lock(_state, scanner.Craft.GlobalPosition.DistanceTo(wreck.Middle));
         Wreck = step.State == TowState.Locked ? Wreck ?? wreck : null;
         _state = step.State;

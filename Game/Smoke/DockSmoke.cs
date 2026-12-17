@@ -19,6 +19,9 @@ public partial class DockSmoke : Node
 {
     private const int SettleFrames = 10;
 
+    // The ring file's other wreck is too big to tow, so it stays in the ring whatever the jaws take.
+    private const int TooBigWrecks = 1;
+
     [Export]
     public BreakingBay Bay { get; set; } = null!;
 
@@ -44,7 +47,7 @@ public partial class DockSmoke : Node
         DockChecks.ExpectEmptyJaws(Bay);
         await SmokeChecks.Tap(tree, UiActions.TowRelease);
         SmokeChecks.ExpectEqual(Cockpit.Notice.Text, "The jaws hold the wreck", "the notice once released");
-        SmokeChecks.ExpectEqual(Hangar.Ring.Bodies.Count, 0, "the wrecks left in the ring once released");
+        SmokeChecks.ExpectEqual(Hangar.Ring.Bodies.Count, TooBigWrecks, "the wrecks left in the ring once released");
         DockChecks.ExpectSeed2InTheJaws(Bay, await DockChecks.DrawnIn(tree, Bay, wreck));
         DockCrushChecks.ExpectCarried(Bay, Hangar.Ring.Art.Crushed, crushed);
         await SmokeChecks.Tap(tree, UiActions.LaunchShuttle);
@@ -60,6 +63,6 @@ public partial class DockSmoke : Node
         await SmokeChecks.Tap(tree, UiActions.TowRelease);
         SmokeChecks.ExpectEqual(Cockpit.Notice.Text, "The jaws are full", "the notice of a release the jaws refuse");
         SmokeChecks.ExpectAbove((float)Hangar.Craft.TowedMass, 0, "the mass still in tow after the refusal");
-        SmokeChecks.ExpectEqual(Hangar.Ring.Bodies.Count, 1, "the wrecks still in the ring after the refusal");
+        SmokeChecks.ExpectEqual(Hangar.Ring.Bodies.Count, TooBigWrecks + 1, "the wrecks in the ring after the refusal");
     }
 }

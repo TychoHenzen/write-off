@@ -1,0 +1,6 @@
+{
+  "max_tow_mass": 50000,
+  "strip_reach": 120,
+  "cut_seconds": 3,
+  "net_capacity": 800
+}

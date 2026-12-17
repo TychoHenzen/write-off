@@ -9,6 +9,9 @@ public sealed record RackReport : DropReport
     /// <summary>The names of the parts the rack takes, in name order.</summary>
     public required IReadOnlyList<string> Taken { get; init; }
 
+    /// <summary>The mass of the parts the rack takes, in kg.</summary>
+    public double TakenMass { get; init; }
+
     /// <summary>Why the rack refuses each other piece, in name order.</summary>
     public required IReadOnlyList<string> Refused { get; init; }
 
@@ -16,6 +19,10 @@ public sealed record RackReport : DropReport
     public double Worth { get; init; }
 
     public override string Text => string.Join('\n', Lines());
+
+    public override string? Vacant => Taken.Count == 0 ? NoParts : null;
+
+    private const string NoParts = "No parts";
 
     /// <summary>The report on <paramref name="pieces"/>, the pieces in the rack at <paramref name="point"/>.</summary>
     public static RackReport Of(DropPoint point, IReadOnlyList<Piece> pieces, PartValues values)
@@ -27,6 +34,7 @@ public sealed record RackReport : DropReport
         {
             Point = point,
             Taken = taken.Select(piece => piece.Name).ToList(),
+            TakenMass = taken.Sum(piece => piece.Mass),
             Refused = named.Select(rule.Refusal).OfType<string>().ToList(),
             Worth = taken.Sum(piece => values.Whole(piece.Parts[0])),
         };
@@ -35,7 +43,7 @@ public sealed record RackReport : DropReport
     private IEnumerable<string> Lines()
     {
         IEnumerable<string> held = Taken.Count == 0
-            ? ["No parts"]
+            ? [NoParts]
             : [$"{Wording.Counted(Taken.Count, "part")}: {string.Join(", ", Taken)}", Wording.Worth(Worth)];
         return [Point.Title, .. held, .. Refused.Select(refusal => $"Refused: {refusal}")];
     }

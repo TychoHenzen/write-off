@@ -40,7 +40,7 @@
     "name": "suit-air-first-minute",
     "examples": ["E15"],
     "eye": [0, 0, 35], "target": [0, -6, -10],
-    "press": ["toggle_help", "end_day", "end_day"], "wait": 2
+    "press": ["toggle_help", "end_day", "end_day", "end_day", "end_day", "end_day", "end_day"], "wait": 2
   },
   {
     "name": "suit-air-after-5-minutes",
