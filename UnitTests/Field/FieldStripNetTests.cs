@@ -29,6 +29,7 @@ public sealed class FieldStripNetTests
 
         Assert.Null(step.Cut);
         Assert.Equal("No part left fits the net", step.Notice);
+        Assert.Null(step.Working);
     }
 
     [Fact]

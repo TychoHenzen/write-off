@@ -17,6 +17,10 @@ public sealed record RackReport : DropReport
 
     public override string Text => string.Join('\n', Lines());
 
+    public override string? Vacant => Taken.Count == 0 ? NoParts : null;
+
+    private const string NoParts = "No parts";
+
     /// <summary>The report on <paramref name="pieces"/>, the pieces in the rack at <paramref name="point"/>.</summary>
     public static RackReport Of(DropPoint point, IReadOnlyList<Piece> pieces, RackRule rule)
     {
@@ -33,7 +37,7 @@ public sealed record RackReport : DropReport
 
     private IEnumerable<string> Lines()
     {
-        var taken = Taken.Count == 0 ? "No parts"
+        var taken = Taken.Count == 0 ? NoParts
             : $"{Wording.Counted(Taken.Count, "part")}: {string.Join(", ", Taken)}";
         return Refused.Select(refusal => $"Refused: {refusal}").Prepend(taken).Prepend(Point.Title);
     }

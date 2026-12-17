@@ -17,7 +17,7 @@ public readonly record struct StripPart(string Id, double Mass, double Worth, St
         }
         var main = part.Materials.MaxBy(entry => entry.Mass)!;
         var lot = part.Kind == PartKind.Component
-            ? new StockLot(ReportStock.Parts, null, part.Mass())
+            ? new StockLot(ReportStock.Parts, null, part.Mass(), part.Id)
             : ReportStock.Graded(main.Material.Id, pricing.Grades.GradeOf(main.Mass / part.Mass()), part.Mass());
         return new StripPart(part.Id, part.Mass(), pricing.Prices.PartWorth(part), lot);
     }

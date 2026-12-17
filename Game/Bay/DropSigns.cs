@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 using Godot;
 using WriteOff.Core.Sorting;
 
@@ -22,7 +21,8 @@ public sealed class DropSigns
     }
 
     /// <summary>
-    /// Writes each of <paramref name="reports"/> on its sign, and the lines for what <paramref name="stored"/> holds.
+    /// Writes each of <paramref name="reports"/> on its sign with the lines for what <paramref name="stored"/> holds,
+    /// so a sign never says it holds nothing while stock is stored there.
     /// </summary>
     // A sign whose report and store are the same objects as last time already reads them, so only a change is written.
     public void Show(IReadOnlyList<DropReport> reports, Stockroom stored)
@@ -31,8 +31,7 @@ public sealed class DropSigns
         {
             if (Changed(index, reports, stored))
             {
-                var report = reports[index];
-                _signs[index].Text = string.Join('\n', stored.LinesAt(report.Point).Prepend(report.Text));
+                _signs[index].Text = reports[index].SignWith(stored);
             }
         }
 

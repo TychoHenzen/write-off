@@ -34,17 +34,17 @@ public sealed class FieldStrip
         if (next.Id is null)
         {
             _progress = 0;
-            return new(null, _left.Count == 0 ? "Nothing valuable is left to cut" : "No part left fits the net");
+            return new(null, _left.Count == 0 ? "Nothing valuable is left to cut" : "No part left fits the net", null);
         }
         _progress += seconds;
         if (_progress < _tunables.CutSeconds)
         {
-            return new(null, Wording.Invariant($"Cutting {next.Id}: {_progress / _tunables.CutSeconds:0%}"));
+            return new(null, Wording.Invariant($"Cutting {next.Id}: {_progress / _tunables.CutSeconds:0%}"), next.Id);
         }
         _progress = 0;
         _left.Remove(next);
         net.Load(next);
-        return new(next, Wording.Invariant($"Cut {next.Id} ({next.Mass:#,0} kg) into the net. {net.Readout}"));
+        return new(next, Wording.Invariant($"Cut {next.Id} ({next.Mass:#,0} kg) into the net. {net.Readout}"), next.Id);
     }
 
     /// <summary>Lets go of the strip control: a cut half made is dropped.</summary>

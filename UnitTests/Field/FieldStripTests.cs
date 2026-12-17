@@ -34,6 +34,25 @@ public sealed class FieldStripTests
     }
 
     [Fact]
+    [Trait("Example", "E18")]
+    public static void Hold_ForPartOfTheCut_SaysWhichPartTheCutterIsOn()
+    {
+        var step = FieldWrecks.Of(1).Hold(Cut / 2, new CargoNet(FieldWrecks.Field));
+
+        Assert.Equal(Battery, step.Working);
+    }
+
+    [Fact]
+    [Trait("Example", "E18")]
+    public static void Hold_ForTheWholeCut_StocksTheCutPartByName()
+    {
+        var step = FieldWrecks.Of(1).Hold(Cut, new CargoNet(FieldWrecks.Field));
+
+        Assert.Equal(Battery, step.Cut?.Lot.Part);
+        Assert.Equal(Battery, step.Working);
+    }
+
+    [Fact]
     public static void Hold_InSeveralMoments_AddsThemUpToOneCut()
     {
         var strip = FieldWrecks.Of(1);

@@ -1,6 +1,9 @@
 using WriteOff.Core.Readouts;
 namespace WriteOff.Core.Sorting;
-/// <summary>The sorted stock the station holds until the Tender calls: one lot for each channel and grade.</summary>
+/// <summary>
+/// The sorted stock the station holds until the Tender calls: one lot for each channel and grade, and one lot for each
+/// part cut off in the field.
+/// </summary>
 public sealed record Stockroom
 {
     /// <summary>No stock.</summary>
@@ -10,20 +13,37 @@ public sealed record Stockroom
     public bool IsEmpty => Lots.Count == 0;
 
     /// <summary>The lines a drop point's sign adds for the stock stored in the channel the point takes.</summary>
-    public IEnumerable<string> LinesAt(DropPoint point) =>
-        Lots.Where(lot => lot.Channel == ReportStock.ChannelOf(point))
+    public IEnumerable<string> LinesAt(DropPoint point)
+    {
+        var here = Lots.Where(lot => lot.Channel == ReportStock.ChannelOf(point)).ToList();
+        var parts = here.Where(lot => lot.Part is not null).ToList();
+        var lines = here.Where(lot => lot.Part is null)
             .Select(lot => Wording.Invariant($"In store: {lot.Kilograms:#,0.#} kg{Graded(lot)}"));
+        return parts.Count == 0 ? lines : lines.Append(Parts(parts));
+    }
 
-    private static string Graded(StockLot lot) => lot.Grade is { } grade ? $", {Wording.Of(grade)}" : "";
     /// <summary>These lots and <paramref name="more"/>, the lots of one channel and grade added together.</summary>
-    public Stockroom Plus(IEnumerable<StockLot> more) =>
-        new()
+    public Stockroom Plus(IEnumerable<StockLot> more)
+    {
+        var all = Lots.Concat(more).Where(lot => lot.Kilograms > 0).ToList();
+        var merged = all.Where(lot => lot.Part is null)
+            .GroupBy(lot => (lot.Channel, lot.Grade))
+            .Select(each => new StockLot(each.Key.Channel, each.Key.Grade, each.Sum(lot => lot.Kilograms)));
+        return new Stockroom
         {
-            Lots = [.. Lots.Concat(more)
-                .Where(lot => lot.Kilograms > 0)
-                .GroupBy(lot => (lot.Channel, lot.Grade))
-                .Select(each => new StockLot(each.Key.Channel, each.Key.Grade, each.Sum(lot => lot.Kilograms)))
+            Lots = [.. merged.Concat(all.Where(lot => lot.Part is not null))
                 .OrderBy(lot => lot.Channel, StringComparer.Ordinal)
                 .ThenBy(lot => lot.Grade)],
         };
+    }
+
+    private static string Graded(StockLot lot) => lot.Grade is { } grade ? $", {Wording.Of(grade)}" : "";
+
+    private static string Parts(IReadOnlyList<StockLot> parts)
+    {
+        var counted = Wording.Counted(parts.Count, "part");
+        var kilograms = parts.Sum(lot => lot.Kilograms);
+        var names = string.Join(", ", parts.Select(lot => lot.Part));
+        return Wording.Invariant($"In store: {counted}, {kilograms:#,0.#} kg: {names}");
+    }
 }

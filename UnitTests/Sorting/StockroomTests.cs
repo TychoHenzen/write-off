@@ -33,6 +33,32 @@ public sealed class StockroomTests
     }
 
     [Fact]
+    [Trait("Example", "E18")]
+    public static void Plus_NamedParts_StayApartInsteadOfBeingAddedTogether()
+    {
+        var room = Stockroom.Empty.Plus([new StockLot("parts", null, 10, "pump")]);
+
+        var more = room.Plus([new StockLot("parts", null, 20, "valve"), new StockLot("parts", null, 5, "pump")]);
+
+        Assert.Equal(["pump", "valve", "pump"], more.Lots.Select(lot => lot.Part));
+        Assert.Equal(35, more.Lots.Sum(lot => lot.Kilograms));
+    }
+
+    [Fact]
+    [Trait("Example", "E18")]
+    public static void LinesAt_StoredPartsAndAnUnnamedLot_CountAndNameTheNamedOnes()
+    {
+        var room = Stockroom.Empty.Plus(
+        [
+            new StockLot("parts", null, 10, "pump"),
+            new StockLot("parts", null, 30),
+            new StockLot("parts", null, 5, "valve"),
+        ]);
+
+        Assert.Equal(["In store: 30 kg", "In store: 2 parts, 15 kg: pump, valve"], room.LinesAt(Drops.Rack));
+    }
+
+    [Fact]
     public static void Plus_AnEmptyLot_IsLeftOut() =>
         Assert.True(Stockroom.Empty.Plus([new StockLot("copper", Grade.A, 0)]).IsEmpty);
 

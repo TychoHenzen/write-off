@@ -14,7 +14,9 @@ public sealed record TankReport : DropReport
         get
         {
             var lines = Contents.Select(entry => Wording.Invariant($"{entry.Mass:0} kg {entry.Fluid.Name}"));
-            return string.Join('\n', lines.DefaultIfEmpty("Empty").Prepend(Point.Title));
+            return string.Join('\n', lines.DefaultIfEmpty(Empty).Prepend(Point.Title));
         }
     }
+
+    public override string? Vacant => Contents.Count == 0 ? Empty : null;
 }
