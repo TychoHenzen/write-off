@@ -10,9 +10,10 @@ using WriteOff.Game.Hud;
 namespace WriteOff.Game.Smoke;
 
 /// <summary>
-/// A scripted check of the day from dawn to night. The end-day key opens the night screen with the days of runway,
-/// and the day has not ended yet. The key again sleeps: the next day dawns with its price board up, and the player has
-/// eaten that day. A wreck still in the jaws is there at dawn, and the player goes straight back to cutting it.
+/// A scripted check of the day from dawn to night. The end-day key opens the night screen with the days of runway as
+/// a headline of its own, and the day has not ended yet. The key again sleeps: the next day dawns with its price
+/// board up, and the player has eaten that day. A wreck still in the jaws is there at dawn, and the player goes
+/// straight back to cutting it.
 /// </summary>
 public partial class DaySmoke : Node
 {
@@ -37,8 +38,7 @@ public partial class DaySmoke : Node
 
         await SmokeChecks.Tap(tree, UiActions.EndDay);
         SmokeChecks.ExpectEqual(page.IsOpen, true, "whether the night screen is up after the end-day key");
-        var night = page.Text;
-        SmokeChecks.ExpectEqual(night.Contains("Runway: "), true, $"the days of runway on the night screen {night}");
+        PageChecks.ExpectHeadline(page);
         SmokeChecks.ExpectEqual(Bay.Stores.Today.Number, 1, "the day while the night screen is up");
 
         await SmokeChecks.Tap(tree, UiActions.EndDay);
@@ -46,6 +46,7 @@ public partial class DaySmoke : Node
         var dawn = page.Text;
         var priced = dawn.StartsWith("Dawn, day 2", StringComparison.Ordinal);
         SmokeChecks.ExpectEqual(priced, true, $"the dawn's price board {dawn}");
+        PageChecks.ExpectNoHeadline(page, "the dawn's page");
         var eaten = before - Bay.Stores.Today.Stored.FoodKcal;
         var daily = DataFiles.Load<SurvivalTunables>("survival.json").DailyFoodKcal;
         SmokeChecks.ExpectBelow((float)Math.Abs(eaten - daily), Rounding, "how far the food eaten is from a day's");

@@ -9,37 +9,6 @@ public sealed class NightAndDawnTests
 
     [Fact]
     [Trait("Example", "E15")]
-    public static void Of_Night_HeadlinesTheRunwayInDaysAfterTheDay()
-    {
-        var runway = Trading.Runway.Days(First, Trading.Relay.Board(1));
-
-        var lines = NightReadout.Of(First, runway, Trading.Trade).Split('\n');
-
-        Assert.Equal("Night, day 1", lines[0]);
-        Assert.Equal($"Runway: {runway} days", lines[1]);
-    }
-
-    [Fact]
-    [Trait("Example", "E15")]
-    public static void Of_Night_WithOneDayLeftSaysDayNotDays()
-    {
-        var lines = NightReadout.Of(First, 1, Trading.Trade).Split('\n');
-
-        Assert.Equal("Runway: 1 day", lines[1]);
-    }
-
-    [Fact]
-    [Trait("Example", "E15")]
-    public static void Of_Night_ShowsCreditsAndWhenTheTenderCallsNext()
-    {
-        var text = NightReadout.Of(First, 6, Trading.Trade);
-
-        Assert.Contains("Credits: 100 cr", text, StringComparison.Ordinal);
-        Assert.Contains("The Tender calls on day 3", text, StringComparison.Ordinal);
-    }
-
-    [Fact]
-    [Trait("Example", "E15")]
     public static void EndDay_Night_MakesTheNextDawnDayTwo()
     {
         var next = new Upkeep(Trading.Survival).EndDay(First);

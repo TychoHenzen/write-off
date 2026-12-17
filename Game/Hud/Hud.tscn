@@ -172,7 +172,7 @@ theme_override_styles/normal = SubResource("StyleBoxFlat_rescue")
 autowrap_mode = 3
 script = ExtResource("2_rescue")
 
-[node name="Page" type="Label" parent="."]
+[node name="Page" type="PanelContainer" parent="." node_paths=PackedStringArray("Headline", "Body")]
 visible = false
 anchors_preset = 8
 anchor_left = 0.5
@@ -185,10 +185,27 @@ offset_right = 400.0
 offset_bottom = 290.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_page")
+script = ExtResource("3_page")
+Headline = NodePath("Column/Headline")
+Body = NodePath("Column/Body")
+
+[node name="Column" type="VBoxContainer" parent="Page"]
+layout_mode = 2
+theme_override_constants/separation = 40
+alignment = 1
+
+[node name="Headline" type="Label" parent="Page/Column"]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.78, 0.25, 1)
+theme_override_font_sizes/font_size = 72
+horizontal_alignment = 1
+
+[node name="Body" type="Label" parent="Page/Column"]
+layout_mode = 2
 theme_override_constants/line_spacing = 2
 theme_override_font_sizes/font_size = 20
-theme_override_styles/normal = SubResource("StyleBoxFlat_page")
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
-script = ExtResource("3_page")

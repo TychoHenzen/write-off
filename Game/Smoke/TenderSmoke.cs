@@ -58,6 +58,7 @@ public partial class TenderSmoke : Node
         await SmokeChecks.Tap(tree, UiActions.OpenTender);
         var call = page.Text;
         SmokeChecks.ExpectEqual(call.Contains("The Tender is here, day 3"), true, $"the Tender's call {call}");
+        PageChecks.ExpectNoHeadline(page, "the Tender's call");
 
         var credits = Bay.Stores.Today.Credits;
         await SmokeChecks.Tap(tree, UiActions.TenderSell);
