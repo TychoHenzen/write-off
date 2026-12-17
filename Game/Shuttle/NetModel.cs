@@ -12,6 +12,7 @@ namespace WriteOff.Game.Shuttle;
 public partial class NetModel : Node3D
 {
     // A part's flight outlasts a cut by this many seconds, so the next part is cut before the last one lands.
+    // ASSUMPTION: 0.3 s is enough that the order of two nodes in a frame never leaves a moment with no part in flight.
     private const double Overlap = 0.3;
 
     private CargoNet _held = null!;

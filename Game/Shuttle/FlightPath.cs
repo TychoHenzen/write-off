@@ -15,6 +15,7 @@ public sealed class FlightPath
 
     // Where a part may start as the pilot sees it, in radians: no further to the side than Reach, and no lower than
     // Low or higher than High above the horizon. That is inside the cockpit's window, and above its dashboard and nose.
+    // ASSUMPTION: the camera's 80 degree view and the dashboard's top edge, 10 degrees down, stay as built.
     private const float Reach = 0.6f;
     private const float Low = -0.08f;
     private const float High = 0.4f;

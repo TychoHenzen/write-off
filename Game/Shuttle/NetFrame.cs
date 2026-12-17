@@ -18,6 +18,7 @@ public static class NetFrame
     private const int Rows = 4;
     private const int Layers = 2;
 
+    // ASSUMPTION: 24 slots are enough, because the strip fills the 800 kg net with 19 parts of the generated haulers.
     /// <summary>How many parts the net holds inside its box. A part past that stacks above it.</summary>
     public const int Slots = Across * Rows * Layers;
 
