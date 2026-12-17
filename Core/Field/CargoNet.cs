@@ -15,6 +15,11 @@ public sealed class CargoNet(FieldTunables tunables)
     /// <summary>The net's say of what it holds against what it can hold.</summary>
     public string Readout => Wording.Invariant($"Net {Mass:#,0} of {tunables.NetCapacity:#,0} kg");
 
+    /// <summary>What the sign on the net in the cockpit window says: how many parts it holds, and their mass.</summary>
+    public string Sign => _held.Count == 0
+        ? "Cargo net: empty"
+        : Wording.Invariant($"Cargo net: {Wording.Counted(_held.Count, "part")}, {Mass:#,0} kg");
+
     /// <summary>Whether <paramref name="part"/> fits in what room the net has left.</summary>
     public bool Fits(StripPart part) => Mass + part.Mass <= tunables.NetCapacity;
 
