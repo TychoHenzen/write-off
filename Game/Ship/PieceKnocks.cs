@@ -11,7 +11,8 @@ namespace WriteOff.Game.Ship;
 /// Wears the parts of the free pieces that hit something hard. Each physics tick it reads what the pieces touched in
 /// the step that just ran, gives <see cref="Knocking"/> each hit, and shows the ship that results. The engine has
 /// already slowed a piece by then, so a hit's speed is read from where each piece was going before the step, which
-/// this node notes at the end of every tick.
+/// this node notes at the end of every tick for the awake pieces. A piece asleep is at rest, which a piece not noted
+/// counts as, so the cost follows the awake pieces and not every piece in the bay.
 /// </summary>
 public partial class PieceKnocks : Node
 {
@@ -37,7 +38,7 @@ public partial class PieceKnocks : Node
         }
 
         _before.Clear();
-        free.All.ToList().ForEach(body => _before[body] = body.LinearVelocity);
+        free.Awake.ToList().ForEach(body => _before[body] = body.LinearVelocity);
     }
 
     // A touch with the bay's invisible fence is no hit. A touch of two awake pieces shows on both bodies and counts
