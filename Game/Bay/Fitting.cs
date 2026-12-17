@@ -20,6 +20,9 @@ public sealed class Fitting(BreakingBay bay, BayLayout layout, Shipyard yard)
     private readonly GrappleTunables _grapple = DataFiles.Load<GrappleTunables>("grapple.json");
     private TankFarm _tanks = new();
 
+    /// <summary>The docking whose ship the bay is fitted out for, or null while the jaws hold none.</summary>
+    public Docking? Docked { get; private set; }
+
     /// <summary>Where each emitter's beam meets the keel of <paramref name="docking"/>, in the ship's frame.</summary>
     public IEnumerable<Vector3> HoldsOf(Docking docking)
     {
@@ -37,6 +40,7 @@ public sealed class Fitting(BreakingBay bay, BayLayout layout, Shipyard yard)
         bay.Beams.Build(_beams, layout.BeamSiteFor(docking.Graph));
         Refit();
         bay.Hud.ShowShip(docking.Ship.Name, docking.Readout);
+        Docked = docking;
     }
 
     /// <summary>
@@ -49,6 +53,7 @@ public sealed class Fitting(BreakingBay bay, BayLayout layout, Shipyard yard)
         bay.Beams.Stand(_beams, layout.ShipOrigin.ToGodot());
         Equip();
         bay.Hud.ShowShip("The jaws are empty", "");
+        Docked = null;
     }
 
     /// <summary>

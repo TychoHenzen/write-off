@@ -35,6 +35,7 @@ public static class DockChecks
         SmokeChecks.ExpectEqual(BeamsOn(bay), 0, "the beams on while the jaws hold nothing");
         var ship = FeedbackCapture.Take(bay).Scene.Ship;
         SmokeChecks.ExpectEqual((ship.Parts, ship.Joints), (0, 0), "the parts and joints a report names once let go");
+        ReportedShip.Expect(bay, "- Docked ship: none");
     }
 
     /// <summary>

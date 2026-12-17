@@ -27,8 +27,18 @@ internal static class Reports
                 Facing = new Vector3(0, 0, -1),
                 Tool = "Cutter, precision\nWeld: 40%",
             },
-            Ship = new ShipState { Parts = 120, Joints = 1, FreePieces = 12, AwakePieces = 3, AwakeCap = 200 },
+            Ship = Ship(new DockedShip { Name = "Halvorsen Yards, early, 55 m", Seed = 2 }),
         };
+
+    /// <summary>The report of <see cref="Report()"/>, taken with the jaws holding <paramref name="docked"/>.</summary>
+    public static FeedbackReport Report(DockedShip? docked)
+    {
+        var scene = Scene();
+        return Report() with { Scene = scene with { Ship = Ship(docked) } };
+    }
+
+    private static ShipState Ship(DockedShip? docked) =>
+        new ShipState { Docked = docked, Parts = 120, Joints = 1, FreePieces = 12, AwakePieces = 3, AwakeCap = 200 };
 
     /// <summary>
     /// A report whose words carry blank space around them, which the Markdown trims, with a screenshot and two log
