@@ -1,5 +1,6 @@
 using Godot;
 using WriteOff.Core.Survival;
+using WriteOff.Core.Trade;
 using WriteOff.Game.Common;
 using WriteOff.Game.Hud;
 using WriteOff.Game.Player;
@@ -7,9 +8,10 @@ using WriteOff.Game.Player;
 namespace WriteOff.Game.Bay;
 
 /// <summary>
-/// The station's food, water and oxygen as the days pass. The player's keys switch the diet and end the day, and the
-/// HUD's supplies panel shows where the day stands. A day ended is a night slept, so the player wakes rested. Once the
-/// station's oxygen is gone, the suit air runs down, and when it is gone the Tender's rescue empties the jaws.
+/// The station's food, water, oxygen, fuel, credits and stock as the days pass. The HUD's supplies panel shows where
+/// the day stands. A day slept is a night passed, so the player wakes
+/// rested. Once the station's oxygen is gone, the suit air runs down, and when it is gone the Tender's rescue
+/// empties the jaws.
 /// </summary>
 public partial class StationStores : Node
 {
@@ -29,6 +31,12 @@ public partial class StationStores : Node
     [Export]
     public BreakingBay Bay { get; set; } = null!;
 
+    /// <summary>The day the player is on, with what the station holds.</summary>
+    public StationDay Today => _today;
+
+    /// <summary>Raised when the player wakes to a new day: after a night's sleep, or after a rescue.</summary>
+    public event System.Action? Woke;
+
     public override void _Ready()
     {
         var tunables = DataFiles.Load<SurvivalTunables>("survival.json");
@@ -39,13 +47,9 @@ public partial class StationStores : Node
         _panel = new SuppliesPanel(Hud, tunables, _suitAir);
         if (OS.IsDebugBuild())
         {
-            // No key and no line in the controls file: the capture tool's "press" list and the smoke checks send them.
-            DevKey.AddTo(this, "dev_suit_air_low", () => _suitAir.DropToLow(_today.Stored));
-            DevKey.AddTo(this, "dev_stores_20_days", () => Track(_distress.WithoutAir(_today)));
-            DevKey.AddTo(this, "dev_sort_stock", new DevStock(Bay).Sort);
+            StoresDevKeys.AddTo(this, _suitAir, _distress);
         }
-
-        Track(_upkeep.FirstDay());
+        Track(new Tender(DataFiles.Load<TradeTunables>("trade.json")).Opening(_upkeep.FirstDay()));
     }
 
     public override void _PhysicsProcess(double delta)
@@ -55,30 +59,26 @@ public partial class StationStores : Node
         {
             Rescue();
         }
-
         // The suit air falls with every frame of play, so the panel's line for it must follow.
         _panel.Show(_today);
     }
 
-    public override void _UnhandledInput(InputEvent @event)
+    /// <summary>Shows <paramref name="today"/> as the day the player is on.</summary>
+    public void Track(StationDay today)
     {
-        // Every day or diet change a key makes must show on the panel, and the panel hides while the player is aboard.
-        if (!Hud.Supplies.IsVisibleInTree())
-        {
-            return;
-        }
-
-        if (@event.IsActionPressed(UiActions.SwitchDiet))
-        {
-            Track(_today.WithOtherDiet());
-        }
-
-        if (@event.IsActionPressed(UiActions.EndDay))
-        {
-            Track(_upkeep.EndDay(_today));
-            Tired.SetAwakeSeconds(0);
-        }
+        _today = today;
+        Bay.Drops.Stored = today.Stock;
+        _panel.Show(today);
     }
+
+    /// <summary>The day ends and a night passes: the player eats, drinks and breathes, and wakes rested.</summary>
+    public void Sleep()
+    {
+        Track(_upkeep.EndDay(_today));
+        Tired.SetAwakeSeconds(0);
+        Woke?.Invoke();
+    }
+
 
     // The suit air is gone: the notice says why, the jaws let go of the wreck, and the next morning starts rested.
     private void Rescue()
@@ -89,11 +89,6 @@ public partial class StationStores : Node
         _suitAir.Refill();
         Track(_distress.Rescue(_today));
         Tired.SetAwakeSeconds(0);
-    }
-
-    private void Track(StationDay today)
-    {
-        _today = today;
-        _panel.Show(today);
+        Woke?.Invoke();
     }
 }
