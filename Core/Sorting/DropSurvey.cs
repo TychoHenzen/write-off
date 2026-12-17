@@ -1,4 +1,6 @@
+using WriteOff.Core.Materials;
 using WriteOff.Core.Ships;
+using WriteOff.Core.Tuning;
 
 namespace WriteOff.Core.Sorting;
 
@@ -17,12 +19,17 @@ public sealed class DropSurvey
     private IReadOnlyList<DropReport>? _reports;
 
     /// <param name="rules">The drop points and their rules.</param>
-    /// <param name="tanks">The tanks the drain kit pumps into, which the tank farm shows.</param>
-    /// <param name="bench">The strip bench, which sends clean material to the bins.</param>
-    public DropSurvey(SortingRules rules, TankFarm tanks, StripBench bench)
+    /// <param name="prices">What the boxes' contents sell for. It prices every material and fluid of the rules.</param>
+    /// <param name="stations">The tanks the tank farm shows, and the strip bench, which sends material to bins.</param>
+    /// <exception cref="InvalidDataException">
+    /// <paramref name="prices"/> leaves out a material or fluid the rules list, or prices one they do not.
+    /// </exception>
+    public DropSurvey(SortingRules rules, PriceList prices, Stations stations)
     {
+        // A report cannot price a material the price file leaves out, so a mismatch stops here, naming it.
+        TuningJson.ThrowIfAny(rules.PriceProblems(prices), "prices.json");
         _points = rules.DropPoints;
-        _builder = new ReportBuilder(rules, tanks, bench);
+        _builder = new ReportBuilder(rules, prices, stations);
         _noted = new BoxedPieces(_points);
         _byPoint = new DropReport?[_points.Count];
         _benchAt = Enumerable.Range(0, _points.Count).First(index => _points[index].Kind == DropKind.StripBench);

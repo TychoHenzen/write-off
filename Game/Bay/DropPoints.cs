@@ -6,6 +6,7 @@ using WriteOff.Core.Sorting;
 using WriteOff.Game.Common;
 using WriteOff.Game.Player;
 using WriteOff.Game.Ship;
+using PriceList = WriteOff.Core.Materials.PriceList;
 
 namespace WriteOff.Game.Bay;
 
@@ -16,6 +17,7 @@ namespace WriteOff.Game.Bay;
 /// </summary>
 public partial class DropPoints : Node3D
 {
+    private readonly PriceList _prices = DataFiles.Load<PriceList>("prices.json");
     private DropSigns _signs = new();
     private HeldPiece _held = new();
     private CatchFields? _fields;
@@ -40,7 +42,7 @@ public partial class DropPoints : Node3D
     /// <summary>
     /// Builds each drop point of <paramref name="rules"/>, empty and in place of any built before, then reads the free
     /// pieces of <paramref name="ship"/> in the fields each physics frame. The tank farm shows what
-    /// <paramref name="tanks"/> holds.
+    /// <paramref name="tanks"/> holds. Each sign shows what its contents would sell for, by <c>prices.json</c>.
     /// </summary>
     public void Build(SortingRules rules, TankFarm tanks, ShipView ship)
     {
@@ -50,7 +52,7 @@ public partial class DropPoints : Node3D
         _held = new HeldPiece();
         _fields = new CatchFields(rules.Catch);
         _bench = new StripBench(rules);
-        _survey = new DropSurvey(rules, tanks, _bench);
+        _survey = new DropSurvey(rules, _prices, new Stations(tanks, _bench));
         _feed = new SurveyFeed(_survey, _fields, ship.Bodies.Free);
         _ship = ship;
         var overlay = new MaterialOverlay(rules.Catalog);

@@ -36,6 +36,17 @@ public static class DropSmoke
         SmokeChecks.ExpectEqual(sign, Report<DropReport>(bay, point).Text, $"the sign of the {point}");
     }
 
+    /// <summary>
+    /// Checks that the sign of the drop point with this id reads its report, and that the sign shows
+    /// <paramref name="lines"/>.
+    /// </summary>
+    public static void ExpectSignShows(BreakingBay bay, string point, string lines)
+    {
+        ExpectSign(bay, point);
+        var sign = bay.Drops.GetNode<Label3D>($"{point}_sign").Text;
+        SmokeChecks.ExpectEqual(sign.Contains(lines), true, $"whether the sign of the {point} shows {lines}: {sign}");
+    }
+
     /// <summary>The centre of the drop point with this id, in the bay's frame.</summary>
     public static Vector3 Center(BreakingBay bay, string point) =>
         Report<DropReport>(bay, point).Point.Center.ToGodot();

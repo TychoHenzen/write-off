@@ -1,0 +1,99 @@
+[
+  {
+    "name": "e5-drain-fuel-pipe",
+    "examples": ["E5"],
+    "press": ["toggle_help", "select_drain_kit"],
+    "eye": [1.5, -11.4, 2.45],
+    "target": [1.5, -9.65, 3],
+    "hold": ["use_tool"],
+    "wait": 120
+  },
+  {
+    "name": "e5-tank-farm-sign",
+    "examples": ["E5"],
+    "eye": [11, -3.2, 28],
+    "target": [17, -3.6, 30.8],
+    "wait": 30
+  },
+  {
+    "name": "e1-free-coolant-pipe-stern-joint",
+    "examples": ["E1"],
+    "press": ["select_driver"],
+    "eye": [-1.5, -11.4, 8.95],
+    "target": [-1.5, -9.65, 9.5],
+    "hold": ["use_tool"],
+    "wait": 200
+  },
+  {
+    "name": "e1-free-coolant-pipe-bow-joint",
+    "examples": ["E1"],
+    "eye": [-1.5, -11.4, 0.1],
+    "target": [-1.5, -9.65, 0.65],
+    "hold": ["use_tool"],
+    "wait": 200
+  },
+  {
+    "name": "e1-carry-coolant-pipe-to-light-alloy-bin",
+    "examples": ["E1"],
+    "press": ["select_grapple"],
+    "eye": [-5.6, -9.65, 5.4],
+    "target": [-4.61, -9.65, 5.55],
+    "hold": ["use_tool", "thrust_back", "thrust_left"],
+    "wait": 270
+  },
+  {
+    "name": "e1-light-alloy-bin-sign-clean",
+    "examples": ["E1", "E2"],
+    "eye": [-11, -3.2, -16],
+    "target": [-17, -3.6, -18.8],
+    "wait": 300
+  },
+  {
+    "name": "e2-light-alloy-bin-sign-with-mixed-piece",
+    "examples": ["E2"],
+    "press": ["dev_bin_mixed_piece"],
+    "eye": [-11, -3.2, -16],
+    "target": [-17, -3.6, -18.8],
+    "wait": 300
+  },
+  {
+    "name": "e3-take-pipe-out-of-bin-to-mixed-chute",
+    "examples": ["E3"],
+    "eye": [-11, -9.65, -14.3],
+    "target": [-12, -9.65, -14.3],
+    "hold": ["use_tool", "thrust_left"],
+    "wait": 345
+  },
+  {
+    "name": "e3-mixed-chute-sign",
+    "examples": ["E3"],
+    "eye": [-11, -3.2, 15],
+    "target": [-17, -3.6, 12.2],
+    "wait": 300
+  },
+  {
+    "name": "e3-free-valve",
+    "examples": ["E3"],
+    "press": ["select_driver"],
+    "eye": [3.5, -10.1, 5],
+    "target": [1.85, -10.1, 5],
+    "hold": ["use_tool"],
+    "wait": 150
+  },
+  {
+    "name": "e3-carry-valve-to-foam-bin",
+    "examples": ["E3"],
+    "press": ["select_grapple"],
+    "eye": [4.7, -10.1, 4.07],
+    "target": [3.75, -10.1, 4.38],
+    "hold": ["use_tool", "thrust_back"],
+    "wait": 190
+  },
+  {
+    "name": "e3-foam-bin-sign",
+    "examples": ["E3"],
+    "eye": [11, -3.2, 0],
+    "target": [17, -3.6, 2.8],
+    "wait": 300
+  }
+]

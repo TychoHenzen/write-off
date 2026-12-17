@@ -37,14 +37,19 @@ public sealed class BinStrippedTests
     }
 
     [Fact]
+    public static void Of_StrippedMaterialAndAPiece_WorthCountsTheWholeMassAtTheGrade() =>
+        Assert.Equal(864, Of(300, Panel).Worth);
+
+    [Fact]
     public static void Text_PieceAndStrippedMaterial_EachOnItsOwnLine() =>
         Assert.Equal(
-            "Light alloy bin\n1 piece, 60 kg\n300 kg stripped\n96.7% light alloy, grade B\nDragging it down: panel",
+            "Light alloy bin\n1 piece, 60 kg\n300 kg stripped\n96.7% light alloy, grade B\nWorth 864 credits\n" +
+            "Dragging it down: panel",
             Of(300, Panel).Text);
 
     [Fact]
     public static void Text_OnlyStrippedMaterial_NoPieceLine() =>
-        Assert.Equal("Light alloy bin\n48 kg stripped\n100% light alloy, grade A", Of(48).Text);
+        Assert.Equal("Light alloy bin\n48 kg stripped\n100% light alloy, grade A\nWorth 192 credits", Of(48).Text);
 
     [Fact]
     [Trait("Example", "E1")]
@@ -61,5 +66,5 @@ public sealed class BinStrippedTests
     }
 
     private static BinReport Of(double stripped, params Piece[] pieces) =>
-        BinReport.Of(Drops.AlloyBin, new BinContents { Pieces = pieces, Stripped = stripped }, Drops.Grades);
+        BinReport.Of(Drops.AlloyBin, new BinContents { Pieces = pieces, Stripped = stripped }, Pricing.Terms);
 }

@@ -49,10 +49,10 @@ public static class ComponentSmoke
     {
         var center = DropSmoke.Center(bay, "light_alloy_bin");
         DropSmoke.Place(bay, Of(bay, whole, new Material("light_alloy")), center);
-        await ExpectSign(bay, "1 piece, 48 kg\n100% light alloy, grade A");
+        await ExpectSign(bay, "1 piece, 48 kg\n100% light alloy, grade A\nWorth 192 credits");
         DropSmoke.Place(bay, Of(bay, whole, new Material("ferrous")), center + new Vector3(2, 0, 0));
         var dragging = $"Dragging it down: 2 kg ferrous from {whole}";
-        await ExpectSign(bay, $"2 pieces, 50 kg\n96% light alloy, grade B\n{dragging}");
+        await ExpectSign(bay, $"2 pieces, 50 kg\n96% light alloy, grade B\nWorth 120 credits\n{dragging}");
     }
 
     private static PartId Of(BreakingBay bay, PartId whole, Material material) => bay.Ship.Graph.Parts
