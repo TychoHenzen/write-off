@@ -42,6 +42,7 @@
 [ext_resource type="Script" path="res://Game/Player/TirednessDriver.cs" id="25_tired"]
 [ext_resource type="PackedScene" path="res://Game/Player/TirednessView.tscn" id="26_tired_view"]
 [ext_resource type="Script" path="res://Game/Player/Breathing.cs" id="29_breathing"]
+[ext_resource type="Script" path="res://Game/Bay/StoredShelf.cs" id="30_shelf"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_wall"]
 shader = ExtResource("2_grid")
@@ -441,6 +442,16 @@ height = 5.0
 radial_segments = 8
 rings = 4
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_stored_crate"]
+albedo_color = Color(0.55, 0.62, 0.72, 1)
+metallic = 0.5
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_stored_plate"]
+albedo_color = Color(0.75, 0.75, 0.78, 1)
+metallic = 0.6
+roughness = 0.4
+
 [node name="Bay" type="Node3D" node_paths=PackedStringArray("Player", "Hud", "Ship", "Drops", "Beams", "Stores", "Budget", "Feedback", "Crater", "Batch")]
 script = ExtResource("1_bay")
 Player = NodePath("EvaPlayer")
@@ -597,7 +608,15 @@ Guide = NodePath("../ApproachGuide")
 Readout = NodePath("../ShuttleHud/Tow")
 Line = NodePath("../Shuttle/TowBeam")
 
-[node name="ShuttleNet" type="Node" parent="." node_paths=PackedStringArray("Scanner", "Stores")]
+[node name="ShuttleNet" type="Node" parent="." node_paths=PackedStringArray("Scanner", "Stores", "Rig", "Cargo")]
 script = ExtResource("27_net")
 Scanner = NodePath("../ShuttleScanner")
 Stores = NodePath("../StationStores")
+Rig = NodePath("../Shuttle/CutRig")
+Cargo = NodePath("../Shuttle/Net")
+
+[node name="StoredShelf" type="Node3D" parent="." node_paths=PackedStringArray("Stores")]
+script = ExtResource("30_shelf")
+Stores = NodePath("../StationStores")
+Crate = SubResource("StandardMaterial3D_stored_crate")
+Plate = SubResource("StandardMaterial3D_stored_plate")

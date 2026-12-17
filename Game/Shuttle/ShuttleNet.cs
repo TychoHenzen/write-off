@@ -23,6 +23,14 @@ public partial class ShuttleNet : Node
     [Export]
     public StationStores Stores { get; set; } = null!;
 
+    /// <summary>The cutting beam, glow and sparks, on the shuttle.</summary>
+    [Export]
+    public CutRig Rig { get; set; } = null!;
+
+    /// <summary>The cargo net as it shows through the cockpit window, on the shuttle.</summary>
+    [Export]
+    public NetModel Cargo { get; set; } = null!;
+
     /// <summary>What the net holds now.</summary>
     public CargoNet Net { get; private set; } = null!;
 
@@ -30,7 +38,7 @@ public partial class ShuttleNet : Node
     {
         var field = DataFiles.Load<FieldTunables>("field.json");
         Net = new CargoNet(field);
-        _work = new StripWork(Scanner, field, Net);
+        _work = new StripWork(Scanner, field, new StripGear(Net, Rig, Cargo));
     }
 
     public override void _PhysicsProcess(double delta)
@@ -60,6 +68,7 @@ public partial class ShuttleNet : Node
     private void Land()
     {
         var lots = Net.Unload();
+        Cargo.Empty();
         Stores.Track(Stores.Today.Stowed(lots).Flown(Scanner.Craft.FuelUsed));
         if (lots.Count > 0)
         {

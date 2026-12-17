@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" path="res://Game/Shuttle/ShuttleCraft.cs" id="1_craft"]
 [ext_resource type="Script" path="res://Game/Shuttle/TowLine.cs" id="2_line"]
+[ext_resource type="Script" path="res://Game/Shuttle/CutRig.cs" id="3_rig"]
+[ext_resource type="Script" path="res://Game/Shuttle/NetModel.cs" id="4_net"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_hull"]
 size = Vector3(4.6, 3.4, 9.2)
@@ -51,6 +53,63 @@ bottom_radius = 0.07
 height = 1.0
 radial_segments = 8
 rings = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cut"]
+shading_mode = 0
+albedo_color = Color(1, 0.88, 0.55, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_cut"]
+material = SubResource("StandardMaterial3D_cut")
+top_radius = 0.45
+bottom_radius = 0.04
+height = 1.0
+radial_segments = 8
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_halo"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+no_depth_test = true
+albedo_color = Color(1, 0.55, 0.15, 0.55)
+render_priority = 10
+
+[sub_resource type="SphereMesh" id="SphereMesh_halo"]
+material = SubResource("StandardMaterial3D_halo")
+radius = 0.5
+height = 1.0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_core"]
+transparency = 1
+shading_mode = 0
+no_depth_test = true
+albedo_color = Color(1, 0.97, 0.8, 1)
+render_priority = 11
+
+[sub_resource type="SphereMesh" id="SphereMesh_core"]
+material = SubResource("StandardMaterial3D_core")
+radius = 0.2
+height = 0.4
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_spark"]
+transparency = 1
+shading_mode = 0
+no_depth_test = true
+albedo_color = Color(1, 0.85, 0.4, 1)
+render_priority = 12
+
+[sub_resource type="SphereMesh" id="SphereMesh_spark"]
+material = SubResource("StandardMaterial3D_spark")
+radius = 0.5
+height = 1.0
+radial_segments = 6
+rings = 3
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cord"]
+albedo_color = Color(0.95, 0.6, 0.15, 1)
+emission_enabled = true
+emission = Color(0.95, 0.6, 0.15, 1)
+emission_energy_multiplier = 0.6
 
 [sub_resource type="BoxMesh" id="BoxMesh_hull"]
 material = SubResource("StandardMaterial3D_paint")
@@ -185,3 +244,47 @@ cast_shadow = 0
 mesh = SubResource("CylinderMesh_tow")
 script = ExtResource("2_line")
 Emitter = NodePath("../Emitter")
+
+[node name="CutRig" type="Node3D" parent="." node_paths=PackedStringArray("Beam", "Glow", "Sparks")]
+script = ExtResource("3_rig")
+Beam = NodePath("Beam")
+Glow = NodePath("Glow")
+Sparks = NodePath("Glow/Sparks")
+
+[node name="Beam" type="MeshInstance3D" parent="CutRig" node_paths=PackedStringArray("Emitter")]
+visible = false
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_cut")
+script = ExtResource("2_line")
+Emitter = NodePath("../../Emitter")
+
+[node name="Glow" type="Node3D" parent="CutRig"]
+visible = false
+
+[node name="Halo" type="MeshInstance3D" parent="CutRig/Glow"]
+cast_shadow = 0
+mesh = SubResource("SphereMesh_halo")
+
+[node name="Core" type="MeshInstance3D" parent="CutRig/Glow"]
+cast_shadow = 0
+mesh = SubResource("SphereMesh_core")
+
+[node name="Sparks" type="CPUParticles3D" parent="CutRig/Glow"]
+emitting = false
+amount = 32
+lifetime = 0.5
+local_coords = true
+mesh = SubResource("SphereMesh_spark")
+emission_shape = 1
+emission_sphere_radius = 0.15
+spread = 180.0
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 0.8
+initial_velocity_max = 1.8
+scale_amount_min = 0.08
+scale_amount_max = 0.14
+
+[node name="Net" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 0.3, -5.0)
+script = ExtResource("4_net")
+Cord = SubResource("StandardMaterial3D_cord")

@@ -5,9 +5,10 @@ namespace WriteOff.Game.Shuttle;
 
 /// <summary>
 /// The cutting of one flight: while the strip control is held with the cockpit on a wreck too big to tow and near
-/// enough, the wreck's most valuable part is cut off into <paramref name="net"/>, as <see cref="FieldStrip"/> rules.
+/// enough, the wreck's most valuable part is cut off into the net, as <see cref="FieldStrip"/> rules. The cutting beam
+/// runs to the part for as long as the cut does, and the part that is cut flies from the hull into the net.
 /// </summary>
-public sealed class StripWork(ShuttleScanner scanner, FieldTunables field, CargoNet net)
+public sealed class StripWork(ShuttleScanner scanner, FieldTunables field, StripGear gear)
 {
     private FieldStrip? _held;
 
@@ -27,19 +28,33 @@ public sealed class StripWork(ShuttleScanner scanner, FieldTunables field, Cargo
         }
 
         _held = strip;
-        var step = strip.Hold(seconds, net);
+        var step = strip.Hold(seconds, gear.Net);
         scanner.Cockpit.Say(step.Notice);
-        if (step.Cut is { } part)
-        {
-            wreck.Cut(part.Id);
-        }
+        Cut(wreck, step);
     }
 
-    /// <summary>Drops a cut half made.</summary>
+    /// <summary>Drops a cut half made and puts the cutting beam out.</summary>
     public void Let()
     {
         _held?.Let();
         _held = null;
+        gear.Rig.Rest();
+    }
+
+    // The beam runs to the part the cutter is on, and a part cut through leaves the hull for the net.
+    private void Cut(WreckBody wreck, StripStep step)
+    {
+        if (step.Working is not { } working)
+        {
+            gear.Rig.Rest();
+            return;
+        }
+
+        gear.Rig.Aim(wreck.PartPoint(working));
+        if (step.Cut is not null)
+        {
+            gear.Cargo.Take(wreck.Detach(working));
+        }
     }
 
     // The wreck the shuttle aims at, when it is one to strip and near enough. Otherwise the cockpit says why not.
