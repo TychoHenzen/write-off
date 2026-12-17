@@ -6,9 +6,9 @@ namespace WriteOff.Core.Sorting;
 /// <summary>Builds the report on a drop point, and says when a report it built no longer matches its inputs.</summary>
 internal sealed class ReportBuilder
 {
-    private readonly SortingRules _rules;
     private readonly PriceList _prices;
     private readonly BinTerms _terms;
+    private readonly PartValues _values;
     private readonly TankFarm _tanks;
     private readonly StripBench _bench;
 
@@ -17,9 +17,9 @@ internal sealed class ReportBuilder
     /// <param name="stations">The tanks the tank farm shows, and the bench, whose work its report shows.</param>
     public ReportBuilder(SortingRules rules, PriceList prices, Stations stations)
     {
-        _rules = rules;
         _prices = prices;
         _terms = new BinTerms(rules.Grades, prices);
+        _values = new PartValues(rules.PartsRack, prices);
         _tanks = stations.Tanks;
         _bench = stations.Bench;
     }
@@ -29,7 +29,7 @@ internal sealed class ReportBuilder
     public DropReport Build(DropPoint point, IReadOnlyList<Piece> inside) => point.Kind switch
     {
         DropKind.Bin => BinReport.Of(point, new BinContents { Pieces = inside }, _terms),
-        DropKind.PartsRack => RackReport.Of(point, inside, _rules.PartsRack),
+        DropKind.PartsRack => RackReport.Of(point, inside, _values),
         DropKind.MixedChute => ChuteReport.Of(point, inside, _prices),
         DropKind.TankFarm => TankReport.Of(point, _tanks.Contents, _prices),
         DropKind.StripBench => BenchReport.Of(point, inside, _bench),

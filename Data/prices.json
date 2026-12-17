@@ -1,5 +1,6 @@
 {
   "mixed_scrap": 0.5,
+  "part_multiplier": 3,
   "materials": {
     "ferrous": 1,
     "light_alloy": 4,
