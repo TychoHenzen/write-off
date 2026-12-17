@@ -50,10 +50,10 @@ public sealed class StripWork(ShuttleScanner scanner, FieldTunables field, Strip
             return;
         }
 
-        gear.Rig.Aim(wreck.PartPoint(working));
+        gear.Rig.Aim(WreckParts.PointOf(wreck, working));
         if (step.Cut is not null)
         {
-            gear.Cargo.Take(wreck.Detach(working));
+            gear.Cargo.Take(WreckParts.Detach(wreck, working));
         }
     }
 

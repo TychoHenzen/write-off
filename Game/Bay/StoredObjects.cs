@@ -40,7 +40,9 @@ public sealed class StoredObjects(Material crate, Material plate, MaterialOverla
         var row = new Vector3(1 + (2 * (index % 3)), 0, 1 + (2 * (index / 3 % 3)));
         var at = point.Center.ToGodot() - (size / 2) + row;
         at.Y += PalletTop + (edge / 2) + (1.9f * (index / 9));
-        return Placed(point, index, new BoxMesh { Size = Vector3.One * edge, Material = crate }, at);
+        var box = Named(point, index, new BoxMesh { Size = Vector3.One * edge, Material = crate });
+        box.Position = at;
+        return box;
     }
 
     // A lot of plates is a slab on the skip's floor, wider as the lot is heavier, and each lot lies on the one before.
@@ -51,15 +53,13 @@ public sealed class StoredObjects(Material crate, Material plate, MaterialOverla
         var floor = point.Center.ToGodot() - new Vector3(0, size.Y / 2, 0);
         var at = floor + new Vector3(0, SkipFloor + ((index + 0.5f) * SlabThickness), 0);
         var slab = new BoxMesh { Size = new Vector3(width, SlabThickness, width * 0.7f), Material = Tinted(point) };
-        return Placed(point, index, slab, at);
+        var plates = Named(point, index, slab);
+        plates.Position = at;
+        return plates;
     }
 
-    private static MeshInstance3D Placed(DropPoint point, int index, Mesh mesh, Vector3 at) => new()
-    {
-        Name = $"{point.Id}_stored_{index}",
-        Mesh = mesh,
-        Position = at,
-    };
+    private static MeshInstance3D Named(DropPoint point, int index, Mesh mesh) =>
+        new() { Name = $"{point.Id}_stored_{index}", Mesh = mesh };
 
     private Material Tinted(DropPoint point)
     {

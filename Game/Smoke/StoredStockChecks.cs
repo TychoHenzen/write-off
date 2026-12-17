@@ -37,8 +37,8 @@ public static class StoredStockChecks
     }
 
     /// <summary>
-    /// Steps out of the landed shuttle, where the keys of the day work, passes the days to the Tender, sells, and checks
-    /// that the stock sold once and its objects went.
+    /// Steps out of the landed shuttle, where the keys of the day work, and passes the days to the Tender, which buys
+    /// the stock once: the crates go, and a second sale pays nothing.
     /// </summary>
     public static async Task ExpectSoldOnce(SceneTree tree, BreakingBay bay)
     {

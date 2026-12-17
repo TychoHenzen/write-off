@@ -11,11 +11,9 @@ using WriteOff.Game.Shuttle;
 namespace WriteOff.Game.Smoke;
 
 /// <summary>
-/// A scripted check of the field strip: the ring's second wreck is too big to tow, so the beam refuses it. Holding the
-/// strip control 100 m off it cuts its most valuable part off into the shuttle's cargo net. A cutting beam and a glow
-/// run to the part while the cut does, the part flies from the hull into the net, and the net and its load are in the
-/// cockpit window. Landing unloads the net into the station's store, which the signs over the bins and the rack show,
-/// with the part as a crate on the rack's pallet, and counts the flight's fuel. The Tender buys the part once.
+/// A scripted check of the field strip: the second ring wreck is too big to tow, and holding the strip control 100 m
+/// off it cuts a part into the cargo net, seen as a beam, a part in flight and a net in the window. Landing stocks
+/// the part on the rack, and the Tender buys it once.
 /// </summary>
 public partial class FieldStripSmoke : Node
 {
@@ -52,7 +50,7 @@ public partial class FieldStripSmoke : Node
         SmokeChecks.ExpectEqual(refusal.StartsWith("Too big to tow"), true, $"the beam's refusal {refusal}");
         SmokeChecks.ExpectEqual(Hangar.Craft.TowedMass, 0.0, "the mass in tow");
         var part = await Cut(tree, big);
-        await FieldStripChecks.ExpectFlight(tree, Hangar.Craft, Net);
+        await NetChecks.ExpectFlight(tree, Hangar.Craft, Net);
         var fuel = Bay.Stores.Today.Stored.FuelKg;
         await SmokeChecks.Hold(tree, "thrust_back", BurnFrames);
         await SmokeChecks.Tap(tree, UiActions.LaunchShuttle);
@@ -70,7 +68,8 @@ public partial class FieldStripSmoke : Node
     {
         Input.ActionPress(UiActions.FieldStrip);
         await SmokeChecks.PhysicsFrames(tree, CutFrames / 2);
-        var point = FieldStripChecks.ExpectCutting(Hangar.Craft, Net.Rig, wreck, Notice());
+        var point = FieldStripChecks.PartBeingCut(wreck, Notice());
+        FieldStripChecks.ExpectCutting(Hangar.Craft, Net.Rig, point);
         await SmokeChecks.PhysicsFrames(tree, CutFrames / 2);
         Input.ActionRelease(UiActions.FieldStrip);
         await SmokeChecks.PhysicsFrames(tree, SettleFrames);
