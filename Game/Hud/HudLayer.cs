@@ -44,7 +44,7 @@ public partial class HudLayer : CanvasLayer
     public void Watch(EvaPlayer player, ControlBindings controls)
     {
         _player = player;
-        Help.Text = string.Join('\n', controls.Actions.Select(a => $"{InputBindings.Describe(a)}    {a.Label}"));
+        Help.Text = string.Join('\n', controls.Listed.Select(a => $"{InputBindings.Describe(a)}    {a.Label}"));
         SetProcess(true);
     }
 

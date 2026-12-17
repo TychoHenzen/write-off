@@ -24,15 +24,7 @@ public static class NoticePlacement
         SmokeChecks.ExpectAbove(notice.Position.X, reach, "the notice's left edge");
     }
 
-    // The right end of the longest help line that reaches below a height. The help fills its box from the bottom up.
-    private static float HelpReach(Label help, float height)
-    {
-        var font = help.GetThemeFont("font");
-        var size = help.GetThemeFontSize("font_size");
-        var lines = help.Text.Split('\n');
-        var lineHeight = font.GetHeight(size) + help.GetThemeConstant("line_spacing");
-        var bottom = help.GetGlobalRect().End.Y;
-        var beside = lines.Where((_, index) => bottom - ((lines.Length - 1 - index) * lineHeight) > height);
-        return help.GlobalPosition.X + beside.Max(line => font.GetStringSize(line, fontSize: size).X);
-    }
+    // The right end of the longest help line that reaches below a height.
+    private static float HelpReach(Label help, float height) =>
+        HelpLines.Boxes(help).Where(box => box.End.Y > height).Max(box => box.End.X);
 }

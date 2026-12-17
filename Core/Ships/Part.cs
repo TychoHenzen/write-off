@@ -22,6 +22,12 @@ public sealed record Part
     /// </summary>
     public double Slag { get; init; }
 
+    /// <summary>
+    /// How much of its worth the part kept, above 0 and up to 1: 0.8 is 80% condition. It lowers what the parts rack
+    /// pays for the part whole, and never what its materials pay as scrap.
+    /// </summary>
+    public double Condition { get; init; } = 1;
+
     /// <summary>The fluids the part holds until the drain kit empties it. Only a component holds any.</summary>
     public IReadOnlyList<FluidMass> Fluids { get; init; } = [];
 

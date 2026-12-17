@@ -1,5 +1,4 @@
 using WriteOff.Core.Grappling;
-using WriteOff.Core.Materials;
 using WriteOff.Core.Tools;
 using WriteOff.UnitTests.Support;
 using Xunit;
@@ -9,8 +8,6 @@ namespace WriteOff.UnitTests.Tools;
 /// <summary>The grapple's lines on the tool panel, with the test grapple in <see cref="Yard"/>.</summary>
 public sealed class GrappleReadoutTests
 {
-    private static readonly GradeScale Grades = new() { A = 0.98, B = 0.9, C = 0.75 };
-
     [Fact]
     public static void Of_RayOnNothing_Empty() => Assert.Empty(GrappleReadout.Of(new Grapple(ToolNumbers.Grapple)));
 
@@ -45,7 +42,7 @@ public sealed class GrappleReadoutTests
         hand.Press(ToolControls.SelectGrapple);
         hand.Grapple.Step(Yard.Graph, Yard.On("light", 4), 0);
 
-        Assert.Equal("Grapple\nHold to hook\n60 kg, ferrous 100%, grade A", ToolReadout.Of(hand, Grades));
+        Assert.Equal("Grapple\nHold to hook\n60 kg, ferrous 100%, grade A", ToolReadout.Of(hand, ToolNumbers.Panel));
     }
 
     [Fact]
@@ -55,6 +52,6 @@ public sealed class GrappleReadoutTests
 
         hand.Press(ToolControls.SelectGrapple);
 
-        Assert.Equal("Grapple", ToolReadout.Of(hand, Grades));
+        Assert.Equal("Grapple", ToolReadout.Of(hand, ToolNumbers.Panel));
     }
 }

@@ -1,0 +1,61 @@
+using WriteOff.Core.Survival;
+using WriteOff.Core.Tuning;
+namespace WriteOff.Core.Trade;
+/// <summary>When the Tender calls and what it buys and sells, read from <c>Data/trade.json</c>.</summary>
+public sealed record TradeTunables : ITunables
+{
+    /// <summary>The day of the Tender's first call. The GDD sets only the spacing, so #134 sets 3.</summary>
+    public required int TenderFirstDay { get; init; }
+
+    /// <summary>The days between the Tender's calls. The GDD says 3 (docs/GDD.md:84).</summary>
+    public required int TenderEveryDays { get; init; }
+
+    /// <summary>The credits the player starts with.</summary>
+    // ASSUMPTION: the GDD sets no starting cash, so the player starts with about three days of supplies in credits.
+    public required double StartingCredits { get; init; }
+
+    /// <summary>How long the notice of a sale or a purchase stays on the screen, in seconds of play.</summary>
+    public required double NoticeSeconds { get; init; }
+
+    /// <summary>How far a price drifts from its base each day, as a share of the base, from 0 to 1.</summary>
+    public required double Drift { get; init; }
+
+    /// <summary>The seed of the price relay's drift.</summary>
+    public required int DriftSeed { get; init; }
+
+    public required GradePrices GradePrices { get; init; }
+
+    /// <summary>The one buyer of each channel, with its base price.</summary>
+    public required IReadOnlyList<BuyerRate> Buyers { get; init; }
+
+    /// <summary>The Tender's pack of each supply, with its base price.</summary>
+    public required IReadOnlyList<SupplyRate> Supplies { get; init; }
+
+    /// <summary>Whether the Tender calls on <paramref name="day"/>.</summary>
+    public bool Calls(int day) => day >= TenderFirstDay && (day - TenderFirstDay) % TenderEveryDays == 0;
+
+    /// <summary>The first day from <paramref name="day"/> on that the Tender calls.</summary>
+    public int NextCall(int day)
+    {
+        var late = Math.Max(day - TenderFirstDay, 0);
+        return Math.Max(day, TenderFirstDay) + ((TenderEveryDays - (late % TenderEveryDays)) % TenderEveryDays);
+    }
+
+    public IEnumerable<string> Problems() =>
+        TuningChecks.Positive("tender_first_day", TenderFirstDay)
+            .Concat(TuningChecks.Positive("tender_every_days", TenderEveryDays))
+            .Concat(TuningChecks.Positive("starting_credits", StartingCredits))
+            .Concat(TuningChecks.Positive("notice_seconds", NoticeSeconds))
+            .Concat(TuningChecks.Positive("drift", Drift))
+            .Concat(Drift < 1 ? [] : [$"drift must be below 1, was {Drift}"])
+            .Concat(TuningChecks.Repeated("buyers", Buyers.Select(buyer => buyer.Channel)))
+            .Concat(TuningChecks.Repeated("supplies", Supplies.Select(supply => supply.Supply)))
+            .Concat(Buyers.SelectMany(buyer => TuningChecks.Positive($"buyers.{buyer.Channel}.price", buyer.Price)))
+            .Concat(Supplies.SelectMany(Problems))
+            .Concat(Enum.GetValues<SupplyKind>().Except(Supplies.Select(supply => supply.Supply))
+                .Select(kind => $"supplies must list {kind}"));
+
+    private static IEnumerable<string> Problems(SupplyRate supply) =>
+        TuningChecks.Positive($"supplies.{supply.Supply}.pack", supply.Pack)
+            .Concat(TuningChecks.Positive($"supplies.{supply.Supply}.price", supply.Price));
+}

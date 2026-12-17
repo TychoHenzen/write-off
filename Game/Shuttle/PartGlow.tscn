@@ -1,0 +1,59 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_halo"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+no_depth_test = true
+albedo_color = Color(0.3, 0.9, 1, 0.45)
+render_priority = 10
+
+[sub_resource type="SphereMesh" id="SphereMesh_halo"]
+material = SubResource("StandardMaterial3D_halo")
+radius = 0.5
+height = 1.0
+radial_segments = 24
+rings = 12
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_mid"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+no_depth_test = true
+albedo_color = Color(0.5, 0.95, 1, 0.5)
+render_priority = 11
+
+[sub_resource type="SphereMesh" id="SphereMesh_mid"]
+material = SubResource("StandardMaterial3D_mid")
+radius = 0.33
+height = 0.66
+radial_segments = 24
+rings = 12
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_core"]
+transparency = 1
+shading_mode = 0
+no_depth_test = true
+albedo_color = Color(0.92, 1, 1, 1)
+render_priority = 12
+
+[sub_resource type="SphereMesh" id="SphereMesh_core"]
+material = SubResource("StandardMaterial3D_core")
+radius = 0.17
+height = 0.34
+radial_segments = 16
+rings = 8
+
+[node name="PartGlow" type="Node3D"]
+
+[node name="Halo" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("SphereMesh_halo")
+
+[node name="Mid" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("SphereMesh_mid")
+
+[node name="Core" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("SphereMesh_core")

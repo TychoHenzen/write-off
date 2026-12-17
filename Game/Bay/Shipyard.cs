@@ -1,9 +1,11 @@
 using System.Collections.Generic;
 using WriteOff.Core.Generation;
+using WriteOff.Core.Materials;
 using WriteOff.Core.Scanning;
 using WriteOff.Core.Ships;
 using WriteOff.Core.Shuttle;
 using WriteOff.Core.Sorting;
+using WriteOff.Core.Tools;
 using WriteOff.Core.Tuning;
 using WriteOff.Game.Common;
 using WriteOff.Game.Ship;
@@ -30,6 +32,8 @@ public sealed class Shipyard
     public GeneratorTunables Generator { get; }
 
     public SortingRules Sorting { get; } = DataFiles.Load<SortingRules>("sorting.json");
+
+    private PriceList Prices { get; } = DataFiles.Load<PriceList>("prices.json");
 
     /// <summary>The batch of seeds the preview shows.</summary>
     public IReadOnlyList<BatchEntry> Batch() => ShipBatch.Of(Generator);
@@ -65,6 +69,9 @@ public sealed class Shipyard
         var graph = Assemble(ship, GeneratorFile);
         return new Docking { Seed = hauler.Seed, Ship = ship, Readout = readout, Graph = graph };
     }
+
+    /// <summary>What the tool panel reads besides the tool hand: the grades, and what a part is worth.</summary>
+    public PanelTerms ReadoutTerms() => new(Sorting.Grades, new PartValues(Sorting.PartsRack, Prices));
 
     /// <summary>The scanner's paint for each listed material.</summary>
     public MaterialOverlay Overlay() => new(Sorting.Catalog);

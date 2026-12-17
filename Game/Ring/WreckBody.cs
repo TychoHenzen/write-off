@@ -1,4 +1,5 @@
 using Godot;
+using WriteOff.Core.Field;
 using WriteOff.Core.Shuttle;
 using WriteOff.Game.Common;
 
@@ -19,6 +20,9 @@ public partial class WreckBody : RigidBody3D
 
     /// <summary>What hits have done to the wreck: which parts are crushed and what it is worth now.</summary>
     public WreckDamage Damage { get; init; } = null!;
+
+    /// <summary>The valuable parts left to cut off in the field, or null for a wreck the beam can tow.</summary>
+    public FieldStrip? Strip { get; init; }
 
     /// <summary>How the wreck shows its crushed parts, which the hull in the berth shows again.</summary>
     public CrushedLook Look { get; init; } = null!;

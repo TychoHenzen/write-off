@@ -6,6 +6,9 @@ public sealed record ControlBindings : Tuning.ITunables
     /// <summary>The bound actions, in help order.</summary>
     public required IReadOnlyList<ActionBinding> Actions { get; init; }
 
+    /// <summary>The actions the help overlay has a line for, in help order.</summary>
+    public IEnumerable<ActionBinding> Listed => Actions.Where(binding => binding.Listed);
+
     public IEnumerable<string> Problems() =>
         Actions.SelectMany(binding => binding.Problems())
             .Concat(Actions.GroupBy(binding => binding.Action)

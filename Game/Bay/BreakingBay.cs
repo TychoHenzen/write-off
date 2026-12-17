@@ -1,12 +1,9 @@
-using System.Linq;
 using Godot;
 using WriteOff.Core.Bay;
-using WriteOff.Core.Controls;
 using WriteOff.Core.Eva;
 using WriteOff.Core.Feedback;
 using WriteOff.Core.Generation;
 using WriteOff.Core.Physics;
-using WriteOff.Core.Tools;
 using WriteOff.Game.Common;
 using WriteOff.Game.Feedback;
 using WriteOff.Game.Hud;
@@ -22,8 +19,6 @@ namespace WriteOff.Game.Bay;
 /// </summary>
 public partial class BreakingBay : Node3D
 {
-    private const string ControlsFile = "controls.json";
-
     public Berth Berth { get; private set; } = null!;
 
     [Export]
@@ -40,6 +35,10 @@ public partial class BreakingBay : Node3D
 
     [Export]
     public TractorBeams Beams { get; set; } = null!;
+
+    /// <summary>The station's stores, which keep the sorted stock when a ship leaves the bins.</summary>
+    [Export]
+    public StationStores Stores { get; set; } = null!;
 
     [Export]
     public PieceBudget Budget { get; set; } = null!;
@@ -59,7 +58,7 @@ public partial class BreakingBay : Node3D
 
     public override void _Ready()
     {
-        var controls = LoadControls();
+        var controls = BayControls.Load();
         var layout = DataFiles.Load<BayLayout>("bay.json");
 
         AddChild(BayFence.Build(layout.Walls()));
@@ -87,13 +86,5 @@ public partial class BreakingBay : Node3D
         {
             Berth.Clear();
         }
-    }
-
-    private static ControlBindings LoadControls()
-    {
-        var controls = DataFiles.Load<ControlBindings>(ControlsFile);
-        controls.Require(EvaControls.Actions.Concat(ToolControls.Actions).Concat(UiActions.All), ControlsFile);
-        InputBindings.Register(controls, ControlsFile);
-        return controls;
     }
 }

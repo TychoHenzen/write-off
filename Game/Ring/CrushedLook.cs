@@ -32,6 +32,12 @@ public sealed class CrushedLook
     /// </summary>
     public void Flatten(Node body, WreckPart part, Vector3 normal)
     {
+        // A part cut off in the field has no mesh left to press flat.
+        if (PartNodes.FindMesh(body, part.Id) is not { } mesh)
+        {
+            return;
+        }
+
         var slack = 1 - _thickness;
         var flat = new Basis(
             Vector3.Right - (slack * normal.X * normal),
@@ -39,7 +45,7 @@ public sealed class CrushedLook
             Vector3.Back - (slack * normal.Z * normal));
         var middle = part.Space.Center.ToGodot();
         _flattened[part.Id] = new Transform3D(flat, middle - (flat * middle));
-        Draw(PartNodes.MeshOf(body, part.Id), _flattened[part.Id]);
+        Draw(mesh, _flattened[part.Id]);
     }
 
     /// <summary>

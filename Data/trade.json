@@ -1,0 +1,26 @@
+{
+  "tender_first_day": 3,
+  "tender_every_days": 3,
+  "starting_credits": 100,
+  "notice_seconds": 8,
+  "drift": 0.2,
+  "drift_seed": 134,
+  "grade_prices": { "a": 1, "b": 0.6, "c": 0.3 },
+  "buyers": [
+    { "channel": "ferrous", "buyer": "Foundry co-op", "price": 0.2 },
+    { "channel": "light_alloy", "buyer": "Smelter", "price": 1 },
+    { "channel": "copper", "buyer": "Smelter", "price": 5 },
+    { "channel": "electronics", "buyer": "Electronics reclaimer", "price": 20 },
+    { "channel": "polymer", "buyer": "Foundry co-op", "price": 0.5 },
+    { "channel": "insulation_foam", "buyer": "Foundry co-op", "price": 0.3 },
+    { "channel": "parts", "buyer": "Parts dealer", "price": 8 },
+    { "channel": "fluids", "buyer": "The Tender", "price": 1 },
+    { "channel": "mixed_scrap", "buyer": "Foundry co-op", "price": 0.05 }
+  ],
+  "supplies": [
+    { "supply": "food", "pack": 2750, "price": 20 },
+    { "supply": "water", "pack": 4, "price": 6 },
+    { "supply": "oxygen", "pack": 0.85, "price": 10 },
+    { "supply": "fuel", "pack": 100, "price": 40 }
+  ]
+}

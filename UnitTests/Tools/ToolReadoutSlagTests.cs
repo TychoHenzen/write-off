@@ -1,5 +1,4 @@
 using System.Numerics;
-using WriteOff.Core.Materials;
 using WriteOff.Core.Ships;
 using WriteOff.Core.Tools;
 using WriteOff.UnitTests.Support;
@@ -13,8 +12,6 @@ namespace WriteOff.UnitTests.Tools;
 /// </summary>
 public sealed class ToolReadoutSlagTests
 {
-    private static readonly GradeScale Grades = new() { A = 0.98, B = 0.9, C = 0.75 };
-
     private static readonly Aim NearTheWeld = new(new PartId("plate"), new Vector3(0.3f, 0.5f, 0), Vector3.UnitX);
 
     private static readonly Aim ClearOfJoints = new(new PartId("plate"), new Vector3(0.7f, 0.6f, 0), Vector3.UnitX);
@@ -39,6 +36,6 @@ public sealed class ToolReadoutSlagTests
         var hand = ToolNumbers.Hand();
         hand.Press(press);
         hand.Step(ShipFiles.Chain, aim, 0);
-        return ToolReadout.Of(hand, Grades).Split('\n')[1];
+        return ToolReadout.Of(hand, ToolNumbers.Panel).Split('\n')[1];
     }
 }

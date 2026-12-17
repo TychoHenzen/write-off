@@ -10,10 +10,15 @@ namespace WriteOff.Game.Smoke;
 /// <summary>What the checks of the station's air share: ending days, playing fast and reading the panel.</summary>
 public static class StationChecks
 {
-    /// <summary>Ends a number of days, one press of the end of day key each.</summary>
+    private const int PressesPerDay = 3;
+
+    /// <summary>
+    /// Ends a number of days, three presses of the end of day key each: the first opens the night screen, the second
+    /// sleeps until dawn, and the third puts the dawn's price board away.
+    /// </summary>
     public static async Task EndDays(SceneTree tree, int days)
     {
-        for (var day = 0; day < days; day++)
+        for (var press = 0; press < days * PressesPerDay; press++)
         {
             await SmokeChecks.Tap(tree, UiActions.EndDay);
         }

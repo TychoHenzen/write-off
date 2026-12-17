@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using WriteOff.Core.Ships;
 using WriteOff.Core.Sorting;
@@ -42,6 +43,13 @@ public sealed class SurveyFeed
         }
 
         _dirty.Clear();
+    }
+
+    /// <summary>The bodies that carry <paramref name="pieces"/>, as the survey last noted them.</summary>
+    public IReadOnlyList<RigidBody3D> BodiesOf(IEnumerable<Piece> pieces)
+    {
+        var wanted = pieces.ToHashSet();
+        return [.. _noted.Where(entry => wanted.Contains(entry.Value)).Select(entry => entry.Key)];
     }
 
     // Only what touches a field: the drop points sit in the bay's frame, and each field is its box. ASSUMPTION: a piece

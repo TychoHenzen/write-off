@@ -1,5 +1,4 @@
 using System.Numerics;
-using WriteOff.Core.Materials;
 using WriteOff.Core.Ships;
 using WriteOff.Core.Tools;
 using WriteOff.UnitTests.Support;
@@ -13,8 +12,6 @@ namespace WriteOff.UnitTests.Tools;
 /// </summary>
 public sealed class ToolReadoutLiveTests
 {
-    private static readonly GradeScale Grades = new() { A = 0.98, B = 0.9, C = 0.75 };
-
     [Fact]
     [Trait("Example", "E13")]
     public static void Of_CutterOnABoltOfAFullTank_WarnsItHoldsFuel() =>
@@ -52,7 +49,7 @@ public sealed class ToolReadoutLiveTests
 
         hand.Step(Tanks.Ship, new Aim(new PartId("plate"), new(0, 0.5f, 0), Vector3.UnitX), 0);
 
-        Assert.DoesNotContain(ToolReadout.Of(hand, Grades).Split('\n'), line => line.StartsWith("Live"));
+        Assert.DoesNotContain(ToolReadout.Of(hand, ToolNumbers.Panel).Split('\n'), line => line.StartsWith("Live"));
     }
 
     [Fact]
@@ -74,6 +71,6 @@ public sealed class ToolReadoutLiveTests
         var hand = ToolNumbers.Hand();
         hand.Press(ToolControls.SelectCutter);
         hand.Step(graph, new Aim(part, at, Vector3.UnitX), 0);
-        return ToolReadout.Of(hand, Grades).Split('\n');
+        return ToolReadout.Of(hand, ToolNumbers.Panel).Split('\n');
     }
 }

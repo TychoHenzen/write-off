@@ -12,6 +12,12 @@ public sealed record ActionBinding
     /// <summary>Key names as the engine spells them, such as <c>W</c> or <c>Space</c>, or <c>MouseLeft</c>.</summary>
     public required IReadOnlyList<string> Keys { get; init; }
 
+    /// <summary>
+    /// Whether the help overlay has a line for the action. An action that a page of the game lists with its keys, such
+    /// as one of the Tender's, is left out so the help stays short.
+    /// </summary>
+    public bool Listed { get; init; } = true;
+
     internal IEnumerable<string> Problems()
     {
         if (string.IsNullOrWhiteSpace(Label))

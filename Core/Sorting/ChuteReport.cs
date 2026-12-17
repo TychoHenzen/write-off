@@ -17,6 +17,8 @@ public sealed record ChuteReport : DropReport
 
     public override string Text => string.Join('\n', Lines());
 
+    public override string? Vacant => Count == 0 ? Empty : null;
+
     /// <summary>The report on <paramref name="pieces"/>, the pieces in the chute at <paramref name="point"/>.</summary>
     public static ChuteReport Of(DropPoint point, IReadOnlyList<Piece> pieces, PriceList prices)
     {
@@ -29,7 +31,7 @@ public sealed record ChuteReport : DropReport
         yield return Point.Title;
         if (Count == 0)
         {
-            yield return "Empty";
+            yield return Empty;
             yield break;
         }
 
