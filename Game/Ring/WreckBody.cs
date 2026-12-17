@@ -1,6 +1,9 @@
 using Godot;
+using WriteOff.Core.Field;
+using WriteOff.Core.Ships;
 using WriteOff.Core.Shuttle;
 using WriteOff.Game.Common;
+using WriteOff.Game.Ship;
 
 namespace WriteOff.Game.Ring;
 
@@ -20,6 +23,9 @@ public partial class WreckBody : RigidBody3D
     /// <summary>What hits have done to the wreck: which parts are crushed and what it is worth now.</summary>
     public WreckDamage Damage { get; init; } = null!;
 
+    /// <summary>The valuable parts left to cut off in the field, or null for a wreck the beam can tow.</summary>
+    public FieldStrip? Strip { get; init; }
+
     /// <summary>How the wreck shows its crushed parts, which the hull in the berth shows again.</summary>
     public CrushedLook Look { get; init; } = null!;
 
@@ -35,6 +41,13 @@ public partial class WreckBody : RigidBody3D
         MaxContactsReported = ContactsKept;
         CollisionMask = PhysicsLayers.Solid | PhysicsLayers.Grain;
         CenterOfMassMode = CenterOfMassModeEnum.Custom;
+    }
+
+    /// <summary>Takes the part <paramref name="part"/> off the wreck: its shape and its mesh leave the body.</summary>
+    public void Cut(string part)
+    {
+        GetNode(part).QueueFree();
+        PartNodes.MeshOf(this, new PartId(part)).QueueFree();
     }
 
     /// <summary>

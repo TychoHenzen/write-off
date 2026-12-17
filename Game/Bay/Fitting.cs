@@ -30,6 +30,8 @@ public sealed class Fitting(BreakingBay bay, BayLayout layout, Shipyard yard)
     /// <summary>Shows the ship of <paramref name="docking"/> held by the beams, in place of any ship.</summary>
     public void Fill(Docking docking)
     {
+        // The bins empty with the next ship, so what they hold goes into the station's store of sorted stock first.
+        bay.Stores.Track(bay.Stores.Today.Stowed(ReportStock.Of(bay.Drops.Reports)));
         bay.Ship.Build(docking.Graph, yard.Overlay());
         docking.Crush?.Show(bay.Ship);
         bay.Beams.Build(_beams, layout.BeamSiteFor(docking.Graph));
@@ -47,6 +49,13 @@ public sealed class Fitting(BreakingBay bay, BayLayout layout, Shipyard yard)
         bay.Beams.Stand(_beams, layout.ShipOrigin.ToGodot());
         Equip();
         bay.Hud.ShowShip("The jaws are empty", "");
+    }
+
+    /// <summary>The Tender takes the sorted stock: the pieces in the drop points' fields and the tank fluids.</summary>
+    public void EmptyStock()
+    {
+        bay.Ship.Discard([.. bay.Drops.Caught()]);
+        Refit();
     }
 
     private void Refit()

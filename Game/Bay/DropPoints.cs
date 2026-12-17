@@ -34,6 +34,9 @@ public partial class DropPoints : Node3D
     /// <summary>The station's tanks, which the tank farm shows and the drain kit pumps into.</summary>
     public TankFarm Tanks { get; private set; } = new();
 
+    /// <summary>The sorted stock in store, which each sign adds a line for.</summary>
+    public Stockroom Stored { get; set; } = Stockroom.Empty;
+
     /// <summary>What each drop point held at the last physics frame, in the sorting file's order.</summary>
     public IReadOnlyList<DropReport> Reports => _signs.Reports;
 
@@ -61,7 +64,7 @@ public partial class DropPoints : Node3D
             AddChild(_signs.Add(point));
         }
 
-        _signs.Show(_survey.Reports);
+        _signs.Show(_survey.Reports, Stored);
         SetPhysicsProcess(true);
     }
 
@@ -90,6 +93,6 @@ public partial class DropPoints : Node3D
         }
 
         // After the step, which moves the bench's work, and a strip, which changes what lies on the bench.
-        _signs.Show(_survey.Reports);
+        _signs.Show(_survey.Reports, Stored);
     }
 }
