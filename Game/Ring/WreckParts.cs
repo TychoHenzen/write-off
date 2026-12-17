@@ -7,7 +7,7 @@ namespace WriteOff.Game.Ring;
 /// <summary>What the field strip asks of a wreck's parts: where one is, and taking one off whole.</summary>
 public static class WreckParts
 {
-    /// <summary>Where the middle of the part <paramref name="part"/> of <paramref name="wreck"/> is, in the world.</summary>
+    /// <summary>Where the middle of the part <paramref name="part"/> of the wreck is, in the world.</summary>
     public static Vector3 PointOf(WreckBody wreck, string part) =>
         wreck.ToGlobal(PartNodes.MeshOf(wreck, new PartId(part)).GetAabb().GetCenter());
 
