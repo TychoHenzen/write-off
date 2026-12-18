@@ -3,7 +3,8 @@
 // 1, a smoke scene never says it passed and the capture scene saves no shot.
 // FAKE_HANG names the phase that stays busy until something ends it, and
 // writes the FAKE_BUSY file once it is. FAKE_LINGER names the phase that leaves
-// a process behind in its folder.
+// a process behind in its folder. FAKE_ERROR names the phase that prints an
+// ERROR line, and a scene that does so still prints SMOKE OK.
 import { spawn } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -77,6 +78,7 @@ function fail(phase) {
 }
 
 function act(phase) {
+  if (process.env.FAKE_ERROR === phase) console.log("ERROR: fake scene error");
   if (process.env.FAKE_HANG === phase) return stayBusy();
   if (process.env.FAKE_FAIL === phase) return fail(phase);
   if (process.env.FAKE_LINGER === phase) linger();
