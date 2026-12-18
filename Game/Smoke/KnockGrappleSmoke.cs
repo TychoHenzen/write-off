@@ -48,7 +48,8 @@ public partial class KnockGrappleSmoke : Node
         await SmokeChecks.Tap(tree, ReleaseTool);
         SmokeChecks.ExpectEqual(Input.IsActionPressed(ToolControls.UseTool), false, "use-tool after the release");
 
-        // The hauler docks with the console at 80%, and the panel as new.
+        // The hauler docks with the console at 90% (DevHauler.ConsoleCondition), so the knock took it below 80%. The
+        // panel check proves the throw wore the panel, not that the panel arrived new.
         var console = (float)Bay.Ship.Graph.Part(Console).Condition;
         SmokeChecks.ExpectBelow(console, 0.8f, "the console's condition after the throw");
         SmokeChecks.ExpectBelow((float)Bay.Ship.Graph.Part(Panel).Condition, 1, "the thrown panel's condition");
