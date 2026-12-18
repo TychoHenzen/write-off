@@ -1,0 +1,34 @@
+[
+  {
+    "name": "e13-electronics-bin-sign-empty",
+    "examples": ["E13"],
+    "eye": [11, -3.2, -32],
+    "target": [17, -3.6, -29.2],
+    "wait": 30
+  },
+  {
+    "name": "e13-electronics-bin-sign-untorn-electronics",
+    "examples": ["E13"],
+    "press": ["dev_bin_intact_electronics"],
+    "eye": [11, -3.2, -32],
+    "target": [17, -3.6, -29.2],
+    "wait": 600
+  },
+  {
+    "name": "e11-console-panel-after-the-tear",
+    "examples": ["E11"],
+    "press": ["select_driver", "dev_tear_console"],
+    "ship_frame": true,
+    "eye": [1.5, -1.9, -24.3],
+    "target": [0.6, -2.4, -26.3],
+    "wait": 30
+  },
+  {
+    "name": "e13-electronics-bin-sign-torn-electronics",
+    "examples": ["E13"],
+    "press": ["dev_bin_torn_console_electronics"],
+    "eye": [11, -3.2, -32],
+    "target": [17, -3.6, -29.2],
+    "wait": 600
+  }
+]
