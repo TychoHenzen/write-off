@@ -21,6 +21,16 @@ public sealed record Tether
     /// <summary>The mass of the hooked piece, in kg.</summary>
     public required double Mass { get; init; }
 
+    /// <summary>The tether on the piece <paramref name="sight"/> shows, or null when the hook cannot take it.</summary>
+    public static Tether? On(GrappleSight? sight, GrappleTunables tunables) =>
+        sight?.Verdict != HookVerdict.Hookable ? null : new Tether
+        {
+            Part = sight.Target.Part,
+            Anchor = sight.Target.Anchor,
+            Length = Math.Min(sight.Target.Distance, tunables.Range),
+            Mass = sight.Piece.Mass,
+        };
+
     /// <summary>
     /// The force on the piece at the hook, in newtons, for this tick. It never passes the grapple's <c>MaxPull</c>, so
     /// a heavy piece speeds up slowly and takes as long to stop.

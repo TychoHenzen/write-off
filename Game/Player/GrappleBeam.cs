@@ -51,7 +51,12 @@ public partial class GrappleBeam : Node
 
         var hit = ToolAim.Cast(_tired!.Aim(Camera), _hand.Grapple.Range, Suit.GetRid());
         var target = ToolAim.HookOf(_ship!, hit, Camera.GlobalPosition);
-        _hand.Grapple.Step(_ship!.Graph, target, _tired.Held(delta));
+        if (_hand.Grapple.Step(_ship!.Graph, target, _tired.Held(delta)) is { } torn)
+        {
+            _ship.Apply(torn);
+            SuitShove.By(torn, _ship, Suit);
+        }
+
         if (thrown)
         {
             Throw(_hand.Grapple);

@@ -32,6 +32,12 @@ public sealed record GrappleTunables : ITunables
     /// <summary>The most push a throw has, in newton seconds, so a heavy piece leaves slower.</summary>
     public required float ThrowImpulse { get; init; }
 
+    /// <summary>How long a pull tears one joint out of a part it holds, in seconds.</summary>
+    public required float TearSeconds { get; init; }
+
+    /// <summary>What tearing one joint costs the part, as a share of full condition: 0.2 is 20 points.</summary>
+    public required double TearCondition { get; init; }
+
     /// <summary>
     /// The heaviest piece the grapple moves, in kg: the one the full pull speeds up at <see cref="MinAcceleration"/>.
     /// Lance slag is not counted against it, so a slagged piece may speed up a little slower than that.
@@ -48,5 +54,7 @@ public sealed record GrappleTunables : ITunables
             .Concat(TuningChecks.Positive("frequency", Frequency))
             .Concat(TuningChecks.Positive("damping_ratio", DampingRatio))
             .Concat(TuningChecks.Positive("throw_speed", ThrowSpeed))
-            .Concat(TuningChecks.Positive("throw_impulse", ThrowImpulse));
+            .Concat(TuningChecks.Positive("throw_impulse", ThrowImpulse))
+            .Concat(TuningChecks.Positive("tear_seconds", TearSeconds))
+            .Concat(TuningChecks.Positive("tear_condition", TearCondition));
 }

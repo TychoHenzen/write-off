@@ -52,6 +52,8 @@ internal static class ToolNumbers
         DampingRatio = 0.5f,
         ThrowSpeed = 6,
         ThrowImpulse = 600,
+        TearSeconds = 1,
+        TearCondition = 0.2,
     };
 
 

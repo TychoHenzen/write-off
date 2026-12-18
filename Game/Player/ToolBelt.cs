@@ -1,8 +1,6 @@
 using System.Linq;
 using Godot;
-using WriteOff.Core.Ships;
 using WriteOff.Core.Tools;
-using WriteOff.Game.Common;
 using WriteOff.Game.Ship;
 
 namespace WriteOff.Game.Player;
@@ -73,17 +71,7 @@ public partial class ToolBelt : Node
         if (change is not null)
         {
             _ship.Apply(change);
-            Shove(change);
-        }
-    }
-
-    // A cut that blew a room out drives the suit away from it, when the suit floats near enough.
-    private void Shove(ShipChange change)
-    {
-        if (change is Severance { BlewOut: true } cut)
-        {
-            var shove = Blowout.Shove(cut, _ship!.ToLocal(Suit.GlobalPosition).ToNumerics(), _ship.Hazards);
-            Suit.Velocity += _ship.GlobalBasis * shove.ToGodot();
+            SuitShove.By(change, _ship, Suit);
         }
     }
 

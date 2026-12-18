@@ -29,6 +29,12 @@ public sealed record Part
     /// </summary>
     public double Condition { get; init; } = 1;
 
+    /// <summary>
+    /// The share of full condition that tearing the part loose cost it, from 0 to 1: 0.2 is 20 condition points. Each
+    /// point also lowers what its materials pay as scrap, so a torn part is worth less in the bins too.
+    /// </summary>
+    public double TearDamage { get; init; }
+
     /// <summary>The fluids the part holds until the drain kit empties it. Only a component holds any.</summary>
     public IReadOnlyList<FluidMass> Fluids { get; init; } = [];
 
