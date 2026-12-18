@@ -11,7 +11,12 @@ internal static class Shipped
 {
     private static readonly SortingRules Sorting = DataFile.Load<SortingRules>("sorting.json");
 
-    public static readonly PartValues Values = new(Sorting.PartsRack, DataFile.Load<PriceList>("prices.json"));
+    public static readonly PriceList Prices = DataFile.Load<PriceList>("prices.json");
+
+    public static readonly PartValues Values = new(Sorting.PartsRack, Prices);
+
+    /// <summary>The purity each grade accepts, which the bins grade by.</summary>
+    public static GradeScale Grades => Sorting.Grades;
 
     /// <summary>The ids of the hauler's six components.</summary>
     public static IReadOnlyList<string> Components { get; } =

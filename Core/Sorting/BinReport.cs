@@ -44,7 +44,7 @@ public sealed record BinReport : DropReport
             Stripped = contents.Stripped,
             Graded = graded,
             Worst = load.Worst()?.Name,
-            Worth = terms.Prices.BinWorth(point.Material, graded.Grade, load.Total),
+            Worth = terms.Prices.BinWorth(point.Material, graded.Grade, load.Total - load.Torn(terms.Prices)),
         };
     }
 
