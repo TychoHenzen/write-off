@@ -1,0 +1,72 @@
+[
+  {
+    "name": "console-at-90",
+    "examples": ["E9"],
+    "ship_frame": true,
+    "eye": [1.6, -2.0, -11],
+    "target": [0, -2.4, -9],
+    "press": ["toggle_help", "dev_dock_worn_hauler", "select_driver"],
+    "wait": 30
+  },
+  {
+    "name": "panel-low-clip-cut",
+    "examples": ["E9"],
+    "ship_frame": true,
+    "eye": [-2.2, 0.4, -13.4],
+    "target": [-3.8, -0.6, -11.9],
+    "hold": ["use_tool"],
+    "wait": 60
+  },
+  {
+    "name": "panel-high-clip-cut",
+    "examples": ["E9"],
+    "ship_frame": true,
+    "eye": [-2.2, 0.4, -13.4],
+    "target": [-3.8, 1.4, -11.9],
+    "hold": ["use_tool"],
+    "wait": 60
+  },
+  {
+    "name": "panel-hooked",
+    "examples": ["E9"],
+    "ship_frame": true,
+    "eye": [0, -1, -15.4],
+    "target": [-3.7, 0.4, -10],
+    "press": ["select_grapple", "dev_hold_use_tool"],
+    "wait": 30
+  },
+  {
+    "name": "panel-reeled-in",
+    "examples": ["E9"],
+    "press": ["reel_in", "reel_in", "reel_in", "reel_in", "reel_in", "reel_in", "reel_in"],
+    "wait": 60
+  },
+  {
+    "name": "panel-swung-to-the-console",
+    "examples": ["E9"],
+    "ship_frame": true,
+    "eye": [0, -1, -15.4],
+    "target": [0, -1, -9],
+    "wait": 180
+  },
+  {
+    "name": "panel-thrown",
+    "examples": ["E9"],
+    "press": ["throw_piece"],
+    "wait": 4
+  },
+  {
+    "name": "panel-hits-the-console",
+    "examples": ["E9"],
+    "wait": 20
+  },
+  {
+    "name": "console-after-the-hit",
+    "examples": ["E9"],
+    "ship_frame": true,
+    "eye": [2.2, -2.0, -9],
+    "target": [0, -2.4, -9],
+    "press": ["dev_release_use_tool", "select_driver"],
+    "wait": 30
+  }
+]
