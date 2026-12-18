@@ -71,7 +71,9 @@ const WORK = {
 function fail(phase) {
   process.exitCode = phase === "build" ? 1 : 0;
   if (phase !== "scene") return;
-  for (let line = 1; line <= 30; line += 1) console.log(`fake godot line ${line}`);
+  for (let line = 1; line <= 30; line += 1) {
+    console.log(`fake godot line ${line}`);
+  }
 }
 
 function act(phase) {
