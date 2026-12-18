@@ -14,7 +14,7 @@ public static class StoresDevKeys
 {
     /// <summary>
     /// Adds the keys <c>dev_suit_air_low</c>, <c>dev_stores_20_days</c>, <c>dev_sort_stock</c>,
-    /// <c>dev_dock_worn_hauler</c>, <c>dev_hold_use_tool</c> and <c>dev_release_use_tool</c>.
+    /// <c>dev_dock_worn_hauler</c>, <c>dev_set_off_cuts</c>, <c>dev_hold_use_tool</c> and <c>dev_release_use_tool</c>.
     /// </summary>
     public static void AddTo(StationStores stores, SuitAir suitAir, DistressCall distress)
     {
@@ -22,6 +22,7 @@ public static class StoresDevKeys
         DevKey.AddTo(stores, "dev_stores_20_days", () => stores.Track(distress.WithoutAir(stores.Today)));
         DevKey.AddTo(stores, "dev_sort_stock", new DevStock(stores.Bay).Sort);
         DevKey.AddTo(stores, "dev_dock_worn_hauler", new DevHauler(stores.Bay).Dock);
+        DevKey.AddTo(stores, "dev_set_off_cuts", new DevCuts(stores.Bay.Ship).SetOff);
         DevKey.AddTo(stores, "dev_hold_use_tool", () => Input.ActionPress(ToolControls.UseTool));
         DevKey.AddTo(stores, "dev_release_use_tool", () => Input.ActionRelease(ToolControls.UseTool));
     }
