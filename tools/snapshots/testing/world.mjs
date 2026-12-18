@@ -24,10 +24,23 @@ export function createWorld(scratch, name, files) {
   return { root, folder };
 }
 
-export function record(root, extra = []) {
-  const args = [RECORD, `--root=${root}`, ...extra];
-  const done = spawnSync("node", args, { encoding: "utf8", windowsHide: true });
+// Runs record.mjs with exactly these arguments.
+export function recordWith(args) {
+  const run = [RECORD, ...args];
+  const done = spawnSync("node", run, { encoding: "utf8", windowsHide: true });
   return { status: done.status, output: `${done.stdout}${done.stderr}` };
+}
+
+export function record(root, extra = []) {
+  return recordWith([`--root=${root}`, ...extra]);
+}
+
+// Rewrites one tunable in the scratch copy of Data/generator.json.
+export function changeTunable(root, from, to) {
+  const file = join(root, "Data", "generator.json");
+  const text = readFileSync(file, "utf8");
+  if (!text.includes(from)) throw new Error(`generator.json lacks ${from}`);
+  writeFileSync(file, text.replace(from, to));
 }
 
 export function read(folder, name) {

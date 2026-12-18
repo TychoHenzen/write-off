@@ -16,17 +16,35 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const SNAPSHOTS = join("UnitTests", "Generation", "Snapshots");
-const SAVED_SHIP = /^seed-(\d+)\.json$/;
+// A canonical number only: seed-007.json would be recorded as seed 7 and
+// leave itself as it was.
+const SAVED_SHIP = /^seed-(0|[1-9]\d*)\.json$/;
+const OPTIONS = ["root", "project"];
 
 function fail(message) {
   console.error(`record: ${message}`);
   process.exit(1);
 }
 
-function option(name, fallback) {
-  const prefix = `--${name}=`;
-  const given = process.argv.slice(2).find((arg) => arg.startsWith(prefix));
-  return given === undefined ? fallback : given.slice(prefix.length);
+// Only --root=<value> and --project=<value>, each once and not empty.
+// Anything else stops the command, so a wrong target is never silently
+// replaced by the repository's own saved ships.
+const USAGE = "Use --root=<dir> and --project=<csproj>, each once";
+
+function optionOf(arg) {
+  const [, name, value] = /^--([^=]+)=(.*)$/s.exec(arg) ?? [];
+  if (!OPTIONS.includes(name)) fail(`unknown argument ${arg}. ${USAGE}`);
+  if (value === "") fail(`--${name}= has no value. ${USAGE}`);
+  return [name, value];
+}
+
+function optionsOf(args) {
+  const given = new Map();
+  for (const [name, value] of args.map(optionOf)) {
+    if (given.has(name)) fail(`--${name} is given twice. ${USAGE}`);
+    given.set(name, value);
+  }
+  return given;
 }
 
 function seedsIn(folder) {
@@ -51,9 +69,10 @@ function dotnet(args, cwd) {
 }
 
 const repository = fileURLToPath(new URL("../..", import.meta.url));
-const root = resolve(option("root", repository));
+const given = optionsOf(process.argv.slice(2));
+const root = resolve(given.get("root") ?? repository);
 const standard = join(repository, "tools", "snapshots", "Recorder.csproj");
-const project = resolve(option("project", standard));
+const project = resolve(given.get("project") ?? standard);
 const folder = join(root, SNAPSHOTS);
 
 const seeds = seedsIn(folder);
