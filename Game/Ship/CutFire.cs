@@ -57,7 +57,7 @@ public partial class CutFire : Node3D
             fire.Cover.Position = FireSize.Fit(fire, ship.Graph.Part(part).Shape.Bounds(), joint);
             fire._brightness = fire.Glow.LightEnergy;
             fire._burn = ship.Hazards.FireSeconds;
-            ship.AddChild(fire);
+            CutEffects.Of(ship).AddChild(fire);
         }
     }
 
