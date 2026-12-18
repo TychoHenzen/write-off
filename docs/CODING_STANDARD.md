@@ -151,7 +151,7 @@ NuGet vulnerability check (job `dependency-audit`). Run it after the build above
 dotnet list WriteOff.sln package --vulnerable --include-transitive
 ```
 
-Asset Manager sync, smoke script, capture script, stress watcher, gate limits and listed checks fixtures, then the check that this section gives every CI check (job `tool-fixtures`):
+Asset Manager sync, smoke script, capture script, stress watcher, gate limits, listed checks and saved ship recorder fixtures (the last builds and runs `tools/snapshots` with the .NET SDK), then the check that this section gives every CI check (job `tool-fixtures`):
 
 ```powershell
 node tools/asset-manager/sync.test.mjs
@@ -160,6 +160,7 @@ node tools/godot-capture/capture.test.mjs
 node tools/godot-stress/watch.test.mjs
 node tools/ci/gate-limits.test.mjs
 node tools/ci/listed-checks.test.mjs
+node tools/snapshots/record.test.mjs
 node tools/ci/listed-checks.mjs
 ```
 
