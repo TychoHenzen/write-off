@@ -32,6 +32,8 @@ public sealed class GrappleTunablesTests
             DampingRatio = 0,
             ThrowSpeed = 0,
             ThrowImpulse = 0,
+            TearSeconds = 0,
+            TearCondition = 0,
         };
 
         Assert.Equal(
@@ -41,6 +43,7 @@ public sealed class GrappleTunablesTests
                 "max_pull must be above 0, was 0", "min_acceleration must be above 0, was 0",
                 "frequency must be above 0, was 0", "damping_ratio must be above 0, was 0",
                 "throw_speed must be above 0, was 0", "throw_impulse must be above 0, was 0",
+                "tear_seconds must be above 0, was 0", "tear_condition must be above 0, was 0",
             ],
             broken.Problems());
     }

@@ -16,6 +16,7 @@ internal static class Pricing
         PartMultiplier = 3,
         Materials = new Dictionary<string, double> { ["ferrous"] = 1, ["light_alloy"] = 4 },
         Fluids = new Dictionary<string, double> { ["fuel"] = 4, ["water"] = 4, ["hydraulic_oil"] = 4 },
+        TearLoss = new Dictionary<string, double> { ["ferrous"] = 0.1, ["light_alloy"] = 0.5 },
         Grades = new GradeMultipliers { A = 1, B = 0.6, C = 0.3 },
     };
 

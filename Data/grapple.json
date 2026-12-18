@@ -7,5 +7,7 @@
   "frequency": 0.8,
   "damping_ratio": 1.0,
   "throw_speed": 6,
-  "throw_impulse": 600
+  "throw_impulse": 600,
+  "tear_seconds": 1,
+  "tear_condition": 0.2
 }

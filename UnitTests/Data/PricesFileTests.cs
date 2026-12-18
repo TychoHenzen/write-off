@@ -39,6 +39,20 @@ public sealed class PricesFileTests
         Assert.Equal(3, Prices.PartMultiplier);
 
     [Fact]
+    public static void PricesJson_TearLoss_MetalsLoseATenthOfAPointAndTheRestHalf() =>
+        Assert.Equal(
+            new Dictionary<string, double>
+            {
+                ["ferrous"] = 0.1,
+                ["light_alloy"] = 0.1,
+                ["copper"] = 0.1,
+                ["electronics"] = 0.5,
+                ["polymer"] = 0.5,
+                ["insulation_foam"] = 0.5,
+            },
+            Prices.TearLoss);
+
+    [Fact]
     public static void PricesJson_NoPartMultiplier_FailsTheLoad() =>
         Assert.Contains(
             "part_multiplier must be above 0, was 0",

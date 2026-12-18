@@ -17,5 +17,13 @@
     "hydraulic_oil": 4,
     "breathing_gas": 4
   },
+  "tear_loss": {
+    "ferrous": 0.1,
+    "light_alloy": 0.1,
+    "copper": 0.1,
+    "electronics": 0.5,
+    "polymer": 0.5,
+    "insulation_foam": 0.5
+  },
   "grade_multipliers": { "a": 1, "b": 0.6, "c": 0.3 }
 }

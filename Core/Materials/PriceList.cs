@@ -22,6 +22,13 @@ public sealed record PriceList : ITunables
     [JsonPropertyName("grade_multipliers")]
     public required GradeMultipliers Grades { get; init; }
 
+    /// <summary>
+    /// The share of a material's scrap value that each condition point of tearing damage takes off, by material id.
+    /// A material with no entry loses nothing.
+    /// </summary>
+    [JsonPropertyName("tear_loss")]
+    public required IReadOnlyDictionary<string, double> TearLoss { get; init; }
+
     /// <summary>What a whole part pays, as a multiple of its scrap value, before its condition lowers it.</summary>
     [JsonPropertyName("part_multiplier")]
     public required double PartMultiplier { get; init; }
@@ -32,11 +39,19 @@ public sealed record PriceList : ITunables
         grade == Grade.MixedScrap ? ScrapWorth(mass) : mass * PerKg(Materials, material.Id) * Grades.Of(grade);
 
     /// <summary>
-    /// What <paramref name="composition"/> pays once each material is sorted into its own bin at grade A, in credits.
+    /// What <paramref name="composition"/> pays once each material is sorted into its own bin at grade A, in credits,
+    /// after <paramref name="tearDamage"/> of tearing has lowered each material by its <see cref="TearLoss"/>.
     /// </summary>
     /// <exception cref="InvalidOperationException">A material has no price.</exception>
-    public double ScrapOf(IEnumerable<MaterialMass> composition) =>
-        composition.Sum(entry => BinWorth(entry.Material, Grade.A, entry.Mass));
+    public double ScrapOf(IEnumerable<MaterialMass> composition, double tearDamage = 0) =>
+        composition.Sum(entry => BinWorth(entry.Material, Grade.A, entry.Mass * Kept(entry.Material, tearDamage)));
+
+    /// <summary>
+    /// The share of <paramref name="material"/>'s scrap value left after <paramref name="tearDamage"/> of tearing, from
+    /// 0 to 1.
+    /// </summary>
+    public double Kept(Material material, double tearDamage) =>
+        Math.Max(0, 1 - (tearDamage * TearLoss.GetValueOrDefault(material.Id)));
 
     /// <summary>What <paramref name="mass"/> kg of mixed scrap pays, in credits.</summary>
     public double ScrapWorth(double mass) => mass * MixedScrap;
@@ -51,6 +66,7 @@ public sealed record PriceList : ITunables
             .Concat(TuningChecks.Positive("part_multiplier", PartMultiplier))
             .Concat(PositivePrices("materials", Materials))
             .Concat(PositivePrices("fluids", Fluids))
+            .Concat(PositivePrices("tear_loss", TearLoss))
             .Concat(Grades.Problems().Select(problem => $"grade_multipliers.{problem}"));
 
     private static IEnumerable<string> PositivePrices(string name, IReadOnlyDictionary<string, double> prices) =>

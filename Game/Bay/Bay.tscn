@@ -44,6 +44,7 @@
 [ext_resource type="Script" path="res://Game/Player/Breathing.cs" id="29_breathing"]
 [ext_resource type="Script" path="res://Game/Bay/StoredShelf.cs" id="30_shelf"]
 [ext_resource type="Script" path="res://Game/Bay/BinDevKeys.cs" id="30_bin_dev"]
+[ext_resource type="Script" path="res://Game/Bay/TearDevKeys.cs" id="31_tear_dev"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_wall"]
 shader = ExtResource("2_grid")
@@ -519,6 +520,11 @@ Drops = NodePath("../DropPoints")
 
 [node name="BinDevKeys" type="Node" parent="." node_paths=PackedStringArray("Ship", "Drops")]
 script = ExtResource("30_bin_dev")
+Ship = NodePath("../Ship")
+Drops = NodePath("../DropPoints")
+
+[node name="TearDevKeys" type="Node" parent="." node_paths=PackedStringArray("Ship", "Drops")]
+script = ExtResource("31_tear_dev")
 Ship = NodePath("../Ship")
 Drops = NodePath("../DropPoints")
 

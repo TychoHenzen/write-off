@@ -33,6 +33,6 @@ public sealed record PartValues(RackRule Rack, PriceList Prices)
         return $"Part value {whole}, scrap value {scrap}";
     }
 
-    // Slag and held fluid add nothing, because only a material pays, each at its grade A price.
-    private double Scrap(Part part) => Prices.ScrapOf(part.Composition);
+    // Slag and held fluid add nothing, because only a material pays, each at its grade A price less what tearing took.
+    private double Scrap(Part part) => Prices.ScrapOf(part.Composition, part.TearDamage);
 }
