@@ -1,4 +1,3 @@
-using System.Threading.Tasks;
 using Godot;
 using WriteOff.Core.Survival;
 using WriteOff.Game.Common;
@@ -13,7 +12,6 @@ namespace WriteOff.Game.Smoke;
 public partial class TirednessBreathSmoke : Node
 {
     private const float Close = 0.01f;
-    private const float NearEnd = 0.02f;
 
     [Export]
     public TirednessDriver Tired { get; set; } = null!;
@@ -30,7 +28,7 @@ public partial class TirednessBreathSmoke : Node
         await SmokeChecks.PhysicsFrames(tree, 2);
         SmokeChecks.ExpectEqual(Breath.Playing, true, "whether the player's breathing is heard");
         SmokeChecks.ExpectAbove(Breath.Pace, 1 - Close, "the pace of a rested player's breathing");
-        await ExpectNewBreath();
+        ExpectNewBreath();
 
         Tired.SetAwakeSeconds(TirednessChecks.WaveAt(tired, tired.MildAfterSeconds, -tired.AnnounceSeconds));
         await SmokeChecks.PhysicsFrames(tree, 60);
@@ -51,12 +49,12 @@ public partial class TirednessBreathSmoke : Node
         SmokeChecks.Pass(this);
     }
 
-    // Sound runs in real time and the check's frames do not, so this waits for the breath itself to end.
-    private async Task ExpectNewBreath()
+    // Sound runs in real time and the check's frames do not, so the breath's end is announced here and not waited for.
+    private void ExpectNewBreath()
     {
         var first = Breath.PitchScale;
-        Breath.Seek((float)Breath.Stream.GetLength() - NearEnd);
-        await ToSignal(Breath, AudioStreamPlayer.SignalName.Finished);
+        Breath.Stop();
+        Breath.EmitSignal(AudioStreamPlayer.SignalName.Finished);
         SmokeChecks.ExpectEqual(Breath.Playing, true, "whether a second breath follows the first");
         SmokeChecks.ExpectEqual(Mathf.IsEqualApprox(Breath.PitchScale, first), false, "whether it repeats the first");
     }

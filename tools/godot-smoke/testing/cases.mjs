@@ -19,6 +19,23 @@ function silentCheck_Fails(world) {
   assert.match(run.stderr, /FakeSmoke never printed SMOKE OK/);
 }
 
+function silentCheck_ReportsTheEndOfItsOutput(world) {
+  const run = runSmoke(world, { FAKE_FAIL: "scene" });
+  assert.equal(run.status, 1, run.stderr);
+  assert.match(run.stderr, /fake godot line 30\b/);
+  assert.match(run.stderr, /fake godot line 11\b/);
+  assert.doesNotMatch(run.stderr, /fake godot line 10\b/);
+  assert.match(run.stdout, /Smoke run failed: 1 error lines\./);
+}
+
+function sceneErrorLine_FailsEvenAfterSmokeOk(world) {
+  const run = runSmoke(world, { FAKE_ERROR: "scene" });
+  assert.equal(run.status, 1, run.stderr);
+  assert.match(run.stderr, /ERROR: fake scene error/);
+  assert.doesNotMatch(run.stderr, /never printed SMOKE OK/);
+  assert.doesNotMatch(run.stdout, PASSED);
+}
+
 function failingBuild_Fails(world) {
   const run = runSmoke(world, { FAKE_FAIL: "build" });
   assert.equal(run.status, 1, run.stderr);
@@ -67,6 +84,8 @@ function ctrlCDuring(phase) {
 export const CASES = {
   unchangedProject_Passes,
   silentCheck_Fails,
+  silentCheck_ReportsTheEndOfItsOutput,
+  sceneErrorLine_FailsEvenAfterSmokeOk,
   failingBuild_Fails,
   copyStillHeld_PassesAndIsRemovedOnceFree,
   copyFailsPartway_FailsWithItsError,

@@ -22,6 +22,9 @@ public sealed class FeedbackCapture
     /// <summary>The last frame the bay's viewport drew, or null when the renderer gave none.</summary>
     public Image? Screenshot { get; }
 
+    /// <summary>This capture's scene with <paramref name="image"/> as its last frame.</summary>
+    public FeedbackCapture WithScreenshot(Image image) => new(Scene, image);
+
     /// <summary>Reads the clock, the engine, the bay's viewport and last frame, the player and the ship now.</summary>
     public static FeedbackCapture Take(BreakingBay bay)
     {
