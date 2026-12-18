@@ -44,7 +44,7 @@ public partial class BlowoutJet : Node3D
         jet.Basis = new Basis(new Quaternion(Vector3.Up, hole.Outward.ToGodot()));
         jet.Fill(hole.Size.ToGodot(), cut.Severed.Position.ToGodot() - jet.Position);
         jet._rushing = ship.Hazards.JetSeconds;
-        ship.AddChild(jet);
+        CutEffects.Of(ship).AddChild(jet);
     }
 
     public override void _PhysicsProcess(double delta)

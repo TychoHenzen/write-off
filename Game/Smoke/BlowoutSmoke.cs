@@ -77,5 +77,6 @@ public partial class BlowoutSmoke : Node
 
     private Vector3 CenterOf(PartId part) => PieceBodies.CenterIn(Bay.Ship, (RigidBody3D)Bay.Ship.Bodies.Of(part));
 
-    private System.Collections.Generic.IEnumerable<BlowoutJet> Jets() => Bay.Ship.GetChildren().OfType<BlowoutJet>();
+    private System.Collections.Generic.IEnumerable<BlowoutJet> Jets() =>
+        CutEffects.Of(Bay.Ship).GetChildren().OfType<BlowoutJet>();
 }

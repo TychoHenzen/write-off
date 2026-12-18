@@ -63,13 +63,14 @@ public partial class ShipView : Node3D
 
     /// <summary>
     /// Takes the ship and every free piece of it out of the bay, but the free pieces <paramref name="kept"/>, which
-    /// stay where they lie. <see cref="Graph"/> stays what it was, for a ship that is shown no more has no graph to
-    /// read, and the pieces kept still carry its parts.
+    /// stay where they lie. The fire and the air that cuts set off on the ship go with it. <see cref="Graph"/> stays
+    /// what it was, for a ship that is shown no more has no graph to read, and the pieces kept still carry its parts.
     /// </summary>
     public void Clear(IReadOnlyCollection<RigidBody3D> kept)
     {
         Bodies.Discard(GetChildren().OfType<CollisionObject3D>().Except(kept).ToHashSet());
         Overlay.Forget(kept);
+        CutEffects.Remove(this);
         Shown = false;
     }
 

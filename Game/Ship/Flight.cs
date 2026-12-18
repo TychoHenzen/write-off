@@ -32,7 +32,7 @@ public partial class Flight : Node
         var fixedShip = ship.Bodies.Of(ship.Graph.Keel);
         body.AddCollisionExceptionWith(fixedShip);
         var piece = ship.Bodies.Free.LooseOf(body, ship)?.Piece;
-        ship.AddChild(new Flight
+        CutEffects.Of(ship).AddChild(new Flight
         {
             _ship = ship,
             _body = body,
@@ -50,12 +50,17 @@ public partial class Flight : Node
             return;
         }
 
-        if (IsInstanceValid(_body))
+        LiftException();
+        QueueFree();
+    }
+
+    // The ship's fixed body may be gone by now, when the jaws let go of the ship and the piece stays in the bay.
+    private void LiftException()
+    {
+        if (IsInstanceValid(_body) && IsInstanceValid(_fixed))
         {
             _body.RemoveCollisionExceptionWith(_fixed);
         }
-
-        QueueFree();
     }
 
     // Clear of the room once no part of the piece can still lie in it.
