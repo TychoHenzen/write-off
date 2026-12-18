@@ -1,0 +1,9 @@
+[
+  {
+    "name": "aimed-at-the-docked-ship",
+    "examples": ["E2"],
+    "eye": [0, 0, -5],
+    "target": [0, -6, -5],
+    "wait": 30
+  }
+]
