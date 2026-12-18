@@ -11,4 +11,7 @@ public enum HookVerdict
 
     /// <summary>A free piece heavier than the grapple can move.</summary>
     TooHeavy,
+
+    /// <summary>A component still joined to the ship. Pulling on it tears its joints out one at a time.</summary>
+    Tearable,
 }
