@@ -8,8 +8,10 @@ using WriteOff.Core.Generation;
 using WriteOff.Core.Tuning;
 
 /// <summary>
-/// Writes <c>UnitTests/Generation/Snapshots/seed-1234.json</c> again from the code, in the layout the file has, so only
-/// what the code changed shows in its diff. <c>tools/snapshots/record.mjs</c> runs it from the repository's root.
+/// Writes every <c>seed-&lt;number&gt;.json</c> in a saved-ship folder again from the code, in the layout the file has,
+/// so only what the code changed shows in its diff. <c>tools/snapshots/record.mjs</c> runs it from the folder that
+/// holds <c>Data/</c>, and names the folder and the seeds. Every file is made before the first is written, so a
+/// generator error leaves them all as they were.
 /// </summary>
 internal static class Recorder
 {
@@ -24,16 +26,27 @@ internal static class Recorder
 
     private static readonly JsonSerializerOptions Indented = new(Compact) { WriteIndented = true };
 
-    private static void Main()
+    private static void Main(string[] args)
     {
+        var folder = args[0];
         var tunables = TuningJson.Parse<GeneratorTunables>(File.ReadAllText("Data/generator.json"), "generator.json");
-        var made = ShipGenerator.Generate(1234, tunables.History);
+        var files = args.Skip(1)
+            .Select(seed => (Path: Path.Combine(folder, $"seed-{seed}.json"), Seed: int.Parse(seed)))
+            .Select(file => (file.Path, Text: Recorded(file.Seed, tunables)))
+            .ToList();
+        foreach (var file in files)
+        {
+            File.WriteAllText(file.Path, file.Text);
+        }
+    }
+
+    private static string Recorded(int seed, GeneratorTunables tunables)
+    {
+        var made = ShipGenerator.Generate(seed, tunables.History);
         var ship = JsonSerializer.SerializeToNode(GeneratedShipAssembly.Define(made, tunables), Compact)!.AsObject();
         var stats = JsonSerializer.Serialize(made.Stats, Indented).Split('\n').Select(line => line.Trim());
         var fields = ship.Select(field => $"    \"{field.Key}\": {Written(field.Value!)}");
-        File.WriteAllText(
-            "UnitTests/Generation/Snapshots/seed-1234.json",
-            $"{{\n  \"stats\": {string.Join(' ', stats)},\n  \"ship\": {{\n{string.Join(",\n", fields)}\n  }}\n}}\n");
+        return $"{{\n  \"stats\": {string.Join(' ', stats)},\n  \"ship\": {{\n{string.Join(",\n", fields)}\n  }}\n}}\n";
     }
 
     // A list takes one line for each thing in it, so a change to one part shows as one changed line.
