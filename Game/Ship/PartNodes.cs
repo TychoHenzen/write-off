@@ -78,6 +78,8 @@ public static class PartNodes
     {
         from.GetNode(part.Value).Reparent(to);
         from.GetNode(MeshName(part)).Reparent(to);
+        ShapeOrder.Moved(from);
+        ShapeOrder.Moved(to);
     }
 
     private static string MeshName(PartId part) => $"{part.Value}-mesh";

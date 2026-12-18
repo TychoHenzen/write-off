@@ -23,8 +23,9 @@ public sealed record Part
     public double Slag { get; init; }
 
     /// <summary>
-    /// How much of its worth the part kept, above 0 and up to 1: 0.8 is 80% condition. It lowers what the parts rack
-    /// pays for the part whole, and never what its materials pay as scrap.
+    /// How much of its worth the part kept, from 0 up to 1: 0.8 is 80% condition. It lowers what the parts rack pays
+    /// for the part whole, and never what its materials pay as scrap. A ship starts a part above 0, and hard knocks
+    /// (<see cref="Knocking"/>) wear it down to 0 at the lowest.
     /// </summary>
     public double Condition { get; init; } = 1;
 
