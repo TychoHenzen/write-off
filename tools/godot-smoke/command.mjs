@@ -12,6 +12,16 @@ export function checked(call, status, output) {
   throw new Error(`${call.join(" ")} exited with ${status}\n${tail}`);
 }
 
+// The AbortSignal that a Ctrl+C fires, with a reason that names what was
+// stopped. Without a listener, Ctrl+C ends Node where it stands and the
+// project copy stays.
+export function ctrlC(what) {
+  const stop = new AbortController();
+  const reason = new Error(`${what} stopped by Ctrl+C.`);
+  process.on("SIGINT", () => stop.abort(reason));
+  return stop.signal;
+}
+
 // Ends the command and all it started, such as MSBuild's worker nodes: on
 // Windows, one left running keeps the folder it works in from being removed.
 function killTree(child) {

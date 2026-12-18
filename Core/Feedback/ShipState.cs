@@ -1,8 +1,11 @@
 namespace WriteOff.Core.Feedback;
 
-/// <summary>The ship in the bay and its loose pieces when the report was taken, as counts.</summary>
+/// <summary>The ship in the bay and its loose pieces when the report was taken: which ship it is, and counts.</summary>
 public sealed record ShipState
 {
+    /// <summary>The ship the jaws held, or null when they held none.</summary>
+    public required DockedShip? Docked { get; init; }
+
     /// <summary>The number of parts left in the ship's structure.</summary>
     public required int Parts { get; init; }
 
