@@ -1,0 +1,36 @@
+[
+  {
+    "name": "e1-flames-while-held",
+    "examples": ["E1"],
+    "press": ["dev_set_off_cuts"],
+    "ship_frame": true,
+    "eye": [1.5, -3.5, -24.5],
+    "target": [1.5, -3.5, -27.15],
+    "wait": 40
+  },
+  {
+    "name": "e2-air-jet-while-held",
+    "examples": ["E2"],
+    "ship_frame": true,
+    "eye": [-8, -3, -9.2],
+    "target": [-4.7, -3, -9.2],
+    "wait": 5
+  },
+  {
+    "name": "e1-emptied-berth-after-release",
+    "examples": ["E1"],
+    "press": ["clear_berth"],
+    "ship_frame": true,
+    "eye": [1.5, -3.5, -24.5],
+    "target": [1.5, -3.5, -27.15],
+    "wait": 5
+  },
+  {
+    "name": "e2-emptied-berth-after-release",
+    "examples": ["E2"],
+    "ship_frame": true,
+    "eye": [-8, -3, -9.2],
+    "target": [-4.7, -3, -9.2],
+    "wait": 5
+  }
+]
