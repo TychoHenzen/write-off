@@ -32,7 +32,7 @@ public partial class Flight : Node
         var fixedShip = ship.Bodies.Of(ship.Graph.Keel);
         body.AddCollisionExceptionWith(fixedShip);
         var piece = ship.Bodies.Free.LooseOf(body, ship)?.Piece;
-        ship.AddChild(new Flight
+        CutEffects.Of(ship).AddChild(new Flight
         {
             _ship = ship,
             _body = body,
@@ -50,7 +50,7 @@ public partial class Flight : Node
             return;
         }
 
-        if (IsInstanceValid(_body))
+        if (IsInstanceValid(_body) && IsInstanceValid(_fixed))
         {
             _body.RemoveCollisionExceptionWith(_fixed);
         }

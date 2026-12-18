@@ -12,12 +12,16 @@ namespace WriteOff.Game.Smoke;
 /// A scripted check: the debug input <c>dev_set_off_cuts</c> sets a fuel tank alight and blows a room out, and while
 /// both still show the player lets the jaws go (J). The flames, the air jet and their lights leave with the ship. Then
 /// the next hauler docks, a fire and a jet are set off on it again, and the key for the next hauler (N) leaves none of
-/// them on the new ship.
+/// them on the new ship. Last, a piece the blowout threw is kept while the jaws let go before its flight ends, and the
+/// ship keeps no flight, which would reach for the freed body of the ship.
 /// </summary>
 public partial class ReleasedEffectsSmoke : Node
 {
     // A second of the 3 s of fire and the 2 s of air in Data/hazards.json, at 60 physics frames a second.
     private const int StillShowingFrames = 60;
+
+    // Past the 300 frames after which a flight gives up; a smoke scene stops at 600 frames.
+    private const int AfterFlightFrames = 310;
 
     [Export]
     public BreakingBay Bay { get; set; } = null!;
@@ -43,6 +47,15 @@ public partial class ReleasedEffectsSmoke : Node
         await SmokeChecks.Tap(tree, UiActions.NextHauler);
         ExpectNone("on the hauler docked in place of the burning one");
         SmokeChecks.ExpectEqual(Bay.Ship.Shown, true, "whether the replacing hauler is shown");
+
+        EffectNodes.ThrowAPiece(Bay.Ship);
+        SmokeChecks.ExpectAbove(Flights().Count, 0, "the flights of the pieces the blowout threw");
+        var kept = Bay.Ship.Bodies.Free.All.ToList();
+        Bay.Ship.Clear(kept);
+        ExpectNone("after the jaws let go with the thrown pieces kept");
+        await SmokeChecks.PhysicsFrames(tree, AfterFlightFrames);
+        ExpectNone("after the flights would have ended");
+        SmokeChecks.ExpectEqual(kept.All(IsInstanceValid), true, "whether the kept pieces are still in play");
         SmokeChecks.Pass(this);
     }
 
@@ -61,11 +74,14 @@ public partial class ReleasedEffectsSmoke : Node
     {
         SmokeChecks.ExpectEqual(Fires().Count, 0, $"the fires {when}");
         SmokeChecks.ExpectEqual(Jets().Count, 0, $"the air jets {when}");
+        SmokeChecks.ExpectEqual(Flights().Count, 0, $"the flights {when}");
         var lights = Bay.Ship.FindChildren("*", nameof(OmniLight3D), true, false).Count;
         SmokeChecks.ExpectEqual(lights, 0, $"the lights of fire and air {when}");
     }
 
-    private List<CutFire> Fires() => Bay.Ship.GetChildren().OfType<CutFire>().ToList();
+    private List<CutFire> Fires() => EffectNodes.Under<CutFire>(Bay.Ship);
 
-    private List<BlowoutJet> Jets() => Bay.Ship.GetChildren().OfType<BlowoutJet>().ToList();
+    private List<BlowoutJet> Jets() => EffectNodes.Under<BlowoutJet>(Bay.Ship);
+
+    private List<Flight> Flights() => EffectNodes.Under<Flight>(Bay.Ship);
 }
