@@ -21,7 +21,9 @@ public sealed class ConsoleBolts(ShipView ship, GrappleTunables grapple)
     // ASSUMPTION: the capture tool docks the generated hauler of seed 1. Its console is the one at the bridge's front.
     public static readonly PartId Console = new("bridge1-console-0");
 
-    /// <summary>Sets the console to its arrival condition and undoes its bolts but the last, which costs no condition.</summary>
+    /// <summary>
+    /// Sets the console to its arrival condition and undoes its bolts but the last, which costs no condition.
+    /// </summary>
     public void LeaveLastBolt()
     {
         if (!Bolted())

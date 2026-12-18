@@ -7,11 +7,12 @@ using WriteOff.Game.Ship;
 namespace WriteOff.Game.Bay;
 
 /// <summary>
-/// Four input actions of the debug build that reach the states of the tear examples (#151) without a long run of
+/// Five input actions of the debug build that reach the states of the tear examples (#151) without a long run of
 /// shots. <c>dev_console_last_bolt</c> sets the console to the 80% condition E11 starts from and undoes its bolts but
 /// the last, so it stays bolted where it stands. <c>dev_tear_console</c> does the same when it has not run, and tears
 /// the last bolt through <see cref="Tearing"/>, with the damage the grapple's pull costs, and leaves the console where
-/// it hung.
+/// it hung. <c>dev_pump_arrival_condition</c> sets the pump E12 aims at to the 80% condition it starts from, without
+/// moving it or undoing a bolt.
 /// <c>dev_bin_intact_electronics</c> and <c>dev_bin_torn_console_electronics</c> each empty the electronics bin,
 /// strip a part of 60 kg of electronics on the bench, an untouched one and the torn console, and drop its electronics
 /// into the bin, so its sign shows what each pays. They have no key, and <c>Data/controls.json</c> leaves them
@@ -24,6 +25,7 @@ public partial class TearDevKeys : Node
     private const string TornElectronics = "dev_bin_torn_console_electronics";
 
     private const string LastBolt = "dev_console_last_bolt";
+    private const string PumpArrives = "dev_pump_arrival_condition";
 
     // ASSUMPTION: the capture tool docks the generated hauler of seed 1. No other console holds 60 kg of electronics
     // like its bridge console. The log terminal of the reactor room holds as much and stands in for an untouched
@@ -56,6 +58,7 @@ public partial class TearDevKeys : Node
         _console = new ConsoleBolts(Ship, _grapple);
         DevKey.AddTo(this, LastBolt, _console.LeaveLastBolt);
         DevKey.AddTo(this, TearConsole, _console.TearOut);
+        DevKey.AddTo(this, PumpArrives, new PumpArrival(Ship).Arrive);
         DevKey.AddTo(this, IntactElectronics, () => _bin.Strip(Terminal, Vector3.Zero));
         DevKey.AddTo(this, TornElectronics, () => _bin.Strip(ConsoleBolts.Console, Beside));
     }

@@ -45,10 +45,10 @@ public sealed class Grapple(GrappleTunables tunables)
         Sight = Looked(graph, target);
         LetGoOfStripped(graph);
         _waitForKeyUp = _waitForKeyUp && heldSeconds > 0;
-        var torn = _tear.Step(graph, Sight, Tether is null && !_waitForKeyUp ? heldSeconds : 0);
+        var torn = _tear.Step(graph, Sight, TearSeconds(heldSeconds));
         // The last joint that tears out frees the part, so it is hooked at once while the key is held.
         Sight = torn is null ? Sight : Looked(torn.Graph, target);
-        Tether = heldSeconds <= 0 || _waitForKeyUp ? null : Tether ?? Hooked(Sight);
+        Tether = heldSeconds <= 0 || _waitForKeyUp ? null : Tether ?? Tether.On(Sight, _tunables);
         return torn;
     }
 
@@ -89,11 +89,6 @@ public sealed class Grapple(GrappleTunables tunables)
         }
     }
 
-    private Tether? Hooked(GrappleSight? sight) => sight?.Verdict != HookVerdict.Hookable ? null : new Tether
-    {
-        Part = sight.Target.Part,
-        Anchor = sight.Target.Anchor,
-        Length = Math.Min(sight.Target.Distance, _tunables.Range),
-        Mass = sight.Piece.Mass,
-    };
+    // The seconds of the held key that tear joints out: none while a piece is on the hook or the key must come up.
+    private float TearSeconds(float heldSeconds) => Tether is null && !_waitForKeyUp ? heldSeconds : 0;
 }
