@@ -31,7 +31,14 @@ public sealed class ConsoleBolts(ShipView ship, GrappleTunables grapple)
             return;
         }
 
-        UndoAllButLast(Arrived(ship.Graph));
+        // The condition goes onto the ship first, so a console the driver has already cut down to one bolt reads it too.
+        var arrived = Arrived(ship.Graph);
+        if (!ReferenceEquals(arrived, ship.Graph))
+        {
+            ship.Apply(new Knocked(arrived, [Console]));
+        }
+
+        UndoAllButLast(arrived);
     }
 
     /// <summary>Tears the last bolt of the console loose, undoing the others first when they still hold it.</summary>

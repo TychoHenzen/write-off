@@ -39,6 +39,17 @@ public partial class TearDevKeysSmoke : Node
 
         await PumpArrivalCheck.Expect(Bay);
 
+        // The driver has already cut the console down to one bolt, so only the input's own change can set 80%.
+        while (Bay.Ship.Graph.JointsOf(Console).Count > 1)
+        {
+            Bay.Ship.Apply(Severing.Sever(Bay.Ship.Graph, Bay.Ship.Graph.JointsOf(Console)[0].Id, 0));
+        }
+
+        SmokeChecks.ExpectEqual(
+            Bay.Ship.Graph.Part(Console).Condition == 0.8,
+            false,
+            "whether the console wore 80% before the input");
+
         await SmokeChecks.Tap(GetTree(), "dev_console_last_bolt");
         SmokeChecks.ExpectEqual(Bay.Ship.Graph.JointsOf(Console).Count, 1, "the bolts holding the console at arrival");
         SmokeChecks.ExpectEqual(Bay.Ship.Graph.Part(Console).Condition, 0.8, "the console's condition at arrival");
