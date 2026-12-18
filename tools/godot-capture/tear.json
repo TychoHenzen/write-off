@@ -15,6 +15,33 @@
     "wait": 600
   },
   {
+    "name": "e11-console-panel-before-the-tear",
+    "examples": ["E11"],
+    "press": ["select_driver", "dev_console_last_bolt"],
+    "ship_frame": true,
+    "eye": [1.5, -1.9, -24.3],
+    "target": [0.6, -2.4, -26.3],
+    "wait": 30
+  },
+  {
+    "name": "e11-console-grapple-before-the-pull",
+    "examples": ["E11"],
+    "press": ["select_grapple"],
+    "ship_frame": true,
+    "eye": [1.5, -1.9, -24.3],
+    "target": [0.6, -2.4, -26.3],
+    "wait": 30
+  },
+  {
+    "name": "e11-console-grapple-during-the-pull",
+    "examples": ["E11"],
+    "ship_frame": true,
+    "eye": [1.5, -1.9, -24.3],
+    "target": [0.6, -2.4, -26.3],
+    "hold": ["use_tool"],
+    "wait": 30
+  },
+  {
     "name": "e11-console-panel-after-the-tear",
     "examples": ["E11"],
     "press": ["select_driver", "dev_tear_console"],
