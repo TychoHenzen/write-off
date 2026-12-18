@@ -9,11 +9,8 @@ using WriteOff.Game.Ship;
 namespace WriteOff.Game.Smoke;
 
 /// <summary>
-/// A scripted check: the debug input <c>dev_set_off_cuts</c> sets a fuel tank alight and blows a room out, and while
-/// both still show the player lets the jaws go (J). The flames, the air jet and their lights leave with the ship. Then
-/// the next hauler docks, a fire and a jet are set off on it again, and the key for the next hauler (N) leaves none of
-/// them on the new ship. Last, a piece the blowout threw is kept while the jaws let go before its flight ends, and the
-/// ship keeps no flight, which would reach for the freed body of the ship.
+/// A scripted check: the flames, air jet and flights a cut sets off leave with the ship, whether the jaws let go (J) or
+/// the next hauler docks (N), even when a piece the blowout threw stays in the bay.
 /// </summary>
 public partial class ReleasedEffectsSmoke : Node
 {
@@ -29,6 +26,14 @@ public partial class ReleasedEffectsSmoke : Node
     public override async void _Ready()
     {
         var tree = GetTree();
+        await ReleaseBurningShip(tree);
+        await ReplaceBurningShip(tree);
+        await KeepAThrownPiece(tree);
+        SmokeChecks.Pass(this);
+    }
+
+    private async Task ReleaseBurningShip(SceneTree tree)
+    {
         await SetOff();
         await SmokeChecks.PhysicsFrames(tree, StillShowingFrames);
         ExpectShowing("1 s after the cuts, with the ship held");
@@ -38,7 +43,10 @@ public partial class ReleasedEffectsSmoke : Node
         ExpectNone("after the jaws let go");
         SmokeChecks.ExpectEqual(Bay.Ship.Shown, false, "whether a ship is shown after the jaws let go");
         SmokeChecks.ExpectEqual(Bay.Ship.Graph, graph, "the ship's graph after the jaws let go");
+    }
 
+    private async Task ReplaceBurningShip(SceneTree tree)
+    {
         await SmokeChecks.Tap(tree, UiActions.NextHauler);
         SmokeChecks.ExpectEqual(Bay.Ship.Shown, true, "whether the next hauler is shown");
         await SetOff();
@@ -47,7 +55,11 @@ public partial class ReleasedEffectsSmoke : Node
         await SmokeChecks.Tap(tree, UiActions.NextHauler);
         ExpectNone("on the hauler docked in place of the burning one");
         SmokeChecks.ExpectEqual(Bay.Ship.Shown, true, "whether the replacing hauler is shown");
+    }
 
+    // The jaws let go before the flight of a thrown piece ends, and the piece stays in the bay.
+    private async Task KeepAThrownPiece(SceneTree tree)
+    {
         EffectNodes.ThrowAPiece(Bay.Ship);
         SmokeChecks.ExpectAbove(Flights().Count, 0, "the flights of the pieces the blowout threw");
         var kept = Bay.Ship.Bodies.Free.All.ToList();
@@ -56,7 +68,6 @@ public partial class ReleasedEffectsSmoke : Node
         await SmokeChecks.PhysicsFrames(tree, AfterFlightFrames);
         ExpectNone("after the flights would have ended");
         SmokeChecks.ExpectEqual(kept.All(IsInstanceValid), true, "whether the kept pieces are still in play");
-        SmokeChecks.Pass(this);
     }
 
     // The debug input of the capture tool cuts a fuel tank and a sealed room, the way a player cuts them.

@@ -50,12 +50,17 @@ public partial class Flight : Node
             return;
         }
 
+        LiftException();
+        QueueFree();
+    }
+
+    // The ship's fixed body may be gone by now, when the jaws let go of the ship and the piece stays in the bay.
+    private void LiftException()
+    {
         if (IsInstanceValid(_body) && IsInstanceValid(_fixed))
         {
             _body.RemoveCollisionExceptionWith(_fixed);
         }
-
-        QueueFree();
     }
 
     // Clear of the room once no part of the piece can still lie in it.
