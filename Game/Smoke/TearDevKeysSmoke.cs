@@ -1,4 +1,3 @@
-using System;
 using System.Threading.Tasks;
 using Godot;
 using WriteOff.Core.Ships;
@@ -21,12 +20,7 @@ public partial class TearDevKeysSmoke : Node
     private const int MostFrames = 900;
     private const string Bin = "electronics_bin";
 
-    private static readonly PartId Console = new("bridge1-console-0");
     private static readonly PartId Terminal = new("reactor4-log-terminal-3");
-
-    // In the ship's frame: an eye in the aisle beside the chair and the face of the console.
-    private static readonly Vector3 Eye = new(1.5f, -1.9f, -24.3f);
-    private static readonly Vector3 Face = new(0.6f, -2.4f, -26.3f);
 
     [Export]
     public BreakingBay Bay { get; set; } = null!;
@@ -39,36 +33,10 @@ public partial class TearDevKeysSmoke : Node
 
         await PumpArrivalCheck.Expect(Bay);
 
-        // The driver has already cut the console down to one bolt, so only the input's own change can set 80%.
-        while (Bay.Ship.Graph.JointsOf(Console).Count > 1)
-        {
-            Bay.Ship.Apply(Severing.Sever(Bay.Ship.Graph, Bay.Ship.Graph.JointsOf(Console)[0].Id, 0));
-        }
-
-        SmokeChecks.ExpectEqual(
-            Bay.Ship.Graph.Part(Console).Condition == 0.8,
-            false,
-            "whether the console wore 80% before the input");
-
-        await SmokeChecks.Tap(GetTree(), "dev_console_last_bolt");
-        SmokeChecks.ExpectEqual(Bay.Ship.Graph.JointsOf(Console).Count, 1, "the bolts holding the console at arrival");
-        SmokeChecks.ExpectEqual(Bay.Ship.Graph.Part(Console).Condition, 0.8, "the console's condition at arrival");
-
-        await SmokeChecks.Tap(GetTree(), "dev_tear_console");
-        await BaySmoke.LookFrom(Bay, Eye, Face);
-        SmokeChecks.ExpectEqual(Bay.Ship.Graph.JointsOf(Console).Count, 0, "the bolts still holding the console");
-        SmokeChecks.ExpectEqual(
-            Math.Round(Bay.Ship.Graph.Part(Console).Condition, 6),
-            0.6,
-            "the torn console's condition");
-        SmokeChecks.ExpectEqual(Bay.Ship.Bodies.Of(Console) is RigidBody3D, true, "whether the console floats free");
-        SmokeChecks.ExpectEqual(
-            Bay.Player.Tools.Readout.Split('\n')[^1],
-            "Part value 465 credits at 60% condition, scrap value 258 credits",
-            "the tool panel's line on the torn console");
+        await ConsoleTearCheck.Expect(Bay);
 
         await SmokeChecks.Tap(GetTree(), "dev_bin_torn_console_electronics");
-        await Binned(Console);
+        await Binned(ConsoleBolts.Console);
         ExpectBin("1 piece, 60 kg\n100% electronics, grade A\nWorth 216 credits", "the torn console's electronics");
         SmokeChecks.Pass(this);
     }

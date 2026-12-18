@@ -31,7 +31,7 @@ public sealed class ConsoleBolts(ShipView ship, GrappleTunables grapple)
             return;
         }
 
-        // The condition goes onto the ship first, so a console the driver has already cut down to one bolt reads it too.
+        // The condition goes onto the ship first, so a console the driver already cut to one bolt reads it too.
         var arrived = Arrived(ship.Graph);
         if (!ReferenceEquals(arrived, ship.Graph))
         {
