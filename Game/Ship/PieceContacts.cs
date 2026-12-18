@@ -23,7 +23,8 @@ public sealed class PieceContacts
     public IReadOnlyList<PieceContact> Begun(IEnumerable<RigidBody3D> pieces)
     {
         var now = pieces.SelectMany(Read).DistinctBy(each => each.Shapes).ToList();
-        var begun = now.Where(each => !_touching.Contains(each.Shapes)).Select(each => each.Contact).ToList();
+        var fresh = now.Where(each => !_touching.Contains(each.Shapes));
+        var begun = fresh.Select(each => each.Contact).OfType<PieceContact>().ToList();
         _touching = now.Select(each => each.Shapes).ToHashSet();
         return begun;
     }
@@ -44,6 +45,14 @@ public sealed class PieceContacts
             state.GetContactLocalShape(index),
             state.GetContactColliderId(index),
             state.GetContactColliderShape(index));
+
+        // A cut in this frame moved shapes between bodies, so the engine's indices name no part. The touch still counts
+        // as going on, so it does not begin again next tick.
+        if (ShapeOrder.Shifted(piece) || ShapeOrder.Shifted(other))
+        {
+            return new Reading(shapes, null);
+        }
+
         var parts = new[] { PartAt(piece, shapes.Local), PartAt(other, shapes.OtherShape) }.OfType<PartId>().ToList();
 
         // The engine points the normal at the piece, from what it touched.
@@ -70,5 +79,5 @@ public sealed class PieceContacts
     // Which shape of which piece touched which shape of what object.
     private readonly record struct Shapes(ulong Piece, int Local, ulong Other, int OtherShape);
 
-    private readonly record struct Reading(Shapes Shapes, PieceContact Contact);
+    private readonly record struct Reading(Shapes Shapes, PieceContact? Contact);
 }
