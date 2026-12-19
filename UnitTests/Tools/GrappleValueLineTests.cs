@@ -64,11 +64,14 @@ public sealed class GrappleValueLineTests
         Assert.Equal("Grapple", ToolReadout.Of(hand, ToolNumbers.Panel));
     }
 
-    [Fact]
-    public static void ToolReadout_DriverOnAPart_StillShowsItsValueLine()
+    [Theory]
+    [InlineData(ToolControls.SelectDriver)]
+    [InlineData(ToolControls.SelectCutter)]
+    [InlineData(ToolControls.SwitchCutterMode)]
+    public static void ToolReadout_DriverCutterAndLanceOnAPart_StillShowTheirValueLine(string select)
     {
         var hand = ToolNumbers.Hand();
-        hand.Press(ToolControls.SelectDriver);
+        hand.Press(select);
 
         hand.Step(Bolted, new Aim(Pump, new Vector3(0, 0.6f, 0), Vector3.UnitX), 0);
 
