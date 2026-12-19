@@ -19,7 +19,7 @@ public static class ToolReadout
         string[] lines =
         [
             Tool(hand.Selection), Work(hand), Live(hand, piece), Piece(piece, terms.Grades), Holds(piece),
-            hand.Aimed is { } aimed ? terms.Values.Line(aimed.Part) : string.Empty,
+            AimedPart(hand) is { } part ? terms.Values.Line(part) : string.Empty,
         ];
         return string.Join('\n', lines.Where(line => line.Length > 0));
     }
@@ -39,6 +39,12 @@ public static class ToolReadout
 
     private static Piece? Aimed(ToolHand hand) =>
         hand.Selection.Tool == ToolKind.Grapple ? hand.Grapple.Sight?.Piece : hand.Aimed?.Piece;
+
+    // With the grapple out the joint tools see nothing, so its own sight names the part in the crosshair.
+    private static Part? AimedPart(ToolHand hand) =>
+        hand.Selection.Tool == ToolKind.Grapple
+            ? hand.Grapple.Sight is { } sight ? sight.Piece.Parts.First(part => part.Id == sight.Target.Part) : null
+            : hand.Aimed?.Part;
 
     private static string Effort(ToolJob? job, WorkProgress? progress) =>
         progress is not null ? Wording.Invariant($"{progress.Fraction * 100:0}%")

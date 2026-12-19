@@ -35,14 +35,16 @@ public sealed class GrappleReadoutTests
     }
 
     [Fact]
-    public static void ToolReadout_GrappleOnALoosePiece_ToolLineAndPiece()
+    public static void ToolReadout_GrappleOnALoosePiece_ToolLinePieceAndScrapValue()
     {
         var hand = ToolNumbers.Hand();
 
         hand.Press(ToolControls.SelectGrapple);
         hand.Grapple.Step(Yard.Graph, Yard.On("light", 4), 0);
 
-        Assert.Equal("Grapple\nHold to hook\n60 kg, ferrous 100%, grade A", ToolReadout.Of(hand, ToolNumbers.Panel));
+        Assert.Equal(
+            "Grapple\nHold to hook\n60 kg, ferrous 100%, grade A\nScrap value 60 credits",
+            ToolReadout.Of(hand, ToolNumbers.Panel));
     }
 
     [Fact]
