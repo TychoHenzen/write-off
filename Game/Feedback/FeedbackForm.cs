@@ -35,7 +35,7 @@ public partial class FeedbackForm : CanvasLayer
     [Export]
     public SavedNotice Notice { get; set; } = null!;
 
-    /// <summary>What the form calls, before it is raised, to take the scene. The smoke run swaps in a witness.</summary>
+    /// <summary>What the form calls to take the scene before it is raised. The smoke run swaps in a witness.</summary>
     public Func<BreakingBay, FeedbackCapture> Capturing { get; set; } = FeedbackCapture.Take;
 
     /// <summary>Sets where reports go, which bay a capture reads and what files a report as an issue.</summary>
