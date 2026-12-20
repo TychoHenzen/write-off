@@ -10,7 +10,7 @@ namespace WriteOff.Game.Smoke;
 
 /// <summary>
 /// A scripted check: the flames, air jet and flights a cut sets off leave with the ship, whether the jaws let go (J) or
-/// the next hauler docks (N), even when a piece the blowout threw stays in the bay.
+/// the next hauler docks (N), even when a piece the blowout threw stays in the bay, and a free piece not kept goes too.
 /// </summary>
 public partial class ReleasedEffectsSmoke : Node
 {
@@ -29,6 +29,7 @@ public partial class ReleasedEffectsSmoke : Node
         await ReleaseBurningShip(tree);
         await ReplaceBurningShip(tree);
         await KeepAThrownPiece(tree);
+        await ReleasedPieceChecks.Expect(tree, Bay.Ship);
         SmokeChecks.Pass(this);
     }
 
