@@ -36,6 +36,7 @@ public partial class FeedbackSmoke : Node
         GitHubCliChecks.Expect();
         Bay.Feedback.Configure(writable, Bay, FeedbackSaves.GitHub);
         await CancelSavesNothing(tree);
+        await FeedbackOrder.Expect(tree, Bay);
         await RefusesBlankWords(tree);
         await KeepsWordsWhenSaveFails(tree, writable);
         await SavesOnRetry(tree);

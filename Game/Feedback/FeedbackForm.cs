@@ -1,3 +1,4 @@
+using System;
 using System.Threading.Tasks;
 using Godot;
 using WriteOff.Core.Feedback;
@@ -34,6 +35,9 @@ public partial class FeedbackForm : CanvasLayer
     [Export]
     public SavedNotice Notice { get; set; } = null!;
 
+    /// <summary>What the form calls, before it is raised, to take the scene. The smoke run swaps in a witness.</summary>
+    public Func<BreakingBay, FeedbackCapture> Capturing { get; set; } = FeedbackCapture.Take;
+
     /// <summary>Sets where reports go, which bay a capture reads and what files a report as an issue.</summary>
     public void Configure(FeedbackTunables tunables, BreakingBay bay, IGitHubCli gitHub)
     {
@@ -61,7 +65,7 @@ public partial class FeedbackForm : CanvasLayer
 
     private void Open()
     {
-        _capture = FeedbackCapture.Take(_bay!);
+        _capture = Capturing(_bay!);
         Entry.Text = string.Empty;
         Status.Text = string.Empty;
         Shield.Raise();
