@@ -41,8 +41,8 @@
     { "action": "buy_fuel", "label": "Tender: buy a pack of shuttle fuel", "keys": ["0"], "listed": false },
     { "action": "field_strip", "label": "Shuttle: hold to cut the wreck ahead", "keys": ["H"] },
     { "action": "batch_preview", "label": "Batch preview (pauses the game)", "keys": ["B"] },
-    { "action": "save_game", "label": "Save the game", "keys": ["F5"] },
-    { "action": "load_game", "label": "Load a save", "keys": ["F9"] },
+    { "action": "save_game", "label": "Save the game (F9: load a save)", "keys": ["F5"] },
+    { "action": "load_game", "label": "Load a save", "keys": ["F9"], "listed": false },
     { "action": "send_feedback", "label": "Send feedback (pauses the game)", "keys": ["F2"] },
     { "action": "toggle_help", "label": "Show or hide this help", "keys": ["F1"] }
   ]
