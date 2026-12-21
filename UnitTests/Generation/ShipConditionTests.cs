@@ -64,27 +64,28 @@ public sealed class ShipConditionTests
     [Trait("Example", "E13")]
     public static void Generate_EveryRoomSealsButNoneHoldsAir_OnlyTheRoomNearestSealingHoldsIt() =>
         Assert.All(Enumerable.Range(1, 50), seed => Assert.Single(
-            ShipGenerator.Generate(seed, Odds(sealedChance: 1, pressurisedChance: 0)).Condition.Rooms,
+            ShipGenerator.Draft(seed, Odds(sealedChance: 1, pressurisedChance: 0)).Condition.Rooms,
             air => air == RoomAir.Pressurised));
 
     [Fact]
     public static void Generate_SealedChanceOfNone_EveryRoomVented() =>
         Assert.All(Enumerable.Range(1, 50), seed => Assert.All(
-            ShipGenerator.Generate(seed, Odds(sealedChance: 0)).Condition.Rooms,
+            ShipGenerator.Draft(seed, Odds(sealedChance: 0)).Condition.Rooms,
             air => Assert.Equal(RoomAir.Vented, air)));
 
     [Fact]
     public static void Generate_EveryRoomSealsAndHoldsAir_EveryRoomPressurised() =>
         Assert.All(Enumerable.Range(1, 50), seed => Assert.All(
-            ShipGenerator.Generate(seed, Odds(sealedChance: 1)).Condition.Rooms,
+            ShipGenerator.Draft(seed, Odds(sealedChance: 1)).Condition.Rooms,
             air => Assert.Equal(RoomAir.Pressurised, air)));
 
     private static SpanTunables Span(GeneratedShip ship) =>
         ship.Stats.Era == ShipEra.Early ? Shipped.EarlyAge : Shipped.MiddleAge;
 
     // The chance a room seals, with every room that seals still holding its air.
-    private static HistoryTunables Odds(float sealedChance, float pressurisedChance = 1) => Hauled.Tunables.History with
+    private static GeneratorTunables Odds(float sealedChance, float pressurisedChance = 1)
     {
-        Condition = Shipped with { SealedChance = sealedChance, PressurisedChance = pressurisedChance },
-    };
+        var condition = Shipped with { SealedChance = sealedChance, PressurisedChance = pressurisedChance };
+        return Hauled.Tunables with { History = Hauled.Tunables.History with { Condition = condition } };
+    }
 }

@@ -1,9 +1,16 @@
 namespace WriteOff.Core.Generation;
 
-/// <summary>One module of a generated ship as it is built: where it starts and ends, how wide and how tall.</summary>
+/// <summary>
+/// One module of a generated ship as it is built: where it starts and ends, how wide and how tall, and for a pod how
+/// far beside the spine it stands.
+/// </summary>
 internal sealed record Room
 {
+    /// <summary>Its position among the ship's rooms, the spine's front to back and then the pods.</summary>
     public required int Index { get; init; }
+
+    /// <summary>The number in its id.</summary>
+    public required int Number { get; init; }
 
     public required ShipModule Module { get; init; }
 
@@ -22,14 +29,25 @@ internal sealed record Room
     /// <summary>The face of its rear wall that looks into it.</summary>
     public required float Aft { get; init; }
 
-    public string Name => this.Module.Kind.ToString();
+    /// <summary>How far to starboard of the ship's middle line its own middle line runs: 0 on the spine.</summary>
+    public float Across { get; init; }
 
-    public string Id => string.Concat(Name.ToLowerInvariant(), (this.Index + 1).ToString(null, null));
+    public bool OnSpine => this.Across == 0;
 
-    /// <summary>How far from the middle line the inner faces of the posts stand.</summary>
+    public string Name => OnSpine ? this.Module.Kind.ToString() : $"{this.Module.Kind} pod";
+
+    public string Id => string.Concat(
+        this.Module.Kind.ToString().ToLowerInvariant(),
+        OnSpine ? "" : "pod",
+        this.Number.ToString(null, null));
+
+    /// <summary>The part its stern machinery is bolted to.</summary>
+    public string RearWall => OnSpine ? Walls.Stern : $"{Id}-aft-wall";
+
+    /// <summary>How far from its middle line the inner faces of the posts stand.</summary>
     public float Inner => (this.Shape.Width - this.FrameSize) / 2;
 
-    /// <summary>How far from the middle line the outer faces of the posts stand.</summary>
+    /// <summary>How far from its middle line the outer faces of the posts stand.</summary>
     public float Outer => (this.Shape.Width + this.FrameSize) / 2;
 
     public float RoofBottom => this.Shape.Roof - (this.FrameSize / 2);

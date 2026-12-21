@@ -20,11 +20,19 @@ internal readonly record struct RingFrame(Room Room, int Number)
     /// <summary>The post on the side <paramref name="side"/> points to: -1 port, 1 starboard.</summary>
     public string Post(int side) => Id(ShipSides.Name(side));
 
-    /// <summary>The box from one corner of the ring's cross-section to the other, as thick as a frame.</summary>
+    /// <summary>
+    /// The box from one corner of the ring's cross-section to the other, as thick as a frame, with X counted from the
+    /// room's own middle line.
+    /// </summary>
     public Box Across(Vector2 from, Vector2 to)
     {
         var half = this.Room.FrameSize / 2;
-        return Box.Around([new Vector3(from, Z - half), new Vector3(to, Z + half)]);
+        var middle = new Vector3(this.Room.Across, 0, Z);
+        return Box.Around(
+        [
+            middle + new Vector3(from, -half),
+            middle + new Vector3(to, half),
+        ]);
     }
 
     private string Id(string part) => string.Concat(this.Room.Id, "-ring", this.Number.ToString(null, null), "-", part);

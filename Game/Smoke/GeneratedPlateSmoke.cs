@@ -30,7 +30,7 @@ public partial class GeneratedPlateSmoke : Node
     public override async void _Ready()
     {
         var tunables = DataFiles.Load<GeneratorTunables>("generator.json");
-        var title = ShipGenerator.Generate(tunables.Seed, tunables.History).Stats.TitleOfSeed(tunables.Seed);
+        var title = ShipGenerator.Draft(tunables.Seed, tunables).Stats.TitleOfSeed(tunables.Seed);
         SmokeChecks.ExpectEqual(Bay.Hud.Nameplate.Text, title, "the HUD's title");
         var keel = Bay.Ship.Bodies.Of(Bay.Ship.Graph.Keel);
         SmokeChecks.ExpectEqual(keel is StaticBody3D, true, "the keel starts on the clamped body");

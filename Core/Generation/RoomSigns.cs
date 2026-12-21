@@ -17,7 +17,7 @@ internal static class RoomSigns
     {
         var room = ring.Room;
         var height = room.RoofTop + plan.Thickness + plan.Tunables.SignLift;
-        var at = new Vector3(0, height, (room.Fore + room.Aft) / 2);
+        var at = new Vector3(room.Across, height, (room.Fore + room.Aft) / 2);
         return ring.IsFirst ? [new PartSign(room.Name, at, SignFacing.Up)] : [];
     }
 
@@ -25,7 +25,7 @@ internal static class RoomSigns
     {
         var room = ring.Room;
         var at = new Vector3(0, DoorSignHeight(plan, room), room.Fore + (plan.Thickness / 2));
-        return ring.IsFirst && room.Index > 0
+        return ring.IsFirst && room.OnSpine && room.Index > 0
             ? [new PartSign(plan.Rooms[room.Index - 1].Name, at, SignFacing.Aft)]
             : [];
     }
@@ -34,7 +34,7 @@ internal static class RoomSigns
     {
         var room = ring.Room;
         var at = new Vector3(0, DoorSignHeight(plan, room), room.Aft - (plan.Thickness / 2));
-        return ring.IsLast && room.Index + 1 < plan.Rooms.Count
+        return ring.IsLast && room.OnSpine && room.Index + 1 < plan.Rooms.Count
             ? [new PartSign(plan.Rooms[room.Index + 1].Name, at, SignFacing.Fore)]
             : [];
     }

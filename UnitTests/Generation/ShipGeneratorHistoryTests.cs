@@ -26,12 +26,12 @@ public sealed class ShipGeneratorHistoryTests
 
     [Fact]
     public static void Generate_FireChanceOfNone_NoHaulersPastHoldsAnything() =>
-        Assert.All(Enumerable.Range(1, 200), seed => Assert.Empty(ShipGenerator.Generate(seed, Odds(0)).History));
+        Assert.All(Enumerable.Range(1, 200), seed => Assert.Empty(ShipGenerator.Draft(seed, Odds(0)).History));
 
     [Fact]
     public static void Generate_FireChanceOfCertain_EveryHaulerHadAFireInEngineering() =>
         Assert.All(Enumerable.Range(1, 200), seed =>
-            Assert.Contains(ShipGenerator.Generate(seed, Odds(1)).History, IsFireInEngineering));
+            Assert.Contains(ShipGenerator.Draft(seed, Odds(1)).History, IsFireInEngineering));
 
     [Fact]
     [Trait("Example", "E3")]
@@ -70,7 +70,8 @@ public sealed class ShipGeneratorHistoryTests
         Assert.All(parts.Except(panels).Except(cables), part => Assert.Empty(part.Marks.Intersect(FireMarks)));
     }
 
-    private static HistoryTunables Odds(float fire) => Hauled.Tunables.History with { FireChance = fire };
+    private static GeneratorTunables Odds(float fire) =>
+        Hauled.Tunables with { History = Hauled.Tunables.History with { FireChance = fire } };
 
     private static GeneratedShip BurntInEngineering() =>
         Enumerable.Range(1, 200).Select(Hauled.Ship).First(ship => ship.History.Any(IsFireInEngineering));

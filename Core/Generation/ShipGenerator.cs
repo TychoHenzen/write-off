@@ -4,22 +4,23 @@ namespace WriteOff.Core.Generation;
 public static class ShipGenerator
 {
     /// <summary>
-    /// The ship of <paramref name="seed"/>, with a past the seed draws at the odds <paramref name="history"/> sets, and
-    /// the previous owner's note when a note asks for this seed.
+    /// The ship of <paramref name="seed"/> before any rule checks it, with a past the seed draws at the odds its history
+    /// sets, and the previous owner's note when a note asks for this seed.
     /// </summary>
-    public static GeneratedShip Generate(int seed, HistoryTunables history)
+    public static GeneratedShip Draft(int seed, GeneratorTunables tunables)
     {
         var maker = MakerStyles.Of(seed);
-        var modules = HaulerLayout();
+        var layout = HaulerLayout.Of(seed, tunables.Layout);
         return new GeneratedShip
         {
             Seed = seed,
-            Stats = HaulerBy(maker, seed),
-            Modules = modules,
-            Lines = [.. Enum.GetValues<NetworkKind>().Select(network => Main(network, maker, modules))],
-            Fittings = maker.Fittings(modules),
-            History = history.PastOf(seed),
-            Condition = history.Condition.Of(seed, maker.Era, modules.Length),
+            Stats = HaulerBy(maker, layout.Length),
+            Modules = layout.Modules,
+            Pods = layout.Pods,
+            Lines = [.. Enum.GetValues<NetworkKind>().Select(network => Main(network, maker, layout.Modules))],
+            Fittings = maker.Fittings(layout.Modules, layout.Pods),
+            History = tunables.History.PastOf(seed),
+            Condition = tunables.History.Condition.Of(seed, maker.Era, layout.Modules.Count + layout.Pods.Count),
             Notes = PreviousOwnerNotes.Of(seed),
         };
     }
@@ -35,7 +36,7 @@ public static class ShipGenerator
     public static GeneratedShip Generate(int seed, GeneratorTunables tunables)
     {
         var rejected = 0;
-        var ship = Generate(seed, tunables.History);
+        var ship = Draft(seed, tunables);
 
         // ASSUMPTION: a rejected ship is rebuilt from the next seed up, because nothing yet says how a rebuild differs.
         while (BrokenBy(ship, tunables) is { Count: > 0 } broken)
@@ -48,7 +49,7 @@ public static class ShipGenerator
             }
 
             rejected++;
-            ship = Generate(seed + rejected, tunables.History);
+            ship = Draft(seed + rejected, tunables);
         }
 
         return ship with { Stats = ship.Stats with { Rejected = rejected } };
@@ -57,32 +58,20 @@ public static class ShipGenerator
     private static IReadOnlyList<ShipRule> BrokenBy(GeneratedShip ship, GeneratorTunables tunables) =>
         ShipValidation.BrokenRules(GeneratedShipAssembly.Define(ship, tunables), tunables);
 
-    // ASSUMPTION: every seventh seed gives a Class 1 hauler 25 m long and every other seed a Class 2 hauler 55 m long,
-    // because nothing yet says how a seed picks its class or its length within the class.
-    private static ShipStats HaulerBy(MakerStyle style, int seed) =>
+    private static ShipStats HaulerBy(MakerStyle style, float length) =>
         new ShipStats
         {
             Role = ShipRole.Hauler,
-            Length = seed % 7 == 0 ? 25f : 55f,
+            Length = length,
             Maker = style.Maker,
             Era = style.Era,
             FrameMaterial = style.Hull,
             PlateMaterial = style.Hull,
         };
 
-    // ASSUMPTION: every hauler has one cargo module, because nothing yet says how a seed picks how many.
-    private static ShipModule[] HaulerLayout() =>
-        [
-            new(ModuleKind.Bridge),
-            new(ModuleKind.Quarters),
-            new(ModuleKind.Cargo),
-            new(ModuleKind.Reactor),
-            new(ModuleKind.Drive),
-        ];
-
     // ASSUMPTION: each network has one main through every module, whatever the maker, with the power and data cables
     // along the walls and the fuel and coolant pipes under the deck, because only Halvorsen's fuel route is stated.
-    private static ShipLine Main(NetworkKind network, MakerStyle maker, ShipModule[] modules)
+    private static ShipLine Main(NetworkKind network, MakerStyle maker, IReadOnlyList<ShipModule> modules)
     {
         var place = network is NetworkKind.Fuel or NetworkKind.Coolant ? RunPlace.UnderDeck : RunPlace.AlongWall;
         var runs = modules.Select((module, at) =>

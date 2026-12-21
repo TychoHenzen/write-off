@@ -13,7 +13,7 @@ public sealed record ShipStats
     public required float Length { get; init; }
 
     /// <summary>The size band the ship's length puts it in: Class 1 up to 30 m, Class 2 beyond.</summary>
-    public ShipClass Class => this.Length <= 30f ? ShipClass.One : ShipClass.Two;
+    public ShipClass Class => ClassOfLength(this.Length);
 
     /// <summary>The company that built the ship.</summary>
     public required ShipMaker Maker { get; init; }
@@ -37,6 +37,9 @@ public sealed record ShipStats
 
     /// <summary>The nameplate behind its seed, such as "Seed 5: Halvorsen Yards, early, 55 m".</summary>
     public string TitleOfSeed(int seed) => string.Create(CultureInfo.InvariantCulture, $"Seed {seed}: {Nameplate}");
+
+    /// <summary>The size band a ship <paramref name="length"/> metres long is in.</summary>
+    internal static ShipClass ClassOfLength(float length) => length <= 30f ? ShipClass.One : ShipClass.Two;
 
     private string MakerName => this.Maker == ShipMaker.HalvorsenYards ? "Halvorsen Yards" : "Meridian Kinetic";
 

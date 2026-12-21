@@ -10,7 +10,7 @@ internal static class Scorching
     // names scorched panels and melted cable insulation.
     public static ShipDefinition Mark(ShipDefinition ship, HullPlan plan, IReadOnlyList<ServiceEvent> history)
     {
-        var burnt = plan.Rooms.Where(room => history.Any(served => IsFireIn(served, room))).ToList();
+        var burnt = plan.AllRooms.Where(room => history.Any(served => IsFireIn(served, room))).ToList();
         return ship with { Parts = [.. ship.Parts.Select(part => burnt.Aggregate(part, Burn))] };
     }
 

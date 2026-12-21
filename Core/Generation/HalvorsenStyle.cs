@@ -8,7 +8,8 @@ internal sealed record HalvorsenStyle()
 {
     // ASSUMPTION: Halvorsen puts one breaker and one valve inside the reactor room, away from every joint, because
     // only Meridian's joints are stated and nothing yet says how many fittings a ship has.
-    public override IReadOnlyList<ShipFitting> Fittings(IReadOnlyList<ShipModule> modules)
+    public override IReadOnlyList<ShipFitting> Fittings(
+        IReadOnlyList<ShipModule> modules, IReadOnlyList<SideModule> pods)
     {
         var reactor = Enumerable.Range(0, modules.Count).Single(at => modules[at].Kind == ModuleKind.Reactor);
         return [new(FittingKind.Breaker, reactor, reactor), new(FittingKind.Valve, reactor, reactor)];
