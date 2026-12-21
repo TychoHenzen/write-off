@@ -7,6 +7,6 @@
 script = ExtResource("1_smoke")
 Bay = NodePath("Bay")
 Hangar = NodePath("Bay/ShuttleHangar")
-metadata/smoke_frames = 3000
+metadata/smoke_frames = 4000
 
 [node name="Bay" parent="." instance=ExtResource("2_bay")]
