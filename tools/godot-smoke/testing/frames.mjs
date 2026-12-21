@@ -6,7 +6,8 @@ import { runSmoke } from "./world.mjs";
 
 function sceneNamingItsFrames_RunsForThatMany(world) {
   const scene = join(world.project, "Game", "Smoke", "FakeSmoke.tscn");
-  writeFileSync(scene, '[node name="FakeSmoke"]\r\nmetadata/smoke_frames = 900\r\n');
+  const lines = ['[node name="FakeSmoke"]', "metadata/smoke_frames = 900", ""];
+  writeFileSync(scene, lines.join("\r\n"));
   const run = runSmoke(world, { FAKE_NEEDS_FRAMES: "900" });
   assert.equal(run.status, 0, run.stderr);
 }

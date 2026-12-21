@@ -27,18 +27,18 @@ public sealed record BayTold(string Cut, SavedPiece[] Loose, SavedPiece[] Binned
     {
         SmokeChecks.ExpectEqual(other.Day, Day, "the day");
         SmokeChecks.ExpectEqual(other.Cut == Cut, true, "whether the wreck has the same parts and joints");
-        ExpectSame(Loose, other.Loose, reach, "loose");
-        ExpectSame(Binned, other.Binned, reach, "binned");
+        ExpectSame(Loose, other.Loose, reach);
+        ExpectSame(Binned, other.Binned, reach);
     }
 
-    private static void ExpectSame(SavedPiece[] before, SavedPiece[] after, float reach, string which)
+    private static void ExpectSame(SavedPiece[] before, SavedPiece[] after, float reach)
     {
-        SmokeChecks.ExpectEqual(Names(after), Names(before), $"the {which} pieces");
+        SmokeChecks.ExpectEqual(Names(after), Names(before), "the parts of each piece");
         foreach (var piece in before)
         {
             var same = after.First(each => each.Parts[0] == piece.Parts[0]);
             var moved = System.Numerics.Vector3.Distance(same.Body.Position, piece.Body.Position);
-            SmokeChecks.ExpectBelow(moved, reach, $"how far the {which} piece {piece.Parts[0]} moved");
+            SmokeChecks.ExpectBelow(moved, reach, $"how far the piece {piece.Parts[0]} moved");
         }
     }
 

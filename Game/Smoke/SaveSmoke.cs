@@ -42,17 +42,22 @@ public partial class SaveSmoke : Node
         await SmokeChecks.Tap(tree, UiActions.SaveGame);
         SmokeChecks.ExpectEqual(new SaveFolder(_folder).List().Count, 2, "the saves kept, the earlier one too");
 
-        var loaded = await LoadInAFreshGame(tree);
-        saved.ExpectSameAs(BayTold.Of(loaded), 0.05f);
-        await SmokeChecks.PhysicsFrames(tree, SettleFrames);
-        saved.ExpectSameAs(BayTold.Of(loaded), 0.5f);
-        SmokeChecks.ExpectEqual(SaveRuns.Signs(loaded), saved.Signs, "the signs of the bins after loading");
-
+        await ExpectLoaded(tree, saved);
         var older = await Load(tree, 1);
         SmokeChecks.ExpectEqual(SaveRuns.Cuts(older), 0, "the parts changed in the save from before the cuts");
         SmokeChecks.ExpectEqual(older.Stores.Today.Number, 2, "the day of the save from before the cuts");
         Directory.Delete(_folder, true);
         SmokeChecks.Pass(this);
+    }
+
+    // Loaded into a fresh game, the cuts and pieces are the saved ones at once and after the bins have settled.
+    private async Task ExpectLoaded(SceneTree tree, BayTold saved)
+    {
+        var loaded = await LoadInAFreshGame(tree);
+        saved.ExpectSameAs(BayTold.Of(loaded), 0.05f);
+        await SmokeChecks.PhysicsFrames(tree, SettleFrames);
+        saved.ExpectSameAs(BayTold.Of(loaded), 0.5f);
+        SmokeChecks.ExpectEqual(SaveRuns.Signs(loaded), saved.Signs, "the signs of the bins after loading");
     }
 
     private static SaveDesk Desk(BreakingBay bay) => bay.GetNode<SaveDesk>("SaveDesk");
