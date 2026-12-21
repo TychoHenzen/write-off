@@ -37,6 +37,13 @@ public sealed record LayoutTunables
     /// </summary>
     public required float ShortestHold { get; init; }
 
+    /// <summary>
+    /// The most a roof or side plate of a cargo hold or cargo pod is meant to weigh, in kilograms. A longer hold is
+    /// plated in more bays. ASSUMPTION: the shipped figure leaves room under what the grapple moves and above the
+    /// plates of the hauler the bay starts with, because nothing states how long a bay may be.
+    /// </summary>
+    public required float HeaviestHoldPlate { get; init; }
+
     /// <summary>The space between a module's side and the pod clamped beside it, in metres.</summary>
     public required float PodGap { get; init; }
 
@@ -44,6 +51,7 @@ public sealed record LayoutTunables
         TuningChecks.Positive($"{Name}.pod_gap", PodGap)
             .Concat(TuningChecks.Positive($"{Name}.metres_per_share", MetresPerShare))
             .Concat(TuningChecks.Positive($"{Name}.shortest_hold", ShortestHold))
+            .Concat(TuningChecks.Positive($"{Name}.heaviest_hold_plate", HeaviestHoldPlate))
             .Concat(Listed($"{Name}.class_one", ClassOne, ShipClass.One))
             .Concat(Listed($"{Name}.class_two", ClassTwo, ShipClass.Two))
             .Concat(DrivePods.Count == 0 ? [$"{Name}.drive_pods is empty"] : [])

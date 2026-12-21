@@ -49,6 +49,7 @@ public sealed class GeneratorTunablesTests
     [InlineData("\"length\": 48", "\"length\": 35", "layout.class_two[0].length leaves a cargo hold shorter")]
     [InlineData("\"metres_per_share\": 1", "\"metres_per_share\": 1.2", "layout.class_two[0].length leaves")]
     [InlineData("\"shortest_hold\": 11", "\"shortest_hold\": 0", "layout.shortest_hold must be above 0")]
+    [InlineData("\"heaviest_hold_plate\": 950", "\"heaviest_hold_plate\": 0", "layout.heaviest_hold_plate must be")]
     public static void Parse_UnusableValue_FailsNamingIt(string find, string replace, string problem) =>
         Assert.Contains(
             problem,

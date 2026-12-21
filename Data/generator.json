@@ -29,6 +29,7 @@
     "drive_pods": ["none", "none", "none", "port", "starboard", "both"],
     "metres_per_share": 1,
     "shortest_hold": 11,
+    "heaviest_hold_plate": 950,
     "pod_gap": 1.2
   },
   "modules": {

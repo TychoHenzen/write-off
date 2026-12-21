@@ -1,4 +1,5 @@
 using WriteOff.Core.Generation;
+using WriteOff.Core.Grappling;
 using WriteOff.UnitTests.Support;
 using Xunit;
 
@@ -35,5 +36,20 @@ public sealed class HaulerHoldTests
             .ToList();
 
         Assert.Equal(holds.Order(), holds);
+    }
+
+    // A long hold, on the spine or in a pod, gets more bays and not heavier plates.
+    [Fact]
+    public static void Define_SeedsOneTo200_NoPartButTheKeelOutweighsWhatTheGrappleMoves()
+    {
+        var most = DataFile.Load<GrappleTunables>("grapple.json").MaxMass;
+
+        foreach (var seed in Seeds)
+        {
+            var graph = Hauled.Graph(seed);
+            var heavy = graph.Parts.Where(part => part.Id != graph.Keel && part.Mass - part.Slag > most);
+
+            Assert.True(!heavy.Any(), $"seed {seed}: {string.Join(", ", heavy.Select(part => part.Id.Value))}");
+        }
     }
 }

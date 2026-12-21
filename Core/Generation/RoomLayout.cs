@@ -14,7 +14,7 @@ internal static class RoomLayout
         var cuts = Enumerable.Range(0, lengths.Count + 1)
             .Select(count => lengths.Take(count).Sum() - (ship.Stats.Length / 2))
             .ToList();
-        var frame = tunables.Makers.For(ship.Stats.Maker).FrameSize;
+        var maker = tunables.Makers.For(ship.Stats.Maker);
         var numbers = SpineMeasures.Numbers(ship.Modules);
         var plate = tunables.PlateThickness;
         return ship.Modules
@@ -24,7 +24,7 @@ internal static class RoomLayout
                 Number = numbers[at],
                 Module = module,
                 Shape = tunables.Modules.For(module.Kind),
-                FrameSize = frame,
+                FrameSize = maker.FrameSize,
                 Start = cuts[at],
                 End = cuts[at + 1],
                 Fore = cuts[at] + (at == 0 ? plate : plate / 2),
@@ -32,18 +32,37 @@ internal static class RoomLayout
                     ? plate / 2
                     : plate + tunables.Modules.For(module.Kind).SternDepth),
             })
+            .Select(room => Plated(room, maker, tunables))
             .ToList();
     }
 
     /// <summary>The rooms of the ship's pods, which follow the <paramref name="spine"/> in their numbering.</summary>
     public static IReadOnlyList<Room> Pods(GeneratedShip ship, GeneratorTunables tunables, IReadOnlyList<Room> spine) =>
     [
-        .. ship.Pods.Select((pod, at) => Pod(pod, spine[pod.Host], tunables) with
-        {
-            Index = spine.Count + at,
-            Number = spine.Count + at + 1,
-        }),
+        .. ship.Pods
+            .Select((pod, at) => Pod(pod, spine[pod.Host], tunables) with
+            {
+                Index = spine.Count + at,
+                Number = spine.Count + at + 1,
+            })
+            .Select(room => Plated(room, tunables.Makers.For(ship.Stats.Maker), tunables)),
     ];
+
+    // A hold too long for its module's bays gets more of them, so it gains rings and not heavier plates. Its widest
+    // plates are the roof and the side walls, and a plate is as heavy as its face is large.
+    private static Room Plated(Room room, MakerTunables maker, GeneratorTunables tunables)
+    {
+        if (room.Module.Kind != ModuleKind.Cargo)
+        {
+            return room;
+        }
+
+        var floorBottom = tunables.DeckLevel - tunables.PlateThickness - maker.FrameSize;
+        var widest = MathF.Max(2 * room.Outer, room.RoofTop - floorBottom);
+        var mass = (room.End - room.Start) * widest * (float)maker.PlateMassPerSquareMetre;
+        var bays = (int)MathF.Ceiling(mass / tunables.Layout.HeaviestHoldPlate);
+        return room with { Shape = room.Shape with { Bays = Math.Max(room.Shape.Bays, bays) } };
+    }
 
     // Its index and number are left for the caller, which knows where it falls among the pods.
     private static Room Pod(SideModule pod, Room host, GeneratorTunables tunables)
