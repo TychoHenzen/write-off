@@ -1,7 +1,6 @@
 using System.Globalization;
 using WriteOff.Core.Generation;
 using WriteOff.Core.Geometry;
-using WriteOff.Core.Ships;
 using WriteOff.UnitTests.Support;
 using Xunit;
 
