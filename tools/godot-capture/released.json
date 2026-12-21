@@ -1,6 +1,7 @@
 [
   {
     "name": "e3-cutting-the-tank-of-the-first-hauler",
+    "shows": "fuel-pipe-bridge1",
     "examples": ["E3"],
     "ship_frame": true,
     "eye": [2.91, -4.91, -27.15],
@@ -11,6 +12,7 @@
   },
   {
     "name": "e3-cutting-the-room-of-the-first-hauler",
+    "shows": "cargo3-ring0-floor",
     "examples": ["E3"],
     "ship_frame": true,
     "eye": [-3.55, -4.15, -8.05],
@@ -33,6 +35,7 @@
   },
   {
     "name": "e1-flames-while-held",
+    "shows": "fuel-pipe-bridge1",
     "examples": ["E1"],
     "ship_frame": true,
     "eye": [2.91, -4.76, -27.225],
@@ -43,6 +46,7 @@
   },
   {
     "name": "e2-air-jet-while-held",
+    "shows": "drive5-ring0-floor",
     "examples": ["E2"],
     "ship_frame": true,
     "eye": [-2.95, -4.15, 20.88],

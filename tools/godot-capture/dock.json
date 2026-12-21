@@ -15,13 +15,15 @@
   },
   {
     "name": "wreck-in-the-zone-above-the-bay",
+    "shows": "Wreck2",
     "examples": ["E10"],
-    "shuttle": [0, -232, 2745],
+    "shuttle": [0,-221,2745],
     "wreck": { "at": [0, -208, 2590], "spin": [0, 0, 0], "velocity": [0, 0, 0] },
     "wait": 20
   },
   {
     "name": "beam-locked-on-the-wreck-over-the-empty-jaws",
+    "shows": "Wreck2",
     "examples": ["E10"],
     "beside_wreck": [0, 100, -12],
     "press": ["tow_lock"],
@@ -29,27 +31,32 @@
   },
   {
     "name": "released-the-jaws-beams-reach-out",
+    "shows": "Wreck2",
     "examples": ["E10"],
     "press": ["tow_release"],
     "wait": 40
   },
   {
     "name": "the-jaws-beams-locked-onto-the-wreck",
+    "shows": "Wreck2",
     "examples": ["E10"],
     "wait": 50
   },
   {
     "name": "the-wreck-drawn-in-by-the-beams",
+    "shows": "Wreck2",
     "examples": ["E10"],
     "wait": 90
   },
   {
     "name": "the-wreck-held-in-the-bay",
+    "shows": "Ship",
     "examples": ["E10"],
     "wait": 170
   },
   {
     "name": "held-in-the-bay-close",
+    "shows": "Ship",
     "examples": ["E10"],
     "eye": [0, 3, 28],
     "target": [0, -4, -10],
@@ -58,6 +65,7 @@
   },
   {
     "name": "cutter-ready-on-the-held-wreck",
+    "shows": "bridge1-roof-0",
     "examples": ["E10"],
     "ship_frame": true,
     "eye": [0, 3, -24.2],
@@ -67,6 +75,7 @@
   },
   {
     "name": "cutting-the-held-wreck",
+    "shows": "bridge1-roof-0",
     "examples": ["E10"],
     "hold": ["use_tool"],
     "wait": 100
