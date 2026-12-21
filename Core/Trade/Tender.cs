@@ -34,25 +34,25 @@ public sealed class Tender(TradeTunables trade)
     }
 
     /// <summary>
-    /// Buys one pack of <paramref name="kind"/> at <paramref name="board"/>'s price, when the Tender calls and the
-    /// player has the credits.
+    /// Buys one pack of <paramref name="option"/>, when the Tender calls and the player has the credits.
     /// </summary>
-    public TradeResult Buy(StationDay today, SupplyKind kind, PriceBoard board)
+    public TradeResult Buy(StationDay today, SupplyRate option)
     {
-        var pack = board.PackOf(kind);
-        var name = Wording.Words(kind);
+        var name = $"{option.Name} ({SupplyNeed.Of(option.Supply).Label.ToLowerInvariant()})";
         if (!trade.Calls(today.Number))
         {
             return new(today, Away(today));
         }
-        if (today.Credits < pack.Price)
+
+        if (today.Credits < option.Price)
         {
             return new(
                 today,
-                Wording.Invariant($"A pack of {name} costs {pack.Price:0.0} cr and you hold {today.Credits:#,0} cr"));
+                Wording.Invariant($"{name} costs {option.Price:0.0} cr and you hold {today.Credits:#,0} cr"));
         }
-        var bought = today with { Credits = today.Credits - pack.Price, Stored = today.Stored.Plus(kind, pack.Pack) };
-        return new(bought, Wording.Invariant($"Bought a pack of {name} for {pack.Price:0.0} cr"));
+
+        var bought = today with { Credits = today.Credits - option.Price, Stored = option.AddedTo(today.Stored) };
+        return new(bought, Wording.Invariant($"Bought {name} for {option.Price:0.0} cr"));
     }
 
     /// <summary>What to tell the player on a day the Tender does not call, and when it calls next.</summary>

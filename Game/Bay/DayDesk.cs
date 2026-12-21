@@ -13,6 +13,9 @@ public sealed class DayDesk(StationStores stores, PageScreen screen, DayPages pa
     /// <summary>The page up now.</summary>
     public DayPage Page { get; private set; }
 
+    /// <summary>The option the supply screen has marked.</summary>
+    public SupplyCursor Cursor { get; private set; }
+
     /// <summary>Day to night screen, night screen to sleep, and any other page to the day.</summary>
     public void EndDay()
     {
@@ -58,9 +61,28 @@ public sealed class DayDesk(StationStores stores, PageScreen screen, DayPages pa
         {
             DayPage.Night => pages.Night(today),
             DayPage.Dawn => pages.Dawn(today),
+            DayPage.Supplies => pages.Supplies(today, Cursor),
             _ => pages.Tender(today, ReportStock.Of(stores.Bay.Drops.Reports)),
         });
     }
+
+    /// <summary>Moves the supply screen's cursor, while that screen is up.</summary>
+    public void Move(CursorStep step)
+    {
+        if (Page != DayPage.Supplies)
+        {
+            return;
+        }
+
+        Cursor = Cursor.Moved(step, pages.Board(stores.Today.Number));
+        Show(DayPage.Supplies);
+    }
+
+    /// <summary>
+    /// Writes the supply screen again with <paramref name="news"/> of a purchase on it, because the page covers the
+    /// HUD's notice.
+    /// </summary>
+    public void Report(string news) => screen.Open(pages.Supplies(stores.Today, Cursor) with { Notice = news });
 
     /// <summary>Puts the page away.</summary>
     public void Close()

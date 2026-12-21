@@ -41,7 +41,7 @@ public sealed class NightAndDawnTests
 
     [Fact]
     [Trait("Example", "E16")]
-    public static void Of_Tender_ListsTheStockWhatItPaysAndEachPack()
+    public static void Of_Tender_ListsTheStockAndWhatItPays()
     {
         var board = Trading.Relay.Board(3);
         var stock = Core.Sorting.Stockroom.Empty.Plus([Trading.Ferrous(Core.Materials.Grade.B, 100)]);
@@ -50,8 +50,7 @@ public sealed class NightAndDawnTests
 
         Assert.Contains("100 kg ferrous, grade B", text, StringComparison.Ordinal);
         Assert.Contains("from Foundry co-op", text, StringComparison.Ordinal);
-        Assert.Contains("A pack of food:", text, StringComparison.Ordinal);
-        Assert.Contains("A pack of fuel:", text, StringComparison.Ordinal);
+        Assert.Contains("Selling all of it pays", text, StringComparison.Ordinal);
     }
 
     [Fact]

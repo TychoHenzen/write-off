@@ -21,15 +21,16 @@ public static class UiActions
     public static readonly StringName TowLock = "tow_lock";
     public static readonly StringName TowPulse = "tow_pulse";
     public static readonly StringName TowRelease = "tow_release";
-    public static readonly StringName SwitchDiet = "switch_diet";
     public static readonly StringName EndDay = "end_day";
     public static readonly StringName PriceBoard = "price_board";
     public static readonly StringName OpenTender = "open_tender";
     public static readonly StringName TenderSell = "tender_sell";
-    public static readonly StringName BuyFood = "buy_food";
-    public static readonly StringName BuyWater = "buy_water";
-    public static readonly StringName BuyOxygen = "buy_oxygen";
-    public static readonly StringName BuyFuel = "buy_fuel";
+    public static readonly StringName OpenSupplies = "open_supplies";
+    public static readonly StringName SupplyUp = "supply_up";
+    public static readonly StringName SupplyDown = "supply_down";
+    public static readonly StringName SupplyLeft = "supply_left";
+    public static readonly StringName SupplyRight = "supply_right";
+    public static readonly StringName BuySupply = "buy_supply";
     public static readonly StringName FieldStrip = "field_strip";
     public static readonly StringName SaveGame = "save_game";
     public static readonly StringName LoadGame = "load_game";
@@ -39,7 +40,7 @@ public static class UiActions
     [
         ReleaseMouse, ToggleHelp, ToggleStructureOverlay, ToggleMaterialOverlay, SendFeedback, NextHauler,
         ClearBerth, BatchPreview, BoardShuttle, LaunchShuttle, LongRangeScan, ClosePass, TowLock, TowPulse, TowRelease,
-        SwitchDiet, EndDay, PriceBoard, OpenTender, TenderSell, BuyFood, BuyWater, BuyOxygen, BuyFuel, FieldStrip,
-        SaveGame, LoadGame,
+        EndDay, PriceBoard, OpenTender, TenderSell, OpenSupplies, SupplyUp, SupplyDown, SupplyLeft, SupplyRight,
+        BuySupply, FieldStrip, SaveGame, LoadGame,
     ];
 }
