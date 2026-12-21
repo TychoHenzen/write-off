@@ -14,8 +14,8 @@ namespace WriteOff.Game.Smoke;
 public static class ConsoleTearCheck
 {
     // In the ship's frame: an eye in the aisle beside the chair and the face of the console.
-    private static readonly Vector3 Eye = new(1.5f, -1.9f, -24.3f);
-    private static readonly Vector3 Face = new(0.6f, -2.4f, -26.3f);
+    private static readonly Vector3 Eye = new(1.5f, -1.2f, -23.9f);
+    private static readonly Vector3 Face = new(0.6f, -2.4f, -25.67f);
 
     /// <summary>Presses both inputs in turn and checks the console after each.</summary>
     public static async Task Expect(BreakingBay bay)

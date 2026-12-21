@@ -19,8 +19,8 @@
     "examples": ["E11"],
     "press": ["select_driver", "dev_console_last_bolt"],
     "ship_frame": true,
-    "eye": [1.5, -1.9, -24.3],
-    "target": [0.6, -2.4, -26.3],
+    "eye": [1.5, -1.2, -23.9],
+    "target": [0.6, -2.4, -25.67],
     "wait": 30
   },
   {
@@ -28,16 +28,16 @@
     "examples": ["E11"],
     "press": ["select_grapple"],
     "ship_frame": true,
-    "eye": [1.5, -1.9, -24.3],
-    "target": [0.6, -2.4, -26.3],
+    "eye": [1.5, -1.2, -23.9],
+    "target": [0.6, -2.4, -25.67],
     "wait": 30
   },
   {
     "name": "e11-console-grapple-during-the-pull",
     "examples": ["E11"],
     "ship_frame": true,
-    "eye": [1.5, -1.9, -24.3],
-    "target": [0.6, -2.4, -26.3],
+    "eye": [1.5, -1.2, -23.9],
+    "target": [0.6, -2.4, -25.67],
     "hold": ["use_tool"],
     "wait": 30
   },
@@ -46,8 +46,8 @@
     "examples": ["E11"],
     "press": ["select_driver", "dev_tear_console"],
     "ship_frame": true,
-    "eye": [1.5, -1.9, -24.3],
-    "target": [0.6, -2.4, -26.3],
+    "eye": [1.5, -1.2, -23.9],
+    "target": [0.6, -2.4, -25.67],
     "wait": 30
   },
   {
@@ -55,8 +55,8 @@
     "examples": ["E12"],
     "press": ["select_driver", "dev_pump_arrival_condition"],
     "ship_frame": true,
-    "eye": [-0.4, -1.9, 14.2],
-    "target": [1.7, -2.4, 15.9],
+    "eye": [-0.4, -1.9, 14.85],
+    "target": [1.7, -2.4, 17],
     "wait": 30
   },
   {
@@ -64,8 +64,8 @@
     "examples": ["E12"],
     "press": ["select_grapple"],
     "ship_frame": true,
-    "eye": [-0.4, -1.9, 14.2],
-    "target": [1.7, -2.4, 15.9],
+    "eye": [-0.4, -1.9, 14.85],
+    "target": [1.7, -2.4, 17],
     "hold": ["use_tool"],
     "wait": 40
   },
@@ -73,8 +73,8 @@
     "name": "e12-pump-pulled-free-by-the-grapple",
     "examples": ["E12"],
     "ship_frame": true,
-    "eye": [-0.4, -1.9, 14.2],
-    "target": [1.7, -2.4, 15.9],
+    "eye": [-0.4, -1.9, 14.85],
+    "target": [1.7, -2.4, 17],
     "hold": ["use_tool"],
     "wait": 150
   },

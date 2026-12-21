@@ -7,7 +7,7 @@ namespace WriteOff.UnitTests.Ships;
 
 /// <summary>
 /// What the air of a blown-out room tears loose, on the cargo hold of the seed 1 hauler. The cut is a bolt of its port
-/// wall plate, which stands between rings 1 and 2 with crate 2 in front of it, and crate 0 and the fuel tank beside it.
+/// wall plate, which stands between rings 1 and 2 with crate 2 in front of it, and the other crates and tank elsewhere.
 /// </summary>
 public sealed class BlowoutTearTests
 {
@@ -45,8 +45,10 @@ public sealed class BlowoutTearTests
     {
         var after = Hold.AfterTheBlast(WallCut);
 
-        string[] stayers = ["cargo3-crate-0", "cargo3-crate-1", "cargo3-crate-3", "cargo3-fuel-tank-4"];
-        Assert.All(stayers, id => Assert.Equal(Hold.Graph.JointsOf(new(id)).Count, after.JointsOf(new(id)).Count));
+        string[] stayers = ["crate-1", "crate-3", "crate-4", "crate-5", "fuel-tank-0"];
+        Assert.All(
+            stayers.Select(stayer => new PartId($"cargo3-{stayer}")),
+            id => Assert.Equal(Hold.Graph.JointsOf(id).Count, after.JointsOf(id).Count));
     }
 
     [Fact]

@@ -1,3 +1,4 @@
+using System.Text.Json;
 using WriteOff.Core.Tuning;
 
 namespace WriteOff.Core.Generation;
@@ -20,17 +21,37 @@ public sealed record ModuleTunables
     /// <summary>The open channels in the deck, or none.</summary>
     public TrenchTunables? Trench { get; init; }
 
-    /// <summary>What stands in the module.</summary>
-    public required IReadOnlyList<PropTunables> Props { get; init; }
+    /// <summary>The ways to furnish the module. Each ship takes one of the kits that fit its maker and class.</summary>
+    public required IReadOnlyList<KitTunables> Kits { get; init; }
 
-    // How far the module's own machinery sticks out behind its rear wall, in metres.
+    // How far the module's own machinery sticks out behind its rear wall, in metres, whichever kit it takes.
     internal float SternDepth =>
-        Props.Where(prop => prop.Mount == PropMount.Stern).Select(prop => prop.Size.Z).DefaultIfEmpty(0).Max();
+        Kits.SelectMany(kit => kit.Props)
+            .Where(prop => prop.Mount == PropMount.Stern)
+            .Select(prop => prop.Size.Z)
+            .DefaultIfEmpty(0)
+            .Max();
+
+    /// <summary>The kits a ship of <paramref name="stats"/>'s maker and class may take, in the order listed.</summary>
+    internal IReadOnlyList<KitTunables> KitsFor(ShipStats stats) =>
+        [.. Kits.Where(kit => kit.Fits(stats.Maker, stats.Class))];
 
     internal IEnumerable<string> Problems(string name) =>
         TuningChecks.Positive($"{name}.length_share", LengthShare)
             .Concat(TuningChecks.Positive($"{name}.bays", Bays))
             .Concat(TuningChecks.Positive($"{name}.width", Width))
             .Concat(Trench?.Problems($"{name}.trench") ?? [])
-            .Concat(Props.SelectMany((prop, index) => prop.Problems($"{name}.props[{index}]")));
+            .Concat(Kits.SelectMany((kit, index) => kit.Problems($"{name}.kits[{index}]")))
+            .Concat(Unfurnished(name));
+
+    // Every maker's ships of every class need at least one kit to choose from.
+    private IEnumerable<string> Unfurnished(string name) =>
+        from maker in Enum.GetValues<ShipMaker>()
+        from size in Enum.GetValues<ShipClass>()
+        where !Kits.Any(kit => kit.Fits(maker, size))
+        select $"{name}.kits has none for {Named(maker)} ships of class {Named(size)}";
+
+    private static string Named<T>(T value)
+        where T : struct, Enum =>
+        JsonNamingPolicy.SnakeCaseLower.ConvertName(value.ToString());
 }

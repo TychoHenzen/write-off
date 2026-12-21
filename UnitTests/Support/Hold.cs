@@ -3,7 +3,7 @@ using WriteOff.Core.Ships;
 namespace WriteOff.UnitTests.Support;
 
 /// <summary>
-/// The cargo hold of the seed 1 hauler, which holds its air: four crates and a fuel tank bolted to its deck, a power
+/// The cargo hold of the seed 1 hauler, which holds its air: five crates and a fuel tank bolted to its deck, a power
 /// cable along the inside of its port wall, and port and starboard wall plates, each bolted to the rings at its ends.
 /// </summary>
 internal static class Hold

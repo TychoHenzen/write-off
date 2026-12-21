@@ -49,10 +49,10 @@ public sealed class BlowoutTearLimitsTests
     [Trait("Example", "E14")]
     public static void Tear_WallPlateWithNoCrateBeforeItOnItsSideOfTheRoom_ThrowsNoCrate()
     {
-        var tears = Blowout.Tear(Hold.Cut("cargo3-ring2-port", "cargo3-hull-port-2"), Hold.Hazards);
+        var tears = Blowout.Tear(Hold.Cut("cargo3-ring0-starboard", "cargo3-hull-starboard-0"), Hold.Hazards);
 
         var freed = tears.Select(torn => torn.Cut.Split).OfType<PieceSplit>().SelectMany(split => split.Leaving);
-        Assert.Equal(["cargo3-hull-port-2"], freed.Select(part => part.Value));
+        Assert.Equal(["cargo3-hull-starboard-0"], freed.Select(part => part.Value));
     }
 
     [Fact]

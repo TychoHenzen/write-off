@@ -3,4 +3,8 @@ using Godot;
 namespace WriteOff.Game.Common;
 
 /// <summary>A model as loaded: its mesh, and its skin, or null to wear the material of what it stands for.</summary>
-public sealed record ModelLook(Mesh Mesh, Material? Skin);
+public sealed record ModelLook(Mesh Mesh, Material? Skin)
+{
+    /// <summary>Whether its front, along its own +Z axis, turns to face into the room.</summary>
+    public bool FacesRoom { get; init; }
+}

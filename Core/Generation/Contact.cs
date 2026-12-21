@@ -7,9 +7,9 @@ namespace WriteOff.Core.Generation;
 /// <summary>Where two touching parts meet, which is where their joints go.</summary>
 internal static class Contact
 {
-    // Places this close to the middle, in metres, are the middle: rounding can leave a patch of exactly two insets
-    // a hair longer, which would put two joints in one spot.
-    private const float AtTheMiddle = 1e-3f;
+    // Places this close to the middle, in metres, are the middle: a thing standing over a plate's edge can leave a
+    // patch barely longer than two insets, and the bay draws two joints that close, its markers 24 cm across, as one.
+    private const float AtTheMiddle = 0.09f;
 
     /// <summary>The space the two boxes share: a flat patch, when they only touch.</summary>
     public static Box Between(PartDefinition first, PartDefinition second)

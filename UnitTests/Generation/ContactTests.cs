@@ -14,6 +14,8 @@ public sealed class ContactTests
     [Theory]
     [InlineData(1f)]
     [InlineData(1.000001f)]
+    [InlineData(1.019f)]
+    [InlineData(1.179f)]
     public static void Spread_PatchTwiceTheInsetLong_GivesItsMiddleAlone(float length)
     {
         var patch = new Box(Middle, new Vector3(0, 0, length));
@@ -22,6 +24,10 @@ public sealed class ContactTests
 
         Assert.Equal([Middle], places);
     }
+
+    [Fact]
+    public static void Spread_PatchJustLongEnoughForTwoMarkers_GivesTwoPlaces() =>
+        Assert.Equal(2, Contact.Spread(new Box(Middle, new Vector3(0, 0, 1.19f)), Inset).Count);
 
     [Fact]
     public static void Spread_PatchLongerThanTwiceTheInset_GivesAPlaceInFromEachEnd()

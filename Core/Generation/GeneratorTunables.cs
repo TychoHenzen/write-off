@@ -20,6 +20,11 @@ public sealed record GeneratorTunables : ITunables
     /// <summary>How far a room's name floats above its roof, in metres.</summary>
     public required float SignLift { get; init; }
 
+    /// <summary>
+    /// How far a thing on a room's deck moves along the room from its kit's place, in metres, at most and either way.
+    /// </summary>
+    public required float FurnitureMove { get; init; }
+
     public required KeelTunables Keel { get; init; }
 
     public required DoorTunables Door { get; init; }
@@ -36,6 +41,9 @@ public sealed record GeneratorTunables : ITunables
 
     /// <summary>How many seeds the batch preview shows.</summary>
     public required int BatchSize { get; init; }
+
+    /// <summary>How many crew each size class of ship carried.</summary>
+    public required CrewSetTunables Crew { get; init; }
 
     /// <summary>The span of conditions that a generated ship's components are rolled from, from 0 to 1.</summary>
     public required SpanTunables PartCondition { get; init; }
@@ -60,12 +68,14 @@ public sealed record GeneratorTunables : ITunables
         TuningChecks.Positive("plate_thickness", PlateThickness)
             .Concat(TuningChecks.Positive("bolt_inset", BoltInset))
             .Concat(TuningChecks.Positive("sign_lift", SignLift))
+            .Concat(TuningChecks.Positive("furniture_move", FurnitureMove))
             .Concat(Keel.Problems())
             .Concat(Door.Problems())
             .Concat(Airlock.Problems())
             .Concat(TuningChecks.Positive("suit_width", SuitWidth))
             .Concat(TuningChecks.Positive("max_rejects", MaxRejects))
             .Concat(TuningChecks.Positive("batch_size", BatchSize))
+            .Concat(Crew.Problems())
             .Concat(Conditioning.Problems(PartCondition))
             .Concat(Makers.Problems())
             .Concat(Modules.Problems())
