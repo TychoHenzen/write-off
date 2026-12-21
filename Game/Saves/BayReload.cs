@@ -19,9 +19,7 @@ public static class BayReload
         var old = desk.Bay;
         var tree = old.GetTree();
         var current = tree.CurrentScene == old;
-        var fresh = GD.Load<PackedScene>(old.SceneFilePath).Instantiate<BreakingBay>();
-        fresh.Name = old.Name;
-        fresh.ShipFile = old.ShipFile;
+        var fresh = NewLike(old);
         Swap(old, fresh);
         var opened = fresh.GetNode<SaveDesk>("SaveDesk");
         opened.Folder = desk.Folder;
@@ -45,6 +43,14 @@ public static class BayReload
         }
 
         opened.Say($"Loaded day {game.Station.Day.Number}");
+    }
+
+    private static BreakingBay NewLike(BreakingBay old)
+    {
+        var bay = GD.Load<PackedScene>(old.SceneFilePath).Instantiate<BreakingBay>();
+        bay.Name = old.Name;
+        bay.ShipFile = old.ShipFile;
+        return bay;
     }
 
     private static void Swap(Node leaving, Node coming)
