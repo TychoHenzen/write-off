@@ -31,6 +31,8 @@ public static class UiActions
     public static readonly StringName BuyOxygen = "buy_oxygen";
     public static readonly StringName BuyFuel = "buy_fuel";
     public static readonly StringName FieldStrip = "field_strip";
+    public static readonly StringName SaveGame = "save_game";
+    public static readonly StringName LoadGame = "load_game";
 
     /// <summary>Every action above. The controls file must bind each one.</summary>
     public static IReadOnlyList<string> All { get; } =
@@ -38,5 +40,6 @@ public static class UiActions
         ReleaseMouse, ToggleHelp, ToggleStructureOverlay, ToggleMaterialOverlay, SendFeedback, NextHauler,
         ClearBerth, BatchPreview, BoardShuttle, LaunchShuttle, LongRangeScan, ClosePass, TowLock, TowPulse, TowRelease,
         SwitchDiet, EndDay, PriceBoard, OpenTender, TenderSell, BuyFood, BuyWater, BuyOxygen, BuyFuel, FieldStrip,
+        SaveGame, LoadGame,
     ];
 }

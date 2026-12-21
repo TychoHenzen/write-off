@@ -27,7 +27,7 @@ bg_color = Color(0.18, 0.19, 0.22, 1)
 
 [node name="FeedbackForm" type="CanvasLayer" node_paths=PackedStringArray("Shield", "Entry", "Send", "Cancel", "Status", "Notice")]
 process_mode = 3
-layer = 2
+layer = 5
 script = ExtResource("1_form")
 Shield = NodePath("Shield")
 Entry = NodePath("Shield/Panel/Rows/Entry")

@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { existsSync, rmSync } from "node:fs";
 import { join } from "node:path";
+import { FRAME_CASES } from "./frames.mjs";
 import { interrupted } from "./interrupt.mjs";
 import { runSmoke, smokeCall, UID } from "./world.mjs";
 
@@ -85,6 +86,7 @@ export const CASES = {
   unchangedProject_Passes,
   silentCheck_Fails,
   silentCheck_ReportsTheEndOfItsOutput,
+  ...FRAME_CASES,
   sceneErrorLine_FailsEvenAfterSmokeOk,
   failingBuild_Fails,
   copyStillHeld_PassesAndIsRemovedOnceFree,

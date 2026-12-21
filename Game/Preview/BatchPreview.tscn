@@ -61,6 +61,7 @@ Button/styles/pressed = SubResource("StyleBoxFlat_hover")
 
 [node name="BatchPreview" type="CanvasLayer" node_paths=PackedStringArray("Grid")]
 process_mode = 3
+layer = 3
 visible = false
 script = ExtResource("1_batch")
 Grid = NodePath("Screen/Centre/Rows/Grid")

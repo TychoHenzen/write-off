@@ -33,17 +33,16 @@ public sealed class Tiredness(TirednessTunables tunables)
     /// How much of its normal response the player's controls keep: 1 normally, less during a wave, and none while
     /// the player dozes off.
     /// </summary>
-    public double ControlResponse
-    {
-        get
-        {
-            if (Dozing)
-            {
-                return 0;
-            }
+    public double ControlResponse =>
+        Dozing ? 0
+        : Phase == TirednessPhase.Wave ? tunables.MildWaveResponse
+        : 1;
 
-            return Phase == TirednessPhase.Wave ? tunables.MildWaveResponse : 1;
-        }
+    /// <summary>The tiredness as a save keeps it. Setting it goes on from there.</summary>
+    public TirednessState State
+    {
+        get => new() { TiredSeconds = _tiredSeconds, WaveSeconds = _waveSeconds };
+        set => (_tiredSeconds, _waveSeconds) = (value.TiredSeconds, value.WaveSeconds);
     }
 
     /// <summary>Whether the player has dozed off: a severe wave is on and their eyes are shut.</summary>

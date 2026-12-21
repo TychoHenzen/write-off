@@ -53,7 +53,8 @@ public sealed class Shipyard
         var ship = DataFiles.Load<ShipDefinition>(file);
         // The validation pass only checks generated ships, so a hand-built one has nothing to read out.
         var named = new DockedShip { Name = ship.Name };
-        return new Docking { Seed = 0, Ship = ship, Named = named, Readout = "", Graph = Assemble(ship, file) };
+        var graph = Assemble(ship, file);
+        return new Docking { Seed = 0, Ship = ship, File = file, Named = named, Readout = "", Graph = graph };
     }
 
     /// <summary>

@@ -31,7 +31,7 @@ public partial class DaySmoke : Node
         var tree = GetTree();
         SmokeGui.SizeWindow(tree);
         await SmokeChecks.PhysicsFrames(tree, 2);
-        var page = Bay.Hud.GetNode<PageScreen>("Page");
+        var page = Bay.Hud.GetNode<PageScreen>("PageLayer/Page");
         var wreck = Bay.Ship.Bodies.Of(Bay.Ship.Graph.Keel);
         var before = Bay.Stores.Today.Stored.FoodKcal;
         SmokeChecks.ExpectEqual(page.IsOpen, false, "whether a page is up at the start of the day");

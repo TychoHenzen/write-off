@@ -1,0 +1,77 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using Godot;
+using WriteOff.Core.Saves;
+using WriteOff.Game.Bay;
+
+namespace WriteOff.Game.Saves;
+
+/// <summary>
+/// Builds a fresh bay in place of the one being left, and puts a save into it. A fresh bay holds nothing of the game
+/// left behind, so only what the save holds comes back. When the save cannot be put into it, as after a change to how
+/// ships are built, the game being left comes back and says why.
+/// </summary>
+public static class BayReload
+{
+    public static void Replace(SaveDesk desk, SavedGame game)
+    {
+        var old = desk.Bay;
+        var tree = old.GetTree();
+        var current = tree.CurrentScene == old;
+        var fresh = NewLike(old);
+        Swap(old, fresh);
+        var opened = fresh.GetNode<SaveDesk>("SaveDesk");
+        opened.Folder = desk.Folder;
+        if (Apply(opened, game) is { } failure)
+        {
+            Swap(fresh, old);
+            fresh.QueueFree();
+            if (current)
+            {
+                tree.CurrentScene = old;
+            }
+
+            desk.Say($"Could not load: {failure}");
+            return;
+        }
+
+        old.QueueFree();
+        if (current)
+        {
+            tree.CurrentScene = fresh;
+        }
+
+        opened.Say($"Loaded day {game.Station.Day.Number}");
+    }
+
+    private static BreakingBay NewLike(BreakingBay old)
+    {
+        var bay = GD.Load<PackedScene>(old.SceneFilePath).Instantiate<BreakingBay>();
+        bay.Name = old.Name;
+        bay.ShipFile = old.ShipFile;
+        return bay;
+    }
+
+    private static void Swap(Node leaving, Node coming)
+    {
+        var parent = leaving.GetParent();
+        parent.RemoveChild(leaving);
+        parent.AddChild(coming);
+    }
+
+    // Why the save could not be put into the bay, or null when it was.
+    private static string? Apply(SaveDesk desk, SavedGame game)
+    {
+        try
+        {
+            GameSaves.Apply(desk, game);
+            return null;
+        }
+        catch (Exception e) when (e is ArgumentException or InvalidOperationException or KeyNotFoundException
+            or InvalidDataException)
+        {
+            return e.Message;
+        }
+    }
+}
