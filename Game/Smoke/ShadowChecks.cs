@@ -22,12 +22,13 @@ public static class ShadowChecks
         SmokeChecks.ExpectEqual(bay.GetNode<Light3D>("Sun").Visible, wanted.Sun, "whether the sun shines");
         SmokeChecks.ExpectEqual(bay.Crater.ChamberLight.Visible, wanted.Station, "whether the chamber is lit");
         SmokeChecks.ExpectEqual(bay.Player.GetNode<Light3D>("Lamp").Visible, true, "whether the suit lamp is on");
-        ExpectGlows(bay, wanted.Station);
-        ExpectAmbient(bay, wanted.Sun);
+        ExpectGlows(bay, wanted);
+        ExpectAmbient(bay, wanted);
     }
 
-    private static void ExpectGlows(BreakingBay bay, bool powered)
+    private static void ExpectGlows(BreakingBay bay, Lights wanted)
     {
+        var powered = wanted.Station;
         var lamp = bay.GetNode<Light3D>("Shuttle/Cockpit/Lamp");
         SmokeChecks.ExpectEqual(lamp.Visible, powered, "whether the parked shuttle's lamp is on");
         var lens = (StandardMaterial3D)bay.Beams.Emitters[0].GetNode<MeshInstance3D>("Head/Lens").GetActiveMaterial(0);
@@ -42,8 +43,9 @@ public static class ShadowChecks
         SmokeChecks.ExpectEqual(sign.Shaded, !powered, "whether a sign takes the light");
     }
 
-    private static void ExpectAmbient(BreakingBay bay, bool sunlit)
+    private static void ExpectAmbient(BreakingBay bay, Lights wanted)
     {
+        var sunlit = wanted.Sun;
         var sky = bay.GetNode<WorldEnvironment>("Environment").Environment;
         var ringShine = bay.GetNode<ShadowSky>("Environment").RingShineEnergy;
         var energy = sky.AmbientLightEnergy;

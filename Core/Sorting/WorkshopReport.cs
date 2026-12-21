@@ -55,8 +55,10 @@ public sealed record WorkshopReport : DropReport
         {
             yield return $"{bank.Name} ready to install";
             yield return $"Aim at the bench and press {UseKey}";
+            yield break;
         }
-        else if (Others.Count == 0)
+
+        if (Others.Count == 0)
         {
             yield return "Set a battery bank here to install it";
         }
