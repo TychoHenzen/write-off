@@ -46,7 +46,7 @@
   },
   {
     "name": "e2-air-jet-while-held",
-    "shows": "drive5-ring0-floor",
+    "shows": "reactor4-ring0-floor",
     "examples": ["E2"],
     "ship_frame": true,
     "eye": [-1.95, -4.15, 15.38],

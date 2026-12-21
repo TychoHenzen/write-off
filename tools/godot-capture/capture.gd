@@ -190,7 +190,7 @@ func _run(bay) -> void:
 		var path: String = out_dir.path_join("%02d-%s.png" % [i, s.get("name", "shot")])
 		img.save_png(path)
 		print("CAPTURE saved ", path)
-		Sight.check(bay, s.get("name", "shot"), s.get("shows", ""))
+		Sight.check(bay, str(s.get("name", "shot")), str(s.get("shows", "")))
 		for action in s.get("hold", []):
 			Input.action_release(action)
 		i += 1

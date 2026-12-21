@@ -65,7 +65,7 @@
   },
   {
     "name": "cutter-ready-on-the-held-wreck",
-    "shows": "bridge1-roof-0",
+    "shows": "bridge1-roof-1",
     "examples": ["E10"],
     "ship_frame": true,
     "eye": [0, 3, -24.2],
@@ -75,7 +75,7 @@
   },
   {
     "name": "cutting-the-held-wreck",
-    "shows": "bridge1-roof-0",
+    "shows": "bridge1-roof-1",
     "examples": ["E10"],
     "hold": ["use_tool"],
     "wait": 100

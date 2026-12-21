@@ -86,7 +86,9 @@ static func _cross(node: GeometryInstance3D, line: Dictionary, hits: Array) -> v
 		var place: Transform3D = node.global_transform
 		if node.billboard != BaseMaterial3D.BILLBOARD_DISABLED:
 			place = Transform3D(line.camera.global_basis, node.global_position)
-		_cross_triangles(node, place, node.generate_triangle_mesh(), "both", false, line, hits)
+		# A label is drawn toward its +Z, and from behind only when double sided.
+		if node.double_sided or place.basis.z.dot(line.along) < 0.0:
+			_cross_triangles(node, place, node.generate_triangle_mesh(), "both", false, line, hits)
 
 
 static func _cross_mesh(
