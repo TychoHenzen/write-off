@@ -18,7 +18,7 @@ public sealed class GeneratedHaulerToolsTests
 
     [Theory]
     [MemberData(nameof(Seeds))]
-    public void SeverJobs_GeneratedHauler_CutterTakesEveryJointAndDriverAllButWelds(int seed)
+    public static void SeverJobs_GeneratedHauler_CutterTakesEveryJointAndDriverAllButWelds(int seed)
     {
         var joints = Hauled.Graph(seed).Joints;
         var driver = ToolSelection.Start;
@@ -34,7 +34,7 @@ public sealed class GeneratedHaulerToolsTests
 
     [Theory]
     [MemberData(nameof(Seeds))]
-    public void SliceJobs_GeneratedHauler_BothCutterModesSliceAPlateInTwo(int seed)
+    public static void SliceJobs_GeneratedHauler_BothCutterModesSliceAPlateInTwo(int seed)
     {
         var graph = Hauled.Graph(seed);
         var precision = ToolSelection.Start.After(ToolControls.SelectCutter);
@@ -51,7 +51,7 @@ public sealed class GeneratedHaulerToolsTests
 
     [Theory]
     [MemberData(nameof(Seeds))]
-    public void GrappleSight_GeneratedHaulerCutApart_HooksEveryPieceButTheKeel(int seed)
+    public static void GrappleSight_GeneratedHaulerCutApart_HooksEveryPieceButTheKeel(int seed)
     {
         var tunables = DataFile.Load<GrappleTunables>("grapple.json");
         var apart = Apart(Hauled.Graph(seed));
@@ -63,7 +63,7 @@ public sealed class GeneratedHaulerToolsTests
 
     [Theory]
     [MemberData(nameof(Seeds))]
-    public void ColourOf_GeneratedHauler_PaintsEveryPart(int seed)
+    public static void ColourOf_GeneratedHauler_PaintsEveryPart(int seed)
     {
         var overlay = new MaterialOverlay(DataFile.Load<SortingRules>("sorting.json").Catalog);
 
