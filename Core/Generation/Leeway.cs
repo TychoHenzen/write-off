@@ -9,18 +9,20 @@ internal readonly record struct Leeway(float From, float To)
     private const float Touch = 0.001f;
 
     /// <summary>
-    /// The places along Z the middle of <paramref name="home"/> can take without reaching into any box of
-    /// <paramref name="around"/>, and without coming nearer an end of <paramref name="room"/> than
-    /// <paramref name="suit"/> metres unless it already stands there, so the doorways stay open. It always holds the
-    /// home place.
+    /// The places along Z the middle of <paramref name="home"/> can take without coming nearer an end of
+    /// <paramref name="room"/> than <paramref name="suit"/> metres unless it already stands there, so the doorways
+    /// stay open. It always holds the home place.
     /// </summary>
-    public static Leeway Of(Box home, Room room, float suit, IEnumerable<Box> around)
+    public static Leeway Within(Box home, Room room, float suit)
     {
         var at = home.Center.Z;
         var half = home.Size.Z / 2;
-        var ends = new Leeway(MathF.Min(at, room.Fore + suit + half), MathF.Max(at, room.Aft - suit - half));
-        return around.Where(other => InLine(home, other)).Aggregate(ends, (left, other) => left.Short(home, other));
+        return new Leeway(MathF.Min(at, room.Fore + suit + half), MathF.Max(at, room.Aft - suit - half));
     }
+
+    /// <summary>What is left of this leeway when <paramref name="home"/> may reach into no box of the others.</summary>
+    public Leeway ClearOf(Box home, IEnumerable<Box> around) =>
+        around.Where(other => InLine(home, other)).Aggregate(this, (left, other) => left.Short(home, other));
 
     // Whether the two boxes overlap across the room, so that moving one along it can run into the other.
     private static bool InLine(Box first, Box second) =>

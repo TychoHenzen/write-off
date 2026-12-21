@@ -32,7 +32,7 @@ internal readonly record struct Fixture(Room Room, PropTunables Prop, int At)
             return home;
         }
 
-        var leeway = Leeway.Of(home, this.Room, plan.Tunables.SuitWidth, around);
+        var leeway = Leeway.Within(home, this.Room, plan.Tunables.SuitWidth).ClearOf(home, around);
         var from = MathF.Max(leeway.From, home.Center.Z - plan.Tunables.FurnitureMove);
         var to = MathF.Min(leeway.To, home.Center.Z + plan.Tunables.FurnitureMove);
         var share = (ValueNoise.At(new Vector3(this.Room.Index, Row, this.At), plan.Seed) + 1) / 2;

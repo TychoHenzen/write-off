@@ -25,7 +25,7 @@ internal static class Furnishing
         {
             // The things still to come stand at their kit's places until their turn, so this one keeps clear of them.
             var waiting = fixtures.Skip(at + 1).Select(fixture => fixture.Home(plan));
-            Place(draft, plan, fixtures[at], fixtures[at].Stand(plan, draft.Boxes.Concat(waiting)));
+            Place(draft, plan, new Standing(fixtures[at], fixtures[at].Stand(plan, draft.Boxes.Concat(waiting))));
         }
     }
 
@@ -35,8 +35,9 @@ internal static class Furnishing
         return kits[SeedRoll.Below(kits.Count, plan.Seed, new Vector3(room.Index, KitRow, 0))];
     }
 
-    private static void Place(ShipDraft draft, HullPlan plan, Fixture fixture, Box box)
+    private static void Place(ShipDraft draft, HullPlan plan, Standing thing)
     {
+        var (fixture, box) = thing;
         var prop = fixture.Prop;
         var part = Stock.Part(PartKind.Component, fixture.Id, box);
         draft.Add(part with { Materials = prop.Materials, Fluids = prop.Fluids, Look = prop.Look });
@@ -47,4 +48,6 @@ internal static class Furnishing
             host ?? throw new InvalidDataException($"{fixture.Id} stands over no deck plate"),
             fixture.Id);
     }
+
+    private readonly record struct Standing(Fixture Fixture, Box Box);
 }

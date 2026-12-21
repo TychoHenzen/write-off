@@ -40,7 +40,7 @@ public sealed class GeneratedShipVarietyTests
     public static void Define_ClassTwoHaulersOfSeedsOneTo200_SeldomShowOneRoomTheSame(string room)
     {
         var rooms = Seeds.Where(seed => Hauled.Ship(seed).Stats.Class == ShipClass.Two)
-            .Select(seed => (IReadOnlyList<PartDefinition>)[.. Furniture(seed).Where(part => Furnished.Room(part) == room)])
+            .Select(seed => Furniture(seed).Where(part => Furnished.Room(part) == room).ToList())
             .ToList();
 
         var pairs = Pairs(rooms.Count).ToList();
