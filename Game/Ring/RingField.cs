@@ -1,12 +1,8 @@
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
-using WriteOff.Core.Field;
-using WriteOff.Core.Generation;
 using WriteOff.Core.Ring;
 using WriteOff.Core.Scanning;
-using WriteOff.Core.Shuttle;
-using WriteOff.Game.Bay;
 using WriteOff.Game.Common;
 using WriteOff.Game.Ship;
 
@@ -21,6 +17,7 @@ public partial class RingField : Node3D
     private readonly List<Wreck> _wrecks = [];
     private readonly List<WreckBody> _bodies = [];
     private RingLayout? _layout;
+    private Wrecker _wrecker = null!;
 
     /// <summary>How the wrecks' parts are drawn, the same art as the bay's ship.</summary>
     [Export]
@@ -40,6 +37,11 @@ public partial class RingField : Node3D
     /// <summary>The body of each wreck, in the same order.</summary>
     public IReadOnlyList<WreckBody> Bodies => _bodies;
 
+    /// <summary>The seed the next wreck the dump tug brings comes from. Set once the ring is built.</summary>
+    public int NextSeed { get; set; }
+
+    public bool IsBuilt => _layout is not null;
+
     /// <summary>Where each wreck's middle is now, in the world, for a wreck drifts and tumbles.</summary>
     public IReadOnlyList<Vector3> Middles => [.. _bodies.Select(body => body.Middle)];
 
@@ -54,27 +56,29 @@ public partial class RingField : Node3D
         _layout = DataFiles.Load<RingLayout>("ring.json");
         Position = _layout.Origin.ToGodot();
         var grains = _layout.Grains();
-        AddChild(Scatter([.. grains.Where(grain => grain.Kind == GrainKind.Rock)], Rock));
-        AddChild(Scatter([.. grains.Where(grain => grain.Kind == GrainKind.Ice)], Ice));
+        AddChild(GrainScatter.Of([.. grains.Where(grain => grain.Kind == GrainKind.Rock)], Rock));
+        AddChild(GrainScatter.Of([.. grains.Where(grain => grain.Kind == GrainKind.Ice)], Ice));
         AddChild(GrainBodies.Of(grains));
-        var rules = new WreckRules(
-            DataFiles.Load<GeneratorTunables>(Shipyard.GeneratorFile),
-            DataFiles.Load<ScanTunables>("scanning.json").Hazards,
-            DataFiles.Load<TowTunables>("towing.json"));
-        var wrecker = new Wrecker(rules, Art, DataFiles.Load<FieldTunables>("field.json"));
+        _wrecker = Wrecker.Loaded(Art);
+        NextSeed = _layout.Wrecks.Max(spot => spot.Seed) + 1;
         foreach (var spot in _layout.Wrecks)
         {
-            var (wreck, body) = wrecker.Build(spot);
-            _wrecks.Add(wreck);
-            _bodies.Add(body);
-            AddChild(body);
+            Add(spot);
         }
     }
 
-    /// <summary>
-    /// Takes <paramref name="body"/> and its wreck out of the ring, because the jaws hold it now. The body stays in
-    /// the scene for the jaws to draw in, and they free it.
-    /// </summary>
+    /// <summary>Sets the hauler of <paramref name="seed"/> adrift where the ring file's first wreck lies.</summary>
+    public WreckBody AddFresh(int seed) => Add(_layout!.Wrecks[0] with { Seed = seed });
+
+    /// <summary>Takes every wreck out of the ring.</summary>
+    public void Clear()
+    {
+        Nodes.Discard([.. _bodies]);
+        _bodies.Clear();
+        _wrecks.Clear();
+    }
+
+    /// <summary>Takes <paramref name="body"/> out of the ring for the jaws, which draw it in and free it.</summary>
     public void Take(WreckBody body)
     {
         var number = _bodies.IndexOf(body);
@@ -82,17 +86,12 @@ public partial class RingField : Node3D
         _bodies.RemoveAt(number);
     }
 
-    private static MultiMeshInstance3D Scatter(IReadOnlyList<Grain> grains, Mesh mesh)
+    private WreckBody Add(WreckSpot spot)
     {
-        var many = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = mesh };
-        many.InstanceCount = grains.Count;
-        for (var number = 0; number < grains.Count; number++)
-        {
-            var grain = grains[number];
-            var basis = new Basis(grain.Turn.ToGodot()) * Basis.FromScale(grain.Size.ToGodot());
-            many.SetInstanceTransform(number, new Transform3D(basis, grain.Position.ToGodot()));
-        }
-
-        return new MultiMeshInstance3D { Multimesh = many };
+        var (wreck, body) = _wrecker.Build(spot);
+        _wrecks.Add(wreck);
+        _bodies.Add(body);
+        AddChild(body);
+        return body;
     }
 }

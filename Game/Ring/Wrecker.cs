@@ -28,6 +28,15 @@ public sealed class Wrecker
         _pricing = new StripPricing(rules.Generator.Value, _yard.Sorting.Grades);
     }
 
+    /// <summary>The wrecker of the data files, which draws with <paramref name="art"/>.</summary>
+    public static Wrecker Loaded(ShipArt art) => new(
+        new WreckRules(
+            DataFiles.Load<GeneratorTunables>(Shipyard.GeneratorFile),
+            DataFiles.Load<ScanTunables>("scanning.json").Hazards,
+            DataFiles.Load<TowTunables>("towing.json")),
+        art,
+        DataFiles.Load<FieldTunables>("field.json"));
+
     /// <summary>
     /// The hauler of <paramref name="spot"/>'s seed: one body of all its parts, turned and placed so its middle sits
     /// on the spot, and tumbling there at the spot's spin.

@@ -30,6 +30,23 @@ public sealed class ShipBodies
 
     public void Put(PartId part, CollisionObject3D body) => _bodies[part] = body;
 
+    /// <summary>The body that carries <paramref name="part"/>, or null when the part is gone from the bay.</summary>
+    public CollisionObject3D? Find(PartId part) => _bodies.GetValueOrDefault(part);
+
+    /// <summary>Moves <paramref name="parts"/> off <paramref name="from"/> onto a new rigid body.</summary>
+    public RigidBody3D Lift(CollisionObject3D from, IReadOnlyList<PartId> parts)
+    {
+        var piece = PieceBodies.Create(from);
+        _ship.AddChild(piece);
+        foreach (var part in parts)
+        {
+            PartNodes.Move(from, piece, part);
+            _bodies[part] = piece;
+        }
+
+        return piece;
+    }
+
     /// <summary>
     /// Takes the bodies <paramref name="gone"/> out of the scene tree at once, so no ray finds them again, and forgets
     /// the parts and free pieces they carry.
@@ -42,17 +59,6 @@ public sealed class ShipBodies
         Nodes.Discard(gone);
     }
 
-    /// <summary>After a slice: the plate takes its new shape, and its offcut joins its body.</summary>
-    public void Reshape(Sliced sliced, StructureGraph graph, PartLooks looks)
-    {
-        var body = _bodies[sliced.Part];
-        var part = graph.Part(sliced.Part);
-        var offcut = graph.Part(sliced.Offcut);
-        PartNodes.Reshape(body, part, looks.For(part));
-        PartNodes.Add(body, offcut, looks.For(offcut));
-        _bodies[offcut.Id] = body;
-    }
-
     /// <summary>
     /// Moves the leaving half of <paramref name="split"/> onto a new rigid body and returns it. Both halves keep the
     /// motion they had: each centre of mass moves on with the velocity its point had before.
@@ -61,14 +67,7 @@ public sealed class ShipBodies
     {
         var old = _bodies[split.Staying[0]];
         var before = PieceBodies.StateOf(old);
-        var piece = PieceBodies.Create(old);
-        _ship.AddChild(piece);
-        foreach (var part in split.Leaving)
-        {
-            PartNodes.Move(old, piece, part);
-            _bodies[part] = piece;
-        }
-
+        var piece = Lift(old, split.Leaving);
         Settle(piece, graph.PieceOf(split.Leaving[0]), before);
         if (old is RigidBody3D staying)
         {

@@ -28,6 +28,7 @@ public partial class TirednessDriver : Node
 
     /// <summary>How much of its normal response the suit's thrust and look keep, from 0 to 1.</summary>
     public float ControlResponse => (float)_tiredness.ControlResponse;
+    public Tiredness Tiredness => _tiredness;
 
     public override void _Ready()
     {

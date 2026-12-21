@@ -23,6 +23,9 @@ public sealed class Fitting(BreakingBay bay, BayLayout layout, Shipyard yard)
     /// <summary>The docking whose ship the bay is fitted out for, or null while the jaws hold none.</summary>
     public Docking? Docked { get; private set; }
 
+    /// <summary>The last docking the bay was fitted out for, whose pieces may still lie in the bins.</summary>
+    public Docking Last { get; private set; } = null!;
+
     /// <summary>Where each emitter's beam meets the keel of <paramref name="docking"/>, in the ship's frame.</summary>
     public IEnumerable<Vector3> HoldsOf(Docking docking)
     {
@@ -40,16 +43,16 @@ public sealed class Fitting(BreakingBay bay, BayLayout layout, Shipyard yard)
         bay.Beams.Build(_beams, layout.BeamSiteFor(docking.Graph));
         Refit();
         bay.Hud.ShowShip(docking.Ship.Name, docking.Readout);
-        Docked = docking;
+        Docked = Last = docking;
     }
 
     /// <summary>
-    /// Takes the ship and every piece of it out of the bay, and leaves the emitters waiting. The sorted stock stays:
-    /// the pieces in the drop points' fields, the drop points and the tanks.
+    /// Takes the ship and every piece of it out of the bay but the pieces <paramref name="kept"/>, and leaves the
+    /// emitters waiting. The drop points and the tanks stay.
     /// </summary>
-    public void Empty()
+    public void Empty(IReadOnlyCollection<RigidBody3D> kept)
     {
-        bay.Ship.Clear(bay.Drops.Caught().ToList());
+        bay.Ship.Clear(kept);
         bay.Beams.Stand(_beams, layout.ShipOrigin.ToGodot());
         Equip();
         bay.Hud.ShowShip("The jaws are empty", "");

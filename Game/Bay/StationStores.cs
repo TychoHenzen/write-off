@@ -34,6 +34,9 @@ public partial class StationStores : Node
     /// <summary>The day the player is on, with what the station holds.</summary>
     public StationDay Today => _today;
 
+    /// <summary>The air in the player's suit tanks, which a save keeps.</summary>
+    public SuitAir SuitAir => _suitAir;
+
     /// <summary>Raised when the player wakes to a new day: after a night's sleep, or after a rescue.</summary>
     public event System.Action? Woke;
 

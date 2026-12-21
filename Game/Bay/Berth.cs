@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using WriteOff.Core.Bay;
 using WriteOff.Game.Ring;
@@ -12,27 +13,26 @@ namespace WriteOff.Game.Bay;
 public sealed class Berth
 {
     private readonly BreakingBay _bay;
-    private int _nextSeed;
 
     public Berth(BreakingBay bay, BayLayout layout, Shipyard yard)
     {
         _bay = bay;
         Fitting = new Fitting(bay, layout, yard);
         Yard = yard;
-        _nextSeed = yard.Generator.Seed;
+        NextSeed = yard.Generator.Seed;
     }
+
+    /// <summary>The seed of the next hauler docked by key.</summary>
+    public int NextSeed { get; set; }
 
     /// <summary>Where the berth's ships are built.</summary>
     public Shipyard Yard { get; }
-
     public Fitting Fitting { get; }
 
     /// <summary>Whether the jaws hold a ship or are drawing a wreck in. The ship's graph is the last shown.</summary>
     public bool Holding { get; private set; }
 
-    /// <summary>
-    /// Docks the hand-built ship in <paramref name="file"/>, or with no file the hauler of the generator file's seed.
-    /// </summary>
+    /// <summary>Docks the ship in <paramref name="file"/>, or with none the generator file's seed's hauler.</summary>
     public void Dock(string file)
     {
         // ASSUMPTION: the hauler after a hand-built ship is the one of the generator file's seed.
@@ -49,7 +49,7 @@ public sealed class Berth
     /// <summary>Docks the generated hauler of <paramref name="seed"/> in place of the ship in the bay.</summary>
     public void DockSeed(int seed)
     {
-        _nextSeed = seed;
+        NextSeed = seed;
         DockNext();
     }
 
@@ -57,7 +57,7 @@ public sealed class Berth
     public void DockNext()
     {
         WreckDraw.AbandonAll(_bay);
-        Arrive(Yard.Hauler(_nextSeed));
+        Arrive(Yard.Hauler(NextSeed));
     }
 
     /// <summary>
@@ -78,16 +78,15 @@ public sealed class Berth
     public void Arrive(Docking docking)
     {
         Show(docking);
-        _nextSeed = docking.Seed + 1;
+        NextSeed = docking.Seed + 1;
     }
 
-    /// <summary>
-    /// The jaws let go: the ship in the bay and any wreck on its way in are gone, but the sorted stock stays.
-    /// </summary>
-    public void Clear()
+    /// <summary>The jaws let go of the ship and any wreck on its way in, keeping the pieces <paramref name="kept"/>,
+    /// by default those in the drop points' fields. The sorted stock stays.</summary>
+    public void Clear(IReadOnlyCollection<RigidBody3D>? kept = null)
     {
         WreckDraw.AbandonAll(_bay);
-        Fitting.Empty();
+        Fitting.Empty(kept ?? _bay.Drops.Caught().ToList());
         Holding = false;
     }
 
