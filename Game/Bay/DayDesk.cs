@@ -78,6 +78,12 @@ public sealed class DayDesk(StationStores stores, PageScreen screen, DayPages pa
         Show(DayPage.Supplies);
     }
 
+    /// <summary>
+    /// Writes the supply screen again with <paramref name="news"/> of a purchase on it, because the page covers the
+    /// HUD's notice.
+    /// </summary>
+    public void Report(string news) => screen.Open(pages.Supplies(stores.Today, Cursor) with { Notice = news });
+
     /// <summary>Puts the page away.</summary>
     public void Close()
     {

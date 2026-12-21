@@ -24,8 +24,8 @@ public sealed class TenderCounter(TenderDesk tender, DayDesk desk, System.Action
     {
         keys[UiActions.OpenTender] = () => this.Open(DayPage.Tender);
         keys[UiActions.OpenSupplies] = () => this.Open(DayPage.Supplies);
-        keys[UiActions.TenderSell] = () => this.Deal(DayPage.Tender, tender.Sell);
-        keys[UiActions.BuySupply] = () => this.Deal(DayPage.Supplies, () => tender.Buy(desk.Cursor));
+        keys[UiActions.TenderSell] = this.Sell;
+        keys[UiActions.BuySupply] = this.Buy;
         foreach (var (action, step) in Steps)
         {
             keys[action] = () => desk.Move(step);
@@ -45,14 +45,22 @@ public sealed class TenderCounter(TenderDesk tender, DayDesk desk, System.Action
     }
 
     // A deal is struck only across the open page, and the page is written again from what the deal left.
-    private void Deal(DayPage page, System.Func<string> deal)
+    private void Sell()
     {
-        if (desk.Page != page)
+        if (desk.Page != DayPage.Tender)
         {
             return;
         }
 
-        say(deal());
-        desk.Show(page);
+        say(tender.Sell());
+        desk.Show(DayPage.Tender);
+    }
+
+    private void Buy()
+    {
+        if (desk.Page == DayPage.Supplies)
+        {
+            desk.Report(tender.Buy(desk.Cursor));
+        }
     }
 }

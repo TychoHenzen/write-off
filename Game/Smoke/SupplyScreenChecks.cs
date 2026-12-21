@@ -52,6 +52,26 @@ public sealed class SupplyScreenChecks(BreakingBay bay, PageScreen page)
         ExpectEqual(bay.Stores.Today, before, "the day after a skipped call");
     }
 
+    /// <summary>Tries to buy the marked option with no credits, and checks that the screen says why not.</summary>
+    public async Task BuyWithoutCredits(SceneTree tree)
+    {
+        var before = bay.Stores.Today;
+        bay.Stores.Track(before with { Credits = 0 });
+        await Tap(tree, UiActions.OpenSupplies);
+        await Tap(tree, UiActions.BuySupply);
+        ExpectNews("and you hold 0 cr");
+        ExpectEqual(bay.Stores.Today.Stored, before.Stored, "the stores after a purchase without credits");
+        ExpectFits(page);
+        await Tap(tree, UiActions.OpenSupplies);
+        bay.Stores.Track(before);
+    }
+
+    private void ExpectNews(string words)
+    {
+        var news = page.Notice.Visible ? page.Notice.Text : string.Empty;
+        ExpectEqual(news.Contains(words, StringComparison.Ordinal), true, $"whether '{news}' says '{words}'");
+    }
+
     /// <summary>Marks the bulk water tank with the arrow keys, buys it, and checks what it cost and added.</summary>
     public async Task BuyBulkWater(SceneTree tree)
     {
@@ -66,6 +86,7 @@ public sealed class SupplyScreenChecks(BreakingBay bay, PageScreen page)
         ExpectAbove((float)(after.Stored.WaterLitres - before.Stored.WaterLitres), (float)litres - 0.01f, "water");
         ExpectBelow((float)after.Credits, (float)before.Credits, "the credits after buying");
         ExpectEqual(after.Stored with { WaterLitres = before.Stored.WaterLitres }, before.Stored, "the other stores");
+        ExpectNews("Bought Bulk tank (water)");
         ExpectFits(page);
         await Tap(tree, UiActions.OpenSupplies);
     }

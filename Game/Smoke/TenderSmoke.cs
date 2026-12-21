@@ -87,6 +87,7 @@ public partial class TenderSmoke : Node
         var supplies = new SupplyScreenChecks(Bay, page);
         await supplies.SkipACall(tree);
         await supplies.BuyBulkWater(tree);
+        await supplies.BuyWithoutCredits(tree);
         await SmokeChecks.Tap(tree, UiActions.PriceBoard);
         SupplyScreenChecks.ExpectFits(page);
         await SmokeChecks.Tap(tree, UiActions.PriceBoard);
