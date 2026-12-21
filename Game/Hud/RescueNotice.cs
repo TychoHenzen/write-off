@@ -38,11 +38,8 @@ public partial class RescueNotice : Label
     // Under the page the notice cannot be read, so no time passes for it until the page is away.
     private void Time()
     {
-        if (Page.IsOpen)
-        {
-            _clear.Stop();
-        }
-        else if (Visible)
+        _clear.Stop();
+        if (Visible && !Page.IsOpen)
         {
             _clear.Start(_seconds);
         }
