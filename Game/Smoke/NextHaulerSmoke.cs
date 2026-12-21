@@ -46,19 +46,21 @@ public partial class NextHaulerSmoke : Node
         var free = Bay.Ship.Bodies.Free.All.Count;
         SmokeChecks.ExpectAbove(free, Bay.Ship.Graph.Parts.Count / 2, "the free pieces of the second hauler");
 
-        await Dock("Seed 3: Halvorsen Yards, early, 48 m");
-        ReportedShip.Expect(Bay, "- Docked ship: Halvorsen Yards, early, 48 m, seed 3");
-        seen.Add(Arranged());
-        await Dock("Seed 4: Meridian Kinetic, middle, 69 m");
-        seen.Add(Arranged());
-        ExpectFourLayouts(seen);
+        await DockTheLastTwo(seen);
+        SmokeChecks.ExpectEqual(seen.Distinct().Count(), 4, $"the layouts of {string.Join(" | ", seen)}");
         SmokeChecks.Pass(this);
     }
 
     private string Arranged() => Arrangements.Of(Bay.Ship.Graph);
 
-    private static void ExpectFourLayouts(List<string> seen) =>
-        SmokeChecks.ExpectEqual(seen.Distinct().Count(), 4, $"the layouts of {string.Join(" | ", seen)}");
+    private async Task DockTheLastTwo(List<string> seen)
+    {
+        await Dock("Seed 3: Halvorsen Yards, early, 48 m");
+        ReportedShip.Expect(Bay, "- Docked ship: Halvorsen Yards, early, 48 m, seed 3");
+        seen.Add(Arranged());
+        await Dock("Seed 4: Meridian Kinetic, middle, 69 m");
+        seen.Add(Arranged());
+    }
 
     // Taps the key and expects the named hauler, whole, with no body of the ship before it.
     private async Task Dock(string title)
