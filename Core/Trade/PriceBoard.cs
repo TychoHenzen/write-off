@@ -58,7 +58,7 @@ public sealed record PriceBoard
     private string Priced(SupplyKind kind)
     {
         var need = SupplyNeed.Of(kind);
-        return $"{need.Label}: {Prices(kind, option => need.Amount(option.Pack))}";
+        return $"{need.Label}: {this.Prices(kind, option => need.Amount(option.Pack))}";
     }
 
     private string Prices(SupplyKind kind, Func<SupplyRate, string> label) =>

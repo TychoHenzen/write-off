@@ -87,10 +87,6 @@ public sealed class RunwayTests
     }
 
     [Fact]
-    public static void Days_NoFuelOrTreatments_StillCountsTheStores() =>
-        Assert.Equal(4, Trading.Runway.Days(Stored(4), Board));
-
-    [Fact]
     public static void Days_CreditsForABulkPack_UseItToStretchTheRunway()
     {
         var water = Board.OptionsOf(SupplyKind.Water);

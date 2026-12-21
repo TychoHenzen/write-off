@@ -1,6 +1,6 @@
 namespace WriteOff.Core.Trade;
 
-/// <summary>Which option of which need the supply screen has marked, both counted from 0 in the screen's order.</summary>
+/// <summary>Which option of which need the supply screen has marked, both counted from 0 in its order.</summary>
 public readonly record struct SupplyCursor(int Need, int Option)
 {
     /// <summary>
