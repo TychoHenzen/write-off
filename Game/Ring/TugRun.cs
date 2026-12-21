@@ -9,15 +9,12 @@ using WriteOff.Game.Common;
 namespace WriteOff.Game.Ring;
 
 /// <summary>
-/// Sends the dump tug at each dawn, as <see cref="DumpTug"/> rules, so a ring whose wrecks were all towed home holds
-/// a fresh one again. A ring not flown out to yet still holds the ring file's wrecks.
+/// Sends the dump tug when the day's cycle asks at each dawn, as <see cref="DumpTug"/> rules, so a ring whose
+/// wrecks were all towed home holds a fresh one again. A ring not flown out to yet still holds the ring file's wrecks.
 /// </summary>
 public partial class TugRun : Node
 {
     private DumpTug _tug = null!;
-
-    [Export]
-    public StationStores Stores { get; set; } = null!;
 
     [Export]
     public RingField Ring { get; set; } = null!;
@@ -27,20 +24,23 @@ public partial class TugRun : Node
         _tug = new DumpTug(
             DataFiles.Load<GeneratorTunables>(Shipyard.GeneratorFile),
             DataFiles.Load<FieldTunables>("field.json"));
-        Stores.Woke += Visit;
     }
 
-    private void Visit()
+    /// <summary>Brings a fresh hauler when the ring has nothing to tow, and says whether it did.</summary>
+    public bool Visit()
     {
         if (!Ring.IsBuilt)
         {
-            return;
+            return false;
         }
 
-        if (_tug.Visit(Ring.Bodies.Select(body => (double)body.Mass), Ring.NextSeed) is { } seed)
+        if (_tug.Visit(Ring.Bodies.Select(body => (double)body.Mass), Ring.NextSeed) is not { } seed)
         {
-            Ring.AddFresh(seed);
-            Ring.NextSeed = seed + 1;
+            return false;
         }
+
+        Ring.AddFresh(seed);
+        Ring.NextSeed = seed + 1;
+        return true;
     }
 }

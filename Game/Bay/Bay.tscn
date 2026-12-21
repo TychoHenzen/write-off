@@ -583,11 +583,12 @@ Hud = NodePath("../Hud")
 Tired = NodePath("../TirednessDriver")
 Bay = NodePath("..")
 
-[node name="DayCycle" type="Node" parent="." node_paths=PackedStringArray("Stores", "Page", "Hud")]
+[node name="DayCycle" type="Node" parent="." node_paths=PackedStringArray("Stores", "Page", "Hud", "Tug")]
 script = ExtResource("28_day")
 Stores = NodePath("../StationStores")
-Page = NodePath("../Hud/Page")
+Page = NodePath("../Hud/PageLayer/Page")
 Hud = NodePath("../Hud")
+Tug = NodePath("../TugRun")
 
 [node name="BatchPreview" parent="." instance=ExtResource("13_batch")]
 
@@ -662,9 +663,8 @@ Stores = NodePath("../StationStores")
 Crate = SubResource("StandardMaterial3D_stored_crate")
 Plate = SubResource("StandardMaterial3D_stored_plate")
 
-[node name="TugRun" type="Node" parent="." node_paths=PackedStringArray("Stores", "Ring")]
+[node name="TugRun" type="Node" parent="." node_paths=PackedStringArray("Ring")]
 script = ExtResource("42_tug")
-Stores = NodePath("../StationStores")
 Ring = NodePath("../Ring")
 
 [node name="SaveList" parent="." instance=ExtResource("41_saves")]

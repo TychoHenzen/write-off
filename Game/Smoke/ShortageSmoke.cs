@@ -53,7 +53,7 @@ public partial class ShortageSmoke : Node
 
         SmokeChecks.ExpectAbove(rescues, 1, "the rescues of a run that never sells");
         await SmokeChecks.Tap(tree, UiActions.EndDay);
-        PageChecks.ExpectHeadline(Bay.Hud.GetNode<PageScreen>("Page"));
+        PageChecks.ExpectHeadline(Bay.Hud.GetNode<PageScreen>("PageLayer/Page"));
         SmokeChecks.Pass(this);
     }
 

@@ -1,4 +1,5 @@
 using WriteOff.Core.Sorting;
+using WriteOff.Core.Trade;
 using WriteOff.Game.Hud;
 
 namespace WriteOff.Game.Bay;
@@ -27,6 +28,13 @@ public sealed class DayDesk(StationStores stores, PageScreen screen, DayPages pa
         {
             stores.Sleep();
         }
+    }
+
+    /// <summary>Puts the dawn's page up with the news of <paramref name="night"/>.</summary>
+    public void Wake(Overnight night)
+    {
+        Page = DayPage.Dawn;
+        screen.Open(pages.Dawn(stores.Today, night));
     }
 
     /// <summary>Puts <paramref name="page"/> up, or away when it is up already.</summary>

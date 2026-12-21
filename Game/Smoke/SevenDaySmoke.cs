@@ -49,7 +49,7 @@ public partial class SevenDaySmoke : Node
         }
 
         await SmokeChecks.Tap(tree, UiActions.EndDay);
-        PageChecks.ExpectHeadline(Bay.Hud.GetNode<PageScreen>("Page"));
+        PageChecks.ExpectHeadline(Bay.Hud.GetNode<PageScreen>("PageLayer/Page"));
         SmokeChecks.ExpectEqual(Bay.Stores.Today.Number, Days, "the day of the last night screen");
         SmokeChecks.Pass(this);
     }

@@ -38,7 +38,7 @@ public partial class StationStores : Node
     public SuitAir SuitAir => _suitAir;
 
     /// <summary>Raised when the player wakes to a new day: after a night's sleep, or after a rescue.</summary>
-    public event System.Action? Woke;
+    public event System.Action<Waking>? Woke;
 
     public override void _Ready()
     {
@@ -79,9 +79,8 @@ public partial class StationStores : Node
     {
         Track(_upkeep.EndDay(_today));
         Tired.SetAwakeSeconds(0);
-        Woke?.Invoke();
+        Woke?.Invoke(Waking.Slept);
     }
-
 
     // The suit air is gone: the notice says why, the jaws let go of the wreck, and the next morning starts rested.
     private void Rescue()
@@ -92,6 +91,6 @@ public partial class StationStores : Node
         _suitAir.Refill();
         Track(_distress.Rescue(_today));
         Tired.SetAwakeSeconds(0);
-        Woke?.Invoke();
+        Woke?.Invoke(Waking.Rescued);
     }
 }

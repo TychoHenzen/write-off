@@ -30,7 +30,7 @@ public partial class TenderSmoke : Node
         var tree = GetTree();
         SmokeGui.SizeWindow(tree);
         await SmokeChecks.PhysicsFrames(tree, 2);
-        var page = Bay.Hud.GetNode<PageScreen>("Page");
+        var page = Bay.Hud.GetNode<PageScreen>("PageLayer/Page");
         await SmokeChecks.Tap(tree, "dev_sort_stock");
         LayPlateOnBench();
         await SmokeChecks.PhysicsFrames(tree, SettleFrames);
