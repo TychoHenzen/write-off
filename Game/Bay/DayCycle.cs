@@ -5,6 +5,7 @@ using WriteOff.Core.Survival;
 using WriteOff.Core.Trade;
 using WriteOff.Game.Common;
 using WriteOff.Game.Hud;
+using WriteOff.Game.Ring;
 
 namespace WriteOff.Game.Bay;
 
@@ -19,6 +20,7 @@ public partial class DayCycle : Node
     private TradeTunables _trade = null!;
     private DayDesk _desk = null!;
     private TenderDesk _tender = null!;
+    private TenderCounter _counter = null!;
 
     [Export]
     public StationStores Stores { get; set; } = null!;
@@ -29,6 +31,10 @@ public partial class DayCycle : Node
     [Export]
     public HudLayer Hud { get; set; } = null!;
 
+    /// <summary>The dump tug, which visits before the dawn's page is written, so the page can tell of it.</summary>
+    [Export]
+    public TugRun Tug { get; set; } = null!;
+
     public override void _Ready()
     {
         _trade = DataFiles.Load<TradeTunables>("trade.json");
@@ -38,25 +44,32 @@ public partial class DayCycle : Node
             DataFiles.Load<ControlBindings>("controls.json"));
         _desk = new DayDesk(Stores, Page, pages);
         _tender = new TenderDesk(Stores, new Tender(_trade), pages);
+        _counter = new TenderCounter(_tender, _desk, notice => Hud.ShowRescue(notice, _trade.NoticeSeconds));
         _keys[UiActions.SwitchDiet] = () => Stores.Track(Stores.Today.WithOtherDiet());
         _keys[UiActions.EndDay] = _desk.EndDay;
         _keys[UiActions.PriceBoard] = () => _desk.Toggle(DayPage.Dawn);
-        _keys[UiActions.OpenTender] = OpenTender;
-        _keys[UiActions.TenderSell] = () => Trade(_tender.Sell);
+        _keys[UiActions.OpenTender] = _counter.Open;
+        _keys[UiActions.TenderSell] = () => _counter.Deal(_tender.Sell);
         _keys[UiActions.BoardShuttle] = _desk.Close;
         foreach (var (action, kind) in TenderDesk.Packs)
         {
-            _keys[action] = () => Trade(() => _tender.Buy(kind));
+            _keys[action] = () => _counter.Deal(() => _tender.Buy(kind));
         }
 
-        Stores.Woke += () => _desk.Show(DayPage.Dawn);
+        Stores.Woke += waking => _desk.Wake(new Overnight(waking, Tug.Visit()));
     }
 
     public override void _UnhandledInput(InputEvent @event)
     {
-        // The keys of the day work only while the player is out of the shuttle, where the supplies panel shows.
+        // The keys of the day work only while the player is out of the shuttle, where the supplies panel shows. A
+        // rescue in flight still puts the dawn's page over the cockpit, so the key the page names puts it away there.
         if (!Hud.Supplies.IsVisibleInTree())
         {
+            if (@event.IsActionPressed(UiActions.EndDay))
+            {
+                _desk.Close();
+            }
+
             return;
         }
 
@@ -68,30 +81,4 @@ public partial class DayCycle : Node
             }
         }
     }
-
-    // A day the Tender does not call says so, and gives the next call, instead of opening an empty counter.
-    private void OpenTender()
-    {
-        if (_desk.Page != DayPage.Tender && !_tender.Calls)
-        {
-            Say(_tender.Away());
-            return;
-        }
-
-        _desk.Toggle(DayPage.Tender);
-    }
-
-    // A deal is struck only across the open counter, and the counter is written again from what the deal left.
-    private void Trade(System.Func<string> deal)
-    {
-        if (_desk.Page != DayPage.Tender)
-        {
-            return;
-        }
-
-        Say(deal());
-        _desk.Show(DayPage.Tender);
-    }
-
-    private void Say(string notice) => Hud.ShowRescue(notice, _trade.NoticeSeconds);
 }

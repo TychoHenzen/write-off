@@ -41,8 +41,8 @@ function followsAChangedTunable(scratch) {
   assert.equal(done.status, 0, done.output);
   const keel = (t) => t.split("\n").find((l) => l.includes('"id":"keel"'));
   const recorded = read(folder, "seed-1234.json");
-  assert.match(keel(committed), /"mass":15400/);
-  assert.match(keel(recorded), /"mass":15455/);
+  assert.match(keel(committed), /"mass":17360/);
+  assert.match(keel(recorded), /"mass":17422/);
 }
 
 function leavesFilesWhenTheBuildFails(scratch) {

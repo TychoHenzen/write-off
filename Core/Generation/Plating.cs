@@ -7,7 +7,7 @@ internal static class Plating
 {
     public static void Add(ShipDraft draft, HullPlan plan)
     {
-        foreach (var bay in plan.Rooms.SelectMany(room => room.Bays))
+        foreach (var bay in plan.AllRooms.SelectMany(room => room.Bays))
         {
             foreach (var side in ShipSides.Both.Where(side => side < 0 || !bay.HasAirlock))
             {

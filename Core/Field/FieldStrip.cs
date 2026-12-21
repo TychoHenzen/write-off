@@ -20,6 +20,17 @@ public sealed class FieldStrip
     /// <summary>How many parts are left to cut off.</summary>
     public int Left => _left.Count;
 
+    /// <summary>The parts left and the cut in hand, as a save keeps them. Setting it goes on from there.</summary>
+    public FieldStripState State
+    {
+        get => new() { Left = [.. _left.Select(part => part.Id)], Progress = _progress };
+        set
+        {
+            _left.RemoveAll(part => !value.Left.Contains(part.Id));
+            _progress = value.Progress;
+        }
+    }
+
     /// <summary>The parts of <paramref name="ship"/> that can be cut in the field.</summary>
     public static FieldStrip Of(ShipDefinition ship, StripPricing pricing, FieldTunables tunables) =>
         new(ship.Parts.Select(part => StripPart.Of(part, pricing)).OfType<StripPart>(), tunables);

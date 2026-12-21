@@ -1,0 +1,45 @@
+using System;
+using WriteOff.Core.Saves;
+using WriteOff.Game.Common;
+
+namespace WriteOff.Game.Saves;
+
+/// <summary>The whole game as a save holds it, taken from the bay and given back to a fresh one.</summary>
+public static class GameSaves
+{
+    public static SavedGame Of(SaveDesk desk, DateTime now)
+    {
+        var bay = desk.Bay;
+        var stores = bay.Stores;
+        return new SavedGame
+        {
+            Version = SavedGame.CurrentVersion,
+            SavedAt = now,
+            Station = new SavedStation
+            {
+                Day = stores.Today,
+                Tired = stores.Tired.Tiredness.State,
+                SuitAirSeconds = stores.SuitAir.UsedSeconds,
+            },
+            Bay = BaySaves.Of(bay),
+            Ring = RingSaves.Of(desk.Ring),
+            Player = BodySaves.Of(bay.Player.Transform, bay.Player.Velocity, default),
+        };
+    }
+
+    public static void Apply(SaveDesk desk, SavedGame game)
+    {
+        var bay = desk.Bay;
+        BayRestore.Apply(bay, game.Bay);
+        bay.Stores.SuitAir.UsedSeconds = game.Station.SuitAirSeconds;
+        bay.Stores.Tired.Tiredness.State = game.Station.Tired;
+        bay.Stores.Track(game.Station.Day);
+        if (game.Ring is { } ring)
+        {
+            RingSaves.Apply(desk.Ring, ring);
+        }
+
+        Teleport.Body(bay.Player, bay.GlobalTransform * BodySaves.Place(game.Player));
+        bay.Player.Velocity = game.Player.Linear.ToGodot();
+    }
+}

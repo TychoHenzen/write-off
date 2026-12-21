@@ -7,6 +7,13 @@ public sealed class SuitAir(DistressTunables tunables)
 {
     private double _usedSeconds;
 
+    /// <summary>How long the player has breathed from the tanks, which a save keeps.</summary>
+    public double UsedSeconds
+    {
+        get => _usedSeconds;
+        set => _usedSeconds = value;
+    }
+
     /// <summary>Whether the suit tanks are empty, which is when the distress call comes.</summary>
     public bool Gone => _usedSeconds >= tunables.SuitAirSeconds;
 

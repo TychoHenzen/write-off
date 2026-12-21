@@ -3,11 +3,13 @@ using Godot;
 using WriteOff.Core.Generation;
 using WriteOff.Game.Bay;
 using WriteOff.Game.Common;
+using WriteOff.Game.Saves;
 
 namespace WriteOff.Game.Smoke;
 
 /// <summary>
-/// A scripted check of the batch preview: a mouse click on the second card docks seed 2's hauler. Opened again, the
+/// A scripted check of the batch preview, opened over the day's price board: a mouse click on the second card docks
+/// seed 2's hauler. Opened again, the
 /// preview holds the first card in focus, every card shows its seed's words and ship, the arrow keys move the focus,
 /// and Enter on the fifth card closes the preview on the bay with seed 5's hauler in the jaws.
 /// </summary>
@@ -43,9 +45,14 @@ public partial class BatchPreviewSmoke : Node
 
     private async Task ClickDocksSeed2()
     {
+        // The preview draws over the day's page, so the page takes no click meant for a card.
+        await SmokeChecks.Tap(GetTree(), UiActions.PriceBoard);
         await SmokeChecks.Tap(GetTree(), UiActions.BatchPreview);
+        var list = Bay.GetNode<SaveList>("SaveList");
+        SmokeChecks.ExpectAbove(list.Layer, Bay.Batch.Layer, "the layer of the list of saves, over the preview's");
+        SmokeChecks.ExpectAbove(Bay.Feedback.Layer, list.Layer, "the layer of the feedback form, over the list's");
         await SmokeGui.Click(GetTree(), Bay.Batch.Ships[1]);
-        await ExpectDocked("Seed 2: Meridian Kinetic, middle, 55 m");
+        await ExpectDocked("Seed 2: Meridian Kinetic, middle, 62 m");
     }
 
     private async Task OpensOnSeed1()
@@ -65,7 +72,7 @@ public partial class BatchPreviewSmoke : Node
 
         // Every odd seed gives the same parts, so the hauler after this one shows which seed the berth built from.
         await SmokeChecks.Tap(GetTree(), UiActions.NextHauler);
-        ExpectTitle("Seed 6: Meridian Kinetic, middle, 55 m");
+        ExpectTitle("Seed 6: Meridian Kinetic, middle, 62 m");
     }
 
     private async Task ExpectDocked(string title)

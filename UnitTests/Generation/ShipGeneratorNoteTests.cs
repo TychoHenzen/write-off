@@ -33,7 +33,7 @@ public sealed class ShipGeneratorNoteTests
     [Trait("Example", "E6")]
     public static void Generate_FirstSeedByItsHistoryOdds_DocumentsHoldTheNoteWordForWord()
     {
-        var documents = ShipGenerator.Generate(Hauled.Tunables.Seed, Hauled.Tunables.History).Documents;
+        var documents = ShipGenerator.Draft(Hauled.Tunables.Seed, Hauled.Tunables).Documents;
 
         Assert.Contains(documents, document => document.Text == FirstNote);
     }

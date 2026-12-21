@@ -9,8 +9,11 @@ public sealed record GeneratedShip
     /// <summary>The facts that describe the ship.</summary>
     public required ShipStats Stats { get; init; }
 
-    /// <summary>The ship's modules, listed front to back.</summary>
+    /// <summary>The modules along the ship's spine, listed front to back.</summary>
     public required IReadOnlyList<ShipModule> Modules { get; init; }
+
+    /// <summary>The modules clamped beside the spine, the cargo pods first and each pair port first.</summary>
+    public IReadOnlyList<SideModule> Pods { get; init; } = [];
 
     /// <summary>The ship's cables and pipes.</summary>
     public required IReadOnlyList<ShipLine> Lines { get; init; }

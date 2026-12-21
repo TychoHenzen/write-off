@@ -32,7 +32,7 @@ content_margin_right = 14.0
 content_margin_bottom = 6.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_page"]
-bg_color = Color(0, 0, 0, 0.88)
+bg_color = Color(0, 0, 0, 1)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
@@ -155,7 +155,7 @@ theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 vertical_alignment = 2
 autowrap_mode = 3
 
-[node name="RescueNotice" type="Label" parent="."]
+[node name="RescueNotice" type="Label" parent="." node_paths=PackedStringArray("Page")]
 visible = false
 anchors_preset = 3
 anchor_left = 1.0
@@ -173,8 +173,12 @@ theme_override_font_sizes/font_size = 18
 theme_override_styles/normal = SubResource("StyleBoxFlat_rescue")
 autowrap_mode = 3
 script = ExtResource("2_rescue")
+Page = NodePath("../PageLayer/Page")
 
-[node name="Page" type="PanelContainer" parent="." node_paths=PackedStringArray("Headline", "Body")]
+[node name="PageLayer" type="CanvasLayer" parent="."]
+layer = 2
+
+[node name="Page" type="PanelContainer" parent="PageLayer" node_paths=PackedStringArray("Headline", "Notice", "Body")]
 visible = false
 anchors_preset = 8
 anchor_left = 0.5
@@ -182,31 +186,45 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -400.0
-offset_top = -290.0
+offset_top = -316.0
 offset_right = 400.0
-offset_bottom = 290.0
+offset_bottom = 316.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_page")
 script = ExtResource("3_page")
 Headline = NodePath("Column/Headline")
-Body = NodePath("Column/Body")
+Notice = NodePath("Column/Small/Notice")
+Body = NodePath("Column/Small/Body")
 
-[node name="Column" type="VBoxContainer" parent="Page"]
+[node name="Column" type="VBoxContainer" parent="PageLayer/Page"]
 layout_mode = 2
 theme_override_constants/separation = 40
 alignment = 1
 
-[node name="Headline" type="Label" parent="Page/Column"]
+[node name="Headline" type="Label" parent="PageLayer/Page/Column"]
 visible = false
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.78, 0.25, 1)
 theme_override_font_sizes/font_size = 72
 horizontal_alignment = 1
 
-[node name="Body" type="Label" parent="Page/Column"]
+[node name="Small" type="VBoxContainer" parent="PageLayer/Page/Column"]
 layout_mode = 2
-theme_override_constants/line_spacing = 2
+theme_override_constants/separation = 12
+
+[node name="Notice" type="Label" parent="PageLayer/Page/Column/Small"]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.78, 0.25, 1)
+theme_override_constants/line_spacing = -2
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Body" type="Label" parent="PageLayer/Page/Column/Small"]
+layout_mode = 2
+theme_override_constants/line_spacing = -2
 theme_override_font_sizes/font_size = 20
 horizontal_alignment = 1
 vertical_alignment = 1

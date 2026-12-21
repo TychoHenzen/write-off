@@ -15,6 +15,9 @@ public sealed record Docking
 
     public required ShipDefinition Ship { get; init; }
 
+    /// <summary>The file of a hand-built ship, or empty for a generated hauler.</summary>
+    public string File { get; init; } = "";
+
     /// <summary>How a feedback report names the ship, and the seed it was generated from when it was.</summary>
     public required DockedShip Named { get; init; }
 

@@ -23,6 +23,13 @@ internal readonly record struct RoomBay(Room Room, int Number)
 
     public string Id(string part) => string.Concat(this.Room.Id, "-", part, "-", this.Number.ToString(null, null));
 
-    /// <summary>The box from one corner of the bay's cross-section to the other, as long as the bay.</summary>
-    public Box Along(Vector2 from, Vector2 to) => Box.Around([new Vector3(from, From), new Vector3(to, To)]);
+    /// <summary>
+    /// The box from one corner of the bay's cross-section to the other, as long as the bay, with X counted from the
+    /// room's own middle line.
+    /// </summary>
+    public Box Along(Vector2 from, Vector2 to)
+    {
+        var middle = this.Room.Across * Vector3.UnitX;
+        return Box.Around([middle + new Vector3(from, From), middle + new Vector3(to, To)]);
+    }
 }

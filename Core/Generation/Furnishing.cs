@@ -17,7 +17,7 @@ internal static class Furnishing
 
     public static void Add(ShipDraft draft, HullPlan plan)
     {
-        var fixtures = plan.Rooms
+        var fixtures = plan.AllRooms
             .SelectMany(room => Kit(room, plan).Props.Select((prop, at) => new Fixture(room, prop, at)))
             .Where(fixture => fixture.Prop.Crew <= plan.Crew)
             .ToList();
@@ -42,7 +42,7 @@ internal static class Furnishing
         var part = Stock.Part(PartKind.Component, fixture.Id, box);
         draft.Add(part with { Materials = prop.Materials, Fluids = prop.Fluids, Look = prop.Look });
         var under = new Vector3(box.Center.X, plan.DeckLevel - (plan.Thickness / 2), box.Center.Z);
-        var host = prop.Mount == PropMount.Stern ? Walls.Stern : draft.PlateAt(under);
+        var host = prop.Mount == PropMount.Stern ? fixture.Room.RearWall : draft.PlateAt(under);
         draft.Seam(
             JointKind.Bolt,
             host ?? throw new InvalidDataException($"{fixture.Id} stands over no deck plate"),

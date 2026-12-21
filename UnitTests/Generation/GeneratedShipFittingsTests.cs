@@ -14,6 +14,7 @@ public sealed class GeneratedShipFittingsTests
     public static void Define_MeridianSeed_PutsALabelledBreakerAndValveAtEveryModuleJoint(int seed)
     {
         var ship = Hauled.Definition(seed);
+        var pods = Hauled.Ship(seed).Pods.Count;
 
         Assert.All(Joints(ship), joint =>
         {
@@ -21,7 +22,17 @@ public sealed class GeneratedShipFittingsTests
             Assert.Equal(["breaker", "valve"], here.Select(part => part.Look));
             Assert.Equal(["BREAKER", "VALVE"], here.SelectMany(part => part.Signs).Select(sign => sign.Text));
         });
-        Assert.Equal(2 * Joints(ship).Count, Fittings(ship).Count);
+        var clamps = ship.Parts.Where(part => part.Id.StartsWith("power-feed-", StringComparison.Ordinal)).ToList();
+        Assert.NotEqual(0, pods);
+        Assert.Equal(pods, clamps.Count);
+        Assert.All(clamps, feed =>
+        {
+            var pod = feed.Id["power-feed-".Length..];
+            Assert.Equal(["BREAKER"], Signs(ship, feed.Id));
+            Assert.Equal(["VALVE"], Signs(ship, ship.Parts.Single(part => part.Id.EndsWith($"-pipe-{pod}",
+                StringComparison.Ordinal)).Id));
+        });
+        Assert.Equal(2 * (Joints(ship).Count + pods), Fittings(ship).Count);
     }
 
     [Theory]
@@ -56,6 +67,15 @@ public sealed class GeneratedShipFittingsTests
         Assert.All(under, sign => Assert.True(sign.At.Y < bottom));
         Assert.All(pipe.Signs, sign => Assert.True(MathF.Abs(sign.At.Z - pipe.Center.Z) < pipe.Size.Z / 2));
     }
+
+    // The words on the breakers and valves joined to a part.
+    private static IEnumerable<string> Signs(ShipDefinition ship, string part) => ship.Joints
+        .Where(joint => joint.A == part || joint.B == part)
+        .Select(joint => joint.A == part ? joint.B : joint.A)
+        .Distinct()
+        .SelectMany(other => Fittings(ship).Where(fitting => fitting.Id == other))
+        .SelectMany(fitting => fitting.Signs)
+        .Select(sign => sign.Text);
 
     private static IReadOnlyList<PartDefinition> Fittings(ShipDefinition ship) =>
         ship.Parts.Where(part => part.Look is "breaker" or "valve").OrderBy(part => part.Look).ToList();

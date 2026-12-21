@@ -42,6 +42,10 @@ public sealed class DayPages(TradeTunables trade, SurvivalTunables survival, Con
         return PageText.Plain($"{dawn}\n\n{string.Join("   ", hints)}");
     }
 
+    /// <summary>The dawn of <paramref name="today"/>, with the news of <paramref name="night"/> on top.</summary>
+    public PageText Dawn(StationDay today, Overnight night) =>
+        Dawn(today) with { Notice = DawnNews.Of(night, today.Stored, survival) };
+
     /// <summary>
     /// The Tender's call on <paramref name="today"/>, with <paramref name="inBay"/> and the store up for sale.
     /// </summary>

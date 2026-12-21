@@ -38,8 +38,8 @@
     "shows": "fuel-pipe-bridge1",
     "examples": ["E1"],
     "ship_frame": true,
-    "eye": [2.91, -4.76, -27.225],
-    "target": [1.5, -3.35, -27.225],
+    "eye": [2.91, -4.76, -30.725],
+    "target": [1.5, -3.35, -30.725],
     "press": ["select_cutter", "switch_cutter_mode"],
     "hold": ["use_tool"],
     "wait": 75
@@ -49,24 +49,24 @@
     "shows": "drive5-ring0-floor",
     "examples": ["E2"],
     "ship_frame": true,
-    "eye": [-2.95, -4.15, 20.88],
-    "target": [-4.1, -3, 19.725],
+    "eye": [-1.95, -4.15, 15.38],
+    "target": [-3.1, -3, 14.225],
     "hold": ["use_tool"],
     "wait": 130
   },
   {
     "name": "e1-emptied-berth-after-release",
     "examples": ["E1"],
-    "eye": [2.91, -10.76, -37.225],
-    "target": [1.5, -9.35, -37.225],
+    "eye": [2.91, -10.76, -40.725],
+    "target": [1.5, -9.35, -40.725],
     "press": ["clear_berth"],
     "wait": 3
   },
   {
     "name": "e2-emptied-berth-after-release",
     "examples": ["E2"],
-    "eye": [-2.95, -10.15, 10.88],
-    "target": [-4.1, -9, 9.725],
+    "eye": [-1.95, -10.15, 5.38],
+    "target": [-3.1, -9, 4.225],
     "wait": 3
   }
 ]

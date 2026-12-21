@@ -26,6 +26,17 @@ public sealed class WreckDamage
     /// <summary>How many parts are crushed.</summary>
     public int Crushed => _crushed.Count;
 
+    /// <summary>The crushed parts, which a save keeps. Setting it crushes those and no others.</summary>
+    public IReadOnlyList<PartId> CrushedParts
+    {
+        get => [.. _crushed.OrderBy(part => part.Value, StringComparer.Ordinal)];
+        set
+        {
+            _crushed.Clear();
+            _crushed.UnionWith(value);
+        }
+    }
+
     /// <summary>What the wreck is worth now, in credits.</summary>
     public double Value => _parts.Sum(Worth);
 

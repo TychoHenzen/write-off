@@ -6,7 +6,10 @@ namespace WriteOff.Core.Generation;
 
 // ASSUMPTION: rooms are walled off from one another and the ship is closed at both ends, because nothing says
 // how one module ends and the next begins.
-/// <summary>Closes the bow and the stern, and puts a wall with a doorway between every two rooms.</summary>
+/// <summary>
+/// Closes the bow and the stern and both ends of every pod, and puts a wall with a doorway between every two rooms of
+/// the spine.
+/// </summary>
 internal static class Walls
 {
     public const string Stern = "stern-wall";
@@ -21,14 +24,20 @@ internal static class Walls
         {
             Doorway.Add(draft, new DoorWall(plan, number));
         }
+
+        foreach (var pod in plan.Pods)
+        {
+            Cap(draft, plan, new EndWall($"{pod.Id}-fore-wall", pod.Ring(0), pod.Fore - plan.Thickness));
+            Cap(draft, plan, new EndWall(pod.RearWall, pod.Rings[^1], pod.Aft));
+        }
     }
 
     private static void Cap(ShipDraft draft, HullPlan plan, EndWall wall)
     {
         var room = wall.Ring.Room;
         var half = room.Outer + plan.Thickness;
-        var low = new Vector3(-half, plan.FloorBottom, wall.From);
-        var high = new Vector3(half, room.RoofTop + plan.Thickness, wall.From + plan.Thickness);
+        var low = new Vector3(room.Across - half, plan.FloorBottom, wall.From);
+        var high = new Vector3(room.Across + half, room.RoofTop + plan.Thickness, wall.From + plan.Thickness);
         draft.Add(Stock.Plate(plan, wall.Id, Box.Around([low, high])));
         foreach (var side in ShipSides.Both)
         {

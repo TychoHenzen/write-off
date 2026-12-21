@@ -52,6 +52,9 @@ public sealed record GeneratorTunables : ITunables
 
     public required ModuleSetTunables Modules { get; init; }
 
+    /// <summary>The lengths, the cargo holds and the pods of haulers.</summary>
+    public required LayoutTunables Layout { get; init; }
+
     public required LineSetTunables Lines { get; init; }
 
     public required FittingSetTunables Fittings { get; init; }
@@ -79,6 +82,7 @@ public sealed record GeneratorTunables : ITunables
             .Concat(Conditioning.Problems(PartCondition))
             .Concat(Makers.Problems())
             .Concat(Modules.Problems())
+            .Concat(Layout.Problems())
             .Concat(Lines.Problems())
             .Concat(Fittings.Problems())
             .Concat(History.Problems())

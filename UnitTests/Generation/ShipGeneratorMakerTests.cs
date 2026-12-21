@@ -62,7 +62,10 @@ public sealed class ShipGeneratorMakerTests
 
             Assert.Contains(fittings, fitting => fitting.Kind == FittingKind.Breaker);
             Assert.Contains(fittings, fitting => fitting.Kind == FittingKind.Valve);
-            Assert.All(fittings, fitting => Assert.Equal(fitting.Fore + 1, fitting.Aft));
+            // Two modules join at a wall of the spine, or where a pod is clamped to its host.
+            Assert.All(fittings, fitting => Assert.Equal(
+                fitting.Aft < ship.Modules.Count ? fitting.Aft - 1 : ship.Pods[fitting.Aft - ship.Modules.Count].Host,
+                fitting.Fore));
         });
     }
 }
