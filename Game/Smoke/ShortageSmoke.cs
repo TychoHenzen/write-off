@@ -11,9 +11,8 @@ using WriteOff.Game.Shuttle;
 namespace WriteOff.Game.Smoke;
 
 /// <summary>
-/// A scripted run that starts with a day of supplies and never sells. The player runs out, the distress call comes,
-/// and they wake with at least 2 days of supplies and nothing in the jaws, which the dawn's page says. The run goes on
-/// with a hauler brought home after each rescue, and the night screen of day 7 is reached.
+/// A scripted run that starts with a day of supplies and never sells, so the distress call comes. The player wakes
+/// with at least 2 days of supplies and empty jaws, and the run goes on to the night screen of day 7.
 /// </summary>
 public partial class ShortageSmoke : Node
 {
@@ -37,11 +36,7 @@ public partial class ShortageSmoke : Node
         var daily = DataFiles.Load<SurvivalTunables>("survival.json");
         var dawns = new DawnChecks(Bay, Hangar.Ring);
         StartWithOneDay(daily);
-        // The one hauler the beam can take comes home on day 1, so the tug brings another at the next dawn, and that
-        // one comes home on suit air, so the rescue takes it and the tug has to come again.
-        await DayRun.BringHome(Bay, Hangar);
-        await dawns.Sleep(tree);
-        await DayRun.BringHome(Bay, Hangar);
+        await TowOnSuitAir(tree, dawns);
         var rescues = 0;
         while (Bay.Stores.Today.Number < Days)
         {
@@ -65,6 +60,14 @@ public partial class ShortageSmoke : Node
         await SmokeChecks.Tap(tree, UiActions.EndDay);
         PageChecks.ExpectHeadline(Bay.Hud.GetNode<PageScreen>("PageLayer/Page"));
         SmokeChecks.Pass(this);
+    }
+
+    // Tows the hauler home on day 1, and the one the tug brings for it on suit air, so the rescue takes that one.
+    private async Task TowOnSuitAir(SceneTree tree, DawnChecks dawns)
+    {
+        await DayRun.BringHome(Bay, Hangar);
+        await dawns.Sleep(tree);
+        await DayRun.BringHome(Bay, Hangar);
     }
 
     private void StartWithOneDay(SurvivalTunables daily)

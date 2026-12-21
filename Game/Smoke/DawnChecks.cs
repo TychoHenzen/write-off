@@ -45,9 +45,9 @@ public sealed class DawnChecks(BreakingBay bay, RingField ring)
         var page = bay.Hud.GetNode<PageScreen>("PageLayer/Page");
         var news = page.Notice.Visible ? page.Notice.Text : string.Empty;
         var rescued = night.Waking == Waking.Rescued;
-        Told(news, "Your distress call was answered", rescued);
-        Told(news, "at least 2 days of food, water and oxygen", rescued);
-        Told(news, "fresh hauler", night.FreshHauler);
+        ExpectEqual(Tells(news, "Your distress call was answered"), rescued, $"a rescue told in '{news}'");
+        ExpectEqual(Tells(news, "at least 2 days of food, water and oxygen"), rescued, $"the days in '{news}'");
+        ExpectEqual(Tells(news, "fresh hauler"), night.FreshHauler, $"the tug's hauler told in '{news}'");
         ExpectEqual(Towable || !night.FreshHauler, true, "whether the fresh hauler can be towed");
         ExpectStores(night.Waking);
         var window = page.GetViewport().GetVisibleRect();
@@ -69,6 +69,5 @@ public sealed class DawnChecks(BreakingBay bay, RingField ring)
         ExpectAbove((float)days, (float)LeastDays - 0.001f, "the days of supplies after the rescue");
     }
 
-    private static void Told(string news, string words, bool told) =>
-        ExpectEqual(news.Contains(words, StringComparison.Ordinal), told, $"whether '{words}' is in '{news}'");
+    private static bool Tells(string news, string words) => news.Contains(words, StringComparison.Ordinal);
 }
