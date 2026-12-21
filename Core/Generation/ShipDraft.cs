@@ -22,6 +22,9 @@ internal sealed class ShipDraft
 
     public bool Has(string id) => _byId.ContainsKey(id);
 
+    /// <summary>The space each part takes so far.</summary>
+    public IEnumerable<Box> Boxes => _parts.Select(part => new Box(part.Center, part.Size));
+
     /// <summary>One joint in the middle of where the two parts touch.</summary>
     public void Join(JointKind kind, string first, string second) =>
         Fix(kind, [first, second], Contact.Between(_byId[first], _byId[second]).Center);

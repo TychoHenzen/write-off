@@ -7,34 +7,40 @@ namespace WriteOff.Core.Generation;
 /// <summary>
 /// Furnishes each module from one of its room kits, picked by the ship's seed among the kits for its maker and class,
 /// and stands each thing of the kit on its deck or bolts it behind the stern wall. A thing that belongs to a crew
-/// member stands only when the ship carried that many crew.
+/// member stands only when the ship carried that many crew. Each thing on a deck moves a seeded way along its room,
+/// one after another, where the hull and the other things leave it room.
 /// </summary>
 internal static class Furnishing
 {
+    // The row of noise points the kit roll reads, apart from every other seeded roll: the point (room, row, 0).
+    private const int KitRow = 3;
+
     public static void Add(ShipDraft draft, HullPlan plan)
     {
         var fixtures = plan.Rooms
             .SelectMany(room => Kit(room, plan).Props.Select((prop, at) => new Fixture(room, prop, at)))
-            .Where(fixture => fixture.Prop.Crew <= plan.Crew);
-        foreach (var fixture in fixtures)
+            .Where(fixture => fixture.Prop.Crew <= plan.Crew)
+            .ToList();
+        for (var at = 0; at < fixtures.Count; at++)
         {
-            Place(draft, plan, fixture);
+            // The things still to come stand at their kit's places until their turn, so this one keeps clear of them.
+            var waiting = fixtures.Skip(at + 1).Select(fixture => fixture.Home(plan));
+            Place(draft, plan, fixtures[at], fixtures[at].Stand(plan, draft.Boxes.Concat(waiting)));
         }
     }
 
     private static KitTunables Kit(Room room, HullPlan plan)
     {
         var kits = room.Shape.KitsFor(plan.Stats);
-        return kits[SeedRoll.Below(kits.Count, plan.Seed, new Vector3(room.Index, 1, 0))];
+        return kits[SeedRoll.Below(kits.Count, plan.Seed, new Vector3(room.Index, KitRow, 0))];
     }
 
-    private static void Place(ShipDraft draft, HullPlan plan, Fixture fixture)
+    private static void Place(ShipDraft draft, HullPlan plan, Fixture fixture, Box box)
     {
         var prop = fixture.Prop;
-        var center = fixture.Center(plan);
-        var part = Stock.Part(PartKind.Component, fixture.Id, new Box(center, prop.Size));
+        var part = Stock.Part(PartKind.Component, fixture.Id, box);
         draft.Add(part with { Materials = prop.Materials, Fluids = prop.Fluids, Look = prop.Look });
-        var under = new Vector3(center.X, plan.DeckLevel - (plan.Thickness / 2), center.Z);
+        var under = new Vector3(box.Center.X, plan.DeckLevel - (plan.Thickness / 2), box.Center.Z);
         var host = prop.Mount == PropMount.Stern ? Walls.Stern : draft.PlateAt(under);
         draft.Seam(
             JointKind.Bolt,

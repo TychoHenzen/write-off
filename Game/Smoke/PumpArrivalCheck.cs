@@ -12,8 +12,8 @@ namespace WriteOff.Game.Smoke;
 public static class PumpArrivalCheck
 {
     // In the ship's frame: an eye in the reactor room and the pump the E12 shots aim at.
-    private static readonly Vector3 Eye = new(0.4f, -1.9f, 14.2f);
-    private static readonly Vector3 Face = new(-1.7f, -2.4f, 16.35f);
+    private static readonly Vector3 Eye = new(-0.4f, -1.9f, 14.85f);
+    private static readonly Vector3 Face = new(1.7f, -2.4f, 17f);
 
     /// <summary>Presses the input and checks the pump and the panel aimed at it.</summary>
     public static async Task Expect(BreakingBay bay)

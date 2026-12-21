@@ -21,10 +21,9 @@ public sealed record GeneratorTunables : ITunables
     public required float SignLift { get; init; }
 
     /// <summary>
-    /// How far a room's furniture moves along the room from one ship to the next, at most and either way, as a share of
-    /// the room's length.
+    /// How far a thing on a room's deck moves along the room from its kit's place, in metres, at most and either way.
     /// </summary>
-    public required float FurnitureSlide { get; init; }
+    public required float FurnitureMove { get; init; }
 
     public required KeelTunables Keel { get; init; }
 
@@ -69,7 +68,7 @@ public sealed record GeneratorTunables : ITunables
         TuningChecks.Positive("plate_thickness", PlateThickness)
             .Concat(TuningChecks.Positive("bolt_inset", BoltInset))
             .Concat(TuningChecks.Positive("sign_lift", SignLift))
-            .Concat(TuningChecks.Positive("furniture_slide", FurnitureSlide))
+            .Concat(TuningChecks.Positive("furniture_move", FurnitureMove))
             .Concat(Keel.Problems())
             .Concat(Door.Problems())
             .Concat(Airlock.Problems())

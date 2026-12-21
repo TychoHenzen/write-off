@@ -11,6 +11,9 @@ public sealed class GeneratedShipAssemblyTests
 {
     private const float Slack = 0.02f;
 
+    // Joints nearer than this, in metres, the radius of a joint's marker, look like one.
+    private const float MarkerRadius = 0.12f;
+
     [Theory]
     [Trait("Example", "E1")]
     [InlineData(1, "Halvorsen Yards, early, 55 m")]
@@ -22,6 +25,7 @@ public sealed class GeneratedShipAssemblyTests
     [Trait("Example", "E1")]
     [InlineData(1)]
     [InlineData(2)]
+    [InlineData(7)]
     public static void Define_Seed_IsAsLongAsItsStatsSay(int seed)
     {
         var parts = Hauled.Definition(seed).Parts;
@@ -45,6 +49,7 @@ public sealed class GeneratedShipAssemblyTests
     [Theory]
     [InlineData(1)]
     [InlineData(2)]
+    [InlineData(7)]
     public static void Define_Seed_NoTwoPartsOverlap(int seed)
     {
         var parts = Hauled.Definition(seed).Parts;
@@ -57,12 +62,12 @@ public sealed class GeneratedShipAssemblyTests
     }
 
     [Fact]
-    public static void Define_SeedsOneTo200_NoTwoJointsOfTheSamePartsShareASpot() =>
+    public static void Define_SeedsOneTo200_NoTwoJointsOfTheSamePartsLookLikeOne() =>
         Assert.All(Enumerable.Range(1, 200), seed => Assert.Empty(
             Hauled.Definition(seed).Joints
                 .GroupBy(joint => (joint.A, joint.B))
                 .Where(pair => pair.Zip(pair.Skip(1))
-                    .Any(next => Vector3.Distance(next.First.At, next.Second.At) < Slack))
+                    .Any(next => Vector3.Distance(next.First.At, next.Second.At) < MarkerRadius))
                 .Select(pair => pair.Key)));
 
     [Fact]
