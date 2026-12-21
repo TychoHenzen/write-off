@@ -67,9 +67,15 @@ public static class ShipChanges
         return cut.Severed.A;
     }
 
+    // The plate takes its new shape, and its offcut joins its body.
     private static PartId Reshape(ShipView ship, Sliced sliced)
     {
-        ship.Bodies.Reshape(sliced, ship.Graph, ship.Looks);
+        var body = ship.Bodies.Of(sliced.Part);
+        var part = ship.Graph.Part(sliced.Part);
+        var offcut = ship.Graph.Part(sliced.Offcut);
+        PartNodes.Reshape(body, part, ship.Looks.For(part));
+        PartNodes.Add(body, offcut, ship.Looks.For(offcut));
+        ship.Bodies.Put(offcut.Id, body);
         return sliced.Part;
     }
 }

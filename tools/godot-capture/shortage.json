@@ -1,0 +1,76 @@
+[
+  {
+    "name": "one-day-of-supplies",
+    "press": [
+      "toggle_help", "clear_berth", "end_day", "end_day", "end_day",
+      "end_day", "end_day", "end_day", "end_day", "end_day", "end_day",
+      "end_day", "end_day", "end_day"
+    ],
+    "wait": 30
+  },
+  {
+    "name": "no-supplies-left",
+    "press": ["end_day", "end_day", "end_day"],
+    "wait": 30
+  },
+  {
+    "name": "launched-on-suit-air",
+    "press": ["board_shuttle", "launch_shuttle"],
+    "wait": 10
+  },
+  {
+    "name": "seed-2-over-the-empty-jaws",
+    "shuttle": [0, -232, 2745],
+    "wreck": {
+      "at": [0, -208, 2590],
+      "spin": [0, 0, 0],
+      "velocity": [0, 0, 0]
+    },
+    "wait": 20
+  },
+  {
+    "name": "beam-locked",
+    "beside_wreck": [0, 100, -12],
+    "press": ["tow_lock"],
+    "wait": 10
+  },
+  {
+    "name": "released-to-the-jaws",
+    "press": ["tow_release"],
+    "wait": 350
+  },
+  {
+    "name": "seed-2-held-in-the-jaws",
+    "eye": [0, 3, 28],
+    "target": [0, -4, -10],
+    "press": ["launch_shuttle", "board_shuttle"],
+    "wait": 15
+  },
+  {
+    "name": "dawn-page-after-the-rescue",
+    "press": ["dev_suit_air_low"],
+    "wait": 650
+  },
+  {
+    "name": "the-next-morning",
+    "press": ["end_day"],
+    "wait": 20
+  },
+  {
+    "name": "launched-after-the-rescue",
+    "eye": [0, 0, 35],
+    "target": [0, -4, -10],
+    "press": ["board_shuttle", "launch_shuttle"],
+    "wait": 10
+  },
+  {
+    "name": "fresh-hauler-in-the-ring",
+    "shuttle": [0, 15, 100],
+    "wait": 20
+  },
+  {
+    "name": "night-screen-day-7",
+    "press": ["launch_shuttle", "board_shuttle", "end_day"],
+    "wait": 30
+  }
+]

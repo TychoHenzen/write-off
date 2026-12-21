@@ -59,6 +59,27 @@ public sealed class CrushedLook
         }
     }
 
+    /// <summary>Each crushed part and the transform that draws it flat, which a save keeps.</summary>
+    public IReadOnlyDictionary<PartId, Transform3D> Flattened => _flattened;
+
+    /// <summary>Whether <paramref name="mesh"/> still shows crushed.</summary>
+    public bool Shows(MeshInstance3D mesh) => mesh.MaterialOverride == _charred;
+
+    /// <summary>Takes back a flattening of a save, to be shown.</summary>
+    public void Restore(PartId part, Transform3D flat) => _flattened[part] = flat;
+
+    /// <summary>Presses flat the meshes <paramref name="body"/> has of the parts that were crushed.</summary>
+    public void ShowOn(Node body)
+    {
+        foreach (var (part, flat) in _flattened)
+        {
+            if (PartNodes.FindMesh(body, part) is { } mesh)
+            {
+                Draw(mesh, flat);
+            }
+        }
+    }
+
     private void Draw(MeshInstance3D mesh, Transform3D flat)
     {
         mesh.Transform = flat;
