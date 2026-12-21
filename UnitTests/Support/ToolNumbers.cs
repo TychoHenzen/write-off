@@ -1,4 +1,5 @@
 using WriteOff.Core.Grappling;
+using WriteOff.Core.Materials;
 using WriteOff.Core.Sorting;
 using WriteOff.Core.Tools;
 
@@ -9,6 +10,18 @@ namespace WriteOff.UnitTests.Support;
 /// </summary>
 internal static class ToolNumbers
 {
+    // Copper is priced at 4 a kg too, because the mixed pieces of the tool tests hold some.
+    private static PriceList WithCopper { get; } = Pricing.List with
+    {
+        Materials = new Dictionary<string, double> { ["ferrous"] = 1, ["light_alloy"] = 4, ["copper"] = 4 },
+    };
+
+    /// <summary>
+    /// The panel's grades of <see cref="Drops"/>, and what its parts rack and the prices of <see cref="Pricing"/> pay,
+    /// with copper priced at 4 a kg too, because the mixed pieces of the tool tests hold some.
+    /// </summary>
+    public static PanelTerms Panel { get; } = new(Drops.Grades, new PartValues(Drops.Rules.PartsRack, WithCopper));
+
     public static ToolTunables Set { get; } = new()
     {
         Reach = 3,
@@ -39,7 +52,10 @@ internal static class ToolNumbers
         DampingRatio = 0.5f,
         ThrowSpeed = 6,
         ThrowImpulse = 600,
+        TearSeconds = 1,
+        TearCondition = 0.2,
     };
+
 
     /// <summary>A tool hand whose drain kit pumps into <paramref name="tanks"/>, or a tank farm of its own.</summary>
     public static ToolHand Hand(TankFarm? tanks = null) => new(Set, Grapple, tanks ?? new TankFarm());

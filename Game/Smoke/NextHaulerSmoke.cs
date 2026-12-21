@@ -31,6 +31,7 @@ public partial class NextHaulerSmoke : Node
         await SmokeChecks.PhysicsFrames(GetTree(), SettleFrames);
 
         await Dock("Seed 2: Meridian Kinetic, middle, 55 m");
+        ReportedShip.Expect(Bay, "- Docked ship: Meridian Kinetic, middle, 55 m, seed 2");
         SmokeChecks.ExpectEqual(Bay.Ship.Transform, pose, "the pose of the node Ship");
         SmokeChecks.ExpectEqual(Bay.Beams.Emitters.Count, beams, "the beam emitters");
         SmokeChecks.ExpectEqual(Bay.Drops.Reports.Count, reports, "the drop points' reports");
@@ -42,6 +43,7 @@ public partial class NextHaulerSmoke : Node
         SmokeChecks.ExpectAbove(free, Bay.Ship.Graph.Parts.Count / 2, "the free pieces of the second hauler");
 
         await Dock("Seed 3: Halvorsen Yards, early, 55 m");
+        ReportedShip.Expect(Bay, "- Docked ship: Halvorsen Yards, early, 55 m, seed 3");
         SmokeChecks.Pass(this);
     }
 

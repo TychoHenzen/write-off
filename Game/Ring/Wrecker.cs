@@ -1,8 +1,9 @@
-using System.Collections.Generic;
 using Godot;
+using WriteOff.Core.Field;
 using WriteOff.Core.Generation;
 using WriteOff.Core.Ring;
 using WriteOff.Core.Scanning;
+using WriteOff.Core.Shuttle;
 using WriteOff.Game.Bay;
 using WriteOff.Game.Common;
 using WriteOff.Game.Ship;
@@ -12,31 +13,44 @@ namespace WriteOff.Game.Ring;
 /// <summary>Builds the generated haulers adrift in the ring, by the same rules and art as the bay's ship.</summary>
 public sealed class Wrecker
 {
-    private readonly GeneratorTunables _generator;
-    private readonly IReadOnlyList<HazardTunables> _hazards;
+    private readonly WreckRules _rules;
+    private readonly ShipArt _art;
     private readonly Shipyard _yard;
+    private readonly FieldTunables _field;
+    private readonly StripPricing _pricing;
 
-    public Wrecker(GeneratorTunables generator, IReadOnlyList<HazardTunables> hazards, ShipArt art)
+    public Wrecker(WreckRules rules, ShipArt art, FieldTunables field)
     {
-        _generator = generator;
-        _hazards = hazards;
-        _yard = new Shipyard(generator, art);
+        _rules = rules;
+        _art = art;
+        _field = field;
+        _yard = new Shipyard(rules.Generator, art);
+        _pricing = new StripPricing(rules.Generator.Value, _yard.Sorting.Grades);
     }
 
     /// <summary>
-    /// The hauler of <paramref name="spot"/>'s seed: one still body of all its parts, which the shuttle cannot fly
-    /// through, turned and placed so its middle sits on the spot.
+    /// The hauler of <paramref name="spot"/>'s seed: one body of all its parts, turned and placed so its middle sits
+    /// on the spot, and tumbling there at the spot's spin.
     /// </summary>
     public RingWreck Build(WreckSpot spot)
     {
-        var ship = ShipGenerator.Generate(spot.Seed, _generator);
-        var definition = GeneratedShipAssembly.Define(ship, _generator);
-        var wreck = Wreck.Of(ship, definition, _hazards);
+        var ship = ShipGenerator.Generate(spot.Seed, _rules.Generator);
+        var definition = GeneratedShipAssembly.Define(ship, _rules.Generator);
+        var wreck = Wreck.Of(ship, definition, _rules.Hazards);
         var basis = new Basis(Vector3.Up, spot.Turn);
-        var body = new StaticBody3D
+        var middle = wreck.Middle.ToGodot();
+        var body = new WreckBody
         {
             Name = $"Wreck{spot.Seed}",
-            Transform = new Transform3D(basis, spot.Position.ToGodot() - (basis * wreck.Middle.ToGodot())),
+            Seed = spot.Seed,
+            Transform = new Transform3D(basis, spot.Position.ToGodot() - (basis * middle)),
+            Mass = (float)wreck.Mass,
+            CenterOfMass = middle,
+            AngularVelocity = spot.Spin.ToGodot(),
+            Damage = WreckDamage.Of(definition, _rules.Generator.Value, _rules.Tow),
+            Look = new CrushedLook(_art.Crushed, _rules.Tow.CrushedThickness),
+            // A wreck the beam cannot tow is worked in the field, where its valuable parts are cut off.
+            Strip = _field.TooBig(wreck.Mass) ? FieldStrip.Of(definition, _pricing, _field) : null,
         };
         var looks = _yard.Looks();
         foreach (var part in _yard.Assemble(definition, Shipyard.GeneratorFile).Parts)

@@ -1,0 +1,57 @@
+[
+  {
+    "name": "stock-ferrous-bin-before",
+    "examples": ["E16"],
+    "eye": [-6, -2, -22], "target": [-17, -7, -32],
+    "press": ["dev_sort_stock"], "wait": 40
+  },
+  {
+    "name": "stock-rack-and-tank-farm-before",
+    "examples": ["E16"],
+    "eye": [1, -3, 22], "target": [11, -4, 24.5],
+    "press": ["toggle_help"], "wait": 5
+  },
+  {
+    "name": "stores-before-rescue",
+    "examples": ["E14"],
+    "eye": [0, 0, 35], "target": [0, -6, -10],
+    "press": ["toggle_help", "dev_stores_20_days", "dev_suit_air_low"],
+    "wait": 30
+  },
+  {
+    "name": "rescue-notice-and-next-morning",
+    "examples": ["E14", "E16"],
+    "eye": [0, 0, 35], "target": [0, -6, -10],
+    "wait": 650
+  },
+  {
+    "name": "stock-ferrous-bin-after",
+    "examples": ["E16"],
+    "eye": [-6, -2, -22], "target": [-17, -7, -32],
+    "wait": 5
+  },
+  {
+    "name": "stock-rack-and-tank-farm-after",
+    "examples": ["E16"],
+    "eye": [1, -3, 22], "target": [11, -4, 24.5],
+    "press": ["toggle_help"], "wait": 5
+  },
+  {
+    "name": "suit-air-first-minute",
+    "examples": ["E15"],
+    "eye": [0, 0, 35], "target": [0, -6, -10],
+    "press": ["toggle_help", "end_day", "end_day", "end_day", "end_day", "end_day", "end_day"], "wait": 2
+  },
+  {
+    "name": "suit-air-after-5-minutes",
+    "examples": ["E15"],
+    "eye": [0, 0, 35], "target": [0, -6, -10],
+    "wait": 17985
+  },
+  {
+    "name": "suit-air-last-minutes",
+    "examples": ["E15"],
+    "eye": [0, 0, 35], "target": [0, -6, -10],
+    "press": ["dev_suit_air_low"], "wait": 30
+  }
+]

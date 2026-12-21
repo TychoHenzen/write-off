@@ -12,7 +12,7 @@ internal static class Surveys
     /// <summary>A survey of <paramref name="loose"/> with the given tanks and bench.</summary>
     public static DropSurvey Of(TankFarm tanks, StripBench bench, params LoosePiece[] loose)
     {
-        var survey = new DropSurvey(Drops.Rules, tanks, bench);
+        var survey = new DropSurvey(Drops.Rules, Pricing.List, new Stations(tanks, bench));
         foreach (var entry in loose)
         {
             survey.Note(entry);

@@ -14,4 +14,10 @@ public static class PhysicsLayers
     /// the tools' rays pass through.
     /// </summary>
     public const uint Fence = 2;
+
+    /// <summary>
+    /// The ring's grains of rock and ice. Only a wreck in tow bumps into them: the shuttle flies through, as it did
+    /// before the grains had any body.
+    /// </summary>
+    public const uint Grain = 4;
 }

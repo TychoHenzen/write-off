@@ -16,7 +16,7 @@ namespace WriteOff.Game.Bay;
 /// </summary>
 public partial class TractorBeams : Node3D
 {
-    private readonly List<Node3D> _emitters = [];
+    private List<Node3D> _emitters = [];
     private BeamTunables? _beams;
     private Box _workArea;
     private TowBeams _tows = null!;
@@ -45,26 +45,33 @@ public partial class TractorBeams : Node3D
     public IReadOnlyList<Node3D> Emitters => _emitters;
 
     /// <summary>
-    /// Stands each emitter of <paramref name="beams"/> at <paramref name="site"/>, in place of any built before, then
-    /// pushes from the next frame.
+    /// Stands each emitter of <paramref name="beams"/> at <paramref name="site"/>, in place of any built before, aims
+    /// its beam at its hold point on the clamp point, and pushes from the next frame.
     /// </summary>
     public void Build(BeamTunables beams, BeamSite site)
     {
-        Nodes.Discard(GetChildren());
-        _emitters.Clear();
-        _beams = beams;
+        Stand(beams, site.Clamp.Center.ToGodot());
         _workArea = beams.WorkArea(site.Wreck);
-        var holds = beams.HoldPoints(site.Clamp);
-        for (var index = 0; index < holds.Count; index++)
+        foreach (var (emitter, hold) in _emitters.Zip(beams.HoldPoints(site.Clamp)))
         {
-            var emitter = EmitterNodes.Stand(Emitter, beams.Emitters[index], holds[index].ToGodot());
-            emitter.Name = $"Emitter{index + 1}";
+            EmitterNodes.Aim(emitter, hold.ToGodot());
+        }
+
+        SetPhysicsProcess(true);
+    }
+
+    /// <summary>Stands each emitter anew, aimed at <paramref name="rest"/> with its beam off.</summary>
+    public void Stand(BeamTunables beams, Vector3 rest)
+    {
+        Nodes.Discard(GetChildren());
+        _beams = beams;
+        _emitters = EmitterNodes.Row(Emitter, beams.Emitters, rest);
+        foreach (var emitter in _emitters)
+        {
             AddChild(emitter);
-            _emitters.Add(emitter);
         }
 
         _tows = new TowBeams(this, TowBeam);
-        SetPhysicsProcess(true);
     }
 
     public override void _Ready() => SetPhysicsProcess(_beams is not null);

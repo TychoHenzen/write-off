@@ -1,0 +1,51 @@
+[
+  {
+    "name": "cockpit-launched",
+    "press": ["board_shuttle", "launch_shuttle", "toggle_help"],
+    "wait": 10
+  },
+  {
+    "name": "tumble-start",
+    "shuttle": [0, 20, 170],
+    "wreck": { "at": [0, 0, 0], "spin": [0.3, 0.8, 0.4], "velocity": [0, 0, 0] },
+    "wait": 20
+  },
+  { "name": "tumble-later", "wait": 60 },
+  { "name": "beam-locked", "press": ["tow_lock"], "wait": 20 },
+  { "name": "pulse-1", "press": ["tow_pulse"], "wait": 10 },
+  { "name": "pulse-2", "press": ["tow_pulse"], "wait": 10 },
+  { "name": "pulse-3-stopped", "press": ["tow_pulse"], "wait": 10 },
+  { "name": "stopped-later", "wait": 60 },
+  { "name": "heat-partly-filled", "wait": 120 },
+  {
+    "name": "flight-empty",
+    "press": ["tow_release"],
+    "shuttle": [0, 20, 170],
+    "wreck": { "at": [0, 0, 0], "spin": [0, 0, 0], "velocity": [0, 0, 0] },
+    "hold": ["thrust_back"],
+    "wait": 240
+  },
+  {
+    "name": "flight-towed",
+    "press": ["tow_lock"],
+    "shuttle": [0, 20, 170],
+    "wreck": { "at": [0, 0, 0], "spin": [0, 0, 0], "velocity": [0, 0, 0] },
+    "hold": ["thrust_back"],
+    "wait": 240
+  },
+  {
+    "name": "crush-before",
+    "press": ["tow_release", "tow_lock"],
+    "shuttle": [0, 20, 190],
+    "wreck": { "at": [0, 0, 0], "spin": [0, 0, 0], "velocity": [0, 0, 0] },
+    "rock": { "at": [0, 4, 55], "radius": 4 },
+    "wait": 10
+  },
+  { "name": "crush-after", "wait": 600 },
+  {
+    "name": "crush-close",
+    "press": ["tow_release"],
+    "beside_wreck": [-45, 25, 30],
+    "wait": 20
+  }
+]

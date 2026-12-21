@@ -1,8 +1,12 @@
 using System.Collections.Generic;
+using WriteOff.Core.Feedback;
 using WriteOff.Core.Generation;
+using WriteOff.Core.Materials;
 using WriteOff.Core.Scanning;
 using WriteOff.Core.Ships;
+using WriteOff.Core.Shuttle;
 using WriteOff.Core.Sorting;
+using WriteOff.Core.Tools;
 using WriteOff.Core.Tuning;
 using WriteOff.Game.Common;
 using WriteOff.Game.Ship;
@@ -30,6 +34,8 @@ public sealed class Shipyard
 
     public SortingRules Sorting { get; } = DataFiles.Load<SortingRules>("sorting.json");
 
+    private PriceList Prices { get; } = DataFiles.Load<PriceList>("prices.json");
+
     /// <summary>The batch of seeds the preview shows.</summary>
     public IReadOnlyList<BatchEntry> Batch() => ShipBatch.Of(Generator);
 
@@ -40,6 +46,36 @@ public sealed class Shipyard
         TuningJson.ThrowIfAny(Sorting.Unlisted(ship), source);
         return ShipAssembly.Assemble(ship, _structure, source);
     }
+
+    /// <summary>The hand-built ship in <paramref name="file"/>, ready to dock.</summary>
+    public Docking HandBuilt(string file)
+    {
+        var ship = DataFiles.Load<ShipDefinition>(file);
+        // The validation pass only checks generated ships, so a hand-built one has nothing to read out.
+        var named = new DockedShip { Name = ship.Name };
+        return new Docking { Seed = 0, Ship = ship, Named = named, Readout = "", Graph = Assemble(ship, file) };
+    }
+
+    /// <summary>
+    /// The generated hauler of <paramref name="seed"/>, ready to dock. The <paramref name="damage"/> of a wreck in tow
+    /// sets the value its readout gives, for the parts that collisions crushed are worth less.
+    /// </summary>
+    public Docking Hauler(int seed, WreckDamage? damage = null)
+    {
+        var hauler = ShipGenerator.Generate(seed, Generator);
+        // ASSUMPTION: the title names the seed asked for, as the preview's card does, even when the ship was rebuilt
+        // from a later seed.
+        var ship = GeneratedShipAssembly.Define(hauler, Generator) with { Name = hauler.Stats.TitleOfSeed(seed) };
+        var inspection = ShipInspection.Of(hauler, Generator);
+        var readout = (damage is null ? inspection : inspection with { Value = damage.Value }).Readout;
+        var graph = Assemble(ship, GeneratorFile);
+        // ASSUMPTION: a report names the seed the title does, so a reader finds the ship under the HUD's number.
+        var named = new DockedShip { Name = hauler.Stats.Nameplate, Seed = seed };
+        return new Docking { Seed = hauler.Seed, Ship = ship, Named = named, Readout = readout, Graph = graph };
+    }
+
+    /// <summary>What the tool panel reads besides the tool hand: the grades, and what a part is worth.</summary>
+    public PanelTerms ReadoutTerms() => new(Sorting.Grades, new PartValues(Sorting.PartsRack, Prices));
 
     /// <summary>The scanner's paint for each listed material.</summary>
     public MaterialOverlay Overlay() => new(Sorting.Catalog);

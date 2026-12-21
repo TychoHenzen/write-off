@@ -29,6 +29,9 @@ internal static class BenchComponents
             Shape = Block(whole.Shape, (new Vector2(index % columns, index / columns) - middle) * cell, sides[index]),
             Composition = [material],
             StrippedFrom = whole.Id,
+
+            // A torn part's materials keep what tearing cost them, so they pay less in the bins.
+            TearDamage = whole.TearDamage,
         }).ToList();
     }
 

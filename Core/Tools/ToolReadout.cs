@@ -9,10 +9,18 @@ namespace WriteOff.Core.Tools;
 /// </summary>
 public static class ToolReadout
 {
-    /// <summary>One line each for the tool, the work and the piece. A line with nothing to show is left out.</summary>
-    public static string Of(ToolHand hand, GradeScale grades)
+    /// <summary>
+    /// One line each for the tool, the work, the warning when the joint in the crosshair is live, the piece, the
+    /// fluids it holds, and what the aimed part is worth. A line with nothing to show is left out.
+    /// </summary>
+    public static string Of(ToolHand hand, PanelTerms terms)
     {
-        string[] lines = [Tool(hand.Selection), Work(hand), Piece(Aimed(hand), grades)];
+        var piece = Aimed(hand);
+        string[] lines =
+        [
+            Tool(hand.Selection), Work(hand), Live(hand, piece), Piece(piece, terms.Grades), Holds(piece),
+            AimedPart(hand) is { } part ? terms.Values.Line(part) : string.Empty,
+        ];
         return string.Join('\n', lines.Where(line => line.Length > 0));
     }
 
@@ -30,7 +38,13 @@ public static class ToolReadout
         : string.Empty;
 
     private static Piece? Aimed(ToolHand hand) =>
-        hand.Selection.Tool == ToolKind.Grapple ? hand.Grapple.Sight?.Piece : hand.AimedPiece;
+        hand.Selection.Tool == ToolKind.Grapple ? hand.Grapple.Sight?.Piece : hand.Aimed?.Piece;
+
+    // With the grapple out the joint tools see nothing, so its own sight names the part in the crosshair.
+    private static Part? AimedPart(ToolHand hand) =>
+        hand.Selection.Tool == ToolKind.Grapple
+            ? hand.Grapple.Sight is { } sight ? sight.Piece.Parts.First(part => part.Id == sight.Target.Part) : null
+            : hand.Aimed?.Part;
 
     private static string Effort(ToolJob? job, WorkProgress? progress) =>
         progress is not null ? Wording.Invariant($"{progress.Fraction * 100:0}%")
@@ -40,6 +54,12 @@ public static class ToolReadout
     // Only the lance leaves slag, and it lowers the grade, so the panel says so before the cut is made.
     private static string Slag(ToolJob? job) =>
         job is { Slag: > 0 } ? Wording.Invariant($", leaves {job.Slag:0} kg slag") : string.Empty;
+
+    // What cutting the joint in the crosshair would set off, read from the two parts it holds.
+    private static string Live(ToolHand hand, Piece? piece) =>
+        hand is { Job: not null, Target: { } joint } && piece is not null
+            ? LiveCut.Of([.. piece.Parts.Where(part => joint.Holds(part.Id))]).Warning
+            : string.Empty;
 
     private static string Piece(Piece? piece, GradeScale grades)
     {
@@ -51,8 +71,19 @@ public static class ToolReadout
         var assay = piece.Assay;
         var purity = assay.Purity(assay.Main);
         var grade = grades.GradeOf(purity);
-        var held = piece.Fluids.Select(entry => Wording.Invariant($", holds {entry.Mass:0} kg {entry.Fluid.Name}"));
-        return Wording.Invariant(
-            $"{piece.Mass:0} kg, {assay.Main.Name} {purity * 100:0.#}%, {Wording.Of(grade)}{string.Concat(held)}");
+        return Wording.Invariant($"{piece.Mass:0} kg, {assay.Main.Name} {purity * 100:0.#}%, {Wording.Of(grade)}");
+    }
+
+    // The fluids of the whole piece, added up for each fluid, most first, so the line stays short on a whole ship.
+    private static string Holds(Piece? piece)
+    {
+        var held = (piece?.Fluids ?? [])
+            .GroupBy(entry => entry.FluidId)
+            .Select(group => (Id: group.Key, Mass: group.Sum(entry => entry.Mass)))
+            .OrderByDescending(fluid => fluid.Mass)
+            .ThenBy(fluid => fluid.Id, StringComparer.Ordinal)
+            .Select(fluid => Wording.Invariant($"{fluid.Mass:0} kg {new Fluid(fluid.Id).Name}"))
+            .ToList();
+        return held.Count == 0 ? string.Empty : $"Holds {string.Join(", ", held)}";
     }
 }

@@ -1,52 +1,94 @@
 using Godot;
 using WriteOff.Core.Survival;
+using WriteOff.Core.Trade;
 using WriteOff.Game.Common;
 using WriteOff.Game.Hud;
+using WriteOff.Game.Player;
 
 namespace WriteOff.Game.Bay;
 
 /// <summary>
-/// The station's food, water and oxygen as the days pass. The player's keys switch the diet and end the day, and the
-/// HUD's supplies panel shows where the day stands.
+/// The station's food, water, oxygen, fuel, credits and stock as the days pass. The HUD's supplies panel shows where
+/// the day stands. A day slept is a night passed, so the player wakes
+/// rested. Once the station's oxygen is gone, the suit air runs down, and when it is gone the Tender's rescue
+/// empties the jaws.
 /// </summary>
 public partial class StationStores : Node
 {
-    private SurvivalTunables _tunables = null!;
     private Upkeep _upkeep = null!;
     private StationDay _today = null!;
+    private DistressCall _distress = null!;
+    private SuitAir _suitAir = null!;
+    private SuppliesPanel _panel = null!;
 
     [Export]
     public HudLayer Hud { get; set; } = null!;
 
+    [Export]
+    public TirednessDriver Tired { get; set; } = null!;
+
+    /// <summary>The bay whose jaws the rescue empties.</summary>
+    [Export]
+    public BreakingBay Bay { get; set; } = null!;
+
+    /// <summary>The day the player is on, with what the station holds.</summary>
+    public StationDay Today => _today;
+
+    /// <summary>Raised when the player wakes to a new day: after a night's sleep, or after a rescue.</summary>
+    public event System.Action? Woke;
+
     public override void _Ready()
     {
-        _tunables = DataFiles.Load<SurvivalTunables>("survival.json");
-        _upkeep = new Upkeep(_tunables);
-        Track(_upkeep.FirstDay());
+        var tunables = DataFiles.Load<SurvivalTunables>("survival.json");
+        var distressTunables = DataFiles.Load<DistressTunables>("distress.json");
+        _upkeep = new Upkeep(tunables);
+        _distress = new DistressCall(tunables, distressTunables);
+        _suitAir = new SuitAir(distressTunables);
+        _panel = new SuppliesPanel(Hud, tunables, _suitAir);
+        if (OS.IsDebugBuild())
+        {
+            StoresDevKeys.AddTo(this, _suitAir, _distress);
+        }
+        Track(new Tender(DataFiles.Load<TradeTunables>("trade.json")).Opening(_upkeep.FirstDay()));
     }
 
-    public override void _UnhandledInput(InputEvent @event)
+    public override void _PhysicsProcess(double delta)
     {
-        // Every day or diet change a key makes must show on the panel, and the panel hides while the player is aboard.
-        if (!Hud.Supplies.IsVisibleInTree())
+        _suitAir.Breathe(_today.Stored, delta);
+        if (_suitAir.Gone)
         {
-            return;
+            Rescue();
         }
-
-        if (@event.IsActionPressed(UiActions.SwitchDiet))
-        {
-            Track(_today.WithOtherDiet());
-        }
-
-        if (@event.IsActionPressed(UiActions.EndDay))
-        {
-            Track(_upkeep.EndDay(_today));
-        }
+        // The suit air falls with every frame of play, so the panel's line for it must follow.
+        _panel.Show(_today);
     }
 
-    private void Track(StationDay today)
+    /// <summary>Shows <paramref name="today"/> as the day the player is on.</summary>
+    public void Track(StationDay today)
     {
         _today = today;
-        Hud.ShowSupplies(SupplyReadout.Of(today, _tunables));
+        Bay.Drops.Stored = today.Stock;
+        _panel.Show(today);
+    }
+
+    /// <summary>The day ends and a night passes: the player eats, drinks and breathes, and wakes rested.</summary>
+    public void Sleep()
+    {
+        Track(_upkeep.EndDay(_today));
+        Tired.SetAwakeSeconds(0);
+        Woke?.Invoke();
+    }
+
+
+    // The suit air is gone: the notice says why, the jaws let go of the wreck, and the next morning starts rested.
+    private void Rescue()
+    {
+        var jaws = Bay.Berth.Holding ? JawsState.Full : JawsState.Empty;
+        Hud.ShowRescue(_distress.Notice(_today, jaws), _distress.NoticeSeconds);
+        Bay.Berth.Clear();
+        _suitAir.Refill();
+        Track(_distress.Rescue(_today));
+        Tired.SetAwakeSeconds(0);
+        Woke?.Invoke();
     }
 }

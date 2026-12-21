@@ -22,6 +22,19 @@ public sealed record Part
     /// </summary>
     public double Slag { get; init; }
 
+    /// <summary>
+    /// How much of its worth the part kept, from 0 up to 1: 0.8 is 80% condition. It lowers what the parts rack pays
+    /// for the part whole, and never what its materials pay as scrap. A ship starts a part above 0, and hard knocks
+    /// (<see cref="Knocking"/>) wear it down to 0 at the lowest.
+    /// </summary>
+    public double Condition { get; init; } = 1;
+
+    /// <summary>
+    /// The share of full condition that tearing the part loose cost it, from 0 to 1: 0.2 is 20 condition points. Each
+    /// point also lowers what its materials pay as scrap, so a torn part is worth less in the bins too.
+    /// </summary>
+    public double TearDamage { get; init; }
+
     /// <summary>The fluids the part holds until the drain kit empties it. Only a component holds any.</summary>
     public IReadOnlyList<FluidMass> Fluids { get; init; } = [];
 
@@ -36,6 +49,9 @@ public sealed record Part
     /// plate it came from. <see cref="Weathering"/> tells by them where the part faces space.
     /// </summary>
     public IReadOnlyList<Box> Indoors { get; init; } = [];
+
+    /// <summary>The spaces the part borders that still hold their air, as boxes in the ship's frame.</summary>
+    public IReadOnlyList<Box> Pressurised { get; init; } = [];
 
     /// <summary>The words painted on the part. A plate carries none, so a slice never has to share them out.</summary>
     public IReadOnlyList<PartSign> Signs { get; init; } = [];

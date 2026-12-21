@@ -1,12 +1,9 @@
-using System.Linq;
 using Godot;
 using WriteOff.Core.Bay;
-using WriteOff.Core.Controls;
 using WriteOff.Core.Eva;
 using WriteOff.Core.Feedback;
 using WriteOff.Core.Generation;
 using WriteOff.Core.Physics;
-using WriteOff.Core.Tools;
 using WriteOff.Game.Common;
 using WriteOff.Game.Feedback;
 using WriteOff.Game.Hud;
@@ -22,9 +19,7 @@ namespace WriteOff.Game.Bay;
 /// </summary>
 public partial class BreakingBay : Node3D
 {
-    private const string ControlsFile = "controls.json";
-
-    private Berth _berth = null!;
+    public Berth Berth { get; private set; } = null!;
 
     [Export]
     public EvaPlayer Player { get; set; } = null!;
@@ -40,6 +35,10 @@ public partial class BreakingBay : Node3D
 
     [Export]
     public TractorBeams Beams { get; set; } = null!;
+
+    /// <summary>The station's stores, which keep the sorted stock when a ship leaves the bins.</summary>
+    [Export]
+    public StationStores Stores { get; set; } = null!;
 
     [Export]
     public PieceBudget Budget { get; set; } = null!;
@@ -59,7 +58,7 @@ public partial class BreakingBay : Node3D
 
     public override void _Ready()
     {
-        var controls = LoadControls();
+        var controls = BayControls.Load();
         var layout = DataFiles.Load<BayLayout>("bay.json");
 
         AddChild(BayFence.Build(layout.Walls()));
@@ -70,9 +69,9 @@ public partial class BreakingBay : Node3D
         Budget.Configure(new ActiveBodyBudget(DataFiles.Load<PhysicsTunables>("physics.json")));
         Hud.Watch(Player, controls);
         var generator = DataFiles.Load<GeneratorTunables>(Shipyard.GeneratorFile);
-        _berth = new Berth(this, layout, new Shipyard(generator, Ship.Art));
-        _berth.Dock(ShipFile);
-        Batch.Configure(_berth);
+        Berth = new Berth(this, layout, new Shipyard(generator, Ship.Art));
+        Berth.Dock(ShipFile);
+        Batch.Configure(Berth);
         Feedback.Configure(DataFiles.Load<FeedbackTunables>("feedback.json"), this, new GitHubCli());
     }
 
@@ -80,15 +79,12 @@ public partial class BreakingBay : Node3D
     {
         if (@event.IsActionPressed(UiActions.NextHauler))
         {
-            _berth.DockNext();
+            Berth.DockNext();
         }
-    }
 
-    private static ControlBindings LoadControls()
-    {
-        var controls = DataFiles.Load<ControlBindings>(ControlsFile);
-        controls.Require(EvaControls.Actions.Concat(ToolControls.Actions).Concat(UiActions.All), ControlsFile);
-        InputBindings.Register(controls, ControlsFile);
-        return controls;
+        if (@event.IsActionPressed(UiActions.ClearBerth))
+        {
+            Berth.Clear();
+        }
     }
 }

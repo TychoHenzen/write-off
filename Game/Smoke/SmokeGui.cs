@@ -13,9 +13,14 @@ public static class SmokeGui
     /// Gives the window the project's size. Headless it is 64 x 64 pixels, so controls lay out too small to click.
     /// </summary>
     public static void SizeWindow(SceneTree tree) =>
-        tree.Root.Size = new Vector2I(
-            ProjectSettings.GetSetting("display/window/size/viewport_width").AsInt32(),
-            ProjectSettings.GetSetting("display/window/size/viewport_height").AsInt32());
+        SizeWindow(
+            tree,
+            new Vector2I(
+                ProjectSettings.GetSetting("display/window/size/viewport_width").AsInt32(),
+                ProjectSettings.GetSetting("display/window/size/viewport_height").AsInt32()));
+
+    /// <summary>Gives the window exactly <paramref name="size"/>, in pixels.</summary>
+    public static void SizeWindow(SceneTree tree, Vector2I size) => tree.Root.Size = size;
 
     /// <summary>
     /// Clicks the middle of a control with the left mouse button: a press, then a release. It waits a frame first,

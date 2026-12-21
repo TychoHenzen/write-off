@@ -1,3 +1,4 @@
+using WriteOff.Core.Materials;
 using WriteOff.Core.Ships;
 
 namespace WriteOff.Core.Sorting;
@@ -5,30 +6,46 @@ namespace WriteOff.Core.Sorting;
 /// <summary>Builds the report on a drop point, and says when a report it built no longer matches its inputs.</summary>
 internal sealed class ReportBuilder
 {
-    private readonly SortingRules _rules;
+    private readonly PriceList _prices;
+    private readonly BinTerms _terms;
+    private readonly PartValues _values;
     private readonly TankFarm _tanks;
     private readonly StripBench _bench;
 
     /// <param name="rules">The drop points and their rules.</param>
-    /// <param name="tanks">The tanks the drain kit pumps into, which the tank farm shows.</param>
-    /// <param name="bench">The strip bench, whose work its report shows.</param>
-    public ReportBuilder(SortingRules rules, TankFarm tanks, StripBench bench)
+    /// <param name="prices">What the boxes' contents sell for.</param>
+    /// <param name="stations">The tanks the tank farm shows, and the bench, whose work its report shows.</param>
+    public ReportBuilder(SortingRules rules, PriceList prices, Stations stations)
     {
-        _rules = rules;
-        _tanks = tanks;
-        _bench = bench;
+        _prices = prices;
+        _terms = new BinTerms(rules.Grades, prices);
+        _values = new PartValues(rules.PartsRack, prices);
+        _tanks = stations.Tanks;
+        _bench = stations.Bench;
     }
 
     /// <summary>The report on <paramref name="inside"/>, the pieces in the box at <paramref name="point"/>.</summary>
     /// <exception cref="ArgumentOutOfRangeException">The point is of a kind the survey does not know.</exception>
     public DropReport Build(DropPoint point, IReadOnlyList<Piece> inside) => point.Kind switch
     {
-        DropKind.Bin => BinReport.Of(point, new BinContents { Pieces = inside }, _rules.Grades),
-        DropKind.PartsRack => RackReport.Of(point, inside, _rules.PartsRack),
-        DropKind.MixedChute => ChuteReport.Of(point, inside),
-        DropKind.TankFarm => new TankReport { Point = point, Contents = _tanks.Contents },
+        DropKind.Bin => BinReport.Of(point, new BinContents { Pieces = inside }, _terms),
+        DropKind.PartsRack => RackReport.Of(point, inside, _values),
+        DropKind.MixedChute => ChuteReport.Of(point, inside, _prices),
+        DropKind.TankFarm => TankReport.Of(point, _tanks.Contents, _prices),
         DropKind.StripBench => BenchReport.Of(point, inside, _bench),
         _ => throw new ArgumentOutOfRangeException(nameof(point), point.Kind, "Unknown kind of drop point."),
+    };
+
+    /// <summary>
+    /// The pieces of <paramref name="inside"/>, the pieces in the box at <paramref name="point"/>, that
+    /// <see cref="ReportStock"/> counts as stock to sell: all of a bin's or the chute's, and the parts the rack takes.
+    /// The bench holds work in hand, and the tank farm takes no pieces.
+    /// </summary>
+    public IEnumerable<Piece> ForSale(DropPoint point, IReadOnlyList<Piece> inside) => point.Kind switch
+    {
+        DropKind.Bin or DropKind.MixedChute => inside,
+        DropKind.PartsRack => inside.Where(piece => _values.Rack.Refusal(piece) is null),
+        _ => [],
     };
 
     /// <summary>Whether what <paramref name="report"/> read besides its box's pieces has changed since.</summary>

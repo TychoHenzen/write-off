@@ -1,4 +1,5 @@
 using System.Numerics;
+using WriteOff.Core.Geometry;
 
 namespace WriteOff.Core.Eva;
 
@@ -22,7 +23,7 @@ public sealed class EvaSuit
         var orientation = Turn(pose.Orientation, input.Look, rollRate * deltaSeconds);
         var velocity = input.Brake
             ? Brake(pose.Velocity, deltaSeconds)
-            : Thrust(pose.Velocity, Vector3.Transform(ClampLength(input.Thrust, 1), orientation), deltaSeconds);
+            : Thrust(pose.Velocity, Vector3.Transform(VectorLength.Clamp(input.Thrust, 1), orientation), deltaSeconds);
         return new EvaPose(orientation, velocity) { RollRate = rollRate };
     }
 
@@ -52,7 +53,7 @@ public sealed class EvaSuit
     private Vector3 Thrust(Vector3 velocity, Vector3 worldThrust, float deltaSeconds)
     {
         var next = velocity + (worldThrust * _tunables.ThrustAcceleration * deltaSeconds);
-        return ClampLength(next, MathF.Max(velocity.Length(), _tunables.TopSpeed));
+        return VectorLength.Clamp(next, MathF.Max(velocity.Length(), _tunables.TopSpeed));
     }
 
     private Vector3 Brake(Vector3 velocity, float deltaSeconds)
@@ -67,10 +68,4 @@ public sealed class EvaSuit
     /// </summary>
     private static float Braked(float magnitude, float deceleration, float deltaSeconds) =>
         MathF.Max(0, magnitude - (deceleration * deltaSeconds));
-
-    private static Vector3 ClampLength(Vector3 value, float maxLength)
-    {
-        var length = value.Length();
-        return length > maxLength ? value * (maxLength / length) : value;
-    }
 }

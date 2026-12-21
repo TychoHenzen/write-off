@@ -22,6 +22,9 @@ public sealed class FeedbackCapture
     /// <summary>The last frame the bay's viewport drew, or null when the renderer gave none.</summary>
     public Image? Screenshot { get; }
 
+    /// <summary>This capture's scene with <paramref name="image"/> as its last frame.</summary>
+    public FeedbackCapture WithScreenshot(Image image) => new(Scene, image);
+
     /// <summary>Reads the clock, the engine, the bay's viewport and last frame, the player and the ship now.</summary>
     public static FeedbackCapture Take(BreakingBay bay)
     {
@@ -67,10 +70,12 @@ public sealed class FeedbackCapture
     private static ShipState ShipOf(BreakingBay bay)
     {
         var pieces = bay.Ship.Bodies.Free.All;
+        var shown = bay.Ship.Shown;
         return new ShipState
         {
-            Parts = bay.Ship.Graph.Parts.Count,
-            Joints = bay.Ship.Graph.Joints.Count,
+            Docked = bay.Berth.Fitting.Docked?.Named,
+            Parts = shown ? bay.Ship.Graph.Parts.Count : 0,
+            Joints = shown ? bay.Ship.Graph.Joints.Count : 0,
             FreePieces = pieces.Count,
             AwakePieces = pieces.Count(body => !body.Sleeping),
             AwakeCap = bay.Budget.InForce.Cap,

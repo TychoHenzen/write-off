@@ -30,6 +30,9 @@ public static class FeedbackSaves
     /// <summary>A line printed just before Send, which the report's log tail must hold.</summary>
     public const string Marker = "FeedbackSmoke log marker";
 
+    // The report names the bay's hand-built hauler, which has no seed.
+    private const string HandBuilt = "- Docked ship: Halvorsen hauler, hand-built, no seed";
+
     // The second report saves 16 frames after the first: 10 here, 2 for the key, 1 for typing, 3 for the click.
     // 20 frames later the first notice's 30 frames are over and the second's are not; 20 more and both are.
     private const int BetweenSendsFrames = 10;
@@ -55,7 +58,8 @@ public static class FeedbackSaves
         // Headless, the renderer gives no image, so the report folder holds no screenshot.
         SmokeChecks.ExpectEqual(string.Join(",", DirAccess.GetFilesAt(folder)), "report.md", "the files saved");
         var report = FileAccess.GetFileAsString(folder.PathJoin(FeedbackReport.ReportFile));
-        foreach (var part in new[] { Words, "## Context", "## Bay", "- Screenshot: none", "## Recent log", Marker })
+        var parts = new[] { Words, "## Context", "## Bay", "- Screenshot: none", "## Recent log", Marker, HandBuilt };
+        foreach (var part in parts)
         {
             var held = report.Contains(part, StringComparison.Ordinal);
             SmokeChecks.ExpectEqual(held, true, $"whether report.md holds {part}");

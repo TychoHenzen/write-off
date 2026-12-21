@@ -36,11 +36,13 @@ public partial class FeedbackSmoke : Node
         GitHubCliChecks.Expect();
         Bay.Feedback.Configure(writable, Bay, FeedbackSaves.GitHub);
         await CancelSavesNothing(tree);
+        await FeedbackOrder.Expect(tree, Bay);
         await RefusesBlankWords(tree);
         await KeepsWordsWhenSaveFails(tree, writable);
         await SavesOnRetry(tree);
         await FeedbackSaves.SecondNoticeOutlastsTheFirst(tree, Bay.Feedback, Root);
         await NoticeOrder.Expect(tree, Bay.Feedback.Notice, FeedbackSaves.NoticeSeconds);
+        FeedbackScreenshotSaves.Expect(Bay, writable);
         FeedbackFolders.Clear(Root);
         SmokeChecks.Pass(this);
     }

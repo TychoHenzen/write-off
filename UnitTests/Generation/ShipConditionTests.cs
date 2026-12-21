@@ -36,6 +36,37 @@ public sealed class ShipConditionTests
             Enum.GetValues<RoomAir>(),
             Haulers.SelectMany(ship => ship.Condition.Rooms).Distinct().Order());
 
+    // Rolling each room alone leaves 39 of seeds 1 to 200 with none that holds air, such as 9, 11, 18, 22 and 23.
+    [Fact]
+    [Trait("Example", "E13")]
+    public static void Generate_SeedsOneTo200_EveryHaulerHasARoomThatHoldsAir() =>
+        Assert.All(Haulers, ship => Assert.Contains(RoomAir.Pressurised, ship.Condition.Rooms));
+
+    [Theory]
+    [Trait("Example", "E13")]
+    [InlineData(9)]
+    [InlineData(11)]
+    [InlineData(18)]
+    [InlineData(22)]
+    [InlineData(23)]
+    public static void Generate_SeedWhoseRoomsAllRolledNoAir_TheRoomsTheScanAndTheShipFileCallPressurisedAgree(int seed)
+    {
+        var rooms = Hauled.Ship(seed).Condition.Rooms;
+
+        var held = Hauled.Definition(seed).Pressurised;
+
+        Assert.Equal(rooms.Count(air => air == RoomAir.Pressurised), Scanned.Wreck(seed).PressurisedRooms);
+        Assert.Equal(Scanned.Wreck(seed).PressurisedRooms, held.Count);
+        Assert.NotEmpty(held);
+    }
+
+    [Fact]
+    [Trait("Example", "E13")]
+    public static void Generate_EveryRoomSealsButNoneHoldsAir_OnlyTheRoomNearestSealingHoldsIt() =>
+        Assert.All(Enumerable.Range(1, 50), seed => Assert.Single(
+            ShipGenerator.Generate(seed, Odds(sealedChance: 1, pressurisedChance: 0)).Condition.Rooms,
+            air => air == RoomAir.Pressurised));
+
     [Fact]
     public static void Generate_SealedChanceOfNone_EveryRoomVented() =>
         Assert.All(Enumerable.Range(1, 50), seed => Assert.All(
@@ -52,8 +83,8 @@ public sealed class ShipConditionTests
         ship.Stats.Era == ShipEra.Early ? Shipped.EarlyAge : Shipped.MiddleAge;
 
     // The chance a room seals, with every room that seals still holding its air.
-    private static HistoryTunables Odds(float sealedChance) => Hauled.Tunables.History with
+    private static HistoryTunables Odds(float sealedChance, float pressurisedChance = 1) => Hauled.Tunables.History with
     {
-        Condition = Shipped with { SealedChance = sealedChance, PressurisedChance = 1 },
+        Condition = Shipped with { SealedChance = sealedChance, PressurisedChance = pressurisedChance },
     };
 }

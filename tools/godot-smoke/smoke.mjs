@@ -12,14 +12,9 @@
 // sources back into the project, ready to commit. Without it, each such file
 // the project lacks fails the run.
 import { setTimeout as pause } from "node:timers/promises";
-import { runUntil } from "./command.mjs";
+import { ctrlC, runUntil } from "./command.mjs";
 import { checkSidecars, copyProject, removeCopy } from "./copy.mjs";
-import { errorLines, runScene, scriptedChecks } from "./godot.mjs";
-
-// Without node reuse every MSBuild worker is a child of this build, so ending
-// the build ends them and none is left working in the copy.
-const BUILD = ["build", "WriteOff.csproj", "-nologo", "-v:q"];
-BUILD.push("-nodeReuse:false");
+import { BUILD, errorLines, runScene, scriptedChecks } from "./godot.mjs";
 
 function readOptions(argv) {
   const flags = new Map(argv.map((arg) => arg.replace(/^--/, "").split("=")));
@@ -29,14 +24,6 @@ function readOptions(argv) {
     copySidecars: flags.has("copy-sidecars"),
     project: process.cwd(),
   };
-}
-
-// Without a listener, Ctrl+C ends Node where it stands and the copy stays.
-function ctrlC() {
-  const stop = new AbortController();
-  const reason = new Error("Smoke run stopped by Ctrl+C.");
-  process.on("SIGINT", () => stop.abort(reason));
-  return stop.signal;
 }
 
 async function smoke(copy, options) {
@@ -67,7 +54,7 @@ async function main() {
   if (!options.godot) {
     throw new Error("Pass --godot=<Godot .NET console exe> or set GODOT.");
   }
-  const stop = ctrlC();
+  const stop = ctrlC("Smoke run");
   const copy = copyProject(options.project);
   try {
     report(await smoke(copy, { ...options, stop }));

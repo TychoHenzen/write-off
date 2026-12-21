@@ -172,11 +172,20 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      # The record fixture builds and runs tools/snapshots with the SDK.
+      - name: Set up .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 8.0.410
+
       - name: Run the Asset Manager sync fixture
         run: node tools/asset-manager/sync.test.mjs
 
       - name: Run the smoke script fixture
         run: node tools/godot-smoke/smoke.test.mjs
+
+      - name: Run the capture script fixture
+        run: node tools/godot-capture/capture.test.mjs
 
       - name: Run the stress watcher fixture
         run: node tools/godot-stress/watch.test.mjs
@@ -186,6 +195,9 @@ jobs:
 
       - name: Run the listed checks fixture
         run: node tools/ci/listed-checks.test.mjs
+
+      - name: Run the saved ship recorder fixture
+        run: node tools/snapshots/record.test.mjs
 
       # Fails when section 8 of the coding standard, the one written list of CI's checks, misses a job or command here.
       - name: Check that the coding standard lists every CI check

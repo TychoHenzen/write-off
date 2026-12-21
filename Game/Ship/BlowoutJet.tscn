@@ -1,0 +1,108 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Ship/BlowoutJet.cs" id="1_jet"]
+[ext_resource type="Shader" path="res://Game/Ship/JetAir.gdshader" id="2_air"]
+
+[sub_resource type="Gradient" id="Gradient_air"]
+offsets = PackedFloat32Array(0, 0.6, 1)
+colors = PackedColorArray(1, 1, 1, 0.5, 0.92, 0.96, 1, 0.35, 0.85, 0.92, 1, 0)
+
+[sub_resource type="Gradient" id="Gradient_debris"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0.55, 0.57, 0.6, 1, 0.3, 0.3, 0.32, 1)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_air"]
+shader = ExtResource("2_air")
+
+[sub_resource type="QuadMesh" id="QuadMesh_air"]
+material = SubResource("ShaderMaterial_air")
+size = Vector2(0.45, 2.4)
+
+[sub_resource type="QuadMesh" id="QuadMesh_spray"]
+material = SubResource("ShaderMaterial_air")
+size = Vector2(0.4, 1.5)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_debris"]
+vertex_color_use_as_albedo = true
+roughness = 0.8
+metallic = 0.4
+
+[sub_resource type="BoxMesh" id="BoxMesh_debris"]
+material = SubResource("StandardMaterial3D_debris")
+size = Vector3(0.14, 0.05, 0.22)
+
+[node name="BlowoutJet" type="Node3D" node_paths=PackedStringArray("Air", "Debris", "Spray", "Flash")]
+script = ExtResource("1_jet")
+Air = NodePath("Air")
+Debris = NodePath("Debris")
+Spray = NodePath("Spray")
+Flash = NodePath("Flash")
+
+[node name="Air" type="CPUParticles3D" parent="."]
+amount = 140
+lifetime = 0.8
+preprocess = 0.5
+explosiveness = 0.25
+use_fixed_seed = true
+seed = 148
+visibility_aabb = AABB(-12, -12, -12, 24, 24, 24)
+local_coords = true
+mesh = SubResource("QuadMesh_air")
+emission_shape = 3
+emission_box_extents = Vector3(0.4, 0.05, 0.4)
+direction = Vector3(0, 1, 0)
+spread = 6.0
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 10.0
+initial_velocity_max = 16.0
+scale_amount_min = 0.8
+scale_amount_max = 1.4
+color_ramp = SubResource("Gradient_air")
+
+[node name="Debris" type="CPUParticles3D" parent="."]
+amount = 36
+lifetime = 2.0
+preprocess = 0.3
+use_fixed_seed = true
+seed = 149
+visibility_aabb = AABB(-12, -12, -12, 24, 24, 24)
+local_coords = true
+mesh = SubResource("BoxMesh_debris")
+emission_shape = 3
+emission_box_extents = Vector3(0.4, 0.05, 0.4)
+direction = Vector3(0, 1, 0)
+spread = 12.0
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 5.0
+initial_velocity_max = 11.0
+angular_velocity_min = -400.0
+angular_velocity_max = 400.0
+scale_amount_min = 0.6
+scale_amount_max = 2.0
+color_ramp = SubResource("Gradient_debris")
+
+[node name="Spray" type="CPUParticles3D" parent="."]
+amount = 70
+lifetime = 0.6
+preprocess = 0.3
+explosiveness = 0.2
+use_fixed_seed = true
+seed = 150
+visibility_aabb = AABB(-12, -12, -12, 24, 24, 24)
+local_coords = true
+mesh = SubResource("QuadMesh_spray")
+emission_shape = 1
+emission_sphere_radius = 0.2
+direction = Vector3(0, 1, 0)
+spread = 35.0
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 8.0
+initial_velocity_max = 14.0
+scale_amount_min = 0.8
+scale_amount_max = 1.5
+color_ramp = SubResource("Gradient_air")
+
+[node name="Flash" type="OmniLight3D" parent="."]
+light_color = Color(0.85, 0.92, 1, 1)
+light_energy = 8.0
+omni_range = 14.0

@@ -16,6 +16,10 @@ public partial class EvaPlayer : CharacterBody3D
     [Export]
     public ToolBelt Tools { get; set; } = null!;
 
+    /// <summary>The player's tiredness, which a wave uses to slow the suit's controls and the tools.</summary>
+    [Export]
+    public TirednessDriver Tired { get; set; } = null!;
+
     /// <summary>Gives the player its suit. The player stays still until this is called.</summary>
     public void Configure(EvaTunables tunables)
     {
@@ -26,10 +30,11 @@ public partial class EvaPlayer : CharacterBody3D
     public override void _Ready()
     {
         SetPhysicsProcess(_thrusters is not null);
-        Input.MouseMode = Input.MouseModeEnum.Captured;
+        Tools.Tired = Tired;
+        Input.MouseMode = MouseLook.Held;
     }
 
     public override void _UnhandledInput(InputEvent @event) => _thrusters?.Look(@event);
 
-    public override void _PhysicsProcess(double delta) => _thrusters!.Fly(this, delta);
+    public override void _PhysicsProcess(double delta) => _thrusters!.Fly(this, delta, Tired.ControlResponse);
 }

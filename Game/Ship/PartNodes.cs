@@ -65,6 +65,10 @@ public static class PartNodes
     /// <summary>The part's mesh on <paramref name="body"/>.</summary>
     public static MeshInstance3D MeshOf(Node body, PartId part) => body.GetNode<MeshInstance3D>(MeshName(part));
 
+    /// <summary>The part's mesh on <paramref name="body"/>, or null once the part was cut off it.</summary>
+    public static MeshInstance3D? FindMesh(Node body, PartId part) =>
+        body.GetNodeOrNull<MeshInstance3D>(MeshName(part));
+
     /// <summary>The part's painted twin on <paramref name="body"/>, under its mesh.</summary>
     public static MeshInstance3D OverlayOf(Node body, PartId part) =>
         MeshOf(body, part).GetNode<MeshInstance3D>(OverlayName);
@@ -74,6 +78,8 @@ public static class PartNodes
     {
         from.GetNode(part.Value).Reparent(to);
         from.GetNode(MeshName(part)).Reparent(to);
+        ShapeOrder.Moved(from);
+        ShapeOrder.Moved(to);
     }
 
     private static string MeshName(PartId part) => $"{part.Value}-mesh";

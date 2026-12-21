@@ -27,6 +27,13 @@ internal sealed class BinLoad
     public double Purity => _stream / Total;
 
     /// <summary>
+    /// The mass the bin's price does not pay for, in kg: what tearing took off the scrap value of each torn part's
+    /// materials, as mass at the price of the material.
+    /// </summary>
+    public double Torn(PriceList prices) => _pieces.SelectMany(piece => piece.Parts).Sum(part =>
+        part.Composition.Sum(entry => entry.Mass * (1 - prices.Kept(entry.Material, part.TearDamage))));
+
+    /// <summary>
     /// The impure piece whose removal would leave the purest bin, or null when every piece is pure. Taking out the
     /// only piece leaves an empty bin, which counts as pure. Of two equal ones, the first by name wins.
     /// </summary>

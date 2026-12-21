@@ -7,7 +7,18 @@ import { checked, runUntil } from "./command.mjs";
 
 const ERROR_LINE = /^(ERROR|SCRIPT ERROR|USER ERROR)\b|Unhandled exception/;
 const LINE_BREAK = /\r?\n/;
+const TAIL_LINES = 20;
 const SPAWN = { encoding: "utf8", windowsHide: true, maxBuffer: 1 << 26 };
+
+// Without node reuse every MSBuild worker is a child of this build, so ending
+// the build ends them and none is left working in the copy.
+export const BUILD = [
+  "build",
+  "WriteOff.csproj",
+  "-nologo",
+  "-v:q",
+  "-nodeReuse:false",
+];
 
 export function run(command, args, cwd) {
   const result = spawnSync(command, args, { ...SPAWN, cwd });
@@ -27,6 +38,17 @@ export function scriptedChecks(copy) {
     .map((name) => name.replace(/\.tscn$/, ""));
 }
 
+// How a scene that never printed SMOKE OK is reported: with the end of its
+// Godot output, because the lines before it rarely say why it stopped. One
+// entry, so the run still counts one failure for the scene.
+export function silentReport(check, output) {
+  const lines = output.split(LINE_BREAK).filter((line) => line.trim() !== "");
+  const tail = lines.slice(-TAIL_LINES).map((line) => `    ${line}`);
+  const head = `${check} never printed SMOKE OK`;
+  if (tail.length === 0) return `${head}, and Godot printed nothing.`;
+  return [`${head}. Last lines of its Godot output:`, ...tail].join("\n");
+}
+
 // --fixed-fps steps one physics tick per frame, as fast as the machine
 // allows, so frame counts are exact. A scripted check must print SMOKE OK.
 export async function runScene(copy, options, check) {
@@ -36,6 +58,6 @@ export async function runScene(copy, options, check) {
   const place = { cwd: copy, stop: options.stop };
   const output = await runUntil(options.godot, args, place);
   const passed = !check || output.includes(`SMOKE OK: ${check}`);
-  const silent = passed ? [] : [`${check} never printed SMOKE OK`];
+  const silent = passed ? [] : [silentReport(check, output)];
   return [...errorLines(output), ...silent];
 }

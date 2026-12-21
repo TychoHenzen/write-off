@@ -26,6 +26,9 @@ public sealed record BeamTunables : ITunables
     /// <summary>Where each emitter stands: its head, and the foot of its arm in the rock.</summary>
     public required IReadOnlyList<EmitterArm> Emitters { get; init; }
 
+    /// <summary>How the beams take in a wreck released in the capture zone.</summary>
+    public required DrawTunables Draw { get; init; }
+
     /// <summary>The work area round <paramref name="wreck"/>, the wreck's bounds as it docked.</summary>
     public Box WorkArea(Box wreck) => new(wreck.Center, wreck.Size + new Vector3(2 * RestMargin));
 
@@ -59,7 +62,8 @@ public sealed record BeamTunables : ITunables
             .Concat(TuningChecks.Positive("max_speed", MaxSpeed))
             .Concat(TuningChecks.Positive("rest_margin", RestMargin))
             .Concat(Emitters.Count > 0 ? [] : ["emitters must list at least one emitter"])
-            .Concat(Emitters.SelectMany((arm, index) => arm.Problems($"emitters[{index}]")));
+            .Concat(Emitters.SelectMany((arm, index) => arm.Problems($"emitters[{index}]")))
+            .Concat(Draw.Problems("draw"));
 
     // Braking at half the pull from this speed stops a piece at the edge, which leaves the other half to turn it.
     private float ReturnSpeed(float distance) => MathF.Min(MaxSpeed, MathF.Sqrt(Pull * distance));

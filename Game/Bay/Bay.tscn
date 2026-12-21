@@ -31,6 +31,20 @@
 [ext_resource type="Script" path="res://Game/Shuttle/ShuttleScanner.cs" id="22_scanner"]
 [ext_resource type="Script" path="res://Game/Ring/RingField.cs" id="23_ring"]
 [ext_resource type="Script" path="res://Game/Shuttle/ShuttleSeat.cs" id="24_seat"]
+[ext_resource type="Script" path="res://Game/Shuttle/ShuttleTow.cs" id="25_tow"]
+[ext_resource type="Script" path="res://Game/Shuttle/ShuttleNet.cs" id="27_net"]
+[ext_resource type="Script" path="res://Game/Bay/DayCycle.cs" id="28_day"]
+[ext_resource type="PackedScene" path="res://Game/Ship/CutFire.tscn" id="26_fire"]
+[ext_resource type="PackedScene" path="res://Game/Ship/BlowoutJet.tscn" id="27_jet"]
+[ext_resource type="Script" path="res://Game/Bay/ApproachGuide.cs" id="26_approach"]
+[ext_resource type="Shader" path="res://Game/Bay/CaptureZone.gdshader" id="27_zone"]
+[ext_resource type="Shader" path="res://Game/Bay/GuideLight.gdshader" id="28_guide"]
+[ext_resource type="Script" path="res://Game/Player/TirednessDriver.cs" id="25_tired"]
+[ext_resource type="PackedScene" path="res://Game/Player/TirednessView.tscn" id="26_tired_view"]
+[ext_resource type="Script" path="res://Game/Player/Breathing.cs" id="29_breathing"]
+[ext_resource type="Script" path="res://Game/Bay/StoredShelf.cs" id="30_shelf"]
+[ext_resource type="Script" path="res://Game/Bay/BinDevKeys.cs" id="30_bin_dev"]
+[ext_resource type="Script" path="res://Game/Bay/TearDevKeys.cs" id="31_tear_dev"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_wall"]
 shader = ExtResource("2_grid")
@@ -69,6 +83,11 @@ roughness = 0.45
 albedo_color = Color(0.58, 0.6, 0.62, 1)
 metallic = 0.5
 roughness = 0.6
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_crushed"]
+albedo_color = Color(0.09, 0.08, 0.08, 1)
+metallic = 0.2
+roughness = 1.0
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_component"]
 albedo_color = Color(0.72, 0.66, 0.42, 1)
@@ -268,6 +287,9 @@ script = ExtResource("art_ship")
 Frame = SubResource("StandardMaterial3D_frame")
 Plate = SubResource("StandardMaterial3D_plate")
 Component = SubResource("StandardMaterial3D_component")
+Crushed = SubResource("StandardMaterial3D_crushed")
+Flames = ExtResource("26_fire")
+Jet = ExtResource("27_jet")
 Surfaces = Dictionary[String, String]({
 "electronics": "res://Assets/Materials/write-off/electronics.tres",
 "ferrous": "res://Assets/Materials/write-off/steel.tres"
@@ -430,13 +452,42 @@ height = 1.0
 radial_segments = 6
 rings = 3
 
-[node name="Bay" type="Node3D" node_paths=PackedStringArray("Player", "Hud", "Ship", "Drops", "Beams", "Budget", "Feedback", "Crater", "Batch")]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_zone"]
+render_priority = 0
+shader = ExtResource("27_zone")
+
+[sub_resource type="BoxMesh" id="BoxMesh_zone"]
+material = SubResource("ShaderMaterial_zone")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_guide"]
+render_priority = 0
+shader = ExtResource("28_guide")
+
+[sub_resource type="SphereMesh" id="SphereMesh_guide"]
+material = SubResource("ShaderMaterial_guide")
+radius = 2.5
+height = 5.0
+radial_segments = 8
+rings = 4
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_stored_crate"]
+albedo_color = Color(0.55, 0.62, 0.72, 1)
+metallic = 0.5
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_stored_plate"]
+albedo_color = Color(0.75, 0.75, 0.78, 1)
+metallic = 0.6
+roughness = 0.4
+
+[node name="Bay" type="Node3D" node_paths=PackedStringArray("Player", "Hud", "Ship", "Drops", "Beams", "Stores", "Budget", "Feedback", "Crater", "Batch")]
 script = ExtResource("1_bay")
 Player = NodePath("EvaPlayer")
 Hud = NodePath("Hud")
 Ship = NodePath("Ship")
 Drops = NodePath("DropPoints")
 Beams = NodePath("TractorBeams")
+Stores = NodePath("StationStores")
 Budget = NodePath("PieceBudget")
 Feedback = NodePath("FeedbackForm")
 Crater = NodePath("Crater")
@@ -493,12 +544,46 @@ Ship = NodePath("../Ship")
 Player = NodePath("../EvaPlayer")
 Drops = NodePath("../DropPoints")
 
-[node name="EvaPlayer" parent="." instance=ExtResource("3_player")]
+[node name="BinDevKeys" type="Node" parent="." node_paths=PackedStringArray("Ship", "Drops")]
+script = ExtResource("30_bin_dev")
+Ship = NodePath("../Ship")
+Drops = NodePath("../DropPoints")
+
+[node name="TearDevKeys" type="Node" parent="." node_paths=PackedStringArray("Ship", "Drops")]
+script = ExtResource("31_tear_dev")
+Ship = NodePath("../Ship")
+Drops = NodePath("../DropPoints")
+
+[node name="TirednessView" parent="." instance=ExtResource("26_tired_view")]
+
+[node name="TirednessDriver" type="Node" parent="." node_paths=PackedStringArray("View", "Yawn")]
+process_physics_priority = -1
+script = ExtResource("25_tired")
+View = NodePath("../TirednessView")
+Yawn = NodePath("Yawn")
+
+[node name="Yawn" type="AudioStreamPlayer" parent="TirednessDriver"]
+
+[node name="Breathing" type="AudioStreamPlayer" parent="TirednessDriver" node_paths=PackedStringArray("View")]
+volume_db = -16.0
+script = ExtResource("29_breathing")
+View = NodePath("../../TirednessView")
+
+[node name="EvaPlayer" parent="." node_paths=PackedStringArray("Tired") instance=ExtResource("3_player")]
+Tired = NodePath("../TirednessDriver")
 
 [node name="Hud" parent="." instance=ExtResource("4_hud")]
 
-[node name="StationStores" type="Node" parent="." node_paths=PackedStringArray("Hud")]
+[node name="StationStores" type="Node" parent="." node_paths=PackedStringArray("Hud", "Tired", "Bay")]
 script = ExtResource("19_stores")
+Hud = NodePath("../Hud")
+Tired = NodePath("../TirednessDriver")
+Bay = NodePath("..")
+
+[node name="DayCycle" type="Node" parent="." node_paths=PackedStringArray("Stores", "Page", "Hud")]
+script = ExtResource("28_day")
+Stores = NodePath("../StationStores")
+Page = NodePath("../Hud/Page")
 Hud = NodePath("../Hud")
 
 [node name="BatchPreview" parent="." instance=ExtResource("13_batch")]
@@ -514,7 +599,8 @@ Models = Dictionary[String, Resource]({
 "TankFarm": SubResource("Resource_tanks")
 })
 
-[node name="Shuttle" parent="." instance=ExtResource("19_shuttle")]
+[node name="Shuttle" parent="." node_paths=PackedStringArray("Tired") instance=ExtResource("19_shuttle")]
+Tired = NodePath("../TirednessDriver")
 
 [node name="Ring" type="Node3D" parent="."]
 script = ExtResource("23_ring")
@@ -524,12 +610,13 @@ Ice = SubResource("SphereMesh_grain_ice")
 
 [node name="ShuttleHud" parent="." instance=ExtResource("20_cockpit")]
 
-[node name="ShuttleSeat" type="Node" parent="." node_paths=PackedStringArray("Player", "SuitCamera", "Hud", "Craft")]
+[node name="ShuttleSeat" type="Node" parent="." node_paths=PackedStringArray("Player", "SuitCamera", "Hud", "Craft", "Tow")]
 script = ExtResource("24_seat")
 Player = NodePath("../EvaPlayer")
 SuitCamera = NodePath("../EvaPlayer/Camera")
 Hud = NodePath("../Hud")
 Craft = NodePath("../Shuttle")
+Tow = NodePath("../ShuttleTow")
 
 [node name="ShuttleHangar" type="Node" parent="." node_paths=PackedStringArray("Seat", "Craft", "Cockpit", "Ring")]
 script = ExtResource("21_hangar")
@@ -544,3 +631,30 @@ Hangar = NodePath("../ShuttleHangar")
 Craft = NodePath("../Shuttle")
 Ring = NodePath("../Ring")
 Cockpit = NodePath("../ShuttleHud")
+
+[node name="ApproachGuide" type="Node3D" parent="." node_paths=PackedStringArray("Bay", "Ring")]
+script = ExtResource("26_approach")
+Bay = NodePath("..")
+Ring = NodePath("../Ring")
+Frame = SubResource("BoxMesh_zone")
+Light = SubResource("SphereMesh_guide")
+
+[node name="ShuttleTow" type="Node" parent="." node_paths=PackedStringArray("Scanner", "Guide", "Readout", "Line")]
+script = ExtResource("25_tow")
+Scanner = NodePath("../ShuttleScanner")
+Guide = NodePath("../ApproachGuide")
+Readout = NodePath("../ShuttleHud/Tow")
+Line = NodePath("../Shuttle/TowBeam")
+
+[node name="ShuttleNet" type="Node" parent="." node_paths=PackedStringArray("Scanner", "Stores", "Rig", "Cargo")]
+script = ExtResource("27_net")
+Scanner = NodePath("../ShuttleScanner")
+Stores = NodePath("../StationStores")
+Rig = NodePath("../Shuttle/CutRig")
+Cargo = NodePath("../Shuttle/Net")
+
+[node name="StoredShelf" type="Node3D" parent="." node_paths=PackedStringArray("Stores")]
+script = ExtResource("30_shelf")
+Stores = NodePath("../StationStores")
+Crate = SubResource("StandardMaterial3D_stored_crate")
+Plate = SubResource("StandardMaterial3D_stored_plate")

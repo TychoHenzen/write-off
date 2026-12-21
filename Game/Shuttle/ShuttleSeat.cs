@@ -23,6 +23,10 @@ public partial class ShuttleSeat : Node
     [Export]
     public ShuttleCraft Craft { get; set; } = null!;
 
+    /// <summary>The tractor beam, whose controls the player has only while aboard.</summary>
+    [Export]
+    public ShuttleTow Tow { get; set; } = null!;
+
     /// <summary>How far the suit is from the shuttle's middle, in metres.</summary>
     public float SuitDistance => Player.GlobalPosition.DistanceTo(Craft.GlobalPosition);
 
@@ -34,6 +38,7 @@ public partial class ShuttleSeat : Node
     {
         Player.ProcessMode = ProcessModeEnum.Disabled;
         Craft.SetProcessUnhandledInput(true);
+        Tow.SetProcessUnhandledInput(true);
         Craft.Cockpit.MakeCurrent();
         Hud.Board();
     }
@@ -43,6 +48,7 @@ public partial class ShuttleSeat : Node
     {
         Player.ProcessMode = ProcessModeEnum.Inherit;
         Craft.SetProcessUnhandledInput(false);
+        Tow.SetProcessUnhandledInput(false);
         SuitCamera.MakeCurrent();
         Hud.Disembark();
     }

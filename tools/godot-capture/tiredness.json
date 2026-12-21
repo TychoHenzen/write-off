@@ -1,0 +1,34 @@
+[
+  {
+    "name": "rested-cutter-held", "eye": [0, 3, 12], "target": [0, -2, 0],
+    "press": ["select_cutter"], "hold": ["use_tool"], "wait": 60
+  },
+  {
+    "name": "rested-reference", "eye": [0, 0, 35], "target": [0, -6, -10],
+    "wait": 20
+  },
+  {
+    "name": "mild-announce-early", "eye": [0, 0, 35], "target": [0, -6, -10],
+    "press": ["dev_tired_mild"], "wait": 100
+  },
+  {
+    "name": "mild-announce-late", "eye": [0, 0, 35], "target": [0, -6, -10],
+    "press": ["dev_tired_mild"], "wait": 270
+  },
+  {
+    "name": "mild-wave", "eye": [0, 0, 35], "target": [0, -6, -10],
+    "press": ["dev_tired_mild"], "wait": 330
+  },
+  {
+    "name": "heavy-wave-cutter-held", "eye": [0, 3, 12], "target": [0, -2, 0],
+    "press": ["select_cutter", "dev_tired_heavy"], "hold": ["use_tool"], "wait": 330
+  },
+  {
+    "name": "severe-announce-cutter-held", "eye": [0, 3, 12], "target": [0, -2, 0],
+    "press": ["select_cutter", "dev_tired_severe"], "hold": ["use_tool"], "wait": 270
+  },
+  {
+    "name": "severe-wave-cutter-held", "eye": [0, 3, 12], "target": [0, -2, 0],
+    "press": ["select_cutter", "dev_tired_severe"], "hold": ["use_tool"], "wait": 390
+  }
+]

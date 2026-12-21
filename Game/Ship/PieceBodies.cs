@@ -7,6 +7,9 @@ namespace WriteOff.Game.Ship;
 /// <summary>The rigid bodies of free pieces: a new one for a piece that splits off, and its mass and motion.</summary>
 public static class PieceBodies
 {
+    // What a hit lands on is read from the engine's contacts, a flat touch of two boxes giving four of them at most.
+    private const int ContactsKept = 8;
+
     /// <summary>How <paramref name="body"/> moves now. The clamped ship stands still.</summary>
     public static BodyState StateOf(CollisionObject3D body)
     {
@@ -17,6 +20,16 @@ public static class PieceBodies
 
         var motion = new BodyMotion(rigid.LinearVelocity.ToNumerics(), rigid.AngularVelocity.ToNumerics());
         return new BodyState(rigid.GlobalTransform * rigid.CenterOfMass, motion);
+    }
+
+    /// <summary>
+    /// The rigid body that carries <paramref name="part"/>, a free piece, awake: a sleeping body takes no force.
+    /// </summary>
+    public static RigidBody3D Woken(ShipBodies bodies, PartId part)
+    {
+        var body = (RigidBody3D)bodies.Of(part);
+        bodies.Free.Wake(body);
+        return body;
     }
 
     /// <summary>Where the centre of mass of <paramref name="body"/> is, in world space.</summary>
@@ -36,6 +49,7 @@ public static class PieceBodies
         Transform = from.Transform,
         CenterOfMassMode = RigidBody3D.CenterOfMassModeEnum.Custom,
         CollisionMask = PhysicsLayers.Solid | PhysicsLayers.Fence,
+        MaxContactsReported = ContactsKept,
     };
 
     /// <summary>

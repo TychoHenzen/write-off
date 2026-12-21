@@ -59,19 +59,19 @@ public sealed class BinReportTests
     [Fact]
     public static void Text_PureAndMixed_CountPurityGradeAndWorst() =>
         Assert.Equal(
-            "Light alloy bin\n2 pieces, 360 kg\n96.7% light alloy, grade B\nDragging it down: panel",
+            "Light alloy bin\n2 pieces, 360 kg\n96.7% light alloy, grade B\nWorth 864 credits\nDragging it down: panel",
             Of(Deck, Panel).Text);
 
     [Fact]
     public static void Text_OnePurePiece_NoWorstLine() =>
-        Assert.Equal("Light alloy bin\n1 piece, 300 kg\n100% light alloy, grade A", Of(Deck).Text);
+        Assert.Equal("Light alloy bin\n1 piece, 300 kg\n100% light alloy, grade A\nWorth 1,200 credits", Of(Deck).Text);
 
     [Fact]
     public static void Text_AllSteel_MixedScrap() =>
         Assert.Equal(
-            "Light alloy bin\n1 piece, 12 kg\n0% light alloy, mixed scrap\nDragging it down: bracket",
+            "Light alloy bin\n1 piece, 12 kg\n0% light alloy, mixed scrap\nWorth 6 credits\nDragging it down: bracket",
             Of(Bracket).Text);
 
     private static BinReport Of(params Piece[] pieces) =>
-        BinReport.Of(Drops.AlloyBin, new BinContents { Pieces = pieces }, Drops.Grades);
+        BinReport.Of(Drops.AlloyBin, new BinContents { Pieces = pieces }, Pricing.Terms);
 }

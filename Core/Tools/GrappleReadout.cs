@@ -18,6 +18,9 @@ public static class GrappleReadout
         {
             HookVerdict.Hookable => "Hold to hook",
             HookVerdict.HeldByBeams => "Held by the beams",
+            HookVerdict.Tearable => grapple.TearFraction is { } done
+                ? Invariant($"Tearing loose: {done * 100:0}%")
+                : "Hold to tear it loose",
             HookVerdict.TooHeavy => Invariant($"Too heavy: the grapple moves up to {grapple.MaxMass:0} kg"),
             _ => string.Empty,
         };

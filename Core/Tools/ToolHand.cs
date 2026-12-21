@@ -26,8 +26,8 @@ public sealed class ToolHand
     /// <summary>The grapple, which works apart from the joint tools while it is out.</summary>
     public Grapple Grapple { get; }
 
-    /// <summary>The piece in the crosshair, or null when nothing of the ship is there within reach.</summary>
-    public Piece? AimedPiece { get; private set; }
+    /// <summary>The part in the crosshair and its piece, or null when nothing of the ship is in reach.</summary>
+    public AimedAt? Aimed { get; private set; }
 
     /// <summary>The joint in the crosshair, or null when none lies within the pick radius of the aim.</summary>
     public Joint? Target { get; private set; }
@@ -78,7 +78,7 @@ public sealed class ToolHand
 
     private void Retarget(StructureGraph graph, Aim? aim)
     {
-        AimedPiece = aim is null ? null : graph.PieceOf(aim.Part);
+        Aimed = aim is null ? null : new AimedAt(graph.Part(aim.Part), graph.PieceOf(aim.Part));
         (Target, Job, SliceLine) =
             aim is null ? ToolSight.None : _picker.Pick(graph, aim.OnFace(graph).Holding(Progress), Selection);
     }

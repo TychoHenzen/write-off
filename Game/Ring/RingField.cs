@@ -1,9 +1,11 @@
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using WriteOff.Core.Field;
 using WriteOff.Core.Generation;
 using WriteOff.Core.Ring;
 using WriteOff.Core.Scanning;
+using WriteOff.Core.Shuttle;
 using WriteOff.Game.Bay;
 using WriteOff.Game.Common;
 using WriteOff.Game.Ship;
@@ -17,7 +19,7 @@ namespace WriteOff.Game.Ring;
 public partial class RingField : Node3D
 {
     private readonly List<Wreck> _wrecks = [];
-    private readonly List<Vector3> _middles = [];
+    private readonly List<WreckBody> _bodies = [];
     private RingLayout? _layout;
 
     /// <summary>How the wrecks' parts are drawn, the same art as the bay's ship.</summary>
@@ -35,8 +37,11 @@ public partial class RingField : Node3D
     /// <summary>The truths of each wreck, in the order of the ring file.</summary>
     public IReadOnlyList<Wreck> Wrecks => _wrecks;
 
-    /// <summary>Where each wreck's middle is, in the world.</summary>
-    public IReadOnlyList<Vector3> Middles => _middles;
+    /// <summary>The body of each wreck, in the same order.</summary>
+    public IReadOnlyList<WreckBody> Bodies => _bodies;
+
+    /// <summary>Where each wreck's middle is now, in the world, for a wreck drifts and tumbles.</summary>
+    public IReadOnlyList<Vector3> Middles => [.. _bodies.Select(body => body.Middle)];
 
     /// <summary>Builds the ring from the data files, unless it is built already.</summary>
     public void Build()
@@ -51,17 +56,30 @@ public partial class RingField : Node3D
         var grains = _layout.Grains();
         AddChild(Scatter([.. grains.Where(grain => grain.Kind == GrainKind.Rock)], Rock));
         AddChild(Scatter([.. grains.Where(grain => grain.Kind == GrainKind.Ice)], Ice));
-        var wrecker = new Wrecker(
+        AddChild(GrainBodies.Of(grains));
+        var rules = new WreckRules(
             DataFiles.Load<GeneratorTunables>(Shipyard.GeneratorFile),
             DataFiles.Load<ScanTunables>("scanning.json").Hazards,
-            Art);
+            DataFiles.Load<TowTunables>("towing.json"));
+        var wrecker = new Wrecker(rules, Art, DataFiles.Load<FieldTunables>("field.json"));
         foreach (var spot in _layout.Wrecks)
         {
             var (wreck, body) = wrecker.Build(spot);
             _wrecks.Add(wreck);
+            _bodies.Add(body);
             AddChild(body);
-            _middles.Add(ToGlobal(spot.Position.ToGodot()));
         }
+    }
+
+    /// <summary>
+    /// Takes <paramref name="body"/> and its wreck out of the ring, because the jaws hold it now. The body stays in
+    /// the scene for the jaws to draw in, and they free it.
+    /// </summary>
+    public void Take(WreckBody body)
+    {
+        var number = _bodies.IndexOf(body);
+        _wrecks.RemoveAt(number);
+        _bodies.RemoveAt(number);
     }
 
     private static MultiMeshInstance3D Scatter(IReadOnlyList<Grain> grains, Mesh mesh)

@@ -13,15 +13,15 @@ namespace WriteOff.Game.Player;
 public static class ToolAim
 {
     /// <summary>
-    /// Casts the crosshair ray <paramref name="reach"/> metres ahead of <paramref name="camera"/>, past the suit's own
+    /// Casts the crosshair ray <paramref name="reach"/> metres ahead along <paramref name="ray"/>, past the suit's own
     /// body and through the bay's invisible fence. The result is empty when the ray hits nothing solid.
     /// </summary>
-    public static Godot.Collections.Dictionary Cast(Camera3D camera, float reach, Rid suit)
+    public static Godot.Collections.Dictionary Cast(AimRay ray, float reach, Rid suit)
     {
-        var from = camera.GlobalPosition;
-        var to = from - (camera.GlobalBasis.Z * reach);
+        var from = ray.Camera.GlobalPosition;
+        var to = from + (ray.Ahead * reach);
         using var query = PhysicsRayQueryParameters3D.Create(from, to, PhysicsLayers.Solid, [suit]);
-        return camera.GetWorld3D().DirectSpaceState.IntersectRay(query);
+        return ray.Camera.GetWorld3D().DirectSpaceState.IntersectRay(query);
     }
 
     /// <summary>

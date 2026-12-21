@@ -37,6 +37,10 @@ public sealed class GrappleFileTests
     }
 
     [Fact]
+    public static void GrappleJson_Tear_OneSecondAndTwentyPointsForEachJoint() =>
+        Assert.Equal((1f, 0.2), (Grapple.TearSeconds, Grapple.TearCondition));
+
+    [Fact]
     public static void GrappleJson_Range_ReachesFurtherThanTheTools() =>
         Assert.True(Grapple.Range > DataFile.Load<ToolTunables>("tools.json").Reach);
 

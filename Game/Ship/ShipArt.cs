@@ -28,6 +28,10 @@ public partial class ShipArt : Resource
     [Export]
     public Godot.Collections.Dictionary<string, Material> Finishes { get; set; } = [];
 
+    /// <summary>What a part is drawn with once a hit has crushed it.</summary>
+    [Export]
+    public Material Crushed { get; set; } = null!;
+
     /// <summary>The material of each part drawn in a look of its own, by look, such as <c>pipe-fuel</c>.</summary>
     [Export]
     public Godot.Collections.Dictionary<string, Material> Looks { get; set; } = [];
@@ -52,6 +56,16 @@ public partial class ShipArt : Resource
     /// </summary>
     [Export]
     public Material? FrozenLeak { get; set; }
+
+    /// <summary>The flames of a live cut, as a scene with a <see cref="CutFire"/> at its root.</summary>
+    [Export]
+    public PackedScene Flames { get; set; } = null!;
+
+    /// <summary>
+    /// The air of a blown-out room rushing out of its hole, as a scene with a <see cref="BlowoutJet"/> at its root.
+    /// </summary>
+    [Export]
+    public PackedScene Jet { get; set; } = null!;
 
     /// <summary>The model of each component that has one, by look or part id, as <see cref="BoxModel"/>s.</summary>
     [Export]
