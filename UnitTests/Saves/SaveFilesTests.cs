@@ -21,6 +21,18 @@ public sealed class SaveFilesTests
         Assert.Equal(game.Station.Day.Stored, read.Station.Day.Stored);
     }
 
+    [Fact]
+    public static void Read_AWrittenSave_KeepsTheModulesTheStationBuilt()
+    {
+        var game = Worked.Game(Noon, 3);
+        var day = game.Station.Day with { Modules = ["water_recycler"] };
+        var built = game with { Station = game.Station with { Day = day } };
+
+        var read = SaveFiles.Read(SaveJson.Write(built), "test");
+
+        Assert.Equal(["water_recycler"], read.Station.Day.Modules);
+    }
+
     [Theory]
     [InlineData("not a save")]
     [InlineData("null")]

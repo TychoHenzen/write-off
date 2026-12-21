@@ -19,6 +19,9 @@ public sealed record StationDay
     /// <summary>The sorted stock the station holds for the Tender, moved out of the bins by each new wreck.</summary>
     public Stockroom Stock { get; init; } = Stockroom.Empty;
 
+    /// <summary>The ids of the self-sufficiency modules the station has built, one of each at most.</summary>
+    public IReadOnlyList<string> Modules { get; init; } = [];
+
     /// <summary>The same day with <paramref name="lots"/> added to the sorted stock the station holds.</summary>
     public StationDay Stowed(IEnumerable<StockLot> lots) => this with { Stock = Stock.Plus(lots) };
 
