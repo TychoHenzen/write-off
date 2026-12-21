@@ -58,7 +58,9 @@ public sealed record PriceBoard
     private string Priced(SupplyKind kind)
     {
         var need = SupplyNeed.Of(kind);
-        return $"{need.Label}: {this.Prices(kind, option => need.Amount(option.Pack))}";
+        // The call stands outside the string, where the quality scanner can see that it reads this board.
+        var prices = this.Prices(kind, option => need.Amount(option.Pack));
+        return $"{need.Label}: {prices}";
     }
 
     private string Prices(SupplyKind kind, Func<SupplyRate, string> label) =>
