@@ -1,24 +1,16 @@
 using WriteOff.Core.Survival;
+using WriteOff.UnitTests.Support;
 using Xunit;
 
 namespace WriteOff.UnitTests.Survival;
 
 public sealed class SupplyReadoutTests
 {
-    private static readonly SurvivalTunables Tunables = new()
-    {
-        DailyFoodKcal = 2_750,
-        DailyWaterLitres = 4,
-        DailyOxygenKg = 0.85,
-        FreshFoodMorale = 1,
-        RationBricksCost = 20,
-        FreshFoodCost = 60,
-        StartingSupplies = new Supplies { FoodKcal = 13_750, WaterLitres = 20, OxygenKg = 4.25 },
-    };
+    private static readonly SurvivalTunables Tunables = DataFile.Load<SurvivalTunables>("survival.json");
 
     [Fact]
     [Trait("Example", "E11")]
-    public static void Of_FirstDay_ShowsTheDayEachStoreWithItsDailyUseMoraleAndBothFoods()
+    public static void Of_FirstDay_ShowsTheDayEachStoreWithItsDailyUseMoraleAndTheNextMeal()
     {
         var today = new Upkeep(Tunables).FirstDay();
 
@@ -30,29 +22,37 @@ public sealed class SupplyReadoutTests
             "Food 13,750 kcal, uses 2,750 kcal a day",
             "Water 20 L, uses 4 L a day",
             "Oxygen 4.25 kg, uses 0.85 kg a day",
+            "Power 60 kWh, uses 12 kWh a day",
+            "Suit stock 5 kits, uses 1 a day",
+            "Medical treatments 0",
             "Morale 0",
-            "Spent on food 0 cr",
-            "Diet: ration bricks",
-            "Fresh food: 60 cr a day, +1 morale a day",
-            "Ration bricks: 20 cr a day, no morale",
+            "Next meal: standard packs",
         ];
         Assert.Equal(expected, lines);
     }
 
-    [Fact]
-    [Trait("Example", "E11")]
-    public static void Of_DayAfterFreshFood_ShowsTheLowerStoresTheMoraleGainedTheFoodSpentAndTheDiet()
+    [Theory]
+    [InlineData(FoodGrade.Fresh, "Next meal: fresh food")]
+    [InlineData(FoodGrade.Standard, "Next meal: standard packs")]
+    [InlineData(FoodGrade.RationBricks, "Next meal: ration bricks")]
+    public static void Of_FoodOfOneGrade_NamesItAsTheNextMeal(FoodGrade grade, string expected)
     {
-        var upkeep = new Upkeep(Tunables);
-        var tomorrow = upkeep.EndDay(upkeep.FirstDay().WithOtherDiet());
+        var empty = new Supplies { FoodKcal = 0, WaterLitres = 0, OxygenKg = 0 };
+        var today = new Upkeep(Tunables).FirstDay() with { Stored = empty.PlusMeals(grade, 100) };
 
-        var lines = SupplyReadout.Of(tomorrow, Tunables).Split('\n');
+        var lines = SupplyReadout.Of(today, Tunables).Split('\n');
 
-        Assert.Equal(
-            ["Day 2", "Food 11,000 kcal, uses 2,750 kcal a day", "Water 16 L, uses 4 L a day"],
-            lines[..3]);
-        Assert.Equal(
-            ["Oxygen 3.4 kg, uses 0.85 kg a day", "Morale 1", "Spent on food 60 cr", "Diet: fresh food"],
-            lines[3..7]);
+        Assert.Equal(expected, lines[^1]);
+    }
+
+    [Fact]
+    public static void Of_NoFood_SaysThereIsNoNextMeal()
+    {
+        var empty = new Supplies { FoodKcal = 0, WaterLitres = 0, OxygenKg = 0 };
+        var today = new Upkeep(Tunables).FirstDay() with { Stored = empty };
+
+        var lines = SupplyReadout.Of(today, Tunables).Split('\n');
+
+        Assert.Equal("Next meal: nothing", lines[^1]);
     }
 }

@@ -1,8 +1,5 @@
-using Godot;
 using WriteOff.Core.Sorting;
-using WriteOff.Core.Survival;
 using WriteOff.Core.Trade;
-using WriteOff.Game.Common;
 
 namespace WriteOff.Game.Bay;
 
@@ -12,15 +9,6 @@ namespace WriteOff.Game.Bay;
 /// </summary>
 public sealed class TenderDesk(StationStores stores, Tender tender, DayPages pages)
 {
-    /// <summary>The key of each pack the Tender sells, and the supply it holds.</summary>
-    public static readonly (StringName Action, SupplyKind Kind)[] Packs =
-    [
-        (UiActions.BuyFood, SupplyKind.Food),
-        (UiActions.BuyWater, SupplyKind.Water),
-        (UiActions.BuyOxygen, SupplyKind.Oxygen),
-        (UiActions.BuyFuel, SupplyKind.Fuel),
-    ];
-
     /// <summary>Whether the Tender calls today.</summary>
     public bool Calls => tender.Calls(stores.Today.Number);
 
@@ -41,11 +29,11 @@ public sealed class TenderDesk(StationStores stores, Tender tender, DayPages pag
         return sale.Notice;
     }
 
-    /// <summary>Buys one pack of <paramref name="kind"/> with credits, and gives the notice of it.</summary>
-    public string Buy(SupplyKind kind)
+    /// <summary>Buys one pack of the option <paramref name="cursor"/> marks, and gives the notice of it.</summary>
+    public string Buy(SupplyCursor cursor)
     {
         var today = stores.Today;
-        var bought = tender.Buy(today, kind, pages.Board(today.Number));
+        var bought = tender.Buy(today, cursor.Chosen(pages.Board(today.Number)));
         stores.Track(bought.Day);
         return bought.Notice;
     }

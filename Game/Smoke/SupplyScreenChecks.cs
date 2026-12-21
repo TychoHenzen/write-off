@@ -1,0 +1,72 @@
+using System;
+using System.Threading.Tasks;
+using Godot;
+using WriteOff.Core.Survival;
+using WriteOff.Game.Bay;
+using WriteOff.Game.Common;
+using WriteOff.Game.Hud;
+using static WriteOff.Game.Smoke.SmokeChecks;
+
+namespace WriteOff.Game.Smoke;
+
+/// <summary>What the checks of the Tender's supply screen share: opening it, reading it and buying on it.</summary>
+public sealed class SupplyScreenChecks(BreakingBay bay, PageScreen page)
+{
+    private static readonly string[] Needs =
+        ["Food", "Water", "Oxygen", "Power", "Shuttle fuel", "Suit and tool stock", "Medical"];
+
+    /// <summary>
+    /// Checks that the page up lists each of the seven needs with two or more priced options under it, and that all of
+    /// it is in the window with no line wrapped.
+    /// </summary>
+    public void ExpectSevenNeeds()
+    {
+        var lines = page.Text.Split('\n');
+        foreach (var need in Needs)
+        {
+            var at = Array.FindIndex(lines, line => line.StartsWith(need + ":", StringComparison.Ordinal));
+            ExpectEqual(at >= 0, true, $"whether the screen lists {need}");
+            var options = lines[at + 1].Split(" cr").Length - 1;
+            ExpectAbove(options, 1, $"the priced options of {need}");
+        }
+
+        ExpectFits(page);
+    }
+
+    /// <summary>Checks that the open page is inside the window and none of its lines had to wrap.</summary>
+    public static void ExpectFits(PageScreen page)
+    {
+        var window = page.GetViewport().GetVisibleRect();
+        ExpectEqual(window.Encloses(page.GetGlobalRect()), true, $"whether the page is inside the window {page.Text}");
+        ExpectEqual(page.Body.GetLineCount(), page.Text.Split('\n').Length, $"the lines drawn of {page.Text}");
+    }
+
+    /// <summary>Opens the supply screen and leaves it again, and checks that nothing was charged or stored.</summary>
+    public async Task SkipACall(SceneTree tree)
+    {
+        var before = bay.Stores.Today;
+        await Tap(tree, UiActions.OpenSupplies);
+        ExpectSevenNeeds();
+        await Tap(tree, UiActions.OpenSupplies);
+        ExpectEqual(page.IsOpen, false, "whether the supply screen is put away");
+        ExpectEqual(bay.Stores.Today, before, "the day after a skipped call");
+    }
+
+    /// <summary>Marks the bulk water tank with the arrow keys, buys it, and checks what it cost and added.</summary>
+    public async Task BuyBulkWater(SceneTree tree)
+    {
+        var before = bay.Stores.Today;
+        await Tap(tree, UiActions.OpenSupplies);
+        await Tap(tree, UiActions.SupplyDown);
+        await Tap(tree, UiActions.SupplyRight);
+        ExpectEqual(page.Text.Contains("[Bulk tank, 5 days:"), true, $"the marked option in {page.Text}");
+        await Tap(tree, UiActions.BuySupply);
+        var after = bay.Stores.Today;
+        var litres = 5 * DataFiles.Load<SurvivalTunables>("survival.json").DailyWaterLitres;
+        ExpectAbove((float)(after.Stored.WaterLitres - before.Stored.WaterLitres), (float)litres - 0.01f, "water");
+        ExpectBelow((float)after.Credits, (float)before.Credits, "the credits after buying");
+        ExpectEqual(after.Stored with { WaterLitres = before.Stored.WaterLitres }, before.Stored, "the other stores");
+        ExpectFits(page);
+        await Tap(tree, UiActions.OpenSupplies);
+    }
+}

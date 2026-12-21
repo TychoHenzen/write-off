@@ -7,17 +7,18 @@ using WriteOff.Core.Survival;
 using WriteOff.Core.Trade;
 using WriteOff.Game.Common;
 using WriteOff.Game.Hud;
+
 namespace WriteOff.Game.Bay;
+
 /// <summary>
-/// The pages of the day: the night screen, the dawn's price board and the Tender's call, with the keys each answers to.
+/// The pages of the day: the night screen, the dawn's price board, the Tender's call and its supply screen, with the
+/// keys each answers to.
 /// </summary>
 public sealed class DayPages(TradeTunables trade, SurvivalTunables survival, ControlBindings controls)
 {
-    private static readonly StringName[] BuyKeys =
-        [UiActions.BuyFood, UiActions.BuyWater, UiActions.BuyOxygen, UiActions.BuyFuel];
-
     private readonly PriceRelay _relay = new(trade);
     private readonly Runway _runway = new(survival);
+    private readonly SupplyScreen _supplies = new(survival);
 
     /// <summary>The price board of <paramref name="day"/>.</summary>
     public PriceBoard Board(int day) => _relay.Board(day);
@@ -52,9 +53,22 @@ public sealed class DayPages(TradeTunables trade, SurvivalTunables survival, Con
     public PageText Tender(StationDay today, IEnumerable<StockLot> inBay)
     {
         var text = TenderReadout.Of(today, today.Stock.Plus(inBay), _relay.Board(today.Number));
-        var buys = string.Join(" / ", BuyKeys.Select(Keys));
         var sell = Hint(UiActions.TenderSell, "sell it all");
-        return PageText.Plain($"{text}\n\n{sell}   {buys}: buy food, water, oxygen, fuel");
+        var supplies = Hint(UiActions.OpenSupplies, "the supply screen");
+        return PageText.Plain($"{text}\n\n{sell}   {supplies}");
+    }
+
+    /// <summary>The supply screen of <paramref name="today"/>, with <paramref name="cursor"/> on an option.</summary>
+    public PageText Supplies(StationDay today, SupplyCursor cursor)
+    {
+        var text = _supplies.Of(today, _relay.Board(today.Number), cursor);
+        var need = $"{Keys(UiActions.SupplyUp)}, {Keys(UiActions.SupplyDown)}: need";
+        var option = $"{Keys(UiActions.SupplyLeft)}, {Keys(UiActions.SupplyRight)}: option";
+        var hints = new[]
+        {
+            need, option, Hint(UiActions.BuySupply, "buy it"), Hint(UiActions.OpenSupplies, "done"),
+        };
+        return PageText.Plain($"{text}\n\n{string.Join("   ", hints)}");
     }
 
     private string Hint(StringName action, string what) => string.Concat(Keys(action), ": ", what);

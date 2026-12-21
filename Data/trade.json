@@ -18,9 +18,32 @@
     { "channel": "mixed_scrap", "buyer": "Foundry co-op", "price": 0.05 }
   ],
   "supplies": [
-    { "supply": "food", "pack": 2750, "price": 20 },
-    { "supply": "water", "pack": 4, "price": 6 },
-    { "supply": "oxygen", "pack": 0.85, "price": 10 },
-    { "supply": "fuel", "pack": 100, "price": 40 }
+    { "supply": "food", "name": "Standard packs", "pack": 2750, "price": 20 },
+    {
+      "supply": "food",
+      "name": "Ration bricks",
+      "grade": "ration_bricks",
+      "pack": 2750,
+      "price": 12
+    },
+    {
+      "supply": "food",
+      "name": "Fresh food",
+      "grade": "fresh",
+      "pack": 2750,
+      "price": 60
+    },
+    { "supply": "water", "name": "Can", "pack": 4, "price": 6 },
+    { "supply": "water", "name": "Bulk tank", "pack": 20, "price": 24 },
+    { "supply": "oxygen", "name": "Canister", "pack": 0.85, "price": 10 },
+    { "supply": "oxygen", "name": "Bulk rack", "pack": 4.25, "price": 40 },
+    { "supply": "power", "name": "Fuel cell", "pack": 12, "price": 5 },
+    { "supply": "power", "name": "Cell pallet", "pack": 60, "price": 20 },
+    { "supply": "fuel", "name": "Fuel drum", "pack": 100, "price": 40 },
+    { "supply": "fuel", "name": "Bulk tank", "pack": 400, "price": 130 },
+    { "supply": "suit_stock", "name": "Kit", "pack": 1, "price": 5 },
+    { "supply": "suit_stock", "name": "Crate", "pack": 5, "price": 20 },
+    { "supply": "medical", "name": "First-aid kit", "pack": 1, "price": 15 },
+    { "supply": "medical", "name": "Trauma bag", "pack": 4, "price": 48 }
   ]
 }

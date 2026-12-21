@@ -13,11 +13,17 @@ public sealed class UpkeepEndDayTests
 
     private static readonly Upkeep StationUpkeep = new(Tunables);
 
+    private static StationDay OnFreshFood()
+    {
+        var first = StationUpkeep.FirstDay();
+        return first with { Stored = first.Stored.PlusMeals(FoodGrade.Fresh, Tunables.DailyFoodKcal) };
+    }
+
     [Fact]
     [Trait("Example", "E11")]
     public static void EndDay_OnFreshFood_UsesADayOfEachStoreAndRaisesMoraleIntoTheNextDay()
     {
-        var today = StationUpkeep.FirstDay().WithOtherDiet();
+        var today = OnFreshFood();
 
         var tomorrow = StationUpkeep.EndDay(today);
 
@@ -30,7 +36,7 @@ public sealed class UpkeepEndDayTests
     }
 
     [Fact]
-    public static void EndDay_OnRationBricks_KeepsMorale()
+    public static void EndDay_OnStandardPacks_KeepsMorale()
     {
         var today = StationUpkeep.FirstDay();
 
@@ -40,35 +46,15 @@ public sealed class UpkeepEndDayTests
     }
 
     [Fact]
-    [Trait("Example", "E11")]
-    public static void EndDay_OnFreshFood_SpendsADayOfFreshFood()
+    public static void EndDay_SeveralDaysWithNothingBought_TakesNoCredits()
     {
-        var today = StationUpkeep.FirstDay().WithOtherDiet();
+        var day = StationUpkeep.FirstDay() with { Credits = 40 };
 
-        var tomorrow = StationUpkeep.EndDay(today);
+        for (var night = 0; night < 10; night++)
+        {
+            day = StationUpkeep.EndDay(day);
+        }
 
-        Assert.Equal(Tunables.FreshFoodCost, tomorrow.FoodSpent);
-    }
-
-    [Fact]
-    [Trait("Example", "E11")]
-    public static void EndDay_OnRationBricks_SpendsLessThanOnFreshFood()
-    {
-        var today = StationUpkeep.FirstDay();
-
-        var onRations = StationUpkeep.EndDay(today);
-        var onFresh = StationUpkeep.EndDay(today.WithOtherDiet());
-
-        Assert.True(onRations.FoodSpent < onFresh.FoodSpent, "a day on ration bricks should cost less than fresh food");
-    }
-
-    [Fact]
-    public static void EndDay_SeveralDays_AddsUpWhatEachDaysFoodCost()
-    {
-        var onRations = StationUpkeep.EndDay(StationUpkeep.FirstDay());
-
-        var thenFresh = StationUpkeep.EndDay(onRations.WithOtherDiet());
-
-        Assert.Equal(Tunables.RationBricksCost + Tunables.FreshFoodCost, thenFresh.FoodSpent);
+        Assert.Equal(40, day.Credits);
     }
 }

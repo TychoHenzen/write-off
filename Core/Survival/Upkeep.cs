@@ -3,42 +3,51 @@ namespace WriteOff.Core.Survival;
 /// <summary>Uses up the station's supplies as the days pass.</summary>
 public sealed class Upkeep(SurvivalTunables tunables)
 {
-    /// <summary>The first day: the station's starting store, no morale gained yet, and ration bricks to eat.</summary>
-    // ASSUMPTION: the GDD sets no first diet, so the player starts on the cheaper food and picks fresh food.
+    /// <summary>The first day: the station's starting store and no morale gained yet.</summary>
     public StationDay FirstDay() =>
         new()
         {
             Number = 1,
             Stored = tunables.StartingSupplies,
             Morale = 0,
-            Diet = Diet.RationBricks,
-            FoodSpent = 0,
         };
 
-    /// <summary>Ends <paramref name="today"/>: the player eats, drinks and breathes, and the next day starts.</summary>
+    /// <summary>Ends <paramref name="today"/>: the player uses a day of each need, and the next day starts.</summary>
     public StationDay EndDay(StationDay today)
     {
-        var day = PassDay(today.Stored, today.Diet);
+        var day = PassDay(today.Stored);
         return today with
         {
             Number = today.Number + 1,
             Stored = day.Supplies,
             Morale = today.Morale + day.MoraleGain,
-            FoodSpent = today.FoodSpent + day.FoodCost,
         };
     }
 
-    /// <summary>Lets one day pass: the player eats, drinks and breathes from <paramref name="stored"/>.</summary>
-    public DayUpkeep PassDay(Supplies stored, Diet diet) =>
-        new(
-            stored with
-            {
-                FoodKcal = Left(stored.FoodKcal, tunables.DailyFoodKcal),
-                WaterLitres = Left(stored.WaterLitres, tunables.DailyWaterLitres),
-                OxygenKg = Left(stored.OxygenKg, tunables.DailyOxygenKg),
-            },
-            diet == Diet.FreshFood ? tunables.FreshFoodMorale : 0,
-            diet == Diet.FreshFood ? tunables.FreshFoodCost : tunables.RationBricksCost);
+    /// <summary>
+    /// Lets one day pass: the player eats, drinks and breathes from <paramref name="stored"/>, and the station and the
+    /// suit use their power and stock.
+    /// </summary>
+    // ASSUMPTION: the GDD sets no eating order, so the best food in store is eaten first.
+    public DayUpkeep PassDay(Supplies stored)
+    {
+        var daily = tunables.DailyFoodKcal;
+        var fresh = Math.Min(stored.FreshKcal, daily);
+        var standard = Math.Min(Left(stored.FoodKcal - stored.FreshKcal, stored.BrickKcal), daily - fresh);
+        var bricks = Math.Min(stored.BrickKcal, daily - fresh - standard);
+        var morale = ((tunables.FreshFoodMorale * fresh) - (tunables.RationBricksMoraleLoss * bricks)) / daily;
+        var left = stored with
+        {
+            FoodKcal = Left(stored.FoodKcal, daily),
+            FreshKcal = stored.FreshKcal - fresh,
+            BrickKcal = stored.BrickKcal - bricks,
+            WaterLitres = Left(stored.WaterLitres, tunables.DailyWaterLitres),
+            OxygenKg = Left(stored.OxygenKg, tunables.DailyOxygenKg),
+            PowerKwh = Left(stored.PowerKwh, tunables.DailyPowerKwh),
+            SuitKits = Left(stored.SuitKits, tunables.DailySuitKits),
+        };
+        return new(left, morale);
+    }
 
     // ASSUMPTION: a store stops at empty. What running short does to the player is the shortage slice of #133.
     private static double Left(double stored, double used) => Math.Max(0, stored - used);

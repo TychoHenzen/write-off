@@ -32,7 +32,7 @@ public partial class HudLayer : CanvasLayer
     [Export]
     public Label Inspection { get; set; } = null!;
 
-    /// <summary>The day, the station's food, water and oxygen with what a day uses, morale and the diet.</summary>
+    /// <summary>The day, the station's stores with what a day uses of each, morale and the next meal.</summary>
     [Export]
     public Label Supplies { get; set; } = null!;
 
