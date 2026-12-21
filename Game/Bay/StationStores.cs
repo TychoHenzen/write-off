@@ -1,4 +1,5 @@
 using Godot;
+using WriteOff.Core.Station;
 using WriteOff.Core.Survival;
 using WriteOff.Core.Trade;
 using WriteOff.Game.Common;
@@ -9,13 +10,11 @@ namespace WriteOff.Game.Bay;
 
 /// <summary>
 /// The station's food, water, oxygen, fuel, credits and stock as the days pass. The HUD's supplies panel shows where
-/// the day stands. A day slept is a night passed, so the player wakes
-/// rested. Once the station's oxygen is gone, the suit air runs down, and when it is gone the Tender's rescue
-/// empties the jaws.
+/// the day stands. A day slept is a night passed, so the player wakes rested. Once the station's oxygen is gone, the
+/// suit air runs down, and when it is gone the Tender's rescue empties the jaws.
 /// </summary>
 public partial class StationStores : Node
 {
-    private Upkeep _upkeep = null!;
     private StationDay _today = null!;
     private DistressCall _distress = null!;
     private SuitAir _suitAir = null!;
@@ -34,6 +33,9 @@ public partial class StationStores : Node
     /// <summary>The day the player is on, with what the station holds.</summary>
     public StationDay Today => _today;
 
+    /// <summary>The Tender's catalogue of modules, which says what a day uses with the built ones running.</summary>
+    public Catalogue Catalogue { get; private set; } = null!;
+
     /// <summary>The air in the player's suit tanks, which a save keeps.</summary>
     public SuitAir SuitAir => _suitAir;
 
@@ -44,15 +46,16 @@ public partial class StationStores : Node
     {
         var tunables = DataFiles.Load<SurvivalTunables>("survival.json");
         var distressTunables = DataFiles.Load<DistressTunables>("distress.json");
-        _upkeep = new Upkeep(tunables);
         _distress = new DistressCall(tunables, distressTunables);
         _suitAir = new SuitAir(distressTunables);
-        _panel = new SuppliesPanel(Hud, tunables, _suitAir);
+        var tender = new Tender(DataFiles.Load<TradeTunables>("trade.json"));
+        Catalogue = new Catalogue(DataFiles.Load<ModuleTunables>("modules.json"), tender, tunables);
+        _panel = new SuppliesPanel(Hud, Catalogue.Use, _suitAir);
         if (OS.IsDebugBuild())
         {
             StoresDevKeys.AddTo(this, _suitAir, _distress);
         }
-        Track(new Tender(DataFiles.Load<TradeTunables>("trade.json")).Opening(_upkeep.FirstDay()));
+        Track(tender.Opening(new Upkeep(tunables).FirstDay()));
     }
 
     public override void _PhysicsProcess(double delta)
@@ -77,7 +80,7 @@ public partial class StationStores : Node
     /// <summary>The day ends and a night passes: the player eats, drinks and breathes, and wakes rested.</summary>
     public void Sleep()
     {
-        Track(_upkeep.EndDay(_today));
+        Track(new Upkeep(Catalogue.Use(_today)).EndDay(_today));
         Tired.SetAwakeSeconds(0);
         Woke?.Invoke(Waking.Slept);
     }

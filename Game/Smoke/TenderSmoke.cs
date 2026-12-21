@@ -12,7 +12,8 @@ namespace WriteOff.Game.Smoke;
 /// <summary>
 /// A scripted check of the Tender, which is away on days 1, 2 and 4 and calls on day 3. The sorted stock in the bay
 /// sells and leaves the bins and the rack, while a plate on the strip bench is no stock and stays. The supply screen
-/// lists seven needs, charges nothing when left without buying, and adds the bulk water bought on it to the stores.
+/// lists seven needs, charges nothing when left without buying, and adds the bulk water bought on it to the stores. The
+/// catalogue shows a payback for each module and builds the recycler.
 /// </summary>
 public partial class TenderSmoke : Node
 {
@@ -88,6 +89,7 @@ public partial class TenderSmoke : Node
         await supplies.SkipACall(tree);
         await supplies.BuyBulkWater(tree);
         await supplies.BuyWithoutCredits(tree);
+        await new CatalogueChecks(Bay, page).BuildTheRecycler(tree);
         await SmokeChecks.Tap(tree, UiActions.PriceBoard);
         SupplyScreenChecks.ExpectFits(page);
         await SmokeChecks.Tap(tree, UiActions.PriceBoard);

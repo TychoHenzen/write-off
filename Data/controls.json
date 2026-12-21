@@ -40,6 +40,7 @@
     { "action": "supply_left", "label": "Supplies: the option before", "keys": ["Left"], "listed": false },
     { "action": "supply_right", "label": "Supplies: the option after", "keys": ["Right"], "listed": false },
     { "action": "buy_supply", "label": "Supplies: buy the marked option", "keys": ["M"], "listed": false },
+    { "action": "open_catalogue", "label": "Tender: the catalogue of modules", "keys": ["V"], "listed": false },
     { "action": "field_strip", "label": "Shuttle: hold to cut the wreck ahead", "keys": ["H"] },
     { "action": "batch_preview", "label": "Batch preview (pauses the game)", "keys": ["B"] },
     { "action": "save_game", "label": "Save the game (F9: load a save)", "keys": ["F5"] },
