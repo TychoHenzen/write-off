@@ -4,7 +4,9 @@
 // and it removes the copy however it ends, Ctrl+C included.
 // It builds the C# project, imports, then runs the capture scene in a window,
 // because a headless run renders nothing, and saves one PNG per shot, named
-// NN-<shot name>.png. It exits non-zero unless every shot was saved.
+// NN-<shot name>.png. It exits non-zero unless every shot was saved. It also
+// prints each "CAPTURE miss" line of a shot that no longer looks at what it
+// names, which leaves the exit code as it is.
 //
 //   node tools/godot-capture/capture.mjs --godot=<Godot .NET console exe>
 //     --shots=<shots.json> --out=<folder> [--project=<folder>]
@@ -22,10 +24,14 @@ import { BUILD, errorLines } from "../godot-smoke/godot.mjs";
 import { readOptions, shotCount } from "./options.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const SCENE_FILES = ["capture.gd", "capture.tscn"];
+const SCENE_FILES = ["capture.gd", "capture.tscn", "sight.gd"];
 const WINDOW = ["--resolution", "1280x720", "--windowed", "--fixed-fps", "60"];
 const SILENT = ["--audio-driver", "Dummy"];
 const IMPORT = ["--headless", "--path", ".", "--import"];
+
+function missLines(output) {
+  return output.split(/\r?\n/).filter((line) => line.startsWith("CAPTURE miss "));
+}
 
 function pngsIn(folder) {
   return readdirSync(folder).filter((name) => name.endsWith(".png"));
@@ -60,6 +66,7 @@ async function main() {
     const output = await capture(copy, { ...options, stop });
     const saved = pngsIn(options.out).length;
     for (const line of errorLines(output)) console.error(line);
+    for (const line of missLines(output)) console.log(line);
     console.log(`Saved ${saved} of ${wanted} shots in ${options.out}.`);
     process.exitCode = saved === wanted ? 0 : 1;
   } finally {

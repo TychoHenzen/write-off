@@ -47,13 +47,15 @@ function passScene() {
   if (check) console.log(`SMOKE OK: ${check}`);
 }
 
-// The capture scene saves one PNG per shot of --shots into the --out folder.
+// The capture scene saves one PNG per shot of --shots into the --out folder,
+// and prints FAKE_MISS as the line of a shot that missed what it should show.
 function saveShots() {
   const flag = (name) => args.find((arg) => arg.startsWith(`--${name}=`));
   const shots = JSON.parse(readFileSync(flag("shots").slice(8), "utf8"));
   const out = flag("out").slice(6);
   const file = (shot, at) => `${String(at).padStart(2, "0")}-${shot.name}.png`;
   shots.forEach((shot, at) => writeFileSync(join(out, file(shot, at)), ""));
+  if (process.env.FAKE_MISS) console.log(process.env.FAKE_MISS);
 }
 
 function playScene() {
