@@ -1,4 +1,5 @@
 using WriteOff.Core.Field;
+using WriteOff.Core.Saves;
 using WriteOff.Core.Survival;
 using WriteOff.UnitTests.Support;
 using Xunit;
@@ -30,6 +31,24 @@ public sealed class SavedStateTests
         var fresh = new SuitAir(tunables) { UsedSeconds = used.UsedSeconds };
 
         Assert.True(fresh.Gone);
+    }
+
+    [Fact]
+    public static void SavedStation_WrittenAndRead_KeepsTheInstalledBanksAndTheTimeSinceDawn()
+    {
+        var day = new Upkeep(DataFile.Load<SurvivalTunables>("survival.json")).FirstDay().WithBatteryBank();
+        var saved = new SavedStation
+        {
+            Day = day,
+            Tired = new TirednessState { TiredSeconds = 0, WaveSeconds = 0 },
+            SuitAirSeconds = 0,
+            SecondsSinceDawn = 790,
+        };
+
+        var read = SaveJson.Read<SavedStation>(SaveJson.Write(saved), "test");
+
+        Assert.Equal(1, read.Day.BatteryBanks);
+        Assert.Equal(790, read.SecondsSinceDawn);
     }
 
     [Fact]
