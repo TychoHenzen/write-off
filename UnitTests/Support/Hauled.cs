@@ -29,6 +29,11 @@ internal static class Hauled
         DataFile.Load<StructureTunables>("structure.json"),
         "generated");
 
+    /// <summary>The cargo modules of <paramref name="ship"/>, on its spine and beside it.</summary>
+    public static int Holds(GeneratedShip ship) =>
+        ship.Modules.Count(module => module.Kind == ModuleKind.Cargo) +
+        ship.Pods.Count(pod => pod.Kind == ModuleKind.Cargo);
+
     public static Box Bounds(PartDefinition part) => new(part.Center, part.Size);
 
     public static IEnumerable<PartDefinition> Named(ShipDefinition ship, string prefix) =>

@@ -12,6 +12,8 @@ internal sealed record PodClamp
     // How far aft of the pipe feed the power feed crosses, in metres, clear of the valve under that pipe.
     private const float PowerAft = 0.8f;
 
+    public required HullPlan Plan { get; init; }
+
     public required Room Pod { get; init; }
 
     public required Room Host { get; init; }
@@ -39,6 +41,10 @@ internal sealed record PodClamp
 
     public float PowerZ => PipeZ + PowerAft;
 
+    /// <summary>The pod's front and rear ends, where it is clamped to its host.</summary>
+    public IReadOnlyList<PodEnd> Ends =>
+        [new(this, Pod.Rings[0], Host.Rings[0]), new(this, Pod.Rings[^1], Host.Rings[^1])];
+
     /// <summary>The host's side plate the power feed leaves through.</summary>
     public string HostPlate => Plating.SideId(BayAt(Host, PowerZ), Side);
 
@@ -52,6 +58,7 @@ internal sealed record PodClamp
         var fuelSide = MathF.Sign(plan.Tunables.Lines.Fuel.Offset);
         return new PodClamp
         {
+            Plan = plan,
             Pod = pod,
             Host = host,
             Side = side,

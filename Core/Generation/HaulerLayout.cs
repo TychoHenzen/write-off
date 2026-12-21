@@ -12,7 +12,7 @@ internal sealed record HaulerLayout
     private const int LengthRoll = 0;
     private const int CargoPodRoll = 1;
     private const int CargoSideRoll = 2;
-    private const int DrivePodRoll = 3;
+    private const int DriveRoll = 3;
 
     // ASSUMPTION: a hauler's cargo pods hang beside its first hold, at most one a side.
     private const int FirstHold = 2;
@@ -28,26 +28,24 @@ internal sealed record HaulerLayout
     // says how a seed picks its class. A Class 1 hauler carries nothing beside its spine.
     public static HaulerLayout Of(int seed, LayoutTunables tunables)
     {
-        var small = seed % 7 == 0;
+        var (small, deal) = (seed % 7 == 0, new Deal(seed, tunables.Roll));
         var sizes = small ? tunables.ClassOne : tunables.ClassTwo;
-        var size = sizes[Roll(sizes.Count, seed, tunables, LengthRoll)];
-        var cargoPods = small ? [] : CargoPods(seed, tunables, size.Holds);
+        var size = sizes[deal.Below(sizes.Count, LengthRoll)];
+        var cargoPods = small ? [] : CargoPods(deal, size.Holds);
         var modules = Spine(size.Holds - cargoPods.Count);
-        var drivePods = small ? [] : DrivePods(seed, tunables, modules.Length - 1);
+        var drivePods = small ? [] : Beside(
+            ModuleKind.Drive, modules.Length - 1, tunables.DrivePods[deal.Below(tunables.DrivePods.Count, DriveRoll)]);
         return new HaulerLayout { Length = size.Length, Modules = modules, Pods = [.. cargoPods, .. drivePods] };
     }
 
     // ASSUMPTION: at least one hold stays on the spine, midships, and the seed decides how many of the others move out
     // into pods.
-    private static IReadOnlyList<SideModule> CargoPods(int seed, LayoutTunables tunables, int holds)
+    private static IReadOnlyList<SideModule> CargoPods(Deal deal, int holds)
     {
-        var pods = Roll(Math.Min(holds - 1, MostCargoPods) + 1, seed, tunables, CargoPodRoll);
-        var side = Roll(2, seed, tunables, CargoSideRoll) == 0 ? PodSides.Port : PodSides.Starboard;
+        var pods = deal.Below(Math.Min(holds - 1, MostCargoPods) + 1, CargoPodRoll);
+        var side = deal.Below(2, CargoSideRoll) == 0 ? PodSides.Port : PodSides.Starboard;
         return Beside(ModuleKind.Cargo, FirstHold, pods switch { 0 => PodSides.None, 1 => side, _ => PodSides.Both });
     }
-
-    private static IReadOnlyList<SideModule> DrivePods(int seed, LayoutTunables tunables, int drive) => Beside(
-        ModuleKind.Drive, drive, tunables.DrivePods[Roll(tunables.DrivePods.Count, seed, tunables, DrivePodRoll)]);
 
     private static IReadOnlyList<SideModule> Beside(ModuleKind kind, int host, PodSides sides) =>
         sides switch
@@ -67,6 +65,9 @@ internal sealed record HaulerLayout
         new(ModuleKind.Drive),
     ];
 
-    private static int Roll(int count, int seed, LayoutTunables tunables, int number) =>
-        SeedRoll.Below(count, seed, new Vector3(number, tunables.Roll, 0));
+    // The seeded choices of one seed within the deal the tunables name.
+    private readonly record struct Deal(int Seed, int Number)
+    {
+        public int Below(int count, int roll) => SeedRoll.Below(count, this.Seed, new Vector3(roll, this.Number, 0));
+    }
 }

@@ -18,55 +18,52 @@ internal static class PodMounts
 
     public static void Add(ShipDraft draft, HullPlan plan)
     {
-        for (var number = 0; number < plan.Pods.Count; number++)
+        foreach (var clamp in Enumerable.Range(0, plan.Pods.Count).Select(number => PodClamp.Of(plan, number)))
         {
-            var clamp = PodClamp.Of(plan, number);
-            Grip(draft, plan, clamp, (clamp.Pod.Rings[0], clamp.Host.Rings[0]));
-            Grip(draft, plan, clamp, (clamp.Pod.Rings[^1], clamp.Host.Rings[^1]));
-            PipeFeed(draft, plan, clamp);
-            PowerFeed(draft, plan, clamp);
+            foreach (var end in clamp.Ends)
+            {
+                Beam(draft, end);
+                Arm(draft, end);
+            }
+
+            PipeFeed(draft, clamp);
+            PowerFeed(draft, clamp);
         }
     }
 
-    private static void Grip(ShipDraft draft, HullPlan plan, PodClamp clamp, (RingFrame Pod, RingFrame Host) rings)
+    private static void Beam(ShipDraft draft, PodEnd end)
     {
-        var id = $"{clamp.Pod.Id}-clamp{rings.Pod.Number}";
-        Beam(draft, plan, clamp, rings, $"{id}-beam");
-        Arm(draft, plan, clamp, rings.Pod, $"{id}-arm");
-    }
-
-    private static void Beam(
-        ShipDraft draft, HullPlan plan, PodClamp clamp, (RingFrame Pod, RingFrame Host) rings, string id)
-    {
+        var (clamp, plan) = (end.Clamp, end.Clamp.Plan);
         var frame = clamp.Pod.FrameSize;
         var from = clamp.Side * (clamp.Host.Outer - frame);
         var to = clamp.Pod.Across - (clamp.Side * (clamp.Pod.Outer - frame));
+        var id = $"{end.Id}-beam";
         var box = Span(
-            new Vector3(from, plan.FloorBottom - frame, rings.Pod.Z - (frame / 2)),
-            new Vector3(to, plan.FloorBottom, rings.Pod.Z + (frame / 2)));
+            new Vector3(from, plan.FloorBottom - frame, end.Pod.Z - (frame / 2)),
+            new Vector3(to, plan.FloorBottom, end.Pod.Z + (frame / 2)));
         draft.Add(Stock.Frame(plan, id, box));
-        draft.Join(JointKind.Weld, rings.Host.Floor, id);
-        draft.Join(JointKind.Weld, id, rings.Pod.Floor);
+        draft.Join(JointKind.Weld, end.Host.Floor, id);
+        draft.Join(JointKind.Weld, id, end.Pod.Floor);
     }
 
-    private static void Arm(ShipDraft draft, HullPlan plan, PodClamp clamp, RingFrame ring, string id)
+    private static void Arm(ShipDraft draft, PodEnd end)
     {
-        var frame = clamp.Pod.FrameSize;
-        var height = plan.DeckLevel + ArmHeight;
+        var (clamp, plan) = (end.Clamp, end.Clamp.Plan);
+        var (frame, height) = (clamp.Pod.FrameSize, plan.DeckLevel + ArmHeight);
+        var id = $"{end.Id}-arm";
         var box = Span(
-            new Vector3(clamp.Side * clamp.HostFace, height - (frame / 2), ring.Z - (frame / 2)),
-            new Vector3(clamp.Side * clamp.PodFace, height + (frame / 2), ring.Z + (frame / 2)));
+            new Vector3(clamp.Side * clamp.HostFace, height - (frame / 2), end.Pod.Z - (frame / 2)),
+            new Vector3(clamp.Side * clamp.PodFace, height + (frame / 2), end.Pod.Z + (frame / 2)));
         draft.Add(Stock.Frame(plan, id, box));
-        var host = clamp.Host.Bays[ring.IsFirst ? 0 : ^1];
-        var pod = clamp.Pod.Bays[ring.IsFirst ? 0 : ^1];
-        draft.Seam(JointKind.Bolt, Plating.SideId(host, clamp.Side), id);
-        draft.Seam(JointKind.Bolt, id, Plating.SideId(pod, -clamp.Side));
+        var at = end.Pod.IsFirst ? 0 : ^1;
+        draft.Seam(JointKind.Bolt, Plating.SideId(clamp.Host.Bays[at], clamp.Side), id);
+        draft.Seam(JointKind.Bolt, id, Plating.SideId(clamp.Pod.Bays[at], -clamp.Side));
     }
 
     // Under the floor beams from the host's main to the middle of the pod, bolted to the one and clipped to the other.
-    private static void PipeFeed(ShipDraft draft, HullPlan plan, PodClamp clamp)
+    private static void PipeFeed(ShipDraft draft, PodClamp clamp)
     {
-        var line = plan.Tunables.Lines.For(clamp.Network);
+        var (plan, line) = (clamp.Plan, clamp.Plan.Tunables.Lines.For(clamp.Network));
         var from = line.Offset + (clamp.Side * line.Size / 2);
         var box = Span(
             new Vector3(from, plan.FloorBottom - line.Size, clamp.PipeZ - (line.Size / 2)),
@@ -77,9 +74,9 @@ internal static class PodMounts
         draft.Join(JointKind.Clip, clamp.PipeRing.Floor, clamp.PipeFeed);
     }
 
-    private static void PowerFeed(ShipDraft draft, HullPlan plan, PodClamp clamp)
+    private static void PowerFeed(ShipDraft draft, PodClamp clamp)
     {
-        var line = plan.Tunables.Lines.Power;
+        var (plan, line) = (clamp.Plan, clamp.Plan.Tunables.Lines.Power);
         var (height, half) = (plan.DeckLevel + line.Height, line.Size / 2);
         var box = Span(
             new Vector3(clamp.Side * clamp.HostFace, height - half, clamp.PowerZ - half),

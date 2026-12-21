@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Godot;
@@ -12,7 +13,8 @@ namespace WriteOff.Game.Smoke;
 /// <summary>
 /// A scripted check of the next hauler key, which the help lists: with pieces of the first hauler adrift, a tap docks
 /// the aluminium Meridian hauler of the next seed on the same node, with nothing of the first one left and its own
-/// pieces free to break, and another tap docks the Halvorsen hauler after it. Each docking reads out its own ship.
+/// pieces free to break, and two more taps dock the two haulers after it. Each docking reads out its own ship, and
+/// each of the four ships is arranged differently from the others.
 /// </summary>
 public partial class NextHaulerSmoke : Node
 {
@@ -26,24 +28,30 @@ public partial class NextHaulerSmoke : Node
         var listed = Bay.Hud.Help.Text.Contains("N    Dock the next hauler");
         SmokeChecks.ExpectEqual(listed, true, "whether the help lists the next hauler key");
         var (pose, beams, reports) = (Bay.Ship.Transform, Bay.Beams.Emitters.Count, Bay.Drops.Reports.Count);
+        var seen = new List<string> { Arrangements.Of(Bay.Ship.Graph) };
         ExpectLabels(("FUEL", 6), ("BREAKER", 0));
         Breakup.Unbolt(Bay.Ship);
         await SmokeChecks.PhysicsFrames(GetTree(), SettleFrames);
 
-        await Dock("Seed 2: Meridian Kinetic, middle, 55 m");
-        ReportedShip.Expect(Bay, "- Docked ship: Meridian Kinetic, middle, 55 m, seed 2");
+        await Dock("Seed 2: Meridian Kinetic, middle, 62 m");
+        ReportedShip.Expect(Bay, "- Docked ship: Meridian Kinetic, middle, 62 m, seed 2");
+        seen.Add(Arrangements.Of(Bay.Ship.Graph));
         SmokeChecks.ExpectEqual(Bay.Ship.Transform, pose, "the pose of the node Ship");
         SmokeChecks.ExpectEqual(Bay.Beams.Emitters.Count, beams, "the beam emitters");
         SmokeChecks.ExpectEqual(Bay.Drops.Reports.Count, reports, "the drop points' reports");
-        ExpectLabels(("FUEL", 0), ("BREAKER", 4), ("VALVE", 4));
+        ExpectLabels(("FUEL", 0), ("BREAKER", 6), ("VALVE", 6));
         ExpectAluminium(new PartId("cargo3-hull-port-0"));
         Breakup.Unbolt(Bay.Ship);
         await SmokeChecks.PhysicsFrames(GetTree(), SettleFrames);
         var free = Bay.Ship.Bodies.Free.All.Count;
         SmokeChecks.ExpectAbove(free, Bay.Ship.Graph.Parts.Count / 2, "the free pieces of the second hauler");
 
-        await Dock("Seed 3: Halvorsen Yards, early, 55 m");
-        ReportedShip.Expect(Bay, "- Docked ship: Halvorsen Yards, early, 55 m, seed 3");
+        await Dock("Seed 3: Halvorsen Yards, early, 48 m");
+        ReportedShip.Expect(Bay, "- Docked ship: Halvorsen Yards, early, 48 m, seed 3");
+        seen.Add(Arrangements.Of(Bay.Ship.Graph));
+        await Dock("Seed 4: Meridian Kinetic, middle, 69 m");
+        seen.Add(Arrangements.Of(Bay.Ship.Graph));
+        SmokeChecks.ExpectEqual(seen.Distinct().Count(), 4, $"the arrangements of {string.Join(" | ", seen)}");
         SmokeChecks.Pass(this);
     }
 

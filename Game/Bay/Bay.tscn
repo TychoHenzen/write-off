@@ -299,6 +299,7 @@ Finishes = Dictionary[String, Material]({
 })
 Looks =Dictionary[String, Material]({
 "cable-power": SubResource("StandardMaterial3D_look_power"),
+"pod-feed": SubResource("StandardMaterial3D_look_power"),
 "cable-data": SubResource("StandardMaterial3D_look_data"),
 "pipe-fuel": SubResource("StandardMaterial3D_look_fuel"),
 "pipe-coolant": SubResource("StandardMaterial3D_look_coolant"),
