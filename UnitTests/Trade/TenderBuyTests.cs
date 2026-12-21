@@ -7,20 +7,30 @@ public sealed class TenderBuyTests
     private static readonly StationDay Third = Trading.OnDay(Trading.FirstDay(), 3) with { Credits = 500 };
     private static readonly Core.Trade.PriceBoard Board = Trading.Relay.Board(3);
 
-    [Theory]
-    [Trait("Example", "E16")]
-    [InlineData(SupplyKind.Food)]
-    [InlineData(SupplyKind.Water)]
-    [InlineData(SupplyKind.Oxygen)]
-    [InlineData(SupplyKind.Fuel)]
-    public static void Buy_OnDayThree_AddsAPackOfTheSupplyAndTakesItsPrice(SupplyKind kind)
+    public static TheoryData<SupplyKind, string> EveryOption()
     {
-        var pack = Board.PackOf(kind);
+        var options = new TheoryData<SupplyKind, string>();
+        foreach (var option in Trading.Trade.Supplies)
+        {
+            options.Add(option.Supply, option.Name);
+        }
 
-        var bought = Trading.Tender.Buy(Third, kind, Board).Day;
+        return options;
+    }
 
-        Assert.Equal(Third.Credits - pack.Price, bought.Credits, 6);
-        Assert.Equal(Third.Stored.Plus(kind, pack.Pack), bought.Stored);
+    [Theory]
+    [Trait("Example", "E1")]
+    [MemberData(nameof(EveryOption))]
+    public static void Buy_OnDayThree_AddsAPackOfTheOptionAndTakesItsPrice(SupplyKind kind, string name)
+    {
+        var option = Board.OptionsOf(kind).Single(pack => pack.Name == name);
+
+        var bought = Trading.Tender.Buy(Third, option).Day;
+
+        Assert.Equal(Third.Credits - option.Price, bought.Credits, 6);
+        Assert.Equal(option.AddedTo(Third.Stored), bought.Stored);
+        var held = SupplyNeed.Of(kind).InStore;
+        Assert.Equal(held(Third.Stored) + option.Pack, held(bought.Stored), 6);
     }
 
     [Fact]
@@ -29,7 +39,7 @@ public sealed class TenderBuyTests
     {
         var poor = Third with { Credits = 1 };
 
-        var result = Trading.Tender.Buy(poor, SupplyKind.Fuel, Board);
+        var result = Trading.Tender.Buy(poor, Board.OptionsOf(SupplyKind.Fuel)[0]);
 
         Assert.Equal(poor, result.Day);
         Assert.Contains("costs", result.Notice, StringComparison.Ordinal);
@@ -41,7 +51,7 @@ public sealed class TenderBuyTests
     {
         var second = Third with { Number = 2 };
 
-        var result = Trading.Tender.Buy(second, SupplyKind.Food, Trading.Relay.Board(2));
+        var result = Trading.Tender.Buy(second, Trading.Relay.Board(2).OptionsOf(SupplyKind.Food)[0]);
 
         Assert.Equal(second, result.Day);
         Assert.Contains("calls next on day 3", result.Notice, StringComparison.Ordinal);

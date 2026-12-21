@@ -10,10 +10,9 @@ using WriteOff.Game.Hud;
 namespace WriteOff.Game.Smoke;
 
 /// <summary>
-/// A scripted check of the Tender's calls. The Tender is away on days 1 and 2 and calls on day 3, and is away again on
-/// day 4. On the call the sorted stock in the bay sells for credits and leaves the bins and the rack, and a pack of
-/// food bought with credits adds to the stores. A plate on the strip bench is no stock, so the Tender does not buy it
-/// and the sale leaves it in the bay.
+/// A scripted check of the Tender, which is away on days 1, 2 and 4 and calls on day 3. The sorted stock in the bay
+/// sells and leaves the bins and the rack, while a plate on the strip bench is no stock and stays. The supply screen
+/// lists seven needs, charges nothing when left without buying, and adds the bulk water bought on it to the stores.
 /// </summary>
 public partial class TenderSmoke : Node
 {
@@ -42,7 +41,6 @@ public partial class TenderSmoke : Node
         await ExpectAway(tree, page, 2);
         await StationChecks.EndDays(tree, 1);
         await ExpectCall(tree, page);
-        await SmokeChecks.Tap(tree, UiActions.OpenTender);
         await StationChecks.EndDays(tree, 1);
         await ExpectAway(tree, page, 4);
         SmokeChecks.Pass(this);
@@ -61,6 +59,8 @@ public partial class TenderSmoke : Node
     {
         var credits = Bay.Stores.Today.Credits;
         SmokeChecks.ExpectEqual(Bay.Stores.Today.Number, day, "the day");
+        await SmokeChecks.Tap(tree, UiActions.OpenSupplies);
+        SmokeChecks.ExpectEqual(page.IsOpen, false, $"whether the supply screen is up on day {day}");
         await SmokeChecks.Tap(tree, UiActions.OpenTender);
         await SmokeChecks.Tap(tree, UiActions.TenderSell);
         SmokeChecks.ExpectEqual(page.IsOpen, false, $"whether the Tender's page is up on day {day}");
@@ -83,9 +83,13 @@ public partial class TenderSmoke : Node
         SmokeChecks.ExpectEqual(Bay.Drops.Caught().Contains(_benchPlate), true, "whether the bench kept its plate");
         SmokeChecks.ExpectEqual(Bay.Stores.Today.Stock.IsEmpty, true, "whether any stock is held after the sale");
 
-        var before = Bay.Stores.Today;
-        await SmokeChecks.Tap(tree, UiActions.BuyFood);
-        SmokeChecks.ExpectAbove((float)Bay.Stores.Today.Stored.FoodKcal, (float)before.Stored.FoodKcal, "the food");
-        SmokeChecks.ExpectBelow((float)Bay.Stores.Today.Credits, (float)before.Credits, "the credits after buying");
+        SupplyScreenChecks.ExpectFits(page);
+        var supplies = new SupplyScreenChecks(Bay, page);
+        await supplies.SkipACall(tree);
+        await supplies.BuyBulkWater(tree);
+        await supplies.BuyWithoutCredits(tree);
+        await SmokeChecks.Tap(tree, UiActions.PriceBoard);
+        SupplyScreenChecks.ExpectFits(page);
+        await SmokeChecks.Tap(tree, UiActions.PriceBoard);
     }
 }

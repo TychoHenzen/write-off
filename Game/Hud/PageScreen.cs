@@ -2,7 +2,7 @@ using Godot;
 
 namespace WriteOff.Game.Hud;
 /// <summary>
-/// A page of text over the middle of the screen: the night screen, the dawn's price board and the Tender's call. A
+/// A page of text over the middle of the screen: the night screen, the dawn's price board and the Tender's pages. A
 /// page may have a headline, set large in an accent colour above the small body so it reads first. It stays up until
 /// the player closes it, hidden while it has nothing to say, and on a layer of its own, so no cockpit readout is drawn
 /// over it.

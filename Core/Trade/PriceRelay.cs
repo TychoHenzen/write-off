@@ -11,9 +11,13 @@ public sealed class PriceRelay(TradeTunables tunables)
             Day = day,
             Grades = tunables.GradePrices,
             Buyers = [.. tunables.Buyers.Select((buyer, at) => buyer with { Price = Drifted(buyer.Price, day, at) })],
-            // The Tender's packs take the lines -1, -2 and on, apart from the buyers'.
-            Supplies = [.. tunables.Supplies.Select((pack, at) => pack with { Price = Drifted(pack.Price, day, ~at) })],
+            // Each need takes a line of its own, -1, -2 and on, apart from the buyers'. Its options share the line, so
+            // a day never makes a bulk pack dearer per unit than a small one.
+            Supplies = [.. tunables.Supplies.Select(pack => Priced(pack, day))],
         };
+
+    private SupplyRate Priced(SupplyRate pack, int day) =>
+        pack with { Price = Drifted(pack.Price, day, ~(int)pack.Supply) };
 
     // Each price walks on its own line of the noise: the day along x and the item along y.
     private double Drifted(double price, int day, int item) =>

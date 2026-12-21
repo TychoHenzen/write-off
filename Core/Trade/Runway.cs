@@ -1,5 +1,7 @@
 using WriteOff.Core.Survival;
+
 namespace WriteOff.Core.Trade;
+
 /// <summary>
 /// The night screen's headline number: how many days the station's stores and cash last without a single sale.
 /// </summary>
@@ -9,10 +11,11 @@ public sealed class Runway(SurvivalTunables daily)
     private const double Rounding = 1e-9;
 
     /// <summary>
-    /// The most whole days <paramref name="today"/>'s stores last, when what the stores fall short of is bought at
-    /// <paramref name="board"/>'s prices with the credits on hand. Stock waiting for the Tender does not count.
+    /// The most whole days <paramref name="today"/>'s stores last, when what the stores fall short of is bought the
+    /// cheapest way at <paramref name="board"/>'s prices with the credits on hand. Stock waiting for the Tender does
+    /// not count.
     /// </summary>
-    // ASSUMPTION: fuel is left out, because a day does not use it up the way it does food, water and oxygen.
+    // ASSUMPTION: fuel and medical treatments are left out, because no day uses them up.
     public int Days(StationDay today, PriceBoard board)
     {
         var days = 0;
@@ -20,15 +23,34 @@ public sealed class Runway(SurvivalTunables daily)
         {
             days++;
         }
+
         return days;
     }
 
-    // What buying the packs that the stores lack for this many days costs. A pack is one day's use or part of one.
+    // What buying what the stores lack for this many days costs.
     private double Cost(Supplies stored, int days, PriceBoard board) =>
-        Packs(days * daily.DailyFoodKcal - stored.FoodKcal, board.PackOf(SupplyKind.Food))
-        + Packs((days * daily.DailyWaterLitres) - stored.WaterLitres, board.PackOf(SupplyKind.Water))
-        + Packs((days * daily.DailyOxygenKg) - stored.OxygenKg, board.PackOf(SupplyKind.Oxygen));
+        board.Needs.Sum(kind => Cheapest(Missing(kind, stored, days), board.OptionsOf(kind)));
+
+    private double Missing(SupplyKind kind, Supplies stored, int days)
+    {
+        var need = SupplyNeed.Of(kind);
+        return (days * need.DailyUse(daily)) - need.InStore(stored);
+    }
+
+    // As many of the pack that is cheapest per unit as fit whole, and then the cheapest way to cover the rest.
+    private static double Cheapest(double missing, IReadOnlyList<SupplyRate> options)
+    {
+        if (missing <= 0)
+        {
+            return 0;
+        }
+
+        var bulk = options.MinBy(option => option.Price / option.Pack)!;
+        var whole = Math.Floor((missing / bulk.Pack) + Rounding);
+        var rest = missing - (whole * bulk.Pack);
+        return (whole * bulk.Price) + options.Min(option => Packs(rest, option));
+    }
 
     private static double Packs(double missing, SupplyRate pack) =>
-        missing <= 0 ? 0 : Math.Ceiling((missing / pack.Pack) - Rounding) * pack.Price;
+        Math.Max(0, Math.Ceiling((missing / pack.Pack) - Rounding)) * pack.Price;
 }

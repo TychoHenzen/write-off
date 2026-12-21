@@ -14,4 +14,7 @@ public enum DayPage
 
     /// <summary>The Tender's call.</summary>
     Tender,
+
+    /// <summary>The Tender's supply screen.</summary>
+    Supplies,
 }
