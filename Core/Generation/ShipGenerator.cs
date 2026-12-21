@@ -4,8 +4,8 @@ namespace WriteOff.Core.Generation;
 public static class ShipGenerator
 {
     /// <summary>
-    /// The ship of <paramref name="seed"/> before any rule checks it, with a past the seed draws at the odds its history
-    /// sets, and the previous owner's note when a note asks for this seed.
+    /// The ship of <paramref name="seed"/> before any rule checks it, with a past the seed draws at the odds its
+    /// history sets, and the previous owner's note when a note asks for this seed.
     /// </summary>
     public static GeneratedShip Draft(int seed, GeneratorTunables tunables)
     {

@@ -23,7 +23,7 @@ public sealed record LayoutTunables
     /// <summary>The sizes a Class 2 hauler can be.</summary>
     public required IReadOnlyList<HaulerSize> ClassTwo { get; init; }
 
-    /// <summary>The drive pods a Class 2 hauler may have. A seed takes one entry, each as likely as the others.</summary>
+    /// <summary>The drive pods a Class 2 hauler may have. A seed takes one entry, each equally likely.</summary>
     public required IReadOnlyList<PodSides> DrivePods { get; init; }
 
     /// <summary>

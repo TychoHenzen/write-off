@@ -1,12 +1,8 @@
 namespace WriteOff.Core.Generation;
 
 /// <summary>
-/// Where a pod is clamped to the module beside it, and the two feeds across the gap: a pipe under the floor beams and a
-/// power cable above the deck. Distances from the ship's middle line are unsigned, and <see cref="Side"/> gives their
-/// direction along X.
+/// Where a pod is clamped to its host, and its two feeds across the gap. Distances from the middle line are unsigned.
 /// </summary>
-// ASSUMPTION: a pod takes power from its host and the fluid of whichever main runs under the floor on its side, because
-// nothing says what a pod is fed with.
 internal sealed record PodClamp
 {
     // How far aft of the pipe feed the power feed crosses, in metres, clear of the valve under that pipe.
@@ -27,6 +23,8 @@ internal sealed record PodClamp
     /// <summary>The outer face of the pod's side plate that looks at the host.</summary>
     public required float PodFace { get; init; }
 
+    // ASSUMPTION: a pod takes power from its host and the fluid of whichever main runs under the floor on its side,
+    // because nothing says what a pod is fed with.
     /// <summary>The network of the pipe that feeds the pod.</summary>
     public required NetworkKind Network { get; init; }
 

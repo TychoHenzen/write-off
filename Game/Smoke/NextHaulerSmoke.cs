@@ -28,14 +28,14 @@ public partial class NextHaulerSmoke : Node
         var listed = Bay.Hud.Help.Text.Contains("N    Dock the next hauler");
         SmokeChecks.ExpectEqual(listed, true, "whether the help lists the next hauler key");
         var (pose, beams, reports) = (Bay.Ship.Transform, Bay.Beams.Emitters.Count, Bay.Drops.Reports.Count);
-        var seen = new List<string> { Arrangements.Of(Bay.Ship.Graph) };
+        var seen = new List<string> { Arranged() };
         ExpectLabels(("FUEL", 6), ("BREAKER", 0));
         Breakup.Unbolt(Bay.Ship);
         await SmokeChecks.PhysicsFrames(GetTree(), SettleFrames);
 
         await Dock("Seed 2: Meridian Kinetic, middle, 62 m");
         ReportedShip.Expect(Bay, "- Docked ship: Meridian Kinetic, middle, 62 m, seed 2");
-        seen.Add(Arrangements.Of(Bay.Ship.Graph));
+        seen.Add(Arranged());
         SmokeChecks.ExpectEqual(Bay.Ship.Transform, pose, "the pose of the node Ship");
         SmokeChecks.ExpectEqual(Bay.Beams.Emitters.Count, beams, "the beam emitters");
         SmokeChecks.ExpectEqual(Bay.Drops.Reports.Count, reports, "the drop points' reports");
@@ -48,12 +48,17 @@ public partial class NextHaulerSmoke : Node
 
         await Dock("Seed 3: Halvorsen Yards, early, 48 m");
         ReportedShip.Expect(Bay, "- Docked ship: Halvorsen Yards, early, 48 m, seed 3");
-        seen.Add(Arrangements.Of(Bay.Ship.Graph));
+        seen.Add(Arranged());
         await Dock("Seed 4: Meridian Kinetic, middle, 69 m");
-        seen.Add(Arrangements.Of(Bay.Ship.Graph));
-        SmokeChecks.ExpectEqual(seen.Distinct().Count(), 4, $"the arrangements of {string.Join(" | ", seen)}");
+        seen.Add(Arranged());
+        ExpectFourLayouts(seen);
         SmokeChecks.Pass(this);
     }
+
+    private string Arranged() => Arrangements.Of(Bay.Ship.Graph);
+
+    private static void ExpectFourLayouts(List<string> seen) =>
+        SmokeChecks.ExpectEqual(seen.Distinct().Count(), 4, $"the layouts of {string.Join(" | ", seen)}");
 
     // Taps the key and expects the named hauler, whole, with no body of the ship before it.
     private async Task Dock(string title)

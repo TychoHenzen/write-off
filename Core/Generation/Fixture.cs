@@ -17,7 +17,8 @@ internal readonly record struct Fixture(Room Room, PropTunables Prop, int At)
         var along = this.Prop.Mount == PropMount.Stern
             ? this.Room.Aft + plan.Thickness + (this.Prop.Size.Z / 2)
             : this.Room.Fore + (this.Prop.Along * (this.Room.Aft - this.Room.Fore));
-        return new Box(new Vector3(this.Room.Across + this.Prop.X, plan.DeckLevel + (this.Prop.Size.Y / 2), along), this.Prop.Size);
+        var across = this.Room.Across + this.Prop.X;
+        return new Box(new Vector3(across, plan.DeckLevel + (this.Prop.Size.Y / 2), along), this.Prop.Size);
     }
 
     /// <summary>
