@@ -46,11 +46,7 @@ public partial class ShortageSmoke : Node
                 continue;
             }
 
-            var night = new Overnight(Waking.Rescued, dawns.TugDue);
-            await Rescued(tree);
-            dawns.Expect(night);
-            // The dawn's price board is up after a rescue, as after a night's sleep.
-            await SmokeChecks.Tap(tree, UiActions.EndDay);
+            await Rescued(tree, dawns);
             rescues++;
             // A player who was rescued can still go and fetch a wreck, so running short is never a dead end.
             await DayRun.BringHome(Bay, Hangar);
@@ -85,8 +81,9 @@ public partial class ShortageSmoke : Node
         });
     }
 
-    private async Task Rescued(SceneTree tree)
+    private async Task Rescued(SceneTree tree, DawnChecks dawns)
     {
+        var night = new Overnight(Waking.Rescued, dawns.TugDue);
         var day = Bay.Stores.Today.Number;
         await SmokeChecks.Tap(tree, "dev_suit_air_low");
         await StationChecks.PlayFast(tree, Speed, LowAirFrames);
@@ -95,5 +92,8 @@ public partial class ShortageSmoke : Node
         var called = notice.Contains("distress call", StringComparison.Ordinal);
         SmokeChecks.ExpectEqual(called, true, $"whether a distress call is told of in {notice}");
         DockChecks.ExpectEmptyJaws(Bay);
+        dawns.Expect(night);
+        // The dawn's price board is up after a rescue, as after a night's sleep.
+        await SmokeChecks.Tap(tree, UiActions.EndDay);
     }
 }
