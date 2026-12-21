@@ -44,8 +44,12 @@ public sealed class GeneratorTunablesTests
     [InlineData("\"from\": 0.5, \"to\": 1 }", "\"from\": 0.5, \"to\": 2 }", "part_condition must stay from 0.01")]
     [InlineData("\"from\": 0.5, \"to\": 1 }", "\"from\": 0.9, \"to\": 0.5 }", "part_condition must run up")]
     [InlineData("\"min_value\": 10000", "\"min_value\": 70000", "value.min_value is above value.max_value")]
-    [InlineData("\"max_value\": 60000", "\"max_value\": 0", "value.max_value must be above 0")]
+    [InlineData("\"max_value\": 69000", "\"max_value\": 0", "value.max_value must be above 0")]
     [InlineData("\"price\": 0.2", "\"price\": 0", "value.prices.ferrous must be above 0")]
+    [InlineData("\"length\": 48", "\"length\": 35", "layout.class_two[0].length leaves a cargo hold shorter")]
+    [InlineData("\"metres_per_share\": 1", "\"metres_per_share\": 1.2", "layout.class_two[0].length leaves")]
+    [InlineData("\"shortest_hold\": 11", "\"shortest_hold\": 0", "layout.shortest_hold must be above 0")]
+    [InlineData("\"heaviest_hold_plate\": 950", "\"heaviest_hold_plate\": 0", "layout.heaviest_hold_plate must be")]
     public static void Parse_UnusableValue_FailsNamingIt(string find, string replace, string problem) =>
         Assert.Contains(
             problem,

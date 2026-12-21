@@ -42,7 +42,7 @@ internal static class Recorder
 
     private static string Recorded(int seed, GeneratorTunables tunables)
     {
-        var made = ShipGenerator.Generate(seed, tunables.History);
+        var made = ShipGenerator.Draft(seed, tunables);
         var ship = JsonSerializer.SerializeToNode(GeneratedShipAssembly.Define(made, tunables), Compact)!.AsObject();
         var stats = JsonSerializer.Serialize(made.Stats, Indented).Split('\n').Select(line => line.Trim());
         var fields = ship.Select(field => $"    \"{field.Key}\": {Written(field.Value!)}");

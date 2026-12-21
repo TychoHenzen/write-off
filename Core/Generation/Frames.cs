@@ -5,7 +5,7 @@ using WriteOff.Core.Ships;
 
 namespace WriteOff.Core.Generation;
 
-/// <summary>The keel, and every room's rings welded to it.</summary>
+/// <summary>The keel, and every room's rings, those on the spine welded to it.</summary>
 internal static class Frames
 {
     public const string Keel = "keel";
@@ -13,7 +13,7 @@ internal static class Frames
     public static void Add(ShipDraft draft, HullPlan plan)
     {
         draft.Add(KeelBeam(plan));
-        foreach (var ring in plan.Rooms.SelectMany(room => room.Rings))
+        foreach (var ring in plan.AllRooms.SelectMany(room => room.Rings))
         {
             Raise(draft, plan, ring);
             Weld(draft, ring);
@@ -47,7 +47,12 @@ internal static class Frames
 
     private static void Weld(ShipDraft draft, RingFrame ring)
     {
-        draft.Join(JointKind.Weld, Keel, ring.Floor);
+        // A pod's rings hang from the clamps, which PodMounts adds.
+        if (ring.Room.OnSpine)
+        {
+            draft.Join(JointKind.Weld, Keel, ring.Floor);
+        }
+
         foreach (var side in ShipSides.Both)
         {
             draft.Join(JointKind.Weld, ring.Floor, ring.Post(side));

@@ -5,8 +5,9 @@ using WriteOff.Core.Ships;
 namespace WriteOff.Core.Generation;
 
 /// <summary>
-/// The two places a breaker goes, always above the power cable: where two modules join, on the wall behind the
-/// doorway above the turn the cable takes there; inside one module, on the side wall halfway along it.
+/// The places a breaker goes, always above the power cable: where two modules join, on the wall behind the doorway
+/// above the turn the cable takes there; inside one module, on the side wall halfway along it; at a pod's clamp, on
+/// the outside of the host's side plate above the pod's power feed.
 /// </summary>
 internal static class BreakerSites
 {
@@ -40,6 +41,23 @@ internal static class BreakerSites
             Box = box,
             Cable = CableStretch.CableId(new LineStretch(NetworkKind.Power, room), CableRuns.Wall),
             Wall = Plating.SideId(room.MiddleBay, side),
+            LabelAt = box.Center + (Vector3.UnitY * size.Y),
+            LabelFacing = SignFacing.Tag,
+        };
+    }
+
+    public static BreakerSite AtPod(HullPlan plan, int number)
+    {
+        var clamp = PodClamp.Of(plan, number);
+        var size = plan.Tunables.Fittings.Breaker.Size;
+        var (side, face) = (clamp.Side, clamp.HostFace);
+        var low = new Vector3(side * face, Bottom(plan), clamp.PowerZ - (size.X / 2));
+        var box = Box.Around([low, low + new Vector3(side * size.Z, size.Y, size.X)]);
+        return new BreakerSite
+        {
+            Box = box,
+            Cable = clamp.PowerFeed,
+            Wall = clamp.HostPlate,
             LabelAt = box.Center + (Vector3.UnitY * size.Y),
             LabelFacing = SignFacing.Tag,
         };

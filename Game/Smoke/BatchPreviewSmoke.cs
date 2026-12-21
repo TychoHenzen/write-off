@@ -52,7 +52,7 @@ public partial class BatchPreviewSmoke : Node
         SmokeChecks.ExpectAbove(list.Layer, Bay.Batch.Layer, "the layer of the list of saves, over the preview's");
         SmokeChecks.ExpectAbove(Bay.Feedback.Layer, list.Layer, "the layer of the feedback form, over the list's");
         await SmokeGui.Click(GetTree(), Bay.Batch.Ships[1]);
-        await ExpectDocked("Seed 2: Meridian Kinetic, middle, 55 m");
+        await ExpectDocked("Seed 2: Meridian Kinetic, middle, 62 m");
     }
 
     private async Task OpensOnSeed1()
@@ -72,7 +72,7 @@ public partial class BatchPreviewSmoke : Node
 
         // Every odd seed gives the same parts, so the hauler after this one shows which seed the berth built from.
         await SmokeChecks.Tap(GetTree(), UiActions.NextHauler);
-        ExpectTitle("Seed 6: Meridian Kinetic, middle, 55 m");
+        ExpectTitle("Seed 6: Meridian Kinetic, middle, 62 m");
     }
 
     private async Task ExpectDocked(string title)

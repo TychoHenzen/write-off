@@ -12,10 +12,12 @@ public sealed class ShipGeneratorFittingTests
     public static void Generate_MeridianSeedsOneTo200_LabelsABreakerAndAValveAtEveryModuleJoint() =>
         Assert.All(Built(ShipMaker.MeridianKinetic), ship =>
         {
-            var expected = Enumerable.Range(1, ship.Modules.Count - 1).SelectMany(rear => new[]
+            var walls = Enumerable.Range(1, ship.Modules.Count - 1).Select(rear => (Fore: rear - 1, Aft: rear));
+            var clamps = ship.Pods.Select((pod, at) => (Fore: pod.Host, Aft: ship.Modules.Count + at));
+            var expected = walls.Concat(clamps).SelectMany(joint => new[]
             {
-                (FittingKind.Breaker, rear - 1, rear, "BREAKER"),
-                (FittingKind.Valve, rear - 1, rear, "VALVE"),
+                (FittingKind.Breaker, joint.Fore, joint.Aft, "BREAKER"),
+                (FittingKind.Valve, joint.Fore, joint.Aft, "VALVE"),
             });
 
             var fitted = ship.Fittings.Select(fitting => (fitting.Kind, fitting.Fore, fitting.Aft, fitting.Label));
@@ -46,7 +48,7 @@ public sealed class ShipGeneratorFittingTests
                 .SelectMany(line => line.Runs.Select(run => (line.Network, ship.Modules[run.Module].Kind, run.Stencil)))
                 .Where(run => run.Stencil.Length > 0);
 
-            Assert.Equal([(NetworkKind.Fuel, ModuleKind.Cargo, "FUEL")], stencilled);
+            Assert.Equal([(NetworkKind.Fuel, ModuleKind.Cargo, "FUEL")], stencilled.Distinct());
         });
 
     private static IEnumerable<GeneratedShip> Built(ShipMaker maker) =>

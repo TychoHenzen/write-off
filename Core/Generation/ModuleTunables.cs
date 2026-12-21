@@ -6,8 +6,11 @@ namespace WriteOff.Core.Generation;
 /// <summary>The size and contents of one kind of module.</summary>
 public sealed record ModuleTunables
 {
-    /// <summary>The module's share of the ship's length, against the shares of the other modules.</summary>
-    public required float LengthShare { get; init; }
+    /// <summary>
+    /// The module's share of the ship's length, against the shares of the other modules on the spine. A pod has none,
+    /// since it is as long as the module it hangs beside.
+    /// </summary>
+    public float LengthShare { get; init; }
 
     /// <summary>How many stretches of plating the module has between its end walls.</summary>
     public required int Bays { get; init; }
@@ -37,8 +40,7 @@ public sealed record ModuleTunables
         [.. Kits.Where(kit => kit.Fits(stats.Maker, stats.Class))];
 
     internal IEnumerable<string> Problems(string name) =>
-        TuningChecks.Positive($"{name}.length_share", LengthShare)
-            .Concat(TuningChecks.Positive($"{name}.bays", Bays))
+        TuningChecks.Positive($"{name}.bays", Bays)
             .Concat(TuningChecks.Positive($"{name}.width", Width))
             .Concat(Trench?.Problems($"{name}.trench") ?? [])
             .Concat(Kits.SelectMany((kit, index) => kit.Problems($"{name}.kits[{index}]")))

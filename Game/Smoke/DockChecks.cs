@@ -13,7 +13,7 @@ namespace WriteOff.Game.Smoke;
 /// <summary>What the dock check asks of the bay and its jaws, before a wreck docks and after.</summary>
 public static class DockChecks
 {
-    private const string Seed2Title = "Seed 2: Meridian Kinetic, middle, 55 m";
+    private const string Seed2Title = "Seed 2: Meridian Kinetic, middle, 62 m";
 
     // 2.9 s of lance across a plate at 0.75 s a metre, with a few frames to spare.
     private const int LanceSliceFrames = 185;

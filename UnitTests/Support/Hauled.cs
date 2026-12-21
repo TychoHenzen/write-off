@@ -19,7 +19,7 @@ internal static class Hauled
     public static readonly int Bare = FirstSeed(ship => ship.History.Count == 0 && ship.Notes.Count == 0);
 
     /// <summary>The hauler of <paramref name="seed"/>, with the past the shipped data file makes likely.</summary>
-    public static GeneratedShip Ship(int seed) => ShipGenerator.Generate(seed, Tunables.History);
+    public static GeneratedShip Ship(int seed) => ShipGenerator.Draft(seed, Tunables);
 
     /// <summary>An odd seed gives a Halvorsen hauler and an even one a Meridian hauler.</summary>
     public static ShipDefinition Definition(int seed) => GeneratedShipAssembly.Define(Ship(seed), Tunables);
@@ -28,6 +28,11 @@ internal static class Hauled
         Definition(seed),
         DataFile.Load<StructureTunables>("structure.json"),
         "generated");
+
+    /// <summary>The cargo modules of <paramref name="ship"/>, on its spine and beside it.</summary>
+    public static int Holds(GeneratedShip ship) =>
+        ship.Modules.Count(module => module.Kind == ModuleKind.Cargo) +
+        ship.Pods.Count(pod => pod.Kind == ModuleKind.Cargo);
 
     public static Box Bounds(PartDefinition part) => new(part.Center, part.Size);
 

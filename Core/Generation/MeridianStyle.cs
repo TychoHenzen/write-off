@@ -6,14 +6,19 @@ namespace WriteOff.Core.Generation;
 internal sealed record MeridianStyle()
     : MakerStyle(ShipMaker.MeridianKinetic, ShipEra.Middle, new Material("light_alloy"))
 {
-    public override IReadOnlyList<ShipFitting> Fittings(IReadOnlyList<ShipModule> modules) =>
-        [.. Enumerable.Range(1, modules.Count - 1).SelectMany(AtJoint)];
+    // A pod's clamp is a module joint too.
+    public override IReadOnlyList<ShipFitting> Fittings(
+        IReadOnlyList<ShipModule> modules, IReadOnlyList<SideModule> pods) =>
+        [
+            .. Enumerable.Range(1, modules.Count - 1).SelectMany(rear => AtJoint(rear - 1, rear)),
+            .. pods.SelectMany((pod, at) => AtJoint(pod.Host, modules.Count + at)),
+        ];
 
     public override string Stencil(NetworkKind network, ModuleKind module) => "";
 
-    private static ShipFitting[] AtJoint(int rear) =>
-        [Labelled(FittingKind.Breaker, rear), Labelled(FittingKind.Valve, rear)];
+    private static ShipFitting[] AtJoint(int fore, int aft) =>
+        [Labelled(FittingKind.Breaker, fore, aft), Labelled(FittingKind.Valve, fore, aft)];
 
-    private static ShipFitting Labelled(FittingKind kind, int rear) =>
-        new ShipFitting(kind, rear - 1, rear) { Label = kind.ToString().ToUpperInvariant() };
+    private static ShipFitting Labelled(FittingKind kind, int fore, int aft) =>
+        new ShipFitting(kind, fore, aft) { Label = kind.ToString().ToUpperInvariant() };
 }

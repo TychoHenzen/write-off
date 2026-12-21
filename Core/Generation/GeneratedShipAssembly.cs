@@ -10,8 +10,9 @@ namespace WriteOff.Core.Generation;
 public static class GeneratedShipAssembly
 {
     /// <summary>
-    /// The ship's parts and joints, named by its nameplate: a keel under a row of rooms, one to a module, with their
-    /// plating, walls and airlocks, its cables and pipes, its fittings and what stands in each room.
+    /// The ship's parts and joints, named by its nameplate: a keel under a row of rooms, one to a module, and the pods
+    /// clamped beside them, with their plating, walls and airlocks, its cables and pipes, its fittings and what stands
+    /// in each room.
     /// </summary>
     /// <exception cref="InvalidDataException">The tunables cannot be built into a ship.</exception>
     public static ShipDefinition Define(GeneratedShip ship, GeneratorTunables tunables)
@@ -28,6 +29,8 @@ public static class GeneratedShipAssembly
             Cables.Add(draft, plan, line);
         }
 
+        // The pods' feeds join the lines of the spine, and their fittings stand on the feeds.
+        PodMounts.Add(draft, plan);
         FittingMounts.Add(draft, plan, ship.Fittings);
         Furnishing.Add(draft, plan);
         var marked = RingTime.Mark(Scorching.Mark(draft.ToDefinition(ship.Stats.Nameplate), plan, ship.History), plan);

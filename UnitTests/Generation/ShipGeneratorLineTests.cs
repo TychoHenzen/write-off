@@ -24,7 +24,7 @@ public sealed class ShipGeneratorLineTests
 
     [Fact]
     [Trait("Example", "E4")]
-    public static void Generate_SeedsOneTo200_EveryModuleDrawingDataFuelOrCoolantHasOneLineToTheModuleFeedingIt()
+    public static void Generate_SeedsOneTo200_EveryModuleDrawingDataFuelOrCoolantHasOneLineToEveryModuleFeedingIt()
     {
         var networks = new[] { NetworkKind.Data, NetworkKind.Fuel, NetworkKind.Coolant };
 
@@ -32,13 +32,15 @@ public sealed class ShipGeneratorLineTests
             Assert.All(networks, network =>
             {
                 var positions = Enumerable.Range(0, ship.Modules.Count).ToArray();
-                var feeder = Assert.Single(positions.Where(at => ship.Modules[at].Feeds.Contains(network)).ToArray());
+                // A longer hauler has more than one cargo hold, and each feeds fuel.
+                var feeders = positions.Where(at => ship.Modules[at].Feeds.Contains(network)).ToArray();
                 var drawers = positions.Where(at => ship.Modules[at].Draws.Contains(network)).ToArray();
 
+                Assert.NotEmpty(feeders);
                 Assert.NotEmpty(drawers);
-                Assert.All(drawers, drawer => Assert.Contains(
+                Assert.All(drawers, drawer => Assert.All(feeders, feeder => Assert.Contains(
                     ship.Lines,
-                    line => line.Network == network && RunsThroughEveryModuleBetween(line, drawer, feeder)));
+                    line => line.Network == network && RunsThroughEveryModuleBetween(line, drawer, feeder))));
             }));
     }
 

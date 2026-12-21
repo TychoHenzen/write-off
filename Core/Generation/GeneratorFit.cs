@@ -4,14 +4,15 @@ namespace WriteOff.Core.Generation;
 internal static class GeneratorFit
 {
     public static IEnumerable<string> Problems(GeneratorTunables tunables) =>
-        Doors(tunables).Concat(Cables(tunables)).Concat(Trenches(tunables));
+        Doors(tunables).Concat(Cables(tunables)).Concat(Trenches(tunables))
+            .Concat(Pods(tunables)).Concat(Holds(tunables));
 
     // A doorway has to clear the posts at its sides and leave a lintel under the roof beam.
     private static IEnumerable<string> Doors(GeneratorTunables tunables)
     {
         var top = tunables.DeckLevel + tunables.Door.Height;
         var frame = tunables.Makers.WidestFrame;
-        return tunables.Modules.All
+        return tunables.Modules.Spine
             .Where(entry => entry.Value.Width - frame <= tunables.Door.Width || entry.Value.Roof - (frame / 2) <= top)
             .Select(entry => $"modules.{entry.Key} is too small for the door");
     }
@@ -26,4 +27,40 @@ internal static class GeneratorFit
         tunables.Modules.All
             .Where(entry => entry.Value.Trench is { } trench && trench.To >= entry.Value.Width / 2)
             .Select(entry => $"modules.{entry.Key}.trench reaches the wall");
+
+    // The breaker and the valve at a pod's clamp stand in the gap, the pipes under the floor feed one pod each side,
+    // and a drive pod's machinery sticks out no further than the drive's, within the ship's length.
+    private static IEnumerable<string> Pods(GeneratorTunables tunables)
+    {
+        var (gap, fittings, lines) = (tunables.Layout.PodGap, tunables.Fittings, tunables.Lines);
+        if (gap <= fittings.Breaker.Size.Z || gap <= fittings.Valve.Size.X)
+        {
+            yield return "layout.pod_gap is too small for a breaker and a valve";
+        }
+
+        if (MathF.Sign(lines.Fuel.Offset) == MathF.Sign(lines.Coolant.Offset))
+        {
+            yield return "lines.fuel and lines.coolant must run on opposite sides";
+        }
+
+        if (tunables.Modules.DrivePod.SternDepth > tunables.Modules.Drive.SternDepth)
+        {
+            yield return "modules.drive_pod sticks out further aft than modules.drive";
+        }
+    }
+
+    // A Class 2 hauler's other modules keep their own lengths, and its holds share what is left, the shortest when
+    // every one of them is on the spine.
+    private static IEnumerable<string> Holds(GeneratorTunables tunables)
+    {
+        var (modules, layout) = (tunables.Modules, tunables.Layout);
+        var shares = modules.Bridge.LengthShare + modules.Quarters.LengthShare +
+            modules.Reactor.LengthShare + modules.Drive.LengthShare;
+        var kept = shares * layout.MetresPerShare;
+        return layout.ClassTwo
+            .Select((size, at) => (size.Length - kept) / size.Holds >= layout.ShortestHold
+                ? null
+                : $"layout.class_two[{at}].length leaves a cargo hold shorter than layout.shortest_hold")
+            .OfType<string>();
+    }
 }

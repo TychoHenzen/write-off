@@ -17,7 +17,7 @@ public sealed class GeneratedShipAssemblyTests
     [Theory]
     [Trait("Example", "E1")]
     [InlineData(1, "Halvorsen Yards, early, 55 m")]
-    [InlineData(2, "Meridian Kinetic, middle, 55 m")]
+    [InlineData(2, "Meridian Kinetic, middle, 62 m")]
     public static void Define_Seed_NamesTheShipByMakerEraAndLength(int seed, string name) =>
         Assert.Equal(name, Hauled.Definition(seed).Name);
 
