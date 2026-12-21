@@ -31,12 +31,19 @@ public sealed record LayoutTunables
     /// </summary>
     public required float MetresPerShare { get; init; }
 
+    /// <summary>
+    /// The shortest a Class 2 cargo hold may come out, in metres. ASSUMPTION: the shipped figure sits just under the
+    /// shortest hold of the shipped sizes, because nothing states how short a hold can be.
+    /// </summary>
+    public required float ShortestHold { get; init; }
+
     /// <summary>The space between a module's side and the pod clamped beside it, in metres.</summary>
     public required float PodGap { get; init; }
 
     internal IEnumerable<string> Problems() =>
         TuningChecks.Positive($"{Name}.pod_gap", PodGap)
             .Concat(TuningChecks.Positive($"{Name}.metres_per_share", MetresPerShare))
+            .Concat(TuningChecks.Positive($"{Name}.shortest_hold", ShortestHold))
             .Concat(Listed($"{Name}.class_one", ClassOne, ShipClass.One))
             .Concat(Listed($"{Name}.class_two", ClassTwo, ShipClass.Two))
             .Concat(DrivePods.Count == 0 ? [$"{Name}.drive_pods is empty"] : [])

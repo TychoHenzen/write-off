@@ -24,7 +24,8 @@ internal sealed record PodClamp
     public required float PodFace { get; init; }
 
     // ASSUMPTION: a pod takes power from its host and the fluid of whichever main runs under the floor on its side,
-    // because nothing says what a pod is fed with.
+    // and no data, although cargo and drive modules on the spine draw it, because nothing says what a pod is fed
+    // with. So a pod's feeds follow the side it hangs on and not the traits of its kind.
     /// <summary>The network of the pipe that feeds the pod.</summary>
     public required NetworkKind Network { get; init; }
 

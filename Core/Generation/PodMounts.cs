@@ -10,8 +10,11 @@ namespace WriteOff.Core.Generation;
 /// </summary>
 internal static class PodMounts
 {
-    /// <summary>The look of the power cable that crosses the gap to a pod.</summary>
-    public const string PowerLook = "pod-feed";
+    /// <summary>
+    /// The look of the power cable that crosses the gap to a pod. It starts as every cable's look does, so what
+    /// handles cables takes it too.
+    /// </summary>
+    public const string PowerLook = "cable-pod-feed";
 
     // ASSUMPTION: the arm crosses this high above the deck, in metres, below every roof and clear of the power feed.
     private const float ArmHeight = 2.4f;

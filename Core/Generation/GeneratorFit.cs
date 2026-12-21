@@ -4,7 +4,8 @@ namespace WriteOff.Core.Generation;
 internal static class GeneratorFit
 {
     public static IEnumerable<string> Problems(GeneratorTunables tunables) =>
-        Doors(tunables).Concat(Cables(tunables)).Concat(Trenches(tunables)).Concat(Pods(tunables));
+        Doors(tunables).Concat(Cables(tunables)).Concat(Trenches(tunables))
+            .Concat(Pods(tunables)).Concat(Holds(tunables));
 
     // A doorway has to clear the posts at its sides and leave a lintel under the roof beam.
     private static IEnumerable<string> Doors(GeneratorTunables tunables)
@@ -46,5 +47,20 @@ internal static class GeneratorFit
         {
             yield return "modules.drive_pod sticks out further aft than modules.drive";
         }
+    }
+
+    // A Class 2 hauler's other modules keep their own lengths, and its holds share what is left, the shortest when
+    // every one of them is on the spine.
+    private static IEnumerable<string> Holds(GeneratorTunables tunables)
+    {
+        var (modules, layout) = (tunables.Modules, tunables.Layout);
+        var shares = modules.Bridge.LengthShare + modules.Quarters.LengthShare +
+            modules.Reactor.LengthShare + modules.Drive.LengthShare;
+        var kept = shares * layout.MetresPerShare;
+        return layout.ClassTwo
+            .Select((size, at) => (size.Length - kept) / size.Holds >= layout.ShortestHold
+                ? null
+                : $"layout.class_two[{at}].length leaves a cargo hold shorter than layout.shortest_hold")
+            .OfType<string>();
     }
 }

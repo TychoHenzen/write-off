@@ -1,4 +1,5 @@
 using WriteOff.Core.Generation;
+using WriteOff.Core.Ships;
 using WriteOff.UnitTests.Support;
 using Xunit;
 
@@ -61,5 +62,25 @@ public sealed class HaulerPodTests
                 .Select(other => $"seed {seed}: {part.Id} and {other.Id}"));
             Assert.Empty(overlapping);
         }
+    }
+
+    [Theory]
+    [InlineData(ModuleKind.Cargo)]
+    [InlineData(ModuleKind.Drive)]
+    public static void Define_FireInAPodsKindOfModule_MeltsThePodsPowerFeed(ModuleKind kind)
+    {
+        var ship = Enumerable.Range(1, 200).Select(Hauled.Ship)
+            .First(each => each.Pods.Any(pod => pod.Kind == kind));
+        var sound = GeneratedShipAssembly.Define(ship with { History = [] }, Hauled.Tunables);
+        var pod = $"{kind.ToString().ToLowerInvariant()}pod";
+        ServiceEvent[] fire = [new(ServiceEventKind.Fire, kind)];
+
+        // No generated past holds a fire outside engineering, and only engineering holds the records of one, so the
+        // marks are asked for alone.
+        var parts = Scorching.Mark(sound, HullPlan.Of(ship, Hauled.Tunables), fire).Parts;
+
+        var feeds = parts.Where(part => part.Id.StartsWith($"power-feed-{pod}", StringComparison.Ordinal)).ToList();
+        Assert.NotEmpty(feeds);
+        Assert.All(feeds, feed => Assert.Contains(PartMark.MeltedInsulation, feed.Marks));
     }
 }
