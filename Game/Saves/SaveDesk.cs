@@ -71,7 +71,7 @@ public partial class SaveDesk : Node
         try
         {
             var slot = new SaveFolder(Folder).Write(GameSaves.Of(this, DateTime.Now));
-            Say($"Saved: {slot.Label}");
+            Say($"Game saved on day {slot.Day}");
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
