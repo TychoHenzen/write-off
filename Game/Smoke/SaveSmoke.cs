@@ -12,7 +12,8 @@ namespace WriteOff.Game.Smoke;
 /// A scripted check of saving in the middle of a break. The player cuts five pieces off the docked wreck, puts two in
 /// a bin, saves and quits. Loading the save into a fresh game brings back the same cuts, the three loose pieces where
 /// they floated and the same pieces in the bin. The earlier save of the run, from before the cuts, still loads, and a
-/// save taken after the jaws let go loads with them empty.
+/// save taken after the jaws let go loads with them empty. A save the game cannot build leaves the game in place and
+/// says why.
 /// </summary>
 public partial class SaveSmoke : Node
 {
@@ -37,6 +38,7 @@ public partial class SaveSmoke : Node
         SmokeChecks.ExpectEqual(SaveRuns.Cuts(older), 0, "the parts changed in the save from before the cuts");
         SmokeChecks.ExpectEqual(older.Stores.Today.Number, 2, "the day of the save from before the cuts");
         await ExpectEmptyJawsLoad(tree);
+        await _loads.ExpectBrokenSaveRefused();
         Directory.Delete(_folder, true);
         SmokeChecks.Pass(this);
     }
@@ -49,6 +51,8 @@ public partial class SaveSmoke : Node
         await SmokeChecks.Tap(tree, UiActions.SaveGame);
         await SmokeChecks.PhysicsFrames(tree, 2);
         SaveRuns.CutAndBin(Bay);
+        await SmokeChecks.PhysicsFrames(tree, SettleFrames);
+        SaveRuns.FloatByTheWreck(Bay);
         await SmokeChecks.PhysicsFrames(tree, SettleFrames);
         var saved = BayTold.Of(Bay);
         SmokeChecks.ExpectEqual(saved.Loose.Length, 3, "the loose pieces at the save");

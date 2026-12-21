@@ -61,9 +61,15 @@ public partial class DayCycle : Node
 
     public override void _UnhandledInput(InputEvent @event)
     {
-        // The keys of the day work only while the player is out of the shuttle, where the supplies panel shows.
+        // The keys of the day work only while the player is out of the shuttle, where the supplies panel shows. A
+        // rescue in flight still puts the dawn's page over the cockpit, so the key the page names puts it away there.
         if (!Hud.Supplies.IsVisibleInTree())
         {
+            if (@event.IsActionPressed(UiActions.EndDay))
+            {
+                _desk.Close();
+            }
+
             return;
         }
 

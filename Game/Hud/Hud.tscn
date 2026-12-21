@@ -155,7 +155,7 @@ theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 vertical_alignment = 2
 autowrap_mode = 3
 
-[node name="RescueNotice" type="Label" parent="."]
+[node name="RescueNotice" type="Label" parent="." node_paths=PackedStringArray("Page")]
 visible = false
 anchors_preset = 3
 anchor_left = 1.0
@@ -173,6 +173,7 @@ theme_override_font_sizes/font_size = 18
 theme_override_styles/normal = SubResource("StyleBoxFlat_rescue")
 autowrap_mode = 3
 script = ExtResource("2_rescue")
+Page = NodePath("../PageLayer/Page")
 
 [node name="PageLayer" type="CanvasLayer" parent="."]
 layer = 2

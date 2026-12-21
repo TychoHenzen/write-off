@@ -39,7 +39,7 @@ public static class GameSaves
             RingSaves.Apply(desk.Ring, ring);
         }
 
-        bay.Player.Transform = BodySaves.Place(game.Player);
+        Teleport.Body(bay.Player, bay.GlobalTransform * BodySaves.Place(game.Player));
         bay.Player.Velocity = game.Player.Linear.ToGodot();
     }
 }

@@ -14,6 +14,8 @@ namespace WriteOff.Game.Smoke;
 public static class SaveRuns
 {
     private const int Pieces = 5;
+    private const float PastThePiece = 2;
+    private const float AheadOfTheMiddle = 0.5f;
 
     /// <summary>Flies out to the ring and home, with a save refused while the player is aboard.</summary>
     public static async Task FlyOutAndBack(BreakingBay bay, SaveDesk desk)
@@ -46,12 +48,29 @@ public static class SaveRuns
         }
 
         var bin = bay.Drops.Reports.Select(report => report.Point).First(point => point.MaterialId == metal);
-        Move(bay, first, bin.Center);
-        Move(bay, second, bin.Center + System.Numerics.Vector3.UnitY);
+        Move(bay, Body(bay, first), bin.Center);
+        Move(bay, Body(bay, second), bin.Center + System.Numerics.Vector3.UnitY);
         var wet = bay.Ship.Graph.Parts.First(part => part.Fluids.Count > 0);
         var drained = Draining.Drain(bay.Ship.Graph, wet.Id);
         bay.Ship.Apply(drained);
         bay.Drops.Tanks.Pump(drained.Fluids);
+    }
+
+    // A fresh bay holds the player's body in its middle until a step moves it, so a load that sweeps the body from
+    // there to the saved spot flings a piece floating there.
+    /// <summary>Floats a loose piece in the middle of the bay, and the player next to the wreck past another.</summary>
+    public static void FloatByTheWreck(BreakingBay bay)
+    {
+        var loose = BayTold.Of(bay).Loose
+            .Select(each => (RigidBody3D)bay.Ship.Bodies.Of(each.Parts[0]))
+            .OrderBy(body => bay.ToLocal(bay.Drops.ToGlobal(PieceBodies.CenterIn(bay.Drops, body))).Length())
+            .ToArray();
+        var far = bay.ToLocal(bay.Drops.ToGlobal(PieceBodies.CenterIn(bay.Drops, loose[^1])));
+        var past = far + (far.Normalized() * PastThePiece);
+        var ahead = bay.ToGlobal(past.Normalized() * AheadOfTheMiddle);
+        Move(bay, loose[0], bay.Drops.ToLocal(ahead).ToNumerics());
+        Teleport.Body(bay.Player, bay.GlobalTransform * new Transform3D(bay.Player.Basis, past));
+        bay.Player.Velocity = Vector3.Zero;
     }
 
     public static string Signs(BreakingBay bay) =>
@@ -64,11 +83,12 @@ public static class SaveRuns
         return changes.Parts.Count + changes.Joints.Count + changes.RemovedParts.Count + changes.RemovedJoints.Count;
     }
 
+    private static RigidBody3D Body(BreakingBay bay, Part part) => (RigidBody3D)bay.Ship.Bodies.Of(part.Id);
+
     private static string Metal(Part part) => part.Composition.MaxBy(entry => entry.Mass)!.MaterialId;
 
-    private static void Move(BreakingBay bay, Part part, System.Numerics.Vector3 to)
+    private static void Move(BreakingBay bay, RigidBody3D body, System.Numerics.Vector3 to)
     {
-        var body = (RigidBody3D)bay.Ship.Bodies.Of(part.Id);
         var at = PieceBodies.CenterIn(bay.Drops, body);
         body.GlobalPosition += bay.Drops.ToGlobal(to.ToGodot()) - bay.Drops.ToGlobal(at);
         body.LinearVelocity = Vector3.Zero;
