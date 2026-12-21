@@ -9,6 +9,9 @@ namespace WriteOff.Game.Smoke;
 /// <summary>The bay as the player sees it: the wreck's cuts, the pieces and where they are, and the signs.</summary>
 public sealed record BayTold(string Cut, SavedPiece[] Loose, SavedPiece[] Binned, string Signs, int Day)
 {
+    /// <summary>Each wreck out in the ring, as its seed and the parts crushed.</summary>
+    public required string Ring { get; init; }
+
     public static BayTold Of(BreakingBay bay)
     {
         var saved = BaySaves.Of(bay);
@@ -19,13 +22,17 @@ public sealed record BayTold(string Cut, SavedPiece[] Loose, SavedPiece[] Binned
         var graph = bay.Ship.Graph;
         var cut = string.Concat(graph.Parts.Select(SaveJson.Write).Concat(graph.Joints.Select(SaveJson.Write)));
         var loose = saved.Pieces.Except(caught).ToArray();
-        return new BayTold(cut, loose, caught, SaveRuns.Signs(bay), bay.Stores.Today.Number);
+        var wrecks = bay.GetNode<SaveDesk>("SaveDesk").Ring.Bodies
+            .Select(wreck => $"{wreck.Seed}: {string.Join(' ', wreck.Damage.CrushedParts)}");
+        var signs = SaveRuns.Signs(bay);
+        return new BayTold(cut, loose, caught, signs, bay.Stores.Today.Number) { Ring = string.Join("; ", wrecks) };
     }
 
     /// <summary>Throws unless <paramref name="other"/> has the same cuts and pieces, each within reach.</summary>
     public void ExpectSameAs(BayTold other, float reach)
     {
         SmokeChecks.ExpectEqual(other.Day, Day, "the day");
+        SmokeChecks.ExpectEqual(other.Ring, Ring, "the wrecks in the ring");
         SmokeChecks.ExpectEqual(other.Cut == Cut, true, "whether the wreck has the same parts and joints");
         ExpectSame(Loose, other.Loose, reach);
         ExpectSame(Binned, other.Binned, reach);

@@ -3,7 +3,6 @@ using System.Threading.Tasks;
 using Godot;
 using WriteOff.Core.Ships;
 using WriteOff.Core.Shuttle;
-using WriteOff.Core.Sorting;
 using WriteOff.Game.Bay;
 using WriteOff.Game.Common;
 using WriteOff.Game.Saves;
@@ -26,26 +25,33 @@ public static class SaveRuns
         var notice = desk.Hangar.Cockpit.Notice.Text;
         SmokeChecks.ExpectEqual(notice, "Leave the shuttle to save the game", "the notice of a save aboard");
         SmokeChecks.ExpectEqual(new SaveFolder(desk.Folder).List().Count, 0, "the saves taken aboard");
+        // A hit crushes parts of a wreck out in the ring, which the save must keep.
+        DockCrushChecks.Hit(desk.Ring.Bodies[0]);
         await SmokeChecks.Tap(tree, UiActions.LaunchShuttle);
         await SmokeChecks.Tap(tree, UiActions.BoardShuttle);
         SmokeChecks.ExpectEqual(desk.Hangar.State, ShuttleState.Parked, "the shuttle once home and left");
     }
 
-    /// <summary>Cuts five parts off the wreck and moves two of them into bins: a plate and a component.</summary>
+    /// <summary>Cuts five parts off the wreck, moves two plates of one metal into its bin and drains a part.</summary>
     public static void CutAndBin(BreakingBay bay)
     {
         var cutter = new PartCutter(bay.Ship);
         var keel = bay.Ship.Graph.Keel;
-        var plate = cutter.CutFree(part => part.Kind == PartKind.Plate && part.Id != keel)!;
-        var part = cutter.CutFree(each => each.Kind == PartKind.Component && each.Id != keel)!;
+        var first = cutter.CutFree(part => part.Kind == PartKind.Plate && part.Id != keel)!;
+        var metal = Metal(first);
+        var second = cutter.CutFree(part => part.Kind == PartKind.Plate && part.Id != keel && Metal(part) == metal)!;
         for (var more = 2; more < Pieces; more++)
         {
             cutter.CutFree(each => each.Id != keel);
         }
 
-        var metal = plate.Composition.MaxBy(entry => entry.Mass)!.MaterialId;
-        Bin(bay, plate, point => point.MaterialId == metal);
-        Bin(bay, part, point => point.Kind == DropKind.PartsRack);
+        var bin = bay.Drops.Reports.Select(report => report.Point).First(point => point.MaterialId == metal);
+        Move(bay, first, bin.Center);
+        Move(bay, second, bin.Center + System.Numerics.Vector3.UnitY);
+        var wet = bay.Ship.Graph.Parts.First(part => part.Fluids.Count > 0);
+        var drained = Draining.Drain(bay.Ship.Graph, wet.Id);
+        bay.Ship.Apply(drained);
+        bay.Drops.Tanks.Pump(drained.Fluids);
     }
 
     public static string Signs(BreakingBay bay) =>
@@ -58,12 +64,13 @@ public static class SaveRuns
         return changes.Parts.Count + changes.Joints.Count + changes.RemovedParts.Count + changes.RemovedJoints.Count;
     }
 
-    private static void Bin(BreakingBay bay, Part part, System.Func<DropPoint, bool> fits)
+    private static string Metal(Part part) => part.Composition.MaxBy(entry => entry.Mass)!.MaterialId;
+
+    private static void Move(BreakingBay bay, Part part, System.Numerics.Vector3 to)
     {
-        var point = bay.Drops.Reports.Select(report => report.Point).First(fits);
         var body = (RigidBody3D)bay.Ship.Bodies.Of(part.Id);
         var at = PieceBodies.CenterIn(bay.Drops, body);
-        body.GlobalPosition += bay.Drops.ToGlobal(point.Center.ToGodot()) - bay.Drops.ToGlobal(at);
+        body.GlobalPosition += bay.Drops.ToGlobal(to.ToGodot()) - bay.Drops.ToGlobal(at);
         body.LinearVelocity = Vector3.Zero;
         body.AngularVelocity = Vector3.Zero;
     }
