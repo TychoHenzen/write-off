@@ -52,6 +52,10 @@ public partial class BreakingBay : Node3D
     [Export]
     public BatchPreview Batch { get; set; } = null!;
 
+    /// <summary>The time since dawn and the station's power through the shadow.</summary>
+    [Export]
+    public BayPower Power { get; set; } = null!;
+
     /// <summary>A hand-built ship file to break instead of the generated hauler, as the smoke checks do.</summary>
     [Export]
     public string ShipFile { get; set; } = "";
