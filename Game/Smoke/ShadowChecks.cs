@@ -15,12 +15,12 @@ public static class ShadowChecks
 
     private static void Expect(BreakingBay bay, Lights wanted)
     {
-        var lights = bay.GetNode("Floodlights").FindChildren("*", nameof(OmniLight3D), true, false);
-        var lit = lights.Cast<OmniLight3D>().Count(light => light.Visible);
+        var lights = bay.GetNode("Floodlights").FindChildren("*", nameof(SpotLight3D), true, false);
+        var lit = lights.Cast<SpotLight3D>().Count(light => light.Visible);
         SmokeChecks.ExpectEqual(lights.Count, 4, "the floodlights");
         SmokeChecks.ExpectEqual(lit, wanted.Floods ? 4 : 0, "the floodlights that are on");
         SmokeChecks.ExpectEqual(bay.GetNode<Light3D>("Sun").Visible, wanted.Sun, "whether the sun shines");
-        SmokeChecks.ExpectEqual(bay.Crater.ChamberLight.Visible, wanted.Station, "whether the chamber is lit");
+        SmokeChecks.ExpectEqual(bay.Crater.ChamberLight.Visible, wanted.Sun, "whether the chamber fill light is on");
         SmokeChecks.ExpectEqual(bay.Player.GetNode<Light3D>("Lamp").Visible, true, "whether the suit lamp is on");
         ExpectGlows(bay, wanted);
         ExpectAmbient(bay, wanted);

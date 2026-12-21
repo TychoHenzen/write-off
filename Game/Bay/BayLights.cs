@@ -69,7 +69,8 @@ public partial class BayLights : Node
         Sun.Visible = phase == ShadowPhase.Sunlit;
         Sky.Show(phase);
         Floodlights.Show(phase);
-        Bay.Crater.ChamberLight.Visible = phase != ShadowPhase.Dark;
+        // The chamber's fill light would even out the floodlights' pools, so only the sun's phase has it.
+        Bay.Crater.ChamberLight.Visible = phase == ShadowPhase.Sunlit;
         if (phase != ShadowPhase.Dark)
         {
             Relight();
