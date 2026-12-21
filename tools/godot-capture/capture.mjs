@@ -30,7 +30,8 @@ const SILENT = ["--audio-driver", "Dummy"];
 const IMPORT = ["--headless", "--path", ".", "--import"];
 
 function missLines(output) {
-  return output.split(/\r?\n/).filter((line) => line.startsWith("CAPTURE miss "));
+  const lines = output.split(/\r?\n/);
+  return lines.filter((line) => line.startsWith("CAPTURE miss "));
 }
 
 function pngsIn(folder) {
