@@ -18,14 +18,16 @@ public sealed class PriceRelay(TradeTunables tunables)
         {
             Day = day,
             Grades = tunables.GradePrices,
-            Buyers = [.. tunables.Buyers.Select((buyer, at) => Flooded(Drifted(buyer, day, at), day, sales ?? []))],
+            Buyers =
+            [
+                .. tunables.Buyers
+                    .Select((buyer, at) => buyer with { Price = Drifted(buyer.Price, day, at) })
+                    .Select(buyer => Flooded(buyer, day, sales ?? [])),
+            ],
             // Each need takes a line of its own, -1, -2 and on, apart from the buyers'. Its options share the line, so
             // a day never makes a bulk pack dearer per unit than a small one.
             Supplies = [.. tunables.Supplies.Select(pack => Priced(pack, day))],
         };
-
-    private BuyerRate Drifted(BuyerRate buyer, int day, int at) =>
-        buyer with { Price = Drifted(buyer.Price, day, at) };
 
     private BuyerRate Flooded(BuyerRate buyer, int day, IReadOnlyList<StreamSale> sales)
     {

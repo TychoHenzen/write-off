@@ -47,7 +47,6 @@ public sealed record Stockroom
             Lots = [.. Lots.Select(lot => Less(lot, taken)).Where(lot => lot.Kilograms > 0)],
         };
 
-    // The lot with the kilograms taken off it, when it is the lot taken from.
     private static StockLot Less(StockLot lot, StockLot taken) =>
         Matches(lot, taken) ? lot with { Kilograms = lot.Kilograms - taken.Kilograms } : lot;
 
