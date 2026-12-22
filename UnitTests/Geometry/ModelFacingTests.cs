@@ -43,6 +43,28 @@ public sealed class ModelFacingTests
         Assert.Equal(ModelFit.Upright(Locker, part.Shape.Bounds()), fit);
     }
 
+    [Theory]
+    [InlineData(-3)]
+    [InlineData(0)]
+    [InlineData(3)]
+    public static void Fore_PartAnywhereAcrossTheShip_TurnsTheFrontToTheBow(float x)
+    {
+        var fit = ModelFacing.Fore(Beside(x), Locker);
+
+        AssertVector.Near(new Vector3(0, 0, -1), Vector3.Normalize(Vector3.TransformNormal(Vector3.UnitZ, fit)));
+    }
+
+    [Fact]
+    public static void Fore_Part_FillsItsBoxAtTheModelsProportions()
+    {
+        var part = Beside(3);
+
+        var placed = Placing.Placed(ModelFacing.Fore(part, Locker), Locker);
+
+        AssertVector.Near(part.Shape.Bounds().Center - new Vector3(0, 0.25f, 0), placed.Center);
+        AssertVector.Near(new Vector3(1, 0.5f, 0.5f), placed.Size);
+    }
+
     // A part 1 m deep across the ship, 1 m tall and 2 m long, its middle x metres to starboard.
     private static Part Beside(float x) => new()
     {
