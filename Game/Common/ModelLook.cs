@@ -7,4 +7,7 @@ public sealed record ModelLook(Mesh Mesh, Material? Skin)
 {
     /// <summary>Whether its front, along its own +Z axis, turns to face into the room.</summary>
     public bool FacesRoom { get; init; }
+
+    /// <summary>Whether it stretches to fill its part's whole box, as a frame's model does.</summary>
+    public bool FillsBox { get; init; }
 }

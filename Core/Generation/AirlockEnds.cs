@@ -7,8 +7,14 @@ namespace WriteOff.Core.Generation;
 /// <summary>Closes an airlock with a wall at its front and rear, and the hatch clipped between them.</summary>
 internal static class AirlockEnds
 {
-    /// <summary>The look of the plates that mark an airlock from outside: its ceiling and its hatch.</summary>
+    /// <summary>The look of the plate that marks an airlock from outside: its ceiling.</summary>
     public const string Look = "airlock";
+
+    /// <summary>
+    /// The look of the hatch in its outer wall. It keeps the ceiling's signal colour but has a look of its own, so it can
+    /// be drawn as a hatch while the ceiling stays a plate.
+    /// </summary>
+    public const string HatchLook = "airlock-hatch";
 
     private const string Hatch = "hatch";
 
@@ -20,7 +26,7 @@ internal static class AirlockEnds
         var low = new Vector3(space.Outboard - thickness, space.Plan.DeckLevel, space.Bay.From + thickness);
         var high = new Vector3(space.Outboard, space.Ceiling, space.Bay.To - thickness);
         var door = Stock.Plate(space.Plan, space.Id(Hatch), Box.Around([low, high]));
-        draft.Add(door with { Look = Look });
+        draft.Add(door with { Look = HatchLook });
         draft.Join(JointKind.Clip, space.Id("fore"), space.Id(Hatch));
         draft.Join(JointKind.Clip, space.Id("aft"), space.Id(Hatch));
     }

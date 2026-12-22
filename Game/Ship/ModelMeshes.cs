@@ -20,7 +20,7 @@ public static class ModelMeshes
     public static ArrayMesh Fit(ModelLook model, Part part, Material surface)
     {
         var bounds = model.Mesh.GetAabb().ToNumerics();
-        var fit = (model.FacesRoom ? ModelFacing.Into(part, bounds) : ModelFit.Into(part, bounds)).ToGodot();
+        var fit = Placement(model, part, bounds).ToGodot();
         var mesh = new ArrayMesh();
         for (var index = 0; index < model.Mesh.GetSurfaceCount(); index++)
         {
@@ -30,6 +30,17 @@ public static class ModelMeshes
         }
 
         return mesh;
+    }
+
+    // A model that fills its box takes the box whole, one that faces the room turns to it, and any other stands upright.
+    private static System.Numerics.Matrix4x4 Placement(ModelLook model, Part part, Box bounds)
+    {
+        if (model.FillsBox)
+        {
+            return ModelFit.Lengthwise(bounds, part.Shape.Bounds());
+        }
+
+        return model.FacesRoom ? ModelFacing.Into(part, bounds) : ModelFit.Into(part, bounds);
     }
 
     // A stretch bends normals the other way to the surface, so they move by the inverse transpose.

@@ -24,8 +24,15 @@ public partial class BoxModel : Resource
     [Export]
     public bool FacesRoom { get; set; }
 
+    /// <summary>
+    /// Whether the model stretches to fill the whole box, such as a hatch that closes a gap whose width differs from
+    /// ship to ship, instead of keeping its proportions.
+    /// </summary>
+    [Export]
+    public bool FillsBox { get; set; }
+
     /// <summary>The model as loaded, or null when its mesh is missing.</summary>
     public ModelLook? Load() => ArtFiles.Load<Mesh>(MeshPath) is { } mesh
-        ? new ModelLook(mesh, ArtFiles.Load<Material>(SkinPath)) { FacesRoom = FacesRoom }
+        ? new ModelLook(mesh, ArtFiles.Load<Material>(SkinPath)) { FacesRoom = FacesRoom, FillsBox = FillsBox }
         : null;
 }
