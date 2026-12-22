@@ -67,9 +67,16 @@ public partial class SevenDaySmoke : Node
         await SmokeChecks.Tap(tree, UiActions.OpenTender);
         await SmokeChecks.Tap(tree, UiActions.TenderSell);
         SmokeChecks.ExpectAbove((float)Bay.Stores.Today.Credits, (float)credits, "the credits after the sale");
-        await SmokeChecks.Tap(tree, UiActions.BuyFood);
-        await SmokeChecks.Tap(tree, UiActions.BuyWater);
-        await SmokeChecks.Tap(tree, UiActions.BuyOxygen);
-        await SmokeChecks.Tap(tree, UiActions.OpenTender);
+        await SmokeChecks.Tap(tree, UiActions.OpenSupplies);
+        // Food, water and oxygen, each in its standard pack. A new need starts at its standard option.
+        await SmokeChecks.Tap(tree, UiActions.BuySupply);
+        await SmokeChecks.Tap(tree, UiActions.SupplyDown);
+        await SmokeChecks.Tap(tree, UiActions.BuySupply);
+        await SmokeChecks.Tap(tree, UiActions.SupplyDown);
+        await SmokeChecks.Tap(tree, UiActions.BuySupply);
+        // Back to food for the next call, round from the last need.
+        await SmokeChecks.Tap(tree, UiActions.SupplyUp);
+        await SmokeChecks.Tap(tree, UiActions.SupplyUp);
+        await SmokeChecks.Tap(tree, UiActions.OpenSupplies);
     }
 }

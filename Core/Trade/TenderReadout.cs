@@ -2,7 +2,7 @@ using WriteOff.Core.Readouts;
 using WriteOff.Core.Sorting;
 using WriteOff.Core.Survival;
 namespace WriteOff.Core.Trade;
-/// <summary>The Tender's call: the credits, the stock up for sale with what it pays, and the Tender's packs.</summary>
+/// <summary>The Tender's call: the credits and the stock up for sale with what it pays.</summary>
 public static class TenderReadout
 {
     /// <summary>The call on <paramref name="today"/>, with <paramref name="stock"/> up for sale at the board.</summary>
@@ -13,8 +13,7 @@ public static class TenderReadout
         return string.Join(
             '\n',
             sale.Prepend(Wording.Invariant($"The Tender is here, day {today.Number}. Credits: {today.Credits:#,0} cr"))
-                .Append(Wording.Invariant($"Selling all of it pays {worth:#,0} cr"))
-                .Concat(board.Supplies.Select(Pack)));
+                .Append(Wording.Invariant($"Selling all of it pays {worth:#,0} cr")));
     }
 
     private static string Line(StockLot lot, PriceBoard board)
@@ -22,7 +21,4 @@ public static class TenderReadout
         var buyer = board.BuyerOf(lot.Channel).Buyer;
         return Wording.Invariant($"{lot.Kilograms:#,0.#} kg {lot.Name}: {board.Worth(lot):#,0.#} cr from {buyer}");
     }
-
-    private static string Pack(SupplyRate supply) =>
-        Wording.Invariant($"A pack of {Wording.Words(supply.Supply)}: {supply.Price:0.0} cr");
 }

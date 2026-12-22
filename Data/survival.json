@@ -2,8 +2,16 @@
   "daily_food_kcal": 2750,
   "daily_water_litres": 4,
   "daily_oxygen_kg": 0.85,
+  "daily_power_kwh": 12,
+  "daily_suit_kits": 1,
   "fresh_food_morale": 1,
-  "ration_bricks_cost": 20,
-  "fresh_food_cost": 60,
-  "starting_supplies": { "food_kcal": 13750, "water_litres": 20, "oxygen_kg": 4.25, "fuel_kg": 200 }
+  "ration_bricks_morale_loss": 1,
+  "starting_supplies": {
+    "food_kcal": 13750,
+    "water_litres": 20,
+    "oxygen_kg": 4.25,
+    "fuel_kg": 200,
+    "power_kwh": 60,
+    "suit_kits": 5
+  }
 }

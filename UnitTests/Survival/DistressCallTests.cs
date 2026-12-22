@@ -1,3 +1,5 @@
+using WriteOff.Core.Survival;
+using WriteOff.UnitTests.Support;
 using Xunit;
 using static WriteOff.UnitTests.Support.Rescues;
 
@@ -30,6 +32,19 @@ public sealed class DistressCallTests
         Assert.Equal(2 * Tunables.DailyFoodKcal, morning.Stored.FoodKcal, Precision);
         Assert.Equal(2 * Tunables.DailyWaterLitres, morning.Stored.WaterLitres, Precision);
         Assert.Equal(2 * Tunables.DailyOxygenKg, morning.Stored.OxygenKg, Precision);
+    }
+
+    [Fact]
+    public static void Rescue_CountedInTheBuiltModulesUse_FloorsEachStoreAtTheDaysOfThatLowerUse()
+    {
+        var built = OutOfAir(1) with { Modules = [.. Trading.Modules.Modules.Select(module => module.Id)] };
+        var use = Trading.Shelf.Use(built);
+        var tunables = DataFile.Load<DistressTunables>("distress.json");
+
+        var morning = new DistressCall(use, tunables).Rescue(built);
+
+        Assert.True(use.DailyOxygenKg < Tunables.DailyOxygenKg);
+        Assert.Equal(tunables.MinimumDays * use.DailyOxygenKg, morning.Stored.OxygenKg, Precision);
     }
 
     [Fact]
