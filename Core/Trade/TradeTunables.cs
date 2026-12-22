@@ -1,3 +1,4 @@
+using WriteOff.Core.Materials;
 using WriteOff.Core.Survival;
 using WriteOff.Core.Tuning;
 namespace WriteOff.Core.Trade;
@@ -25,6 +26,16 @@ public sealed record TradeTunables : ITunables
 
     public required GradePrices GradePrices { get; init; }
 
+    /// <summary>The worst grade that counts as clean: a lot of it or better raises its buyer's standing.</summary>
+    // ASSUMPTION: the GDD says buyers trust "clean, consistent grades" without a grade, so only grade A counts.
+    public required Grade CleanGrade { get; init; }
+
+    /// <summary>How selling a great deal of one stream in one call lowers its buyer's price.</summary>
+    public required MarketTunables Market { get; init; }
+
+    /// <summary>The contracts the Tender offers.</summary>
+    public required ContractTunables Contracts { get; init; }
+
     /// <summary>The one buyer of each channel, with its base price.</summary>
     public required IReadOnlyList<BuyerRate> Buyers { get; init; }
 
@@ -48,6 +59,10 @@ public sealed record TradeTunables : ITunables
             .Concat(TuningChecks.Positive("notice_seconds", NoticeSeconds))
             .Concat(TuningChecks.Positive("drift", Drift))
             .Concat(Drift < 1 ? [] : [$"drift must be below 1, was {Drift}"])
+            .Concat(Market.Problems())
+            .Concat(Contracts.Problems(Drift))
+            .Concat(Contracts.Offers.Where(offer => Buyers.All(buyer => buyer.Channel != offer.Channel))
+                .Select(offer => $"contracts.offers names {offer.Channel}, which no buyer takes"))
             .Concat(TuningChecks.Repeated("buyers", Buyers.Select(buyer => buyer.Channel)))
             .Concat(TuningChecks.Repeated("supplies", Supplies.Select(supply => $"{supply.Supply} {supply.Name}")))
             .Concat(Buyers.SelectMany(buyer => TuningChecks.Positive($"buyers.{buyer.Channel}.price", buyer.Price)))

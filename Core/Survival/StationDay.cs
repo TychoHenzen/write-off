@@ -1,4 +1,5 @@
 using WriteOff.Core.Sorting;
+using WriteOff.Core.Trade;
 
 namespace WriteOff.Core.Survival;
 
@@ -18,6 +19,15 @@ public sealed record StationDay
 
     /// <summary>The sorted stock the station holds for the Tender, moved out of the bins by each new wreck.</summary>
     public Stockroom Stock { get; init; } = Stockroom.Empty;
+
+    /// <summary>The Tender's sales that still weigh on prices, which fall as the player floods a buyer.</summary>
+    public IReadOnlyList<StreamSale> Sales { get; init; } = [];
+
+    /// <summary>The days of the calls whose contract offers the player has filled.</summary>
+    public IReadOnlyList<int> FilledOffers { get; init; } = [];
+
+    /// <summary>How far each buyer that has had a clean lot trusts the player, which gates its contracts.</summary>
+    public IReadOnlyList<BuyerStanding> Standing { get; init; } = [];
 
     /// <summary>The ids of the self-sufficiency modules the station has built, one of each at most.</summary>
     public IReadOnlyList<string> Modules { get; init; } = [];
