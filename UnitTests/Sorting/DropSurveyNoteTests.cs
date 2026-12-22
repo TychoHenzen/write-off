@@ -25,7 +25,7 @@ public sealed class DropSurveyNoteTests
 
         survey.Note(Drops.At(Decks[0], 12));
 
-        Assert.Equal([0, 2, 4, 5], Surveys.Kept(before, survey.Reports));
+        Assert.Equal([0, 2, 4, 5, 6], Surveys.Kept(before, survey.Reports));
         Assert.Equal(399, ((BinReport)survey.Reports[1]).Count);
         Assert.Equal(1, ((ChuteReport)survey.Reports[3]).Count);
     }
@@ -60,7 +60,7 @@ public sealed class DropSurveyNoteTests
         survey.Forget(piece);
 
         Assert.Equal(0, ((BinReport)survey.Reports[1]).Count);
-        Assert.Equal([0, 2, 3, 4, 5], Surveys.Kept(before, survey.Reports));
+        Assert.Equal([0, 2, 3, 4, 5, 6], Surveys.Kept(before, survey.Reports));
     }
 
     [Fact]
@@ -90,6 +90,6 @@ public sealed class DropSurveyNoteTests
         change(survey);
 
         Assert.Same(before, survey.Reports);
-        Assert.Equal([0, 1, 2, 3, 4, 5], Surveys.Kept(objects, survey.Reports));
+        Assert.Equal([0, 1, 2, 3, 4, 5, 6], Surveys.Kept(objects, survey.Reports));
     }
 }

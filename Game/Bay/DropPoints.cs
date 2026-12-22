@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Godot;
 using WriteOff.Core.Scanning;
 using WriteOff.Core.Sorting;
+using WriteOff.Core.Tools;
 using WriteOff.Game.Common;
 using WriteOff.Game.Player;
 using WriteOff.Game.Ship;
@@ -54,7 +55,8 @@ public partial class DropPoints : Node3D
         _held = new HeldPiece();
         _fields = new CatchFields(rules.Catch);
         var bench = new StripBench(rules);
-        _survey = new DropSurvey(rules, _prices, new Stations(tanks, bench));
+        var stations = new Stations(tanks, bench) { UseKey = BayControls.Keys(ToolControls.UseTool) };
+        _survey = new DropSurvey(rules, _prices, stations);
         _feed = new SurveyFeed(_survey, _fields, ship.Bodies.Free);
         _work = new BenchWork(bench, _survey, _feed);
         _ship = ship;
