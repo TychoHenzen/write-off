@@ -14,7 +14,8 @@ namespace WriteOff.Game.Smoke;
 /// A scripted check of the four fittings that were plain coloured boxes, in the docked hauler of the generator file's
 /// seed: every crate, chair, reactor core and log terminal is drawn as a model that fills its own box, wearing the
 /// hauler fittings' material, a tall crate is drawn as a tall model, each chair has its backrest away from the console
-/// ahead of it, and the terminal's screen is on its face toward the bow, where its records are shown.
+/// ahead of it, and the terminal's screen is on its face toward the bow, where its records are shown inside the
+/// screen's own bounds.
 /// </summary>
 public partial class FittingModelsSmoke : Node
 {
@@ -22,8 +23,7 @@ public partial class FittingModelsSmoke : Node
     // A hauler's parts are a little smaller than the generator file's sizes, and a model keeps its proportions, so a
     // thin one such as the terminal fills its depth less than its width.
     private const float MinShare = 0.9f;
-    // ASSUMPTION: the screen is the model cell at the 13th slot of the palette strip, which the fittings script draws.
-    private const float ScreenCell = 12.5f / 16;
+    private int _notes;
 
     [Export]
     public BreakingBay Bay { get; set; } = null!;
@@ -42,6 +42,7 @@ public partial class FittingModelsSmoke : Node
             parts.ForEach(part => ExpectModel(part, look));
         }
 
+        SmokeChecks.ExpectAbove(_notes, 0, "the notes on the log terminal screens of the hauler");
         SmokeChecks.Pass(this);
     }
 
@@ -70,8 +71,9 @@ public partial class FittingModelsSmoke : Node
 
         if (look == "log-terminal")
         {
-            var screen = points.Where((_, at) => Math.Abs(cells[at].X - ScreenCell) < 0.01f).Average(at => at.Z);
+            var screen = points.Where((_, at) => Math.Abs(cells[at].X - ModelScreen.Cell) < 0.01f).Average(at => at.Z);
             SmokeChecks.ExpectEqual(screen < middle, true, $"whether {part.Id} has its screen fore");
+            _notes += TerminalScreenCheck.Expect(PartNodes.MeshOf(Bay.Ship.Bodies.Of(part.Id), part.Id), part.Id.Value);
         }
     }
 
