@@ -21,15 +21,27 @@ public sealed class SavedMarketTests
     }
 
     [Fact]
+    public static void Read_ADayWithBuyerStanding_KeepsIt()
+    {
+        var day = Trading.FirstDay() with { Standing = [new BuyerStanding("Smelter", 2)] };
+
+        var read = SaveJson.Read<StationDay>(SaveJson.Write(day), "test");
+
+        Assert.Equal(day.Standing, read.Standing);
+    }
+
+    [Fact]
     public static void Read_ADayFromBeforeFloodsAndOffers_HasNoneOfThem()
     {
         var json = JsonNode.Parse(SaveJson.Write(Trading.FirstDay()))!.AsObject();
         json.Remove("Sales");
         json.Remove("FilledOffers");
+        json.Remove("Standing");
 
         var read = SaveJson.Read<StationDay>(json.ToJsonString(), "old");
 
         Assert.Empty(read.Sales);
         Assert.Empty(read.FilledOffers);
+        Assert.Empty(read.Standing);
     }
 }

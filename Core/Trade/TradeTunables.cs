@@ -1,3 +1,4 @@
+using WriteOff.Core.Materials;
 using WriteOff.Core.Survival;
 using WriteOff.Core.Tuning;
 namespace WriteOff.Core.Trade;
@@ -24,6 +25,10 @@ public sealed record TradeTunables : ITunables
     public required int DriftSeed { get; init; }
 
     public required GradePrices GradePrices { get; init; }
+
+    /// <summary>The worst grade that counts as clean: a lot of it or better raises its buyer's standing.</summary>
+    // ASSUMPTION: the GDD says buyers trust "clean, consistent grades" without a grade, so only grade A counts.
+    public required Grade CleanGrade { get; init; }
 
     /// <summary>How selling a great deal of one stream in one call lowers its buyer's price.</summary>
     public required MarketTunables Market { get; init; }

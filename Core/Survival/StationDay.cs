@@ -26,6 +26,9 @@ public sealed record StationDay
     /// <summary>The days of the calls whose contract offers the player has filled.</summary>
     public IReadOnlyList<int> FilledOffers { get; init; } = [];
 
+    /// <summary>How far each buyer that has had a clean lot trusts the player, which gates its contracts.</summary>
+    public IReadOnlyList<BuyerStanding> Standing { get; init; } = [];
+
     /// <summary>The ids of the self-sufficiency modules the station has built, one of each at most.</summary>
     public IReadOnlyList<string> Modules { get; init; } = [];
 

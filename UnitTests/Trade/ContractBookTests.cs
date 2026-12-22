@@ -12,6 +12,9 @@ public sealed class ContractBookTests
 
     private static StationDay On(int day) => Trading.OnDay(Trading.FirstDay(), day);
 
+    private static StationDay Trusted(int day) =>
+        On(day) with { Standing = [new BuyerStanding("Smelter", 1), new BuyerStanding("Foundry co-op", 1)] };
+
     [Fact]
     [Trait("Example", "E6")]
     public static void Open_OnTheFirstCall_OffersGradeALightAlloyForSixDays()
@@ -65,7 +68,7 @@ public sealed class ContractBookTests
     [Fact]
     public static void Open_TheKindsOfOffer_TakeTurnsAtEachCall()
     {
-        var channels = new[] { 3, 6, 9, 12 }.Select(day => Book.Open(On(day)).Single(offer => offer.Day == day));
+        var channels = new[] { 3, 6, 9, 12 }.Select(day => Book.Open(Trusted(day)).Single(offer => offer.Day == day));
 
         string[] expected = ["light_alloy", "copper", "ferrous", "light_alloy"];
         Assert.Equal(expected, channels.Select(offer => offer.Terms.Channel));

@@ -14,4 +14,15 @@ public sealed class ContractTunablesTests
 
         Assert.Contains("at least one offer", problems, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public static void Problems_AnOfferWithNegativeStanding_SaysSo()
+    {
+        var offers = Trading.Trade.Contracts.Offers.Select(offer => offer with { MinStanding = -1 });
+        var bad = Trading.Trade.Contracts with { Offers = [.. offers] };
+
+        var problems = string.Concat(bad.Problems(Trading.Trade.Drift));
+
+        Assert.Contains("min_standing must not be below 0", problems, StringComparison.Ordinal);
+    }
 }

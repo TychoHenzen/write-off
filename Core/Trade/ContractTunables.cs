@@ -21,5 +21,8 @@ public sealed record ContractTunables
 
     private static IEnumerable<string> Problems(ContractTerms offer) =>
         TuningChecks.Positive($"contracts.offers.{offer.Channel}.kilograms", offer.Kilograms)
-            .Concat(TuningChecks.Positive($"contracts.offers.{offer.Channel}.days", offer.Days));
+            .Concat(TuningChecks.Positive($"contracts.offers.{offer.Channel}.days", offer.Days))
+            .Concat(offer.MinStanding >= 0
+                ? []
+                : [$"contracts.offers.{offer.Channel}.min_standing must not be below 0, was {offer.MinStanding}"]);
 }

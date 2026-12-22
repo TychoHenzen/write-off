@@ -6,6 +6,7 @@
   "drift": 0.2,
   "drift_seed": 134,
   "grade_prices": { "a": 1, "b": 0.6, "c": 0.3 },
+  "clean_grade": "a",
   "market": {
     "flood_kilograms": 20000,
     "flood_drop": 0.4,
@@ -16,8 +17,8 @@
     "premium": 1.6,
     "offers": [
       { "channel": "light_alloy", "grade": "a", "kilograms": 200, "days": 6 },
-      { "channel": "copper", "grade": "a", "kilograms": 60, "days": 6 },
-      { "channel": "ferrous", "grade": "b", "kilograms": 2000, "days": 9 }
+      { "channel": "copper", "grade": "a", "kilograms": 60, "days": 6, "min_standing": 1 },
+      { "channel": "ferrous", "grade": "b", "kilograms": 2000, "days": 9, "min_standing": 1 }
     ]
   },
   "buyers": [

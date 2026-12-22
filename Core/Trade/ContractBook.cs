@@ -11,6 +11,7 @@ namespace WriteOff.Core.Trade;
 public sealed class ContractBook(TradeTunables trade)
 {
     private readonly PriceRelay _relay = new(trade);
+    private readonly Standings _standings = new(trade);
 
     /// <summary>The offers <paramref name="today"/> can still fill, oldest first.</summary>
     public IReadOnlyList<ContractOffer> Open(StationDay today) =>
@@ -49,7 +50,7 @@ public sealed class ContractBook(TradeTunables trade)
     }
 
     private IEnumerable<ContractOffer> Unfilled(StationDay today) =>
-        Made(today).Where(offer => !today.FilledOffers.Contains(offer.Day));
+        Made(today).Where(offer => !today.FilledOffers.Contains(offer.Day) && _standings.Allows(today, offer.Terms));
 
     // The offers of the calls from the longest offer's reach back to today.
     private IEnumerable<ContractOffer> Made(StationDay today)

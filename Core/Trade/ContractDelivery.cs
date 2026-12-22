@@ -9,4 +9,7 @@ public sealed record ContractDelivery(IReadOnlyList<ContractOffer> Filled, Stock
 {
     /// <summary>What the filled offers pay together, in credits.</summary>
     public double Pays => Filled.Sum(offer => offer.Pays);
+
+    /// <summary>Every lot the sale hands to a buyer: the lots the filled offers asked for, and the lots sold.</summary>
+    public IEnumerable<StockLot> Delivered => Filled.Select(offer => offer.Asked).Concat(Remaining.Lots);
 }

@@ -7,6 +7,7 @@ public sealed class Tender(TradeTunables trade)
 {
     private readonly ContractBook _contracts = new(trade);
     private readonly Market _market = new(trade.Market);
+    private readonly Standings _standings = new(trade);
 
     /// <summary>Whether the Tender calls on <paramref name="day"/>.</summary>
     public bool Calls(int day) => trade.Calls(day);
@@ -73,6 +74,7 @@ public sealed class Tender(TradeTunables trade)
             Stock = Stockroom.Empty,
             Sales = _market.Recorded(today.Sales, today.Number, delivery.Remaining.Lots),
             FilledOffers = [.. today.FilledOffers, .. delivery.Filled.Select(offer => offer.Day)],
+            Standing = _standings.After(today.Standing, delivery.Delivered),
         };
 
     private static string Filled(ContractOffer offer) =>
