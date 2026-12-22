@@ -15,6 +15,7 @@ public sealed record ModuleTunables : ITunables
 
     public IEnumerable<string> Problems() =>
         TuningChecks.Repeated("modules", Modules.Select(module => module.Id))
+            .Concat(Modules.Count > 0 ? [] : ["modules must list at least one module"])
             .Concat(Modules.SelectMany(Problems));
 
     private static IEnumerable<string> Problems(StationModule module) =>

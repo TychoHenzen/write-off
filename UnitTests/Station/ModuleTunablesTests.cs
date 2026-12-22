@@ -1,5 +1,6 @@
 using WriteOff.Core.Station;
 using WriteOff.Core.Survival;
+using WriteOff.Core.Tuning;
 using WriteOff.UnitTests.Support;
 using Xunit;
 
@@ -49,6 +50,15 @@ public sealed class ModuleTunablesTests
         var message = DataFile.ProblemOf<ModuleTunables>("modules.json", new(find, replace));
 
         Assert.Contains("modules.water_recycler." + problem, message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public static void Parse_AnEmptyList_FailsAtTheLoadBecauseTheCatalogueNeedsAModule()
+    {
+        var error = Assert.Throws<InvalidDataException>(
+            () => TuningJson.Parse<ModuleTunables>("{ \"modules\": [] }", "modules.json"));
+
+        Assert.Contains("modules must list at least one module", error.Message, StringComparison.Ordinal);
     }
 
     [Fact]

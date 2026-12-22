@@ -16,7 +16,7 @@ namespace WriteOff.Game.Bay;
 public partial class StationStores : Node
 {
     private StationDay _today = null!;
-    private DistressCall _distress = null!;
+    private DistressTunables _distressTunables = null!;
     private SuitAir _suitAir = null!;
     private SuppliesPanel _panel = null!;
 
@@ -45,15 +45,14 @@ public partial class StationStores : Node
     public override void _Ready()
     {
         var tunables = DataFiles.Load<SurvivalTunables>("survival.json");
-        var distressTunables = DataFiles.Load<DistressTunables>("distress.json");
-        _distress = new DistressCall(tunables, distressTunables);
-        _suitAir = new SuitAir(distressTunables);
+        _distressTunables = DataFiles.Load<DistressTunables>("distress.json");
+        _suitAir = new SuitAir(_distressTunables);
         var tender = new Tender(DataFiles.Load<TradeTunables>("trade.json"));
         Catalogue = new Catalogue(DataFiles.Load<ModuleTunables>("modules.json"), tender, tunables);
         _panel = new SuppliesPanel(Hud, Catalogue.Use, _suitAir);
         if (OS.IsDebugBuild())
         {
-            StoresDevKeys.AddTo(this, _suitAir, _distress);
+            StoresDevKeys.AddTo(this, _suitAir);
         }
         Track(tender.Opening(new Upkeep(tunables).FirstDay()));
     }
@@ -83,17 +82,5 @@ public partial class StationStores : Node
         Track(new Upkeep(Catalogue.Use(_today)).EndDay(_today));
         Tired.SetAwakeSeconds(0);
         Woke?.Invoke(Waking.Slept);
-    }
-
-    // The suit air is gone: the notice says why, the jaws let go of the wreck, and the next morning starts rested.
-    private void Rescue()
-    {
-        var jaws = Bay.Berth.Holding ? JawsState.Full : JawsState.Empty;
-        Hud.ShowRescue(_distress.Notice(_today, jaws), _distress.NoticeSeconds);
-        Bay.Berth.Clear();
-        _suitAir.Refill();
-        Track(_distress.Rescue(_today));
-        Tired.SetAwakeSeconds(0);
-        Woke?.Invoke(Waking.Rescued);
     }
 }
