@@ -74,7 +74,7 @@ public sealed class DayDesk(StationStores stores, PageScreen screen, DayPages pa
             return;
         }
 
-        Cursor = Cursor.Moved(step, pages.Board(stores.Today.Number));
+        Cursor = Cursor.Moved(step, pages.Board(stores.Today));
         Show(DayPage.Supplies);
     }
 

@@ -6,6 +6,20 @@
   "drift": 0.2,
   "drift_seed": 134,
   "grade_prices": { "a": 1, "b": 0.6, "c": 0.3 },
+  "market": {
+    "flood_kilograms": 20000,
+    "flood_drop": 0.4,
+    "recovery_days": 7,
+    "floor_share": 0.2
+  },
+  "contracts": {
+    "premium": 1.6,
+    "offers": [
+      { "channel": "light_alloy", "grade": "a", "kilograms": 200, "days": 6 },
+      { "channel": "copper", "grade": "a", "kilograms": 60, "days": 6 },
+      { "channel": "ferrous", "grade": "b", "kilograms": 2000, "days": 9 }
+    ]
+  },
   "buyers": [
     { "channel": "ferrous", "buyer": "Foundry co-op", "price": 0.2 },
     { "channel": "light_alloy", "buyer": "Smelter", "price": 1 },

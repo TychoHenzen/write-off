@@ -43,7 +43,12 @@ public sealed record PriceBoard
 
     private static string Line(BuyerRate buyer) =>
         Wording.Invariant(
-            $"{Wording.Capitalised(buyer.Channel.Replace('_', ' '))}: {buyer.Buyer} {buyer.Price:0.00} cr/kg");
+            $"{Wording.Capitalised(buyer.Channel.Replace('_', ' '))}: {buyer.Buyer} {buyer.Price:0.00} cr/kg")
+            + Flooding(buyer);
+
+    // A price that flooding took no whole percent off needs no word.
+    private static string Flooding(BuyerRate buyer) =>
+        buyer.Flooded < 0.005 ? string.Empty : Wording.Invariant($" (flooded, down {buyer.Flooded:0%})");
 
     // Food has its own line, and the other needs share one line between two, so the dawn's page stays on the screen.
     private IEnumerable<string> TenderLines()

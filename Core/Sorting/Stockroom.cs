@@ -37,6 +37,23 @@ public sealed record Stockroom
         };
     }
 
+    /// <summary>Whether one lot, a part excepted, holds all that <paramref name="asked"/> asks for.</summary>
+    public bool Holds(StockLot asked) => Lots.Any(lot => Matches(lot, asked) && lot.Kilograms >= asked.Kilograms);
+
+    /// <summary>This stock less <paramref name="taken"/>, which one of its lots must hold.</summary>
+    public Stockroom Without(StockLot taken) =>
+        new()
+        {
+            Lots = [.. Lots.Select(lot => Less(lot, taken)).Where(lot => lot.Kilograms > 0)],
+        };
+
+    // The lot with the kilograms taken off it, when it is the lot taken from.
+    private static StockLot Less(StockLot lot, StockLot taken) =>
+        Matches(lot, taken) ? lot with { Kilograms = lot.Kilograms - taken.Kilograms } : lot;
+
+    private static bool Matches(StockLot lot, StockLot other) =>
+        lot.Part is null && lot.Channel == other.Channel && lot.Grade == other.Grade;
+
     private static string Graded(StockLot lot) => lot.Grade is { } grade ? $", {Wording.Of(grade)}" : "";
 
     private static string Parts(IReadOnlyList<StockLot> parts)
