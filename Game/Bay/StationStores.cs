@@ -16,7 +16,7 @@ namespace WriteOff.Game.Bay;
 public partial class StationStores : Node
 {
     private StationDay _today = null!;
-    private DistressTunables _distressTunables = null!;
+    private StationRescue _rescue = null!;
     private SuitAir _suitAir = null!;
     private SuppliesPanel _panel = null!;
 
@@ -45,14 +45,15 @@ public partial class StationStores : Node
     public override void _Ready()
     {
         var tunables = DataFiles.Load<SurvivalTunables>("survival.json");
-        _distressTunables = DataFiles.Load<DistressTunables>("distress.json");
-        _suitAir = new SuitAir(_distressTunables);
+        var distressTunables = DataFiles.Load<DistressTunables>("distress.json");
+        _suitAir = new SuitAir(distressTunables);
         var tender = new Tender(DataFiles.Load<TradeTunables>("trade.json"));
         Catalogue = new Catalogue(DataFiles.Load<ModuleTunables>("modules.json"), tender, tunables);
+        _rescue = new StationRescue(this, distressTunables);
         _panel = new SuppliesPanel(Hud, Catalogue.Use, _suitAir);
         if (OS.IsDebugBuild())
         {
-            StoresDevKeys.AddTo(this, _suitAir);
+            StoresDevKeys.AddTo(this, _suitAir, _rescue);
         }
         Track(tender.Opening(new Upkeep(tunables).FirstDay()));
     }
@@ -82,5 +83,13 @@ public partial class StationStores : Node
         Track(new Upkeep(Catalogue.Use(_today)).EndDay(_today));
         Tired.SetAwakeSeconds(0);
         Woke?.Invoke(Waking.Slept);
+    }
+
+    // The suit air is gone: the Tender's rescue empties the jaws, and the next morning starts rested.
+    private void Rescue()
+    {
+        Track(_rescue.Carry());
+        Tired.SetAwakeSeconds(0);
+        Woke?.Invoke(Waking.Rescued);
     }
 }
