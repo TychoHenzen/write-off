@@ -59,6 +59,7 @@ public partial class RescueNoticeSmoke : Node
         SmokeChecks.ExpectEqual(Bay.Hud.Supplies.IsVisibleInTree(), false, "whether the supplies show in the cockpit");
         clock.ExpectShown("in the cockpit, 2 seconds after the second rescue");
         SmokeChecks.ExpectEqual(Bay.Hud.Rescue.Text, Notice(NoWreck), "the second notice's words, with empty jaws");
+        await RescueNoticePlacement.Expect(tree, Bay, Hangar.Cockpit);
         await clock.ClosePageAndTime(tree);
         SmokeChecks.ExpectEqual(Hangar.State, ShuttleState.Boarded, "the shuttle after the page's key");
         SmokeChecks.Pass(this);
