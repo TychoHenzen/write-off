@@ -10,4 +10,7 @@ public sealed record BuyerRate
 
     /// <summary>What a kilogram of grade A stock pays, in credits.</summary>
     public required double Price { get; init; }
+
+    /// <summary>The share of the price that flooding the buyer has taken off today, from 0 to 1.</summary>
+    public double Flooded { get; init; }
 }

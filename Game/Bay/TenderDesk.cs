@@ -19,7 +19,7 @@ public sealed class TenderDesk(StationStores stores, Tender tender, DayPages pag
     public string Sell()
     {
         var today = stores.Today;
-        var sale = tender.Sell(today, ReportStock.Of(stores.Bay.Drops.Reports), pages.Board(today.Number));
+        var sale = tender.Sell(today, ReportStock.Of(stores.Bay.Drops.Reports), pages.Board(today));
         if (sale.Day != today)
         {
             stores.Track(sale.Day);
@@ -29,11 +29,19 @@ public sealed class TenderDesk(StationStores stores, Tender tender, DayPages pag
         return sale.Notice;
     }
 
+    /// <summary>Builds the module <paramref name="cursor"/> marks, and gives the notice of it.</summary>
+    public string Build(int cursor)
+    {
+        var built = stores.Catalogue.Buy(stores.Today, cursor);
+        stores.Track(built.Day);
+        return built.Notice;
+    }
+
     /// <summary>Buys one pack of the option <paramref name="cursor"/> marks, and gives the notice of it.</summary>
     public string Buy(SupplyCursor cursor)
     {
         var today = stores.Today;
-        var bought = tender.Buy(today, cursor.Chosen(pages.Board(today.Number)));
+        var bought = tender.Buy(today, cursor.Chosen(pages.Board(today)));
         stores.Track(bought.Day);
         return bought.Notice;
     }

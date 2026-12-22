@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using Godot;
 using WriteOff.Core.Controls;
-using WriteOff.Core.Survival;
 using WriteOff.Core.Trade;
 using WriteOff.Game.Common;
 using WriteOff.Game.Hud;
@@ -39,7 +38,7 @@ public partial class DayCycle : Node
         _trade = DataFiles.Load<TradeTunables>("trade.json");
         var pages = new DayPages(
             _trade,
-            DataFiles.Load<SurvivalTunables>("survival.json"),
+            Stores.Catalogue,
             DataFiles.Load<ControlBindings>("controls.json"));
         _desk = new DayDesk(Stores, Page, pages);
         var tender = new TenderDesk(Stores, new Tender(_trade), pages);
