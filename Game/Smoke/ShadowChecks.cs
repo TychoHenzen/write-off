@@ -1,4 +1,5 @@
 using System.Linq;
+using System.Text.RegularExpressions;
 using Godot;
 using WriteOff.Game.Bay;
 
@@ -35,12 +36,21 @@ public static class ShadowChecks
         SmokeChecks.ExpectEqual(lens.EmissionEnabled, powered, "whether an emitter's lens glows");
         var beam = bay.Beams.Emitters[0].GetNode<GeometryInstance3D>("Beam");
         SmokeChecks.ExpectEqual(beam.Transparency == 0, powered, "whether a tractor beam shows");
+        ExpectShaderKeepsTransparency((MeshInstance3D)beam);
         var box = bay.Drops.GetNode<MeshInstance3D>("workshop_bench_box");
         var unshaded = ((StandardMaterial3D)box.GetActiveMaterial(0)).ShadingMode ==
             BaseMaterial3D.ShadingModeEnum.Unshaded;
         SmokeChecks.ExpectEqual(unshaded, powered, "whether a drop point's box shows without light");
         var sign = bay.Drops.GetNode<Label3D>("workshop_bench_sign");
         SmokeChecks.ExpectEqual(sign.Shaded, !powered, "whether a sign takes the light");
+    }
+
+    // The Transparency value only hides a shader-drawn beam when the shader scales ALPHA, because
+    // assigning it throws away the 1.0 - transparency that the engine starts it from.
+    private static void ExpectShaderKeepsTransparency(MeshInstance3D beam)
+    {
+        var code = ((ShaderMaterial)beam.GetActiveMaterial(0)).Shader.Code;
+        SmokeChecks.ExpectEqual(Regex.IsMatch(code, @"\bALPHA\s*="), false, "whether a beam shader assigns ALPHA");
     }
 
     private static void ExpectAmbient(BreakingBay bay, Lights wanted)
