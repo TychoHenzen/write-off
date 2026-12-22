@@ -52,6 +52,12 @@ public partial class RescueNoticeSmoke : Node
         clock.ExpectShown("under the dawn's page, 26 seconds after the rescue");
         await clock.ClosePageAndTime(tree);
 
+        await SecondRescueInTheCockpit(tree, clock);
+        SmokeChecks.Pass(this);
+    }
+
+    private async Task SecondRescueInTheCockpit(SceneTree tree, RescueNoticeClock clock)
+    {
         await SmokeChecks.Tap(tree, UiActions.BoardShuttle);
         SmokeChecks.ExpectEqual(Hangar.State, ShuttleState.Boarded, "the shuttle after the board key");
         await RunOutOfAir(tree);
@@ -62,7 +68,6 @@ public partial class RescueNoticeSmoke : Node
         await RescueNoticePlacement.Expect(tree, Bay, Hangar.Cockpit);
         await clock.ClosePageAndTime(tree);
         SmokeChecks.ExpectEqual(Hangar.State, ShuttleState.Boarded, "the shuttle after the page's key");
-        SmokeChecks.Pass(this);
     }
 
     private static string Notice(string wreck) => $"{Tender}\n{wreck}\n{Stores}";
