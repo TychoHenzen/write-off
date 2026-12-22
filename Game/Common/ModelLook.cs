@@ -10,4 +10,7 @@ public sealed record ModelLook(Mesh Mesh, Material? Skin)
 
     /// <summary>Whether it stretches to fill its part's whole box, as a frame's model does.</summary>
     public bool FillsBox { get; init; }
+
+    /// <summary>Whether its part's marks are drawn over it. A model with a look of its own turns this off.</summary>
+    public bool BearsMarks { get; init; } = true;
 }

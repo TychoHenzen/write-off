@@ -31,8 +31,20 @@ public partial class BoxModel : Resource
     [Export]
     public bool FillsBox { get; set; }
 
+    /// <summary>
+    /// Whether the part's marks, such as the ring's pitting and grime, are drawn over the model. A model that has a
+    /// look of its own to show, such as a hatch's door, turns this off, so its marks stay on the part but not on it.
+    /// </summary>
+    [Export]
+    public bool BearsMarks { get; set; } = true;
+
     /// <summary>The model as loaded, or null when its mesh is missing.</summary>
     public ModelLook? Load() => ArtFiles.Load<Mesh>(MeshPath) is { } mesh
-        ? new ModelLook(mesh, ArtFiles.Load<Material>(SkinPath)) { FacesRoom = FacesRoom, FillsBox = FillsBox }
+        ? new ModelLook(mesh, ArtFiles.Load<Material>(SkinPath))
+        {
+            FacesRoom = FacesRoom,
+            FillsBox = FillsBox,
+            BearsMarks = BearsMarks,
+        }
         : null;
 }

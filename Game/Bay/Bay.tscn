@@ -297,6 +297,7 @@ script = ExtResource("art_model")
 MeshPath = "res://Game/Ship/Hardware/hatch.obj"
 SkinPath = "res://Game/Ship/Hardware/hardware.tres"
 FillsBox = true
+BearsMarks = false
 
 [sub_resource type="Resource" id="Resource_girder"]
 script = ExtResource("art_model")
