@@ -19,8 +19,9 @@ public static class ModelMeshes
     /// </summary>
     public static ArrayMesh Fit(ModelLook model, Part part, Material surface)
     {
+        model = model.For(part.Shape.Bounds());
         var bounds = model.Mesh.GetAabb().ToNumerics();
-        var fit = (model.FacesRoom ? ModelFacing.Into(part, bounds) : ModelFit.Into(part, bounds)).ToGodot();
+        var fit = Placing(model, part, bounds).ToGodot();
         var mesh = new ArrayMesh();
         for (var index = 0; index < model.Mesh.GetSurfaceCount(); index++)
         {
@@ -31,6 +32,11 @@ public static class ModelMeshes
 
         return mesh;
     }
+
+    private static System.Numerics.Matrix4x4 Placing(ModelLook model, Part part, Core.Geometry.Box bounds) =>
+        model.FacesFore ? ModelFacing.Fore(part, bounds)
+        : model.FacesRoom ? ModelFacing.Into(part, bounds)
+        : ModelFit.Into(part, bounds);
 
     // A stretch bends normals the other way to the surface, so they move by the inverse transpose.
     private static Godot.Collections.Array Moved(Godot.Collections.Array arrays, Transform3D fit)
