@@ -29,6 +29,14 @@ public sealed class TenderDesk(StationStores stores, Tender tender, DayPages pag
         return sale.Notice;
     }
 
+    /// <summary>Builds the module <paramref name="cursor"/> marks, and gives the notice of it.</summary>
+    public string Build(int cursor)
+    {
+        var built = stores.Catalogue.Buy(stores.Today, cursor);
+        stores.Track(built.Day);
+        return built.Notice;
+    }
+
     /// <summary>Buys one pack of the option <paramref name="cursor"/> marks, and gives the notice of it.</summary>
     public string Buy(SupplyCursor cursor)
     {

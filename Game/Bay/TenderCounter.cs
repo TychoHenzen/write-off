@@ -25,6 +25,7 @@ public sealed class TenderCounter(TenderDesk tender, DayDesk desk, System.Action
         keys[UiActions.OpenTender] = () => this.Open(DayPage.Tender);
         keys[UiActions.OpenSupplies] = () => this.Open(DayPage.Supplies);
         keys[UiActions.TenderSell] = this.Sell;
+        keys[UiActions.OpenCatalogue] = () => this.Open(DayPage.Catalogue);
         keys[UiActions.BuySupply] = this.Buy;
         foreach (var (action, step) in Steps)
         {
@@ -60,7 +61,12 @@ public sealed class TenderCounter(TenderDesk tender, DayDesk desk, System.Action
     {
         if (desk.Page == DayPage.Supplies)
         {
-            desk.Report(tender.Buy(desk.Cursor));
+            desk.Report(tender.Buy(desk.Cursors.Supplies));
+        }
+
+        if (desk.Page == DayPage.Catalogue)
+        {
+            desk.Report(tender.Build(desk.Cursors.Module));
         }
     }
 }

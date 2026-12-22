@@ -26,6 +26,9 @@ public sealed record StationDay
     /// <summary>The days of the calls whose contract offers the player has filled.</summary>
     public IReadOnlyList<int> FilledOffers { get; init; } = [];
 
+    /// <summary>The ids of the self-sufficiency modules the station has built, one of each at most.</summary>
+    public IReadOnlyList<string> Modules { get; init; } = [];
+
     /// <summary>The same day with <paramref name="lots"/> added to the sorted stock the station holds.</summary>
     public StationDay Stowed(IEnumerable<StockLot> lots) => this with { Stock = Stock.Plus(lots) };
 
