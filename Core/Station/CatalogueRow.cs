@@ -1,6 +1,6 @@
 namespace WriteOff.Core.Station;
 
-/// <summary>One row of the catalogue: the id the save keeps, the name, the price in credits, and when it runs.</summary>
+/// <summary>One row of the catalogue: the saved id, the name, the price in credits, and when it runs.</summary>
 internal readonly record struct CatalogueRow(string Id, string Name, double Price, string Runs)
 {
     /// <summary>The row of a module.</summary>
