@@ -281,6 +281,44 @@ script = ExtResource("art_model")
 MeshPath = "res://Assets/Models/write-off/mess-table.obj"
 SkinPath = "res://Assets/Materials/write-off/sci-fi-space.tres"
 
+[sub_resource type="Resource" id="Resource_crate_low"]
+script = ExtResource("art_model")
+MeshPath = "res://Assets/Models/write-off/crate-low.obj"
+SkinPath = "res://Assets/Materials/write-off/hauler-fittings.tres"
+
+[sub_resource type="Resource" id="Resource_crate_tall"]
+script = ExtResource("art_model")
+MeshPath = "res://Assets/Models/write-off/crate-tall.obj"
+SkinPath = "res://Assets/Materials/write-off/hauler-fittings.tres"
+
+[sub_resource type="Resource" id="Resource_crate_stack"]
+script = ExtResource("art_model")
+MeshPath = "res://Assets/Models/write-off/crate-stack.obj"
+SkinPath = "res://Assets/Materials/write-off/hauler-fittings.tres"
+
+[sub_resource type="Resource" id="Resource_crate"]
+script = ExtResource("art_model")
+MeshPath = "res://Assets/Models/write-off/crate.obj"
+SkinPath = "res://Assets/Materials/write-off/hauler-fittings.tres"
+Alternates = Array[Resource]([SubResource("Resource_crate_low"), SubResource("Resource_crate_tall"), SubResource("Resource_crate_stack")])
+
+[sub_resource type="Resource" id="Resource_reactor_core"]
+script = ExtResource("art_model")
+MeshPath = "res://Assets/Models/write-off/reactor-core.obj"
+SkinPath = "res://Assets/Materials/write-off/hauler-fittings.tres"
+
+[sub_resource type="Resource" id="Resource_crew_chair"]
+script = ExtResource("art_model")
+MeshPath = "res://Assets/Models/write-off/crew-chair.obj"
+SkinPath = "res://Assets/Materials/write-off/hauler-fittings.tres"
+FacesFore = true
+
+[sub_resource type="Resource" id="Resource_log_terminal"]
+script = ExtResource("art_model")
+MeshPath = "res://Assets/Models/write-off/log-terminal.obj"
+SkinPath = "res://Assets/Materials/write-off/hauler-fittings.tres"
+FacesFore = true
+
 [sub_resource type="Resource" id="Resource_drive"]
 script = ExtResource("art_model")
 MeshPath = "res://Assets/Models/synty/Sci-Fi Space/SM_Veh_Part_Engine_03.obj"
@@ -339,6 +377,10 @@ Models = Dictionary[String, Resource]({
 "locker": SubResource("Resource_locker"),
 "galley": SubResource("Resource_galley"),
 "mess-table": SubResource("Resource_mess_table"),
+"crate": SubResource("Resource_crate"),
+"reactor-core": SubResource("Resource_reactor_core"),
+"chair": SubResource("Resource_crew_chair"),
+"log-terminal": SubResource("Resource_log_terminal"),
 "drive": SubResource("Resource_drive")
 })
 FrameModel = SubResource("Resource_girder")
