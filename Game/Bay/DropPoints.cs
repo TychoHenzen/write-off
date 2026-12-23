@@ -2,11 +2,9 @@ using System.Collections.Generic;
 using Godot;
 using WriteOff.Core.Scanning;
 using WriteOff.Core.Sorting;
-using WriteOff.Core.Tools;
 using WriteOff.Game.Common;
 using WriteOff.Game.Player;
 using WriteOff.Game.Ship;
-using PriceList = WriteOff.Core.Materials.PriceList;
 
 namespace WriteOff.Game.Bay;
 
@@ -17,13 +15,9 @@ namespace WriteOff.Game.Bay;
 /// </summary>
 public partial class DropPoints : Node3D
 {
-    private readonly PriceList _prices = DataFiles.Load<PriceList>("prices.json");
     private DropSigns _signs = new();
     private HeldPiece _held = new();
-    private CatchFields? _fields;
-    private DropSurvey? _survey;
-    private SurveyFeed? _feed;
-    private BenchWork? _work;
+    private DropWatch? _watch;
     private ShipView? _ship;
 
     [Export]
@@ -39,6 +33,9 @@ public partial class DropPoints : Node3D
     /// <summary>The sorted stock in store, which each sign adds a line for.</summary>
     public Stockroom Stored { get; set; } = Stockroom.Empty;
 
+    /// <summary>The shredder's hopper, which sorts its scrap into the bins on a night the shredder runs.</summary>
+    public ShredderHopper Hopper => _watch!.Hopper;
+
     /// <summary>What each drop point held at the last physics frame, in the sorting file's order.</summary>
     public IReadOnlyList<DropReport> Reports => _signs.Reports;
 
@@ -53,47 +50,42 @@ public partial class DropPoints : Node3D
         Tanks = tanks;
         _signs = new DropSigns();
         _held = new HeldPiece();
-        _fields = new CatchFields(rules.Catch);
-        var bench = new StripBench(rules);
-        var stations = new Stations(tanks, bench) { UseKey = BayControls.Keys(ToolControls.UseTool) };
-        _survey = new DropSurvey(rules, _prices, stations);
-        _feed = new SurveyFeed(_survey, _fields, ship.Bodies.Free);
-        _work = new BenchWork(bench, _survey, _feed);
+        _watch = new DropWatch(rules, tanks, ship);
         _ship = ship;
         var overlay = new MaterialOverlay(rules.Catalog);
         foreach (var point in rules.DropPoints)
         {
-            AddChild(_fields.Add(point));
+            AddChild(_watch.Fields.Add(point));
             AddChild(DropPointNodes.Box(point, BoxMaterial, overlay));
             AddChild(_signs.Add(point));
         }
 
-        _signs.Show(_survey.Reports, Stored);
+        _signs.Show(_watch.Survey.Reports, Stored);
         SetPhysicsProcess(true);
     }
 
     /// <summary>Each free piece that touches a drop point's field, and so is being drawn in.</summary>
-    public IEnumerable<RigidBody3D> Caught() => _fields?.Caught() ?? [];
+    public IEnumerable<RigidBody3D> Caught() => _watch?.Fields.Caught() ?? [];
 
     /// <summary>The free pieces the Tender pays for when it buys the sorted stock.</summary>
     public IReadOnlyList<RigidBody3D> ForSale() =>
-        _survey is { } survey && _feed is { } feed ? feed.BodiesOf(survey.ForSale()) : [];
+        _watch is { } watch ? watch.Feed.BodiesOf(watch.Survey.ForSale()) : [];
 
     public override void _Ready()
     {
         // After the player's tools, so a part the bench strips is gone before the next frame's rays look for it.
         ProcessPhysicsPriority = 1;
-        SetPhysicsProcess(_survey is not null);
+        SetPhysicsProcess(_watch is not null);
     }
 
     public override void _PhysicsProcess(double delta)
     {
         var held = _held.Follow(_ship!.Bodies.HeldBy(Player.Tools.Hand.Grapple));
-        _fields!.DrawIn(this, _ship.Bodies.Free.Awake, held);
-        _feed!.Refresh(this);
-        _work!.Step(_ship, this, (float)delta);
+        _watch!.Fields.DrawIn(this, _ship.Bodies.Free.Awake, held);
+        _watch.Feed.Refresh(this);
+        _watch.Work.Step(_ship, this, (float)delta);
 
         // After the step, which moves the bench's work, and a strip, which changes what lies on the bench.
-        _signs.Show(_survey!.Reports, Stored);
+        _signs.Show(_watch.Survey.Reports, Stored);
     }
 }

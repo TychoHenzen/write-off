@@ -8,6 +8,9 @@ namespace WriteOff.UnitTests.Station;
 
 public sealed class ModuleTunablesTests
 {
+    private const string NoModules =
+        "{ \"modules\": [], \"shredder\": { \"name\": \"S\", \"price\": 1, \"power_kwh\": 1, \"targets\": [] } }";
+
     [Fact]
     public static void Parse_ShippedFile_SellsAWaterRecyclerAnElectrolysisUnitAndAHydroponicsBay()
     {
@@ -56,7 +59,7 @@ public sealed class ModuleTunablesTests
     public static void Parse_AnEmptyList_FailsAtTheLoadBecauseTheCatalogueNeedsAModule()
     {
         var error = Assert.Throws<InvalidDataException>(
-            () => TuningJson.Parse<ModuleTunables>("{ \"modules\": [] }", "modules.json"));
+            () => TuningJson.Parse<ModuleTunables>(NoModules, "modules.json"));
 
         Assert.Contains("modules must list at least one module", error.Message, StringComparison.Ordinal);
     }

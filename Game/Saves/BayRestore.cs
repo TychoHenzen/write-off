@@ -28,6 +28,7 @@ public static class BayRestore
 
         bay.Berth.NextSeed = saved.NextSeed;
         bay.Drops.Tanks.Pump(saved.Tanks);
+        bay.Drops.Hopper.Stock.Add(saved.Shredded);
     }
 
     // The ship as it docked, before anything was done to it. Its readout keeps the value that hits in tow left.

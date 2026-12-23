@@ -1,0 +1,43 @@
+[
+  {
+    "name": "e6-bay-before-the-shredder",
+    "eye": [-8, 3, 4],
+    "target": [-24, -7, 15],
+    "press": ["toggle_help"],
+    "wait": 20
+  },
+  {
+    "name": "e6-shredder-beside-the-chute",
+    "press": ["dev_shredder_built"],
+    "wait": 30
+  },
+  {
+    "name": "e6-shredder-hopper-with-scrap",
+    "eye": [-15, 4, 5],
+    "target": [-27, -8, 15],
+    "press": ["dev_hopper_scrap"],
+    "wait": 200
+  },
+  {
+    "name": "e3-night-runway-shredder-on",
+    "press": ["end_day"],
+    "wait": 10
+  },
+  {
+    "name": "e3-night-runway-shredder-off",
+    "press": ["price_board", "dev_shredder_switch", "end_day", "end_day"],
+    "wait": 10
+  },
+  {
+    "name": "e4-shredder-switched-off-scrap-waits",
+    "press": ["end_day", "end_day"],
+    "wait": 40
+  },
+  {
+    "name": "e4-bins-after-the-night-it-runs",
+    "eye": [-4, 2, -22],
+    "target": [-17, -9, -24],
+    "press": ["dev_shredder_switch", "end_day", "end_day", "end_day"],
+    "wait": 60
+  }
+]
