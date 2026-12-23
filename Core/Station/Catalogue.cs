@@ -11,6 +11,9 @@ namespace WriteOff.Core.Station;
 /// </summary>
 public sealed class Catalogue(ModuleTunables modules, Tender tender, SurvivalTunables daily)
 {
+    /// <summary>The shredder the catalogue ends with.</summary>
+    public ShredderTunables Shredder => modules.Shredder;
+
     /// <summary>What a day of <paramref name="today"/> uses up, with its built modules running.</summary>
     public SurvivalTunables Use(StationDay today) =>
         modules.Shredder.Runs(modules.Effective(daily, today.Modules), today);

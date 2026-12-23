@@ -51,6 +51,7 @@
 [ext_resource type="Script" path="res://Game/Bay/ShadowSky.cs" id="43_sky"]
 [ext_resource type="PackedScene" path="res://Game/Bay/Floodlights.tscn" id="44_flood"]
 [ext_resource type="PackedScene" path="res://Game/Bay/WorkshopBench.tscn" id="45_bench"]
+[ext_resource type="PackedScene" path="res://Game/Bay/Shredder.tscn" id="48_shredder"]
 [ext_resource type="Script" path="res://Game/Bay/BayLights.cs" id="46_lights"]
 [ext_resource type="Script" path="res://Game/Bay/BayPower.cs" id="47_power"]
 
@@ -680,6 +681,9 @@ script = ExtResource("42_tug")
 Ring = NodePath("../Ring")
 
 [node name="Workshop" parent="." node_paths=PackedStringArray("Bay") instance=ExtResource("45_bench")]
+Bay = NodePath("..")
+
+[node name="Shredder" parent="." node_paths=PackedStringArray("Bay") instance=ExtResource("48_shredder")]
 Bay = NodePath("..")
 
 [node name="BayLights" type="Node" parent="." node_paths=PackedStringArray("Bay", "Sun", "Floodlights", "Sky", "ShuttleLamp", "ShuttleView", "Guide", "Workshop")]

@@ -1,5 +1,6 @@
 using WriteOff.Core.Materials;
 using WriteOff.Core.Ships;
+using WriteOff.Core.Sorting;
 
 namespace WriteOff.Core.Saves;
 
@@ -22,4 +23,7 @@ public sealed record SavedBay
     public required IReadOnlyList<SavedFlat> Flattened { get; init; }
 
     public required IReadOnlyList<FluidMass> Tanks { get; init; }
+
+    /// <summary>What the shredder sent to the bins. A save from before the shredder holds none.</summary>
+    public IReadOnlyList<ShreddedBin> Shredded { get; init; } = [];
 }

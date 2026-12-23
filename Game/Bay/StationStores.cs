@@ -54,6 +54,7 @@ public partial class StationStores : Node
         if (OS.IsDebugBuild())
         {
             StoresDevKeys.AddTo(this, _suitAir, _rescue);
+            ShredderDevKeys.AddTo(this);
         }
         Track(tender.Opening(new Upkeep(tunables).FirstDay()));
     }
@@ -77,9 +78,10 @@ public partial class StationStores : Node
         _panel.Show(today);
     }
 
-    /// <summary>The day ends and a night passes: the player eats, drinks and breathes, and wakes rested.</summary>
+    /// <summary>A night passes: the shredder sorts its hopper, and the player eats, drinks, breathes and wakes.</summary>
     public void Sleep()
     {
+        Bay.Ship.Discard(_today.ShredderRuns ? Bay.Drops.Hopper.Shred(Catalogue.Shredder) : []);
         Track(new Upkeep(Catalogue.Use(_today)).EndDay(_today));
         Tired.SetAwakeSeconds(0);
         Woke?.Invoke(Waking.Slept);
