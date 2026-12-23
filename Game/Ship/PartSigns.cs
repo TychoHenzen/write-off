@@ -15,21 +15,23 @@ public static class PartSigns
     private const float StencilPixelSize = 0.01f;
     private const float TagPixelSize = 0.008f;
     private const float OnWallPixelSize = 0.004f;
-    private const float ScreenPixelSize = 0.0012f;
-    private const float ScreenFill = 0.9f;
     private const int FontSize = 64;
     private const int OutlineSize = 16;
-    private const int ScreenOutlineSize = 6;
 
-    public static void Add(MeshInstance3D mesh, Part part)
+    /// <summary>
+    /// Adds the part's signs under <paramref name="mesh"/>, which already shows the part. A sign with a width is a
+    /// screen's words: they take their place and wrap width from the screen of the part's model.
+    /// </summary>
+    public static void Add(MeshInstance3D mesh, Part part, PartLook look)
     {
+        var screen = look.Model is null || mesh.Mesh is not { } shown ? null : ModelScreen.Of(shown);
         foreach (var sign in part.Signs)
         {
-            mesh.AddChild(Create(sign));
+            mesh.AddChild(Create(sign, screen));
         }
     }
 
-    private static Label3D Create(PartSign sign)
+    private static Label3D Create(PartSign sign, Aabb? screen)
     {
         var turns = sign.Facing is SignFacing.Up or SignFacing.Tag;
         var label = new Label3D
@@ -43,22 +45,12 @@ public static class PartSigns
             OutlineSize = OutlineSize,
             Layers = RenderLayers.Only(RenderLayers.Hull),
         };
-        return sign.Width > 0 ? OnScreen(label, sign.Width) : label;
+        return sign.Width > 0 ? ScreenNote.Place(label, screen ?? Boxed(sign)) : label;
     }
 
-    private static Label3D OnScreen(Label3D label, float width)
-    {
-        label.PixelSize = ScreenPixelSize;
-        label.OutlineSize = ScreenOutlineSize;
-        label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        label.AutowrapTrimFlags = 0;
-        label.Width = width * ScreenFill / ScreenPixelSize;
-        label.HorizontalAlignment = HorizontalAlignment.Left;
-
-        // Left-aligned words start at the label's middle, so the block moves back by half its width to sit centred.
-        label.Offset = new Vector2(-label.Width / 2, 0);
-        return label;
-    }
+    // A part drawn as a plain box has no screen, so its words sit in a square as wide as the sign, centred on it.
+    private static Aabb Boxed(PartSign sign) =>
+        new(sign.At.ToGodot() - new Vector3(sign.Width / 2, sign.Width / 2, 0), new Vector3(sign.Width, sign.Width, 0));
 
     // A label's own +X runs along its words and its +Z out of the face it is read from.
     private static Basis BasisOf(SignFacing facing) => facing switch
