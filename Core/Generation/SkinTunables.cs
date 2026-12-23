@@ -2,10 +2,7 @@ using WriteOff.Core.Tuning;
 
 namespace WriteOff.Core.Generation;
 
-/// <summary>
-/// How one maker shapes the skin that wraps its ship: one hull over every module, narrowing to a nose at the bow, with
-/// a bell round each engine at the stern.
-/// </summary>
+/// <summary>How one maker shapes the skin of its ship: one hull, a nose, a closed stern and bells.</summary>
 public sealed record SkinTunables
 {
     /// <summary>How thick the skin's slabs are, in metres.</summary>
@@ -35,19 +32,28 @@ public sealed record SkinTunables
     /// <summary>The nose's rings from the bow back, the last one the blunt tip.</summary>
     public required IReadOnlyList<NoseRing> Nose { get; init; }
 
-    /// <summary>How much bigger than the larger of two modules the skin is at the joint between them.</summary>
+    /// <summary>The metres of ship the skin takes to change its reach by one metre: 1.73 is 30 degrees.</summary>
+    public required float SlopeRun { get; init; }
+
+    /// <summary>The size of the plate that closes the stern, as a share of the stern's section.</summary>
+    public required float SternScale { get; init; }
+
+    /// <summary>How much the skin swells at a joint, as a share of the hull beside it. 1 is no bead.</summary>
     public required float JointScale { get; init; }
 
-    /// <summary>How far each side of a joint the skin takes to rise to the joint's size, in metres.</summary>
+    /// <summary>How far each side of a joint's flat the bead takes to fall back to the hull, in metres.</summary>
     public required float JointReach { get; init; }
 
-    /// <summary>How far each side of a joint the skin stays at the joint's size, in metres. Zero for a peak.</summary>
+    /// <summary>How far each side of a joint the bead stays at its full size, in metres. Zero for a peak.</summary>
     public required float JointFlat { get; init; }
 
     /// <summary>How long the bell round an engine is, in metres.</summary>
     public required float BellLength { get; init; }
 
-    /// <summary>The bell's mouth as a share of the engine's width.</summary>
+    /// <summary>The bell's mouth as a share of the height of the plate that closes the stern.</summary>
+    public required float BellMouth { get; init; }
+
+    /// <summary>The bell's far end as a share of its mouth.</summary>
     public required float BellFlare { get; init; }
 
     /// <summary>How many slabs go round a bell, an even number.</summary>
@@ -59,6 +65,9 @@ public sealed record SkinTunables
             .Concat(TuningChecks.Positive($"{name}.side_reach", SideReach))
             .Concat(TuningChecks.Positive($"{name}.crown", Crown))
             .Concat(TuningChecks.Positive($"{name}.nose_share", NoseShare))
+            .Concat(TuningChecks.Positive($"{name}.slope_run", SlopeRun))
+            .Concat(TuningChecks.Positive($"{name}.stern_scale", SternScale))
+            .Concat(TuningChecks.Positive($"{name}.bell_mouth", BellMouth))
             .Concat(TuningChecks.Positive($"{name}.joint_scale", JointScale))
             .Concat(TuningChecks.Positive($"{name}.joint_reach", JointReach))
             .Concat(Flat(name))

@@ -13,6 +13,15 @@ internal sealed record Station(float Z, Vector2 Centre, IReadOnlyList<Vector2> R
     /// <summary>How high the ring's top stands.</summary>
     public float Apex => Ring.Max(corner => corner.Y);
 
+    /// <summary>How far the ring's farthest side stands from its centre.</summary>
+    public float Reach => new[]
+    {
+        Ring.Max(corner => corner.X) - Centre.X,
+        Centre.X - Ring.Min(corner => corner.X),
+        Ring.Max(corner => corner.Y) - Centre.Y,
+        Centre.Y - Ring.Min(corner => corner.Y),
+    }.Max();
+
     public Vector3 Corner(int at) => new(Ring[at % Count].X, Ring[at % Count].Y, Z);
 
     public Station At(float z) => this with { Z = z };

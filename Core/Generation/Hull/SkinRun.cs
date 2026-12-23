@@ -5,6 +5,9 @@ namespace WriteOff.Core.Generation.Hull;
 /// <param name="Rooms">Its modules, front to back.</param>
 internal sealed record SkinRun(string Prefix, IReadOnlyList<Room> Rooms)
 {
+    /// <summary>The id of the plate that closes its stern.</summary>
+    public string Stern => $"{Prefix}-stern";
+
     public float Length => Rooms[^1].End - Rooms[0].Start;
 
     public static IEnumerable<SkinRun> Of(HullPlan plan) =>

@@ -18,6 +18,30 @@ internal static class SkinRings
         return (plan, [.. SkinRun.Of(plan).Select(run => (run, SkinStations.Of(ctx, run)))]);
     }
 
+    /// <summary>The same tunables with no collar at any joint, so the hull's own slope shows bare.</summary>
+    public static GeneratorTunables NoCollars(GeneratorTunables tunables) => tunables with
+    {
+        Makers = tunables.Makers with
+        {
+            HalvorsenYards = tunables.Makers.HalvorsenYards with
+            {
+                Skin = tunables.Makers.HalvorsenYards.Skin with { JointScale = 1 },
+            },
+            MeridianKinetic = tunables.Makers.MeridianKinetic with
+            {
+                Skin = tunables.Makers.MeridianKinetic.Skin with { JointScale = 1 },
+            },
+        },
+    };
+
+    /// <summary>The envelope that the skin of each run of the hauler of <paramref name="seed"/> is cut to.</summary>
+    public static IReadOnlyList<(SkinRun Run, SkinEnvelope Envelope)> Envelopes(int seed)
+    {
+        var plan = HullPlan.Of(Hauled.Ship(seed), Hauled.Tunables);
+        var ctx = Skinning.For(new ShipDraft(plan.Tunables.BoltInset), plan);
+        return [.. SkinRun.Of(plan).Select(run => (run, SkinEnvelope.Of(ctx, run)))];
+    }
+
     /// <summary>The ring of the skin at <paramref name="z"/>, between the two rings it lies between.</summary>
     public static SkinRing At(IReadOnlyList<SkinRing> rings, float z)
     {

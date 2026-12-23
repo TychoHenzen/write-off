@@ -34,43 +34,41 @@ public sealed class HullSkinMakerTests
 
     [Fact]
     [Trait("Example", "E3")]
-    public static void Skin_OfAMeridianHauler_ThickensToACollarAtEveryJoint()
+    public static void Skin_OfAMeridianHauler_WearsAThinBeadOnTheTubeAtEveryJoint()
     {
-        var (_, run, rings) = Spine(Meridian);
+        var scale = Hauled.Tunables.Makers.MeridianKinetic.Skin.JointScale;
+        var (_, _, bare) = Spine(Meridian, SkinRings.NoCollars(Hauled.Tunables));
+        var (_, run, rings) = Spine(Meridian, Hauled.Tunables);
 
-        foreach (var (fore, aft) in run.Rooms.Zip(run.Rooms.Skip(1)))
+        foreach (var aft in run.Rooms.Skip(1))
         {
-            var collar = SkinRings.Width(SkinRings.At(rings, aft.Start));
-            var around = Math.Max(SkinRings.Width(SkinRings.At(rings, (fore.Start + fore.End) / 2)),
-                SkinRings.Width(SkinRings.At(rings, (aft.Start + aft.End) / 2)));
+            var joint = SkinRings.Width(SkinRings.At(rings, aft.Start));
+            var tube = SkinRings.Width(SkinRings.At(bare, aft.Start));
 
-            Assert.True(collar > around, $"the joint of {fore.Id} and {aft.Id} is no wider than the modules");
+            Assert.Equal(scale, joint / tube, 0.002f);
         }
+
+        Assert.InRange(scale, 1.005f, 1.05f);
     }
 
-    [Theory]
+    [Fact]
     [Trait("Example", "E3")]
-    [InlineData(Halvorsen)]
-    [InlineData(Meridian)]
-    public static void Skin_OfEitherMaker_KeepsEachModulesOwnSectionBetweenItsJoints(int seed)
+    public static void Skin_OfAHalvorsenHauler_WearsNoCollarAtItsJoints()
     {
-        var (_, run, rings) = Spine(seed);
+        var (_, run, rings) = Spine(Halvorsen, Hauled.Tunables);
+        var (_, _, bare) = Spine(Halvorsen, SkinRings.NoCollars(Hauled.Tunables));
 
-        foreach (var room in run.Rooms)
-        {
-            var length = room.End - room.Start;
-            var early = SkinRings.At(rings, room.Start + (length * 0.35f));
-            var late = SkinRings.At(rings, room.Start + (length * 0.65f));
-
-            Assert.Equal(SkinRings.Width(early), SkinRings.Width(late), 0.001f);
-        }
+        Assert.All(run.Rooms.Skip(1), aft => Assert.Equal(
+            SkinRings.Width(SkinRings.At(bare, aft.Start)),
+            SkinRings.Width(SkinRings.At(rings, aft.Start)),
+            0.001f));
     }
 
     private static IEnumerable<SkinRing> Rings(int seed) => SkinRings.Of(seed).Runs.SelectMany(each => each.Rings);
 
-    private static Spined Spine(int seed)
+    private static Spined Spine(int seed, GeneratorTunables tunables)
     {
-        var (plan, runs) = SkinRings.Of(seed);
+        var (plan, runs) = SkinRings.Of(seed, tunables);
         return new Spined(plan, runs[0].Run, runs[0].Rings);
     }
 

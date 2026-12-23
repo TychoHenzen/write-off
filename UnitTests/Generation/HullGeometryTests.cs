@@ -52,6 +52,13 @@ public sealed class HullGeometryTests
     }
 
     [Fact]
+    public static void Reach_OfARing_IsHowFarItsFarthestSideStandsFromItsCentre()
+    {
+        Assert.Equal(1, Square.Reach, 0.001f);
+        Assert.Equal(2, Wedge.Reach, 0.001f);
+    }
+
+    [Fact]
     public static void Between_TwoRings_GivesThePlaceAlongTheWay()
     {
         var far = Square.At(10);
