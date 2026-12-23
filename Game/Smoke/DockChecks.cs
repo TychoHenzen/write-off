@@ -58,7 +58,8 @@ public static class DockChecks
     }
 
     /// <summary>
-    /// With the skin cut away, the lance slices a roof plate of the docked hauler, and the jaws hold it where it stands.
+    /// With the skin cut away, the lance slices a roof plate of the docked hauler,
+    /// and the jaws hold it where it stands.
     /// </summary>
     public static async Task ExpectCutHeld(SceneTree tree, BreakingBay bay)
     {
