@@ -30,6 +30,10 @@ uniform float star_energy = 1.6;
 uniform float dust_cells = 320.0;
 uniform float dust_chance = 0.03;
 uniform float dust_energy = 0.35;
+// 1 while the station is in the planet's shadow: no sun, the planet dark and only
+// a faint share of the ring's light, which is the ring-shine.
+uniform float shadowed = 0.0;
+uniform float ring_shine = 0.15;
 
 vec3 hash33(vec3 p) {
 	p = fract(p * vec3(0.1031, 0.103, 0.0973));
@@ -70,7 +74,7 @@ vec3 planet_color(vec3 normal, vec3 eye, vec3 sun) {
 	vec3 albedo = mix(planet_dark, planet_light, wave * 0.5 + 0.5);
 	float lit = smoothstep(-0.04, 0.3, dot(normal, sun)) * ring_shadow(normal, sun);
 	float limb = mix(0.55, 1.0, sqrt(max(dot(normal, -eye), 0.0)));
-	return albedo * (lit * limb + planet_night);
+	return albedo * (lit * limb * (1.0 - shadowed) + planet_night);
 }
 
 float ring_band(vec3 eye) {
@@ -91,10 +95,11 @@ void sky() {
 	if (hit > 0.0) {
 		color = planet_color(normalize(eye * hit - center), eye, sun);
 	}
-	color += ring_color * ring_band(eye) * (hit > 0.0 ? 0.6 : 1.0);
+	float shine = mix(1.0, ring_shine, shadowed);
+	color += ring_color * ring_band(eye) * (hit > 0.0 ? 0.6 : 1.0) * shine;
 	float facing = dot(eye, sun);
 	float disc = smoothstep(cos(sun_angular_radius), cos(sun_angular_radius * 0.7), facing);
 	float glow = pow(max(facing, 0.0), 900.0) * 0.5;
-	color += sun_color * (disc * sun_energy + glow) * step(hit, 0.0);
+	color += sun_color * (disc * sun_energy + glow) * step(hit, 0.0) * (1.0 - shadowed);
 	COLOR = color;
 }

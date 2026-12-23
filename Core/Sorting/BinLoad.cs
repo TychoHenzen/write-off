@@ -16,8 +16,8 @@ internal sealed class BinLoad
     {
         _pieces = contents.Pieces;
         _material = material;
-        _stream = contents.Stripped + _pieces.Sum(piece => piece.Assay.MassOf(material));
-        Total = contents.Stripped + _pieces.Sum(piece => piece.Assay.Total);
+        _stream = contents.Stripped + contents.Shredded.Metal + _pieces.Sum(piece => piece.Assay.MassOf(material));
+        Total = contents.Stripped + contents.Shredded.Total + _pieces.Sum(piece => piece.Assay.Total);
     }
 
     /// <summary>Everything in the bin, in kg.</summary>

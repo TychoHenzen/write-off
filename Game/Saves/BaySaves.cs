@@ -28,6 +28,7 @@ public static class BaySaves
                 .Select(group => new SavedPiece { Parts = [.. group], Body = BodySaves.Of((RigidBody3D)group.Key!) })],
             Flattened = docking.Crush is { } crush ? FlatSaves.Of(crush, part => Mesh(ship, part)) : [],
             Tanks = bay.Drops.Tanks.Contents,
+            Shredded = bay.Drops.Hopper.Stock.Contents,
         };
     }
 

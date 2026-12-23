@@ -10,7 +10,9 @@ internal sealed class ReportBuilder
     private readonly BinTerms _terms;
     private readonly PartValues _values;
     private readonly TankFarm _tanks;
+    private readonly ShredderStock _shredded;
     private readonly StripBench _bench;
+    private readonly string _useKey;
 
     /// <param name="rules">The drop points and their rules.</param>
     /// <param name="prices">What the boxes' contents sell for.</param>
@@ -21,25 +23,29 @@ internal sealed class ReportBuilder
         _terms = new BinTerms(rules.Grades, prices);
         _values = new PartValues(rules.PartsRack, prices);
         _tanks = stations.Tanks;
+        _shredded = stations.Shredded;
         _bench = stations.Bench;
+        _useKey = stations.UseKey;
     }
 
     /// <summary>The report on <paramref name="inside"/>, the pieces in the box at <paramref name="point"/>.</summary>
     /// <exception cref="ArgumentOutOfRangeException">The point is of a kind the survey does not know.</exception>
     public DropReport Build(DropPoint point, IReadOnlyList<Piece> inside) => point.Kind switch
     {
-        DropKind.Bin => BinReport.Of(point, new BinContents { Pieces = inside }, _terms),
+        DropKind.Bin => BinReport.Of(point, this.Held(point, inside), _terms),
         DropKind.PartsRack => RackReport.Of(point, inside, _values),
         DropKind.MixedChute => ChuteReport.Of(point, inside, _prices),
         DropKind.TankFarm => TankReport.Of(point, _tanks.Contents, _prices),
         DropKind.StripBench => BenchReport.Of(point, inside, _bench),
+        DropKind.WorkshopBench => WorkshopReport.Of(point, inside, _useKey),
+        DropKind.Shredder => ShredderReport.Of(point, inside),
         _ => throw new ArgumentOutOfRangeException(nameof(point), point.Kind, "Unknown kind of drop point."),
     };
 
     /// <summary>
     /// The pieces of <paramref name="inside"/>, the pieces in the box at <paramref name="point"/>, that
     /// <see cref="ReportStock"/> counts as stock to sell: all of a bin's or the chute's, and the parts the rack takes.
-    /// The bench holds work in hand, and the tank farm takes no pieces.
+    /// The bench and the workshop hold work in hand, and the tank farm takes no pieces.
     /// </summary>
     public IEnumerable<Piece> ForSale(DropPoint point, IReadOnlyList<Piece> inside) => point.Kind switch
     {
@@ -48,12 +54,17 @@ internal sealed class ReportBuilder
         _ => [],
     };
 
+    // The pieces in a bin, and what the shredder sent it.
+    private BinContents Held(DropPoint point, IReadOnlyList<Piece> inside) =>
+        new() { Pieces = inside, Shredded = _shredded.Of(point.MaterialId!) };
+
     /// <summary>Whether what <paramref name="report"/> read besides its box's pieces has changed since.</summary>
     public bool Outdated(DropReport report) => report switch
     {
-        // ASSUMPTION: a report reads only these two besides its box's pieces.
+        // ASSUMPTION: a report reads only these three besides its box's pieces.
         TankReport tank => !tank.Contents.SequenceEqual(_tanks.Contents),
         BenchReport bench => bench.Work != _bench.Work,
+        BinReport bin => bin.Shredded != _shredded.Of(bin.Point.MaterialId!),
         _ => false,
     };
 }

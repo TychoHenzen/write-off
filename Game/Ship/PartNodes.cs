@@ -29,9 +29,9 @@ public static class PartNodes
             Layers = RenderLayers.Only(RenderLayers.MaterialOverlay),
             CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
         });
-        PartSigns.Add(mesh, part);
         body.AddChild(mesh);
         Reshape(body, part, look);
+        PartSigns.Add(mesh, part, look);
     }
 
     /// <summary>Gives the part's nodes on <paramref name="body"/> the part's new shape, after a slice.</summary>

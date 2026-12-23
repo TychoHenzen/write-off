@@ -17,7 +17,7 @@ public sealed class DropSurveyStaleTests
 
         tanks.Pump([FluidMass.Of(Tanks.Water, 8)]);
 
-        Assert.Equal([0, 1, 2, 3, 5], Surveys.Kept(before, survey.Reports));
+        Assert.Equal([0, 1, 2, 3, 5, 6, 7], Surveys.Kept(before, survey.Reports));
         Assert.Equal("Tank farm\n8 kg water\nWorth 32 credits", survey.Reports[4].Text);
     }
 
@@ -42,7 +42,7 @@ public sealed class DropSurveyStaleTests
 
         bench.Step(ship, survey.OnBench(), 2);
 
-        Assert.Equal([0, 1, 2, 3, 4], Surveys.Kept(before, survey.Reports));
+        Assert.Equal([0, 1, 2, 3, 4, 6, 7], Surveys.Kept(before, survey.Reports));
         Assert.Equal("Strip bench\nStripping panel: 29%", survey.Reports[5].Text);
     }
 

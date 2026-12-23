@@ -1,0 +1,66 @@
+[
+  {
+    "name": "e7-bay-in-the-sun",
+    "eye": [0, 8, 38],
+    "target": [0, -8, -10],
+    "press": ["toggle_help"],
+    "wait": 30
+  },
+  {
+    "name": "e7-bay-in-the-shadow-floodlit",
+    "press": ["dev_shadow_starts"],
+    "wait": 20
+  },
+  {
+    "name": "e7-at-the-wreck-floodlit",
+    "eye": [11, 2, 12],
+    "target": [0, -6, -6],
+    "wait": 10
+  },
+  {
+    "name": "e7-at-the-wreck-fuel-cells-out",
+    "press": ["dev_fuel_cells_run_out"],
+    "wait": 40
+  },
+  {
+    "name": "e7-bay-fuel-cells-out",
+    "eye": [0, 8, 38],
+    "target": [0, -8, -10],
+    "wait": 10
+  },
+  {
+    "name": "e7-bay-sun-returns",
+    "press": ["dev_sun_returns"],
+    "wait": 20
+  },
+  {
+    "name": "e5-night-screen-before",
+    "press": ["end_day"],
+    "wait": 10
+  },
+  {
+    "name": "e5-bank-on-the-bench",
+    "shows": "reactor4-battery-bank-1",
+    "eye": [0, -8.4, 34.2],
+    "target": [0, -9.35, 31],
+    "press": ["price_board", "end_day", "dev_bank_on_bench"],
+    "wait": 60
+  },
+  {
+    "name": "e5-bank-installed",
+    "press": ["dev_hold_use_tool"],
+    "wait": 10
+  },
+  {
+    "name": "e5-night-screen-after",
+    "press": ["dev_release_use_tool", "end_day"],
+    "wait": 10
+  },
+  {
+    "name": "e7-bank-bay-lit-when-fuel-cells-run-out",
+    "eye": [0, 8, 38],
+    "target": [0, -8, -10],
+    "press": ["price_board", "end_day", "dev_fuel_cells_run_out"],
+    "wait": 40
+  }
+]

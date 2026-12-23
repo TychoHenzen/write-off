@@ -13,6 +13,9 @@ public sealed record BinReport : DropReport
     /// <summary>The clean material the strip bench sent to the bin, in kg.</summary>
     public double Stripped { get; init; }
 
+    /// <summary>What the shredder sent to the bin, fines included, in kg.</summary>
+    public ShreddedLot Shredded { get; init; }
+
     /// <summary>The bin's purity and grade, or null while it is empty.</summary>
     public BinGrade? Graded { get; init; }
 
@@ -42,6 +45,7 @@ public sealed record BinReport : DropReport
             Count = contents.Pieces.Count,
             Mass = load.Total,
             Stripped = contents.Stripped,
+            Shredded = contents.Shredded,
             Graded = graded,
             Worst = load.Worst()?.Name,
             Worth = terms.Prices.BinWorth(point.Material, graded.Grade, load.Total - load.Torn(terms.Prices)),
@@ -57,14 +61,9 @@ public sealed record BinReport : DropReport
             yield break;
         }
 
-        if (Count > 0)
+        foreach (var line in Held())
         {
-            yield return Wording.Invariant($"{Wording.Counted(Count, "piece")}, {Mass - Stripped:0} kg");
-        }
-
-        if (Stripped > 0)
-        {
-            yield return Wording.Invariant($"{Stripped:0} kg stripped");
+            yield return line;
         }
 
         yield return Wording.Invariant($"{graded.Purity * 100:0.#}% {Point.Material.Name}, {Wording.Of(graded.Grade)}");
@@ -72,6 +71,26 @@ public sealed record BinReport : DropReport
         if (Worst is not null)
         {
             yield return $"Dragging it down: {Worst}";
+        }
+    }
+
+    // What the bin holds besides its grade: its pieces, and what the strip bench and the shredder sent it.
+    private IEnumerable<string> Held()
+    {
+        if (Count > 0)
+        {
+            var pieces = Mass - Stripped - Shredded.Total;
+            yield return Wording.Invariant($"{Wording.Counted(Count, "piece")}, {pieces:0} kg");
+        }
+
+        if (Stripped > 0)
+        {
+            yield return Wording.Invariant($"{Stripped:0} kg stripped");
+        }
+
+        if (Shredded.Total > 0)
+        {
+            yield return Wording.Invariant($"{Shredded.Total:0} kg shredded");
         }
     }
 }

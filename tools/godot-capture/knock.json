@@ -1,15 +1,17 @@
 [
   {
     "name": "console-at-90",
+    "shows": "console",
     "examples": ["E9"],
     "ship_frame": true,
     "eye": [1.6, -2.0, -11],
-    "target": [0, -2.4, -9],
+    "target": [0, -2.55, -9],
     "press": ["toggle_help", "dev_dock_worn_hauler", "select_driver"],
     "wait": 30
   },
   {
     "name": "panel-low-clip-cut",
+    "shows": "panel-port-1a",
     "examples": ["E9"],
     "ship_frame": true,
     "eye": [-2.2, 0.4, -13.4],
@@ -19,6 +21,7 @@
   },
   {
     "name": "panel-high-clip-cut",
+    "shows": "panel-port-1a",
     "examples": ["E9"],
     "ship_frame": true,
     "eye": [-2.2, 0.4, -13.4],
@@ -28,6 +31,7 @@
   },
   {
     "name": "panel-hooked",
+    "shows": "panel-port-1a",
     "examples": ["E9"],
     "ship_frame": true,
     "eye": [0, -1, -15.4],
@@ -37,12 +41,14 @@
   },
   {
     "name": "panel-reeled-in",
+    "shows": "panel-port-1a",
     "examples": ["E9"],
     "press": ["reel_in", "reel_in", "reel_in", "reel_in", "reel_in", "reel_in", "reel_in"],
     "wait": 60
   },
   {
     "name": "panel-swung-to-the-console",
+    "shows": "panel-port-1a",
     "examples": ["E9"],
     "ship_frame": true,
     "eye": [0, -1, -15.4],
@@ -51,17 +57,20 @@
   },
   {
     "name": "panel-thrown",
+    "shows": "panel-port-1a",
     "examples": ["E9"],
     "press": ["throw_piece"],
     "wait": 4
   },
   {
     "name": "panel-hits-the-console",
+    "shows": "panel-port-1a",
     "examples": ["E9"],
     "wait": 20
   },
   {
     "name": "console-after-the-hit",
+    "shows": "console",
     "examples": ["E9"],
     "ship_frame": true,
     "eye": [2.2, -2.0, -9],

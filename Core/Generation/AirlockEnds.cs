@@ -11,8 +11,8 @@ internal static class AirlockEnds
     public const string Look = "airlock";
 
     /// <summary>
-    /// The look of the hatch in its outer wall. It keeps the ceiling's signal colour but has a look of its own, so it can
-    /// be drawn as a hatch while the ceiling stays a plate.
+    /// The look of the hatch in its outer wall. It keeps the ceiling's signal colour but has a look of its own, so it
+    /// can be drawn as a hatch while the ceiling stays a plate.
     /// </summary>
     public const string HatchLook = "airlock-hatch";
 

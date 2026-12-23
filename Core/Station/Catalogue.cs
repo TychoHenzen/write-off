@@ -5,18 +5,23 @@ using WriteOff.Core.Trade;
 namespace WriteOff.Core.Station;
 
 /// <summary>
-/// The Tender's catalogue of self-sufficiency modules: each with its price and the days it takes to pay for itself,
-/// and what building one does to the station's daily use. The module under the cursor stands in square brackets.
+/// The Tender's catalogue of self-sufficiency modules, each with its price and the days it takes to pay for itself,
+/// and what building one does to the station's daily use, then the shredder. The row under the cursor stands in square
+/// brackets.
 /// </summary>
 public sealed class Catalogue(ModuleTunables modules, Tender tender, SurvivalTunables daily)
 {
+    /// <summary>The shredder the catalogue ends with.</summary>
+    public ShredderTunables Shredder => modules.Shredder;
+
     /// <summary>What a day of <paramref name="today"/> uses up, with its built modules running.</summary>
-    public SurvivalTunables Use(StationDay today) => modules.Effective(daily, today.Modules);
+    public SurvivalTunables Use(StationDay today) =>
+        modules.Shredder.Runs(modules.Effective(daily, today.Modules), today);
 
     /// <summary>The cursor after <paramref name="step"/>: up and down go round the modules.</summary>
     public int Moved(int cursor, CursorStep step)
     {
-        var count = modules.Modules.Count;
+        var count = modules.Modules.Count + 1;
         return step switch
         {
             CursorStep.Up => (cursor + count - 1) % count,
@@ -29,18 +34,17 @@ public sealed class Catalogue(ModuleTunables modules, Tender tender, SurvivalTun
     public string Of(StationDay today, PriceBoard board, int cursor)
     {
         var head = Wording.Invariant($"The Tender's catalogue, day {today.Number}. Credits: {today.Credits:#,0} cr");
-        var rows = modules.Modules.Select((module, at) =>
-        {
-            var line = this.Line(module, today, board);
-            return (at == cursor ? $"[{line}]" : line) + Effect(module);
-        });
+        var shredder = ShredderOffer.Line(modules.Shredder, today);
+        var rows = modules.Modules
+            .Select((module, at) => Marked(this.Line(module, today, board), at, cursor) + Effect(module))
+            .Append(Marked(shredder, modules.Modules.Count, cursor) + ShredderOffer.Effect(modules.Shredder));
         return string.Join('\n', rows.Prepend("Build once, then run it on kits from the Tender.").Prepend(head));
     }
 
-    /// <summary>Builds the module under <paramref name="cursor"/>, if the Tender calls and credits suffice.</summary>
+    /// <summary>Builds what the cursor marks, if the Tender calls and credits suffice.</summary>
     public TradeResult Buy(StationDay today, int cursor)
     {
-        var module = modules.Modules[cursor];
+        var module = this.RowAt(cursor);
         if (!tender.Calls(today.Number))
         {
             return new(today, tender.Away(today));
@@ -58,8 +62,15 @@ public sealed class Catalogue(ModuleTunables modules, Tender tender, SurvivalTun
         }
 
         var built = today with { Credits = today.Credits - module.Price, Modules = [.. today.Modules, module.Id] };
-        return new(built, Wording.Invariant($"Built {module.Name} for {module.Price:#,0} cr. It runs from tomorrow"));
+        return new(built, Wording.Invariant($"Built {module.Name} for {module.Price:#,0} cr. {module.Runs}"));
     }
+
+    // The row at the cursor: a module, or the shredder after them.
+    private CatalogueRow RowAt(int cursor) => cursor < modules.Modules.Count
+        ? CatalogueRow.Of(modules.Modules[cursor])
+        : CatalogueRow.Of(modules.Shredder);
+
+    private static string Marked(string line, int at, int cursor) => at == cursor ? $"[{line}]" : line;
 
     private string Line(StationModule module, StationDay today, PriceBoard board) =>
         today.Modules.Contains(module.Id) ? $"{module.Name}: installed" : this.Offer(module, board);

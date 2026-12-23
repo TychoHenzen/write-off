@@ -43,7 +43,9 @@ internal static class Records
         part.Look == Terminal && part.Id.StartsWith($"{room.Id}-", StringComparison.Ordinal);
 
     // ASSUMPTION: a log terminal stands with its back to the room's rear wall, so its screen is its face toward the
-    // bow, and the words float half a plate off it, as a door's sign does off its wall.
+    // bow, and the words float half a plate off it, as a door's sign does off its wall. A terminal drawn as a model
+    // shows them on the model's own screen instead, which the game finds from the model's mesh, so this place and
+    // width are only for a terminal drawn as a plain box.
     private static PartDefinition Screen(PartDefinition terminal, IReadOnlyList<Document> documents, float thickness)
     {
         var face = terminal.Center - new Vector3(0, 0, (terminal.Size.Z + thickness) / 2);

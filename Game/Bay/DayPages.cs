@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using WriteOff.Core.Controls;
+using WriteOff.Core.Power;
 using WriteOff.Core.Sorting;
 using WriteOff.Core.Station;
 using WriteOff.Core.Survival;
@@ -19,6 +20,7 @@ public sealed class DayPages(TradeTunables trade, Catalogue catalogue, ControlBi
 {
     private readonly PriceRelay _relay = new(trade);
     private readonly ContractBook _contracts = new(trade);
+    private readonly StationPower _power = new(DataFiles.Load<PowerTunables>("power.json"));
 
     /// <summary>The price board of <paramref name="today"/>, with the prices its buyers have been flooded to.</summary>
     public PriceBoard Board(StationDay today) => _relay.Board(today.Number, today.Sales);
@@ -31,7 +33,7 @@ public sealed class DayPages(TradeTunables trade, Catalogue catalogue, ControlBi
     {
         var runway = new Runway(catalogue.Use(today)).Days(today, Board(today));
         var hints = new[] { Hint(UiActions.EndDay, "sleep until dawn"), Hint(UiActions.PriceBoard, "today's prices") };
-        var night = NightReadout.Of(today, trade);
+        var night = $"{_power.Line(today.BatteryBanks)}\n{NightReadout.Of(today, trade)}";
         return new PageText(NightReadout.Headline(runway), $"{night}\n\n{string.Join("   ", hints)}");
     }
 

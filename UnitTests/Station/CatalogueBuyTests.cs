@@ -78,10 +78,10 @@ public sealed class CatalogueBuyTests
 
     [Theory]
     [InlineData(CursorStep.Down, 0, 1)]
-    [InlineData(CursorStep.Down, 2, 0)]
-    [InlineData(CursorStep.Up, 0, 2)]
-    [InlineData(CursorStep.Up, 2, 1)]
-    public static void Moved_UpOrDown_GoesRoundTheModules(CursorStep step, int from, int to) =>
+    [InlineData(CursorStep.Down, 3, 0)]
+    [InlineData(CursorStep.Up, 0, 3)]
+    [InlineData(CursorStep.Up, 3, 2)]
+    public static void Moved_UpOrDown_GoesRoundTheModulesAndTheShredder(CursorStep step, int from, int to) =>
         Assert.Equal(to, Trading.Shelf.Moved(from, step));
 
     [Theory]

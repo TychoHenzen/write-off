@@ -48,6 +48,12 @@
 [ext_resource type="Script" path="res://Game/Saves/SaveDesk.cs" id="40_desk"]
 [ext_resource type="PackedScene" path="res://Game/Saves/SaveList.tscn" id="41_saves"]
 [ext_resource type="Script" path="res://Game/Ring/TugRun.cs" id="42_tug"]
+[ext_resource type="Script" path="res://Game/Bay/ShadowSky.cs" id="43_sky"]
+[ext_resource type="PackedScene" path="res://Game/Bay/Floodlights.tscn" id="44_flood"]
+[ext_resource type="PackedScene" path="res://Game/Bay/WorkshopBench.tscn" id="45_bench"]
+[ext_resource type="PackedScene" path="res://Game/Bay/Shredder.tscn" id="48_shredder"]
+[ext_resource type="Script" path="res://Game/Bay/BayLights.cs" id="46_lights"]
+[ext_resource type="Script" path="res://Game/Bay/BayPower.cs" id="47_power"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_wall"]
 shader = ExtResource("2_grid")
@@ -276,6 +282,44 @@ script = ExtResource("art_model")
 MeshPath = "res://Assets/Models/write-off/mess-table.obj"
 SkinPath = "res://Assets/Materials/write-off/sci-fi-space.tres"
 
+[sub_resource type="Resource" id="Resource_crate_low"]
+script = ExtResource("art_model")
+MeshPath = "res://Assets/Models/write-off/crate-low.obj"
+SkinPath = "res://Assets/Materials/write-off/hauler-fittings.tres"
+
+[sub_resource type="Resource" id="Resource_crate_tall"]
+script = ExtResource("art_model")
+MeshPath = "res://Assets/Models/write-off/crate-tall.obj"
+SkinPath = "res://Assets/Materials/write-off/hauler-fittings.tres"
+
+[sub_resource type="Resource" id="Resource_crate_stack"]
+script = ExtResource("art_model")
+MeshPath = "res://Assets/Models/write-off/crate-stack.obj"
+SkinPath = "res://Assets/Materials/write-off/hauler-fittings.tres"
+
+[sub_resource type="Resource" id="Resource_crate"]
+script = ExtResource("art_model")
+MeshPath = "res://Assets/Models/write-off/crate.obj"
+SkinPath = "res://Assets/Materials/write-off/hauler-fittings.tres"
+Alternates = Array[Resource]([SubResource("Resource_crate_low"), SubResource("Resource_crate_tall"), SubResource("Resource_crate_stack")])
+
+[sub_resource type="Resource" id="Resource_reactor_core"]
+script = ExtResource("art_model")
+MeshPath = "res://Assets/Models/write-off/reactor-core.obj"
+SkinPath = "res://Assets/Materials/write-off/hauler-fittings.tres"
+
+[sub_resource type="Resource" id="Resource_crew_chair"]
+script = ExtResource("art_model")
+MeshPath = "res://Assets/Models/write-off/crew-chair.obj"
+SkinPath = "res://Assets/Materials/write-off/hauler-fittings.tres"
+FacesFore = true
+
+[sub_resource type="Resource" id="Resource_log_terminal"]
+script = ExtResource("art_model")
+MeshPath = "res://Assets/Models/write-off/log-terminal.obj"
+SkinPath = "res://Assets/Materials/write-off/hauler-fittings.tres"
+FacesFore = true
+
 [sub_resource type="Resource" id="Resource_drive"]
 script = ExtResource("art_model")
 MeshPath = "res://Assets/Models/synty/Sci-Fi Space/SM_Veh_Part_Engine_03.obj"
@@ -353,6 +397,10 @@ Models = Dictionary[String, Resource]({
 "locker": SubResource("Resource_locker"),
 "galley": SubResource("Resource_galley"),
 "mess-table": SubResource("Resource_mess_table"),
+"crate": SubResource("Resource_crate"),
+"reactor-core": SubResource("Resource_reactor_core"),
+"chair": SubResource("Resource_crew_chair"),
+"log-terminal": SubResource("Resource_log_terminal"),
 "drive": SubResource("Resource_drive"),
 "breaker": SubResource("Resource_breaker"),
 "valve": SubResource("Resource_valve"),
@@ -506,7 +554,7 @@ albedo_color = Color(0.75, 0.75, 0.78, 1)
 metallic = 0.6
 roughness = 0.4
 
-[node name="Bay" type="Node3D" node_paths=PackedStringArray("Player", "Hud", "Ship", "Drops", "Beams", "Stores", "Budget", "Feedback", "Crater", "Batch")]
+[node name="Bay" type="Node3D" node_paths=PackedStringArray("Player", "Hud", "Ship", "Drops", "Beams", "Stores", "Budget", "Feedback", "Crater", "Batch", "Power")]
 script = ExtResource("1_bay")
 Player = NodePath("EvaPlayer")
 Hud = NodePath("Hud")
@@ -518,11 +566,17 @@ Budget = NodePath("PieceBudget")
 Feedback = NodePath("FeedbackForm")
 Crater = NodePath("Crater")
 Batch = NodePath("BatchPreview")
+Power = NodePath("BayPower")
 
 [node name="Environment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_bay")
+script = ExtResource("43_sky")
+RingShine = Color(0.78, 0.7, 0.55, 1)
+RingShineEnergy = 0.02
 
-[node name="Floodlight" type="DirectionalLight3D" parent="."]
+[node name="Floodlights" parent="." instance=ExtResource("44_flood")]
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
 transform = Transform3D(0.866025, -0.25, 0.433013, 0, 0.866025, 0.5, -0.5, -0.433013, 0.75, 0, 0, 0)
 light_energy = 0.7
 
@@ -689,6 +743,28 @@ Plate = SubResource("StandardMaterial3D_stored_plate")
 [node name="TugRun" type="Node" parent="." node_paths=PackedStringArray("Ring")]
 script = ExtResource("42_tug")
 Ring = NodePath("../Ring")
+
+[node name="Workshop" parent="." node_paths=PackedStringArray("Bay") instance=ExtResource("45_bench")]
+Bay = NodePath("..")
+
+[node name="Shredder" parent="." node_paths=PackedStringArray("Bay") instance=ExtResource("48_shredder")]
+Bay = NodePath("..")
+
+[node name="BayLights" type="Node" parent="." node_paths=PackedStringArray("Bay", "Sun", "Floodlights", "Sky", "ShuttleLamp", "ShuttleView", "Guide", "Workshop")]
+script = ExtResource("46_lights")
+Bay = NodePath("..")
+Sun = NodePath("../Sun")
+Floodlights = NodePath("../Floodlights")
+Sky = NodePath("../Environment")
+ShuttleLamp = NodePath("../Shuttle/Cockpit/Lamp")
+ShuttleView = NodePath("../Shuttle/Cockpit")
+Guide = NodePath("../ApproachGuide")
+Workshop = NodePath("../Workshop")
+
+[node name="BayPower" type="Node" parent="." node_paths=PackedStringArray("Bay", "Lights")]
+script = ExtResource("47_power")
+Bay = NodePath("..")
+Lights = NodePath("../BayLights")
 
 [node name="SaveList" parent="." instance=ExtResource("41_saves")]
 

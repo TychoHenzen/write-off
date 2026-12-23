@@ -24,4 +24,12 @@ public static class ModelFacing
             ? ModelFit.Upright(model, box)
             : ModelFit.Standing(model, box, Matrix4x4.CreateRotationY(-side * MathF.PI / 2));
     }
+
+    // ASSUMPTION: the bow lies toward -Z, because a room's Fore is its smaller Z in every kit.
+    /// <summary>
+    /// The transform from the model's frame into <paramref name="part"/>'s box, with the model's front (+Z) toward
+    /// the ship's bow (-Z), as a chair faces the console ahead of it.
+    /// </summary>
+    public static Matrix4x4 Fore(Part part, Box model) =>
+        ModelFit.Standing(model, part.Shape.Bounds(), Matrix4x4.CreateRotationY(MathF.PI));
 }
