@@ -25,6 +25,7 @@ internal static class BreakerSites
             Wall = DoorWall.Name(fitting.Aft, ShipSides.Name(side)),
             LabelAt = new Vector3(box.Center.X, box.Center.Y + size.Y, rear.Fore + (plan.Thickness / 2)),
             LabelFacing = SignFacing.Aft,
+            Front = PartFront.Aft,
         };
     }
 
@@ -60,6 +61,7 @@ internal static class BreakerSites
             Wall = clamp.HostPlate,
             LabelAt = box.Center + (Vector3.UnitY * size.Y),
             LabelFacing = SignFacing.Tag,
+            Front = PartFront.Outward,
         };
     }
 

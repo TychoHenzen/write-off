@@ -33,13 +33,13 @@ public static class ModelMeshes
         return mesh;
     }
 
-    // A model that fills its box takes the box whole, one that faces fore or into the room turns to it, and any other
-    // stands upright.
+    // A model that fills its box takes the box whole axis for axis, one that faces fore or into the room turns to it,
+    // and any other stands upright.
     private static System.Numerics.Matrix4x4 Placing(ModelLook model, Part part, Box bounds)
     {
         if (model.FillsBox)
         {
-            return ModelFit.Lengthwise(bounds, part.Shape.Bounds());
+            return ModelFit.Stretched(bounds, part.Shape.Bounds());
         }
 
         return model.FacesFore ? ModelFacing.Fore(part, bounds)

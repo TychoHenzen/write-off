@@ -26,7 +26,7 @@ internal static class AirlockEnds
         var low = new Vector3(space.Outboard - thickness, space.Plan.DeckLevel, space.Bay.From + thickness);
         var high = new Vector3(space.Outboard, space.Ceiling, space.Bay.To - thickness);
         var door = Stock.Plate(space.Plan, space.Id(Hatch), Box.Around([low, high]));
-        draft.Add(door with { Look = HatchLook });
+        draft.Add(door with { Look = HatchLook, SliceLook = Look });
         draft.Join(JointKind.Clip, space.Id("fore"), space.Id(Hatch));
         draft.Join(JointKind.Clip, space.Id("aft"), space.Id(Hatch));
     }

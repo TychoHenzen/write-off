@@ -29,6 +29,12 @@ public sealed record PartDefinition
     /// </summary>
     public string Look { get; init; } = "";
 
+    /// <summary>Which way the front of the part's model looks. Left out, it looks into the room.</summary>
+    public PartFront Front { get; init; }
+
+    /// <summary>The look a slice of the part wears. Left out, a slice keeps the part's look.</summary>
+    public string SliceLook { get; init; } = "";
+
     /// <summary>What the ship's past left on the part. Left out, it carries nothing.</summary>
     public IReadOnlyList<PartMark> Marks { get; init; } = [];
 
