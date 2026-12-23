@@ -1,13 +1,15 @@
 [
   {
     "name": "e13-electronics-bin-sign-empty",
+    "shows": "electronics_bin_sign",
     "examples": ["E13"],
     "eye": [11, -3.2, -32],
-    "target": [17, -3.6, -29.2],
+    "target": [17, -3.6, -30.5],
     "wait": 30
   },
   {
     "name": "e13-electronics-bin-sign-untorn-electronics",
+    "shows": "electronics_bin_sign",
     "examples": ["E13"],
     "press": ["dev_bin_intact_electronics"],
     "eye": [11, -3.2, -32],
@@ -16,42 +18,47 @@
   },
   {
     "name": "e11-console-panel-before-the-tear",
+    "shows": "bridge1-console-0",
     "examples": ["E11"],
     "press": ["select_driver", "dev_console_last_bolt"],
     "ship_frame": true,
     "eye": [1.5, -1.2, -23.9],
-    "target": [0.6, -2.4, -25.67],
+    "target": [0.45, -2.6, -25.3],
     "wait": 30
   },
   {
     "name": "e11-console-grapple-before-the-pull",
+    "shows": "bridge1-console-0",
     "examples": ["E11"],
     "press": ["select_grapple"],
     "ship_frame": true,
     "eye": [1.5, -1.2, -23.9],
-    "target": [0.6, -2.4, -25.67],
+    "target": [0.45, -2.6, -25.3],
     "wait": 30
   },
   {
     "name": "e11-console-grapple-during-the-pull",
+    "shows": "bridge1-console-0",
     "examples": ["E11"],
     "ship_frame": true,
     "eye": [1.5, -1.2, -23.9],
-    "target": [0.6, -2.4, -25.67],
+    "target": [0.45, -2.6, -25.3],
     "hold": ["use_tool"],
     "wait": 30
   },
   {
     "name": "e11-console-panel-after-the-tear",
+    "shows": "bridge1-console-0",
     "examples": ["E11"],
     "press": ["select_driver", "dev_tear_console"],
     "ship_frame": true,
     "eye": [1.5, -1.2, -23.9],
-    "target": [0.6, -2.4, -25.67],
+    "target": [0.45, -2.6, -25.3],
     "wait": 30
   },
   {
     "name": "e12-pump-panel-before-the-pull",
+    "shows": "reactor4-pump-2",
     "examples": ["E12"],
     "press": ["select_driver", "dev_pump_arrival_condition"],
     "ship_frame": true,
@@ -61,6 +68,7 @@
   },
   {
     "name": "e12-pump-grapple-during-the-pull",
+    "shows": "reactor4-pump-2",
     "examples": ["E12"],
     "press": ["select_grapple"],
     "ship_frame": true,
@@ -71,6 +79,7 @@
   },
   {
     "name": "e12-pump-pulled-free-by-the-grapple",
+    "shows": "reactor4-pump-2",
     "examples": ["E12"],
     "ship_frame": true,
     "eye": [-0.4, -1.9, 14.85],
@@ -80,12 +89,14 @@
   },
   {
     "name": "e12-pump-panel-after-the-tear",
+    "shows": "reactor4-pump-2",
     "examples": ["E12"],
     "press": ["select_driver"],
     "wait": 30
   },
   {
     "name": "e13-electronics-bin-sign-torn-electronics",
+    "shows": "electronics_bin_sign",
     "examples": ["E13"],
     "press": ["dev_bin_torn_console_electronics"],
     "eye": [11, -3.2, -32],

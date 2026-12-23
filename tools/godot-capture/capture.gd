@@ -19,6 +19,15 @@ extends Node
 # taps throw_piece, which the grapple reads as an input event, lists the throw in
 # "press_held". The holds go up when the shot ends. The player spawns at (0,0,35)
 # and the ship sits at (0,-6,-10).
+# A shot written to show one solid thing also names it in "shows", which is
+# optional: the name of its node in the bay, such as "electronics_bin_sign" or
+# "Ship", or a part's id, such as "reactor4-pump-2". When the frame is saved,
+# the line through its middle must reach that thing first, passing only through
+# see-through things (sight.gd). Otherwise the run prints one line,
+# "CAPTURE miss <shot>: should show <thing> but reaches <node>", or "but reaches
+# nothing", or "but the bay holds nothing of that name". It still saves every
+# frame and its exit code does not change. Name nothing on a shot of open space,
+# the emptied berth, an overview or an effect alone.
 # The shuttle is parked within boarding reach of the spawn: "board_shuttle"
 # boards it, "launch_shuttle" lifts it off its pad under the thrusters, so
 # "hold" flies it, "long_range_scan" opens the long-range panel and
@@ -61,6 +70,7 @@ extends Node
 # dev_bank_on_bench, which cuts the wreck's battery bank free onto the workshop
 # bench.
 
+const Sight := preload("sight.gd")
 const OFF_SCREEN := Vector2i(-20000, -20000)
 
 var shots := []
@@ -134,6 +144,7 @@ func _set_wreck(bay, w) -> void:
 func _add_rock(bay, r) -> void:
 	var ring = bay.get_node("Ring")
 	var rock := StaticBody3D.new()
+	rock.name = "Rock"
 	# The ring's grains sit on physics layer 4, which only a wreck in tow hits.
 	rock.collision_layer = 4
 	rock.collision_mask = 0
@@ -183,6 +194,7 @@ func _run(bay) -> void:
 		var path: String = out_dir.path_join("%02d-%s.png" % [i, s.get("name", "shot")])
 		img.save_png(path)
 		print("CAPTURE saved ", path)
+		Sight.check(bay, str(s.get("name", "shot")), str(s.get("shows", "")))
 		for action in s.get("hold", []):
 			Input.action_release(action)
 		i += 1

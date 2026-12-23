@@ -40,8 +40,9 @@
   },
   {
     "name": "e5-bank-on-the-bench",
+    "shows": "reactor4-battery-bank-1",
     "eye": [0, -8.4, 34.2],
-    "target": [0, -9.9, 31],
+    "target": [0, -9.35, 31],
     "press": ["price_board", "end_day", "dev_bank_on_bench"],
     "wait": 60
   },
