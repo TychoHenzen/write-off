@@ -15,11 +15,12 @@ namespace WriteOff.Game.Smoke;
 /// seed: every crate, chair, reactor core and log terminal is drawn as a model that fills its own box, wearing the
 /// hauler fittings' material, a tall crate is drawn as a tall model, each chair has its backrest away from the console
 /// ahead of it, and the terminal's screen is on its face toward the bow, where its records are shown inside the
-/// screen's own bounds.
+/// screen's own bounds. CI never checks out the assets repository, so there each fitting stays a plain box, and the
+/// check expects that look instead.
 /// </summary>
 public partial class FittingModelsSmoke : Node
 {
-    private const float Tolerance = 0.01f;
+    private const string Skin = "res://Assets/Materials/write-off/hauler-fittings.tres";
     // A hauler's parts are a little smaller than the generator file's sizes, and a model keeps its proportions, so a
     // thin one such as the terminal fills its depth less than its width.
     private const float MinShare = 0.9f;
@@ -35,30 +36,49 @@ public partial class FittingModelsSmoke : Node
             .DockSeed(tunables.Seed);
         await SmokeChecks.PhysicsFrames(GetTree(), 5);
 
+        // ASSUMPTION: the fittings' skin is in the assets repository exactly when the models are, so no skin file
+        // means a clone without the art, where each part keeps its plain box.
+        var art = ResourceLoader.Exists(Skin);
         foreach (var look in new[] { "crate", "reactor-core", "chair", "log-terminal" })
         {
             var parts = Bay.Ship.Graph.Parts.Where(part => part.Look == look).ToList();
             SmokeChecks.ExpectAbove(parts.Count, 0, $"the {look} parts of the hauler");
-            parts.ForEach(part => ExpectModel(part, look));
+            parts.ForEach(part => ExpectPart(part, look, art));
         }
 
-        SmokeChecks.ExpectAbove(_notes, 0, "the notes on the log terminal screens of the hauler");
+        if (art)
+        {
+            SmokeChecks.ExpectAbove(_notes, 0, "the notes on the log terminal screens of the hauler");
+        }
+
         SmokeChecks.Pass(this);
     }
 
+    private void ExpectPart(Part part, string look, bool art)
+    {
+        if (art)
+        {
+            ExpectModel(part, look);
+        }
+        else
+        {
+            FittingChecks.ExpectPlainBox(part, MeshOf(part));
+        }
+    }
+
+    private ArrayMesh MeshOf(Part part) => (ArrayMesh)PartNodes.MeshOf(Bay.Ship.Bodies.Of(part.Id), part.Id).Mesh;
+
     private void ExpectModel(Part part, string look)
     {
-        var mesh = (ArrayMesh)PartNodes.MeshOf(Bay.Ship.Bodies.Of(part.Id), part.Id).Mesh;
+        var mesh = MeshOf(part);
         var arrays = mesh.SurfaceGetArrays(0);
         var points = arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
-        SmokeChecks.ExpectAbove(points.Length, 24, $"the vertices of {part.Id}, where a plain box has 24");
+        var plain = BoxMeshes.Build(part.Shape, mesh.SurfaceGetMaterial(0)).GetFaces().Length;
+        var corners = mesh.GetFaces().Length;
+        SmokeChecks.ExpectAbove(corners, plain, $"the triangle corners of {part.Id}, a plain box has {plain}");
         var skin = mesh.SurfaceGetMaterial(0).ResourcePath;
-        SmokeChecks.ExpectEqual(skin.Contains("hauler-fittings"), true, $"whether {part.Id} wears the fittings' skin");
-        var share = mesh.GetAabb().Size / part.Shape.Bounds().Size.ToGodot();
-        var least = Mathf.Min(share.X, Mathf.Min(share.Y, share.Z));
-        var most = Mathf.Max(share.X, Mathf.Max(share.Y, share.Z));
-        SmokeChecks.ExpectAbove(least, MinShare, $"how much of its box {part.Id} fills");
-        SmokeChecks.ExpectBelow(most, 1 + Tolerance, $"how far {part.Id} sticks out of its box");
+        SmokeChecks.ExpectEqual(skin == Skin, true, $"whether {part.Id} wears the fittings' skin");
+        FittingChecks.ExpectFills(part, mesh, MinShare);
         var cells = arrays[(int)Mesh.ArrayType.TexUV].AsVector2Array();
         var middle = mesh.GetAabb().GetCenter().Z;
         if (look == "chair")
@@ -66,7 +86,7 @@ public partial class FittingModelsSmoke : Node
             var from = mesh.GetAabb().Position.Y + (mesh.GetAabb().Size.Y * 0.8f);
             var top = points.Where(point => point.Y > from).Average(point => point.Z);
             SmokeChecks.ExpectEqual(top > middle, true, $"whether {part.Id} has its backrest aft");
-            ExpectConsoleAhead(part);
+            FittingChecks.ExpectConsoleAhead(Bay.Ship.Graph, part);
         }
 
         if (look == "log-terminal")
@@ -75,14 +95,5 @@ public partial class FittingModelsSmoke : Node
             SmokeChecks.ExpectEqual(screen < middle, true, $"whether {part.Id} has its screen fore");
             _notes += TerminalScreenCheck.Expect(PartNodes.MeshOf(Bay.Ship.Bodies.Of(part.Id), part.Id), part.Id.Value);
         }
-    }
-
-    private void ExpectConsoleAhead(Part chair)
-    {
-        var room = chair.Id.Value[..chair.Id.Value.IndexOf('-', StringComparison.Ordinal)];
-        var ahead = Bay.Ship.Graph.Parts.Where(part => part.Look == "console"
-            && part.Id.Value.StartsWith($"{room}-", StringComparison.Ordinal))
-            .Any(console => console.Shape.Bounds().Center.Z < chair.Shape.Bounds().Center.Z);
-        SmokeChecks.ExpectEqual(ahead, true, $"whether a console of the bridge stands ahead of {chair.Id}");
     }
 }
