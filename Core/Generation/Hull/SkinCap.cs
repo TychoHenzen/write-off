@@ -36,21 +36,22 @@ internal static class SkinCap
     /// <summary>The plate of the stern at <paramref name="tip"/> that <paramref name="point"/> lies on.</summary>
     public static string SternPlateAt(Station tip, string id, Vector2 point)
     {
-        var hub = Hub(tip);
-        var middle = new Vector2(hub.X, hub.Y);
-        return $"{id}-{Enumerable.Range(0, tip.Count).MaxBy(at => Depth(tip, at, middle, point))}";
+        var plate = Enumerable.Range(0, tip.Count).MaxBy(at => Depth(Triangle.On(tip, at), point));
+        return $"{id}-{plate}";
     }
 
     private static Vector3 Hub(Station tip) => new(tip.Centre.X, tip.Centre.Y, tip.Z);
 
-    // How far inside the triangle on edge number <paramref name="at"/> the point lies, which is negative outside it.
-    private static float Depth(Station tip, int at, Vector2 middle, Vector2 point)
-    {
-        var (from, to) = (tip.Ring[at], tip.Ring[(at + 1) % tip.Count]);
-        return new[] { (middle, from), (from, to), (to, middle) }
+    // How far inside the triangle the point lies, which is negative outside it.
+    private static float Depth(Triangle triangle, Vector2 point) =>
+        new[] { (triangle.Hub, triangle.From), (triangle.From, triangle.To), (triangle.To, triangle.Hub) }
             .Min(side => Cross(side.Item1, side.Item2, point) / Vector2.Distance(side.Item1, side.Item2));
-    }
 
     private static float Cross(Vector2 from, Vector2 to, Vector2 point) =>
         ((to.X - from.X) * (point.Y - from.Y)) - ((to.Y - from.Y) * (point.X - from.X));
+
+    private readonly record struct Triangle(Vector2 Hub, Vector2 From, Vector2 To)
+    {
+        public static Triangle On(Station tip, int at) => new(tip.Centre, tip.Ring[at], tip.Ring[(at + 1) % tip.Count]);
+    }
 }
