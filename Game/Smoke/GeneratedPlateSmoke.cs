@@ -35,6 +35,7 @@ public partial class GeneratedPlateSmoke : Node
         var keel = Bay.Ship.Bodies.Of(Bay.Ship.Graph.Keel);
         SmokeChecks.ExpectEqual(keel is StaticBody3D, true, "the keel starts on the clamped body");
 
+        BaySmoke.StripSkin(Bay);
         var plate = Bay.Ship.Graph.Parts.First(part => part.Id.Value.Contains("-hull-port-")).Id;
         var bolts = Bay.Ship.Graph.JointsOf(plate).Select(joint => joint.Position.ToGodot()).ToList();
         foreach (var bolt in bolts.SkipLast(1))
