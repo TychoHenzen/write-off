@@ -20,6 +20,7 @@ public static class GameSaves
                 Day = stores.Today,
                 Tired = stores.Tired.Tiredness.State,
                 SuitAirSeconds = stores.SuitAir.UsedSeconds,
+                SecondsSinceDawn = bay.Power.SecondsSinceDawn,
             },
             Bay = BaySaves.Of(bay),
             Ring = RingSaves.Of(desk.Ring),
@@ -32,6 +33,7 @@ public static class GameSaves
         var bay = desk.Bay;
         BayRestore.Apply(bay, game.Bay);
         bay.Stores.SuitAir.UsedSeconds = game.Station.SuitAirSeconds;
+        bay.Power.SecondsSinceDawn = game.Station.SecondsSinceDawn;
         bay.Stores.Tired.Tiredness.State = game.Station.Tired;
         bay.Stores.Track(game.Station.Day);
         if (game.Ring is { } ring)

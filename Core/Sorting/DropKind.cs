@@ -17,4 +17,7 @@ public enum DropKind
 
     /// <summary>One part of several materials at a time, taken apart, with each material sent to its own bin.</summary>
     StripBench,
+
+    /// <summary>A part pulled from a wreck, waiting to be installed in the station.</summary>
+    WorkshopBench,
 }

@@ -70,7 +70,7 @@ public sealed class DayDesk(StationStores stores, PageScreen screen, DayPages pa
     /// <summary>Moves the cursor of the supply screen or of the catalogue, whichever is up.</summary>
     public void Move(CursorStep step)
     {
-        if (Cursors.Move(Page, step, pages.Board(stores.Today.Number)))
+        if (Cursors.Move(Page, step, pages.Board(stores.Today)))
         {
             Show(Page);
         }

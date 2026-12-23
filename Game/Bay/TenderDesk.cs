@@ -19,7 +19,7 @@ public sealed class TenderDesk(StationStores stores, Tender tender, DayPages pag
     public string Sell()
     {
         var today = stores.Today;
-        var sale = tender.Sell(today, ReportStock.Of(stores.Bay.Drops.Reports), pages.Board(today.Number));
+        var sale = tender.Sell(today, ReportStock.Of(stores.Bay.Drops.Reports), pages.Board(today));
         if (sale.Day != today)
         {
             stores.Track(sale.Day);
@@ -41,7 +41,7 @@ public sealed class TenderDesk(StationStores stores, Tender tender, DayPages pag
     public string Buy(SupplyCursor cursor)
     {
         var today = stores.Today;
-        var bought = tender.Buy(today, cursor.Chosen(pages.Board(today.Number)));
+        var bought = tender.Buy(today, cursor.Chosen(pages.Board(today)));
         stores.Track(bought.Day);
         return bought.Notice;
     }

@@ -14,6 +14,15 @@ function unchangedRun_SavesEveryShotAndExitsZero(world) {
   assert.deepEqual(framesOf(world), FRAMES);
 }
 
+function missedShot_IsPrintedAndStillExitsZero(world) {
+  const miss = "CAPTURE miss overview: should show pump but reaches nothing";
+  const run = runCapture(world, { FAKE_MISS: miss });
+  assert.equal(run.status, 0, run.stderr);
+  assert.ok(run.stdout.includes(miss), run.stdout);
+  assert.match(run.stdout, SAVED_ALL);
+  assert.deepEqual(framesOf(world), FRAMES);
+}
+
 function godotFromEnvironment_SavesEveryShot(world) {
   const run = runCapture(world, { GODOT: "godot" }, []);
   assert.equal(run.status, 0, run.stderr);
@@ -67,6 +76,7 @@ function ctrlCDuring(phase) {
 
 export const CASES = {
   unchangedRun_SavesEveryShotAndExitsZero,
+  missedShot_IsPrintedAndStillExitsZero,
   godotFromEnvironment_SavesEveryShot,
   missingGodot_FailsAndNamesTheOption,
   renderSavesNoShot_ExitsOne,

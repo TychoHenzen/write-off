@@ -1,6 +1,7 @@
 [
   {
     "name": "aimed-at-the-docked-ship",
+    "shows": "Ship",
     "examples": ["E2"],
     "eye": [0, 0, -5],
     "target": [0, -6, -5],

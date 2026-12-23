@@ -5,12 +5,14 @@ namespace WriteOff.Core.Sorting;
 
 /// <summary>
 /// The checks the sorting file's drop points pass: one bin for each listed stream and none for any other, one parts
-/// rack, one mixed chute, one tank farm and one strip bench, and no id used twice.
+/// rack, one mixed chute, one tank farm, one strip bench and one workshop bench, and no id used twice.
 /// </summary>
 internal static class DropPointChecks
 {
     private static readonly DropKind[] OneEach =
-        [DropKind.PartsRack, DropKind.MixedChute, DropKind.TankFarm, DropKind.StripBench];
+    [
+        DropKind.PartsRack, DropKind.MixedChute, DropKind.TankFarm, DropKind.StripBench, DropKind.WorkshopBench,
+    ];
 
     public static IEnumerable<string> Of(SortingRules rules)
     {

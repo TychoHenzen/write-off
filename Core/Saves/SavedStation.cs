@@ -12,4 +12,9 @@ public sealed record SavedStation
 
     /// <summary>How long the player has breathed from their suit tanks, in seconds of play.</summary>
     public required double SuitAirSeconds { get; init; }
+
+    /// <summary>
+    /// How long since the day's dawn, in seconds of play. A save from before the shadow pass holds none.
+    /// </summary>
+    public double SecondsSinceDawn { get; init; }
 }

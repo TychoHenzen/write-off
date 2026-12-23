@@ -18,4 +18,9 @@ public static class BayControls
         InputBindings.Register(controls, ControlsFile);
         return controls;
     }
+
+    /// <summary>The keys the controls file binds to <paramref name="action"/>, as the help shows them.</summary>
+    public static string Keys(string action) =>
+        InputBindings.Describe(
+            DataFiles.Load<ControlBindings>(ControlsFile).Actions.First(binding => binding.Action == action));
 }
