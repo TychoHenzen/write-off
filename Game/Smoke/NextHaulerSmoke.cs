@@ -44,7 +44,7 @@ public partial class NextHaulerSmoke : Node
         Breakup.Unbolt(Bay.Ship);
         await SmokeChecks.PhysicsFrames(GetTree(), SettleFrames);
         var free = Bay.Ship.Bodies.Free.All.Count;
-        SmokeChecks.ExpectAbove(free, Bay.Ship.Graph.Parts.Count / 2, "the free pieces of the second hauler");
+        SmokeChecks.ExpectAbove(free, BaySmoke.Bolted(Bay) / 2, "the free pieces of the second hauler");
 
         await DockTheLastTwo(seen);
         SmokeChecks.ExpectEqual(seen.Distinct().Count(), 4, $"the layouts of {string.Join(" | ", seen)}");

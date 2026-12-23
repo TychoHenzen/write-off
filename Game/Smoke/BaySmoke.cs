@@ -70,6 +70,12 @@ public static class BaySmoke
         bay.Ship.Discard([.. skin.Select(bay.Ship.Bodies.Of).OfType<RigidBody3D>().Distinct()]);
     }
 
+    /// <summary>
+    /// How many parts of the ship are bolted pieces, not slabs of the skin, which are welded to one another and so stay
+    /// in a few pieces when a ship is unbolted.
+    /// </summary>
+    public static int Bolted(BreakingBay bay) => bay.Ship.Graph.Parts.Count(part => !SkinParts.Is(part.Id.Value));
+
     /// <summary>Undoes each of <paramref name="joints"/> at once, as if a tool had, and leaves no slag.</summary>
     public static void Sever(BreakingBay bay, IEnumerable<Joint> joints)
     {
