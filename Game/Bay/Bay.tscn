@@ -48,6 +48,11 @@
 [ext_resource type="Script" path="res://Game/Saves/SaveDesk.cs" id="40_desk"]
 [ext_resource type="PackedScene" path="res://Game/Saves/SaveList.tscn" id="41_saves"]
 [ext_resource type="Script" path="res://Game/Ring/TugRun.cs" id="42_tug"]
+[ext_resource type="Script" path="res://Game/Bay/ShadowSky.cs" id="43_sky"]
+[ext_resource type="PackedScene" path="res://Game/Bay/Floodlights.tscn" id="44_flood"]
+[ext_resource type="PackedScene" path="res://Game/Bay/WorkshopBench.tscn" id="45_bench"]
+[ext_resource type="Script" path="res://Game/Bay/BayLights.cs" id="46_lights"]
+[ext_resource type="Script" path="res://Game/Bay/BayPower.cs" id="47_power"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_wall"]
 shader = ExtResource("2_grid")
@@ -484,7 +489,7 @@ albedo_color = Color(0.75, 0.75, 0.78, 1)
 metallic = 0.6
 roughness = 0.4
 
-[node name="Bay" type="Node3D" node_paths=PackedStringArray("Player", "Hud", "Ship", "Drops", "Beams", "Stores", "Budget", "Feedback", "Crater", "Batch")]
+[node name="Bay" type="Node3D" node_paths=PackedStringArray("Player", "Hud", "Ship", "Drops", "Beams", "Stores", "Budget", "Feedback", "Crater", "Batch", "Power")]
 script = ExtResource("1_bay")
 Player = NodePath("EvaPlayer")
 Hud = NodePath("Hud")
@@ -496,11 +501,17 @@ Budget = NodePath("PieceBudget")
 Feedback = NodePath("FeedbackForm")
 Crater = NodePath("Crater")
 Batch = NodePath("BatchPreview")
+Power = NodePath("BayPower")
 
 [node name="Environment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_bay")
+script = ExtResource("43_sky")
+RingShine = Color(0.78, 0.7, 0.55, 1)
+RingShineEnergy = 0.02
 
-[node name="Floodlight" type="DirectionalLight3D" parent="."]
+[node name="Floodlights" parent="." instance=ExtResource("44_flood")]
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
 transform = Transform3D(0.866025, -0.25, 0.433013, 0, 0.866025, 0.5, -0.5, -0.433013, 0.75, 0, 0, 0)
 light_energy = 0.7
 
@@ -667,6 +678,25 @@ Plate = SubResource("StandardMaterial3D_stored_plate")
 [node name="TugRun" type="Node" parent="." node_paths=PackedStringArray("Ring")]
 script = ExtResource("42_tug")
 Ring = NodePath("../Ring")
+
+[node name="Workshop" parent="." node_paths=PackedStringArray("Bay") instance=ExtResource("45_bench")]
+Bay = NodePath("..")
+
+[node name="BayLights" type="Node" parent="." node_paths=PackedStringArray("Bay", "Sun", "Floodlights", "Sky", "ShuttleLamp", "ShuttleView", "Guide", "Workshop")]
+script = ExtResource("46_lights")
+Bay = NodePath("..")
+Sun = NodePath("../Sun")
+Floodlights = NodePath("../Floodlights")
+Sky = NodePath("../Environment")
+ShuttleLamp = NodePath("../Shuttle/Cockpit/Lamp")
+ShuttleView = NodePath("../Shuttle/Cockpit")
+Guide = NodePath("../ApproachGuide")
+Workshop = NodePath("../Workshop")
+
+[node name="BayPower" type="Node" parent="." node_paths=PackedStringArray("Bay", "Lights")]
+script = ExtResource("47_power")
+Bay = NodePath("..")
+Lights = NodePath("../BayLights")
 
 [node name="SaveList" parent="." instance=ExtResource("41_saves")]
 

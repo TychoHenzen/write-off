@@ -1,0 +1,28 @@
+{
+  "modules": [
+    {
+      "id": "water_recycler",
+      "name": "Water recycler",
+      "supply": "water",
+      "price": 58,
+      "saves": 0.9,
+      "running_kits": 0.1
+    },
+    {
+      "id": "electrolysis_unit",
+      "name": "Electrolysis unit",
+      "supply": "oxygen",
+      "price": 230,
+      "saves": 0.75,
+      "running_kits": 0.2
+    },
+    {
+      "id": "hydroponics_bay",
+      "name": "Hydroponics bay",
+      "supply": "food",
+      "price": 400,
+      "saves": 0.7,
+      "running_kits": 0.6
+    }
+  ]
+}

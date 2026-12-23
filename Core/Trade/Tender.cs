@@ -5,6 +5,10 @@ namespace WriteOff.Core.Trade;
 /// <summary>The Tender, the supply freighter that calls every few days: it buys sorted stock, sells supplies.</summary>
 public sealed class Tender(TradeTunables trade)
 {
+    private readonly ContractBook _contracts = new(trade);
+    private readonly Market _market = new(trade.Market);
+    private readonly Standings _standings = new(trade);
+
     /// <summary>Whether the Tender calls on <paramref name="day"/>.</summary>
     public bool Calls(int day) => trade.Calls(day);
 
@@ -12,9 +16,10 @@ public sealed class Tender(TradeTunables trade)
     public StationDay Opening(StationDay first) => first with { Credits = trade.StartingCredits };
 
     /// <summary>
-    /// Sells the stock the station holds and <paramref name="inBay"/>, the stock still in the bay's drop points, each
-    /// lot to the one buyer of its channel at <paramref name="board"/>'s prices. It sells nothing on a day the Tender
-    /// does not call.
+    /// Sells the stock the station holds and <paramref name="inBay"/>, the stock still in the bay's drop points: it
+    /// fills the open contract offers the stock covers, and sells the rest, each lot to the one buyer of its channel at
+    /// <paramref name="board"/>'s prices. What it sells to a buyer pushes that buyer's price down for a week. It sells
+    /// nothing on a day the Tender does not call.
     /// </summary>
     public TradeResult Sell(StationDay today, IEnumerable<StockLot> inBay, PriceBoard board)
     {
@@ -27,38 +32,53 @@ public sealed class Tender(TradeTunables trade)
         {
             return new(today, "You have no sorted stock to sell");
         }
-        var earned = stock.Lots.Sum(board.Worth);
+        var delivery = _contracts.Deliver(today, stock);
+        var lots = delivery.Remaining.Lots;
+        var earned = lots.Sum(board.Worth) + delivery.Pays;
         var paid = Wording.Invariant($"Paid {earned:#,0} cr in all");
-        var lines = stock.Lots.Select(lot => Sold(lot, board)).Append(paid);
-        return new(today with { Credits = today.Credits + earned, Stock = Stockroom.Empty }, string.Join('\n', lines));
+        var lines = delivery.Filled.Select(Filled).Concat(lots.Select(lot => Sold(lot, board))).Append(paid);
+        return new(After(today, delivery, earned), string.Join('\n', lines));
     }
 
     /// <summary>
-    /// Buys one pack of <paramref name="kind"/> at <paramref name="board"/>'s price, when the Tender calls and the
-    /// player has the credits.
+    /// Buys one pack of <paramref name="option"/>, when the Tender calls and the player has the credits.
     /// </summary>
-    public TradeResult Buy(StationDay today, SupplyKind kind, PriceBoard board)
+    public TradeResult Buy(StationDay today, SupplyRate option)
     {
-        var pack = board.PackOf(kind);
-        var name = Wording.Words(kind);
+        var name = $"{option.Name} ({SupplyNeed.Of(option.Supply).Label.ToLowerInvariant()})";
         if (!trade.Calls(today.Number))
         {
             return new(today, Away(today));
         }
-        if (today.Credits < pack.Price)
+
+        if (today.Credits < option.Price)
         {
             return new(
                 today,
-                Wording.Invariant($"A pack of {name} costs {pack.Price:0.0} cr and you hold {today.Credits:#,0} cr"));
+                Wording.Invariant($"{name} costs {option.Price:0.0} cr and you hold {today.Credits:#,0} cr"));
         }
-        var bought = today with { Credits = today.Credits - pack.Price, Stored = today.Stored.Plus(kind, pack.Pack) };
-        return new(bought, Wording.Invariant($"Bought a pack of {name} for {pack.Price:0.0} cr"));
+
+        var bought = today with { Credits = today.Credits - option.Price, Stored = option.AddedTo(today.Stored) };
+        return new(bought, Wording.Invariant($"Bought {name} for {option.Price:0.0} cr"));
     }
 
     /// <summary>What to tell the player on a day the Tender does not call, and when it calls next.</summary>
     public string Away(StationDay today) =>
         Wording.Invariant(
             $"The Tender does not call on day {today.Number}. It calls next on day {trade.NextCall(today.Number)}");
+
+    private StationDay After(StationDay today, ContractDelivery delivery, double earned) =>
+        today with
+        {
+            Credits = today.Credits + earned,
+            Stock = Stockroom.Empty,
+            Sales = _market.Recorded(today.Sales, today.Number, delivery.Remaining.Lots),
+            FilledOffers = [.. today.FilledOffers, .. delivery.Filled.Select(offer => offer.Day)],
+            Standing = _standings.After(today.Standing, delivery.Delivered),
+        };
+
+    private static string Filled(ContractOffer offer) =>
+        Wording.Invariant($"Filled the offer of {offer.Text}: paid {offer.Pays:#,0} cr");
 
     private static string Sold(StockLot lot, PriceBoard board)
     {

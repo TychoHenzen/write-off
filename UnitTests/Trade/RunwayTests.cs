@@ -8,7 +8,7 @@ public sealed class RunwayTests
 {
     private static readonly Core.Trade.PriceBoard Board = Trading.Relay.Board(1);
 
-    // The stores of exactly this many days of food, water and oxygen, and no credits.
+    // The stores of exactly this many days of every need a day uses up, and no credits.
     private static StationDay Stored(int days) =>
         Trading.FirstDay() with
         {
@@ -18,13 +18,18 @@ public sealed class RunwayTests
                 FoodKcal = days * Trading.Survival.DailyFoodKcal,
                 WaterLitres = days * Trading.Survival.DailyWaterLitres,
                 OxygenKg = days * Trading.Survival.DailyOxygenKg,
+                PowerKwh = days * Trading.Survival.DailyPowerKwh,
+                SuitKits = days * Trading.Survival.DailySuitKits,
             },
         };
 
-    // What one more day of every supply costs at the board.
-    private static double DayCost() =>
-        Board.PackOf(SupplyKind.Food).Price + Board.PackOf(SupplyKind.Water).Price
-        + Board.PackOf(SupplyKind.Oxygen).Price;
+    // What one more day of every need a day uses up costs, on the cheapest option of each.
+    private static double DayCost()
+    {
+        SupplyKind[] daily =
+            [SupplyKind.Food, SupplyKind.Water, SupplyKind.Oxygen, SupplyKind.Power, SupplyKind.SuitStock];
+        return daily.Sum(need => Board.OptionsOf(need).Min(option => option.Price));
+    }
 
     [Theory]
     [Trait("Example", "E15")]
@@ -67,5 +72,27 @@ public sealed class RunwayTests
         var day = Stored(5) with { Stored = Stored(5).Stored with { OxygenKg = Trading.Survival.DailyOxygenKg * 2 } };
 
         Assert.Equal(2, Trading.Runway.Days(day, Board));
+    }
+
+    [Theory]
+    [Trait("Example", "E1")]
+    [InlineData(SupplyKind.Power)]
+    [InlineData(SupplyKind.SuitStock)]
+    public static void Days_NoPowerOrSuitStockAndNoCredits_IsNone(SupplyKind empty)
+    {
+        var day = Stored(5);
+        var held = SupplyNeed.Of(empty).InStore(day.Stored);
+
+        Assert.Equal(0, Trading.Runway.Days(day with { Stored = day.Stored.Plus(empty, -held) }, Board));
+    }
+
+    [Fact]
+    public static void Days_CreditsForABulkPack_UseItToStretchTheRunway()
+    {
+        var water = Board.OptionsOf(SupplyKind.Water);
+        var stored = Stored(10).Stored with { WaterLitres = 0 };
+        var day = Stored(10) with { Stored = stored, Credits = water[1].Price };
+
+        Assert.Equal((int)(water[1].Pack / Trading.Survival.DailyWaterLitres), Trading.Runway.Days(day, Board));
     }
 }

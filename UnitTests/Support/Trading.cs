@@ -1,5 +1,6 @@
 using WriteOff.Core.Materials;
 using WriteOff.Core.Sorting;
+using WriteOff.Core.Station;
 using WriteOff.Core.Survival;
 using WriteOff.Core.Trade;
 using Xunit;
@@ -12,6 +13,8 @@ internal static class Trading
     public static readonly Tender Tender = new(Trade);
     public static readonly PriceRelay Relay = new(Trade);
     public static readonly Runway Runway = new(Survival);
+    public static readonly ModuleTunables Modules = DataFile.Load<ModuleTunables>("modules.json");
+    public static readonly Catalogue Shelf = new(Modules, Tender, Survival);
 
     /// <summary>The days the Tender does not call, among the first five.</summary>
     public static TheoryData<int> AwayDays => new() { 1, 2, 4, 5 };

@@ -6,6 +6,21 @@
   "drift": 0.2,
   "drift_seed": 134,
   "grade_prices": { "a": 1, "b": 0.6, "c": 0.3 },
+  "clean_grade": "a",
+  "market": {
+    "flood_kilograms": 20000,
+    "flood_drop": 0.4,
+    "recovery_days": 7,
+    "floor_share": 0.2
+  },
+  "contracts": {
+    "premium": 1.6,
+    "offers": [
+      { "channel": "light_alloy", "grade": "a", "kilograms": 200, "days": 6 },
+      { "channel": "copper", "grade": "a", "kilograms": 60, "days": 6, "min_standing": 1 },
+      { "channel": "ferrous", "grade": "b", "kilograms": 2000, "days": 9, "min_standing": 1 }
+    ]
+  },
   "buyers": [
     { "channel": "ferrous", "buyer": "Foundry co-op", "price": 0.2 },
     { "channel": "light_alloy", "buyer": "Smelter", "price": 1 },
@@ -18,9 +33,32 @@
     { "channel": "mixed_scrap", "buyer": "Foundry co-op", "price": 0.05 }
   ],
   "supplies": [
-    { "supply": "food", "pack": 2750, "price": 20 },
-    { "supply": "water", "pack": 4, "price": 6 },
-    { "supply": "oxygen", "pack": 0.85, "price": 10 },
-    { "supply": "fuel", "pack": 100, "price": 40 }
+    { "supply": "food", "name": "Standard packs", "pack": 2750, "price": 20 },
+    {
+      "supply": "food",
+      "name": "Ration bricks",
+      "grade": "ration_bricks",
+      "pack": 2750,
+      "price": 12
+    },
+    {
+      "supply": "food",
+      "name": "Fresh food",
+      "grade": "fresh",
+      "pack": 2750,
+      "price": 60
+    },
+    { "supply": "water", "name": "Can", "pack": 4, "price": 6 },
+    { "supply": "water", "name": "Bulk tank", "pack": 20, "price": 24 },
+    { "supply": "oxygen", "name": "Canister", "pack": 0.85, "price": 10 },
+    { "supply": "oxygen", "name": "Bulk rack", "pack": 4.25, "price": 40 },
+    { "supply": "power", "name": "Fuel cell", "pack": 12, "price": 5 },
+    { "supply": "power", "name": "Cell pallet", "pack": 60, "price": 20 },
+    { "supply": "fuel", "name": "Fuel drum", "pack": 100, "price": 40 },
+    { "supply": "fuel", "name": "Bulk tank", "pack": 400, "price": 130 },
+    { "supply": "suit_stock", "name": "Kit", "pack": 1, "price": 5 },
+    { "supply": "suit_stock", "name": "Crate", "pack": 5, "price": 20 },
+    { "supply": "medical", "name": "First-aid kit", "pack": 1, "price": 15 },
+    { "supply": "medical", "name": "Trauma bag", "pack": 4, "price": 48 }
   ]
 }

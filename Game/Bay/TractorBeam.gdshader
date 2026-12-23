@@ -38,5 +38,7 @@ void fragment() {
 	float left = 1.0 - min(along / gone_at, 1.0);
 	float fade = mix(1.0, fade_end, 1.0 - pow(left, fade_power));
 	ALBEDO = colour * strength * (1.0 + ring_glow * ring) * fade;
-	ALPHA = facing * facing;
+	// Scale ALPHA, never assign it: its start value is 1.0 - the instance's
+	// transparency, which is how BeamsOut puts a beam out when the station is dark.
+	ALPHA *= facing * facing;
 }

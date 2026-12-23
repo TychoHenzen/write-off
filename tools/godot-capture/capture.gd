@@ -65,6 +65,10 @@ extends Node
 # "press" also takes dev_tired_mild, dev_tired_heavy and dev_tired_severe in a
 # debug build, which start the next tiredness wave announcement at that level;
 # the wave itself starts 300 frames later.
+# "press" also takes dev_shadow_starts, dev_fuel_cells_run_out and
+# dev_sun_returns in a debug build, which move the day to the shadow pass, and
+# dev_bank_on_bench, which cuts the wreck's battery bank free onto the workshop
+# bench.
 
 const Sight := preload("sight.gd")
 const OFF_SCREEN := Vector2i(-20000, -20000)

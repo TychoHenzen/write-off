@@ -1,3 +1,4 @@
+using WriteOff.Core.Materials;
 using WriteOff.Core.Survival;
 using WriteOff.Core.Tuning;
 namespace WriteOff.Core.Trade;
@@ -11,7 +12,7 @@ public sealed record TradeTunables : ITunables
     public required int TenderEveryDays { get; init; }
 
     /// <summary>The credits the player starts with.</summary>
-    // ASSUMPTION: the GDD sets no starting cash, so the player starts with about three days of supplies in credits.
+    // ASSUMPTION: the GDD sets no starting cash, so the player starts with about two days of supplies in credits.
     public required double StartingCredits { get; init; }
 
     /// <summary>How long the notice of a sale or a purchase stays on the screen, in seconds of play.</summary>
@@ -25,10 +26,20 @@ public sealed record TradeTunables : ITunables
 
     public required GradePrices GradePrices { get; init; }
 
+    /// <summary>The worst grade that counts as clean: a lot of it or better raises its buyer's standing.</summary>
+    // ASSUMPTION: the GDD says buyers trust "clean, consistent grades" without a grade, so only grade A counts.
+    public required Grade CleanGrade { get; init; }
+
+    /// <summary>How selling a great deal of one stream in one call lowers its buyer's price.</summary>
+    public required MarketTunables Market { get; init; }
+
+    /// <summary>The contracts the Tender offers.</summary>
+    public required ContractTunables Contracts { get; init; }
+
     /// <summary>The one buyer of each channel, with its base price.</summary>
     public required IReadOnlyList<BuyerRate> Buyers { get; init; }
 
-    /// <summary>The Tender's pack of each supply, with its base price.</summary>
+    /// <summary>The Tender's options for each need with their base prices, the standard option of each first.</summary>
     public required IReadOnlyList<SupplyRate> Supplies { get; init; }
 
     /// <summary>Whether the Tender calls on <paramref name="day"/>.</summary>
@@ -48,12 +59,17 @@ public sealed record TradeTunables : ITunables
             .Concat(TuningChecks.Positive("notice_seconds", NoticeSeconds))
             .Concat(TuningChecks.Positive("drift", Drift))
             .Concat(Drift < 1 ? [] : [$"drift must be below 1, was {Drift}"])
+            .Concat(Market.Problems())
+            .Concat(Contracts.Problems(Drift))
+            .Concat(Contracts.Offers.Where(offer => Buyers.All(buyer => buyer.Channel != offer.Channel))
+                .Select(offer => $"contracts.offers names {offer.Channel}, which no buyer takes"))
             .Concat(TuningChecks.Repeated("buyers", Buyers.Select(buyer => buyer.Channel)))
-            .Concat(TuningChecks.Repeated("supplies", Supplies.Select(supply => supply.Supply)))
+            .Concat(TuningChecks.Repeated("supplies", Supplies.Select(supply => $"{supply.Supply} {supply.Name}")))
             .Concat(Buyers.SelectMany(buyer => TuningChecks.Positive($"buyers.{buyer.Channel}.price", buyer.Price)))
             .Concat(Supplies.SelectMany(Problems))
-            .Concat(Enum.GetValues<SupplyKind>().Except(Supplies.Select(supply => supply.Supply))
-                .Select(kind => $"supplies must list {kind}"));
+            .Concat(Enum.GetValues<SupplyKind>()
+                .Where(kind => Supplies.Count(supply => supply.Supply == kind) < 2)
+                .Select(kind => $"supplies must list {kind} at least twice, so the player has a choice"));
 
     private static IEnumerable<string> Problems(SupplyRate supply) =>
         TuningChecks.Positive($"supplies.{supply.Supply}.pack", supply.Pack)
