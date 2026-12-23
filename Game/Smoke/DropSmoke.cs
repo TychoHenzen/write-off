@@ -24,7 +24,9 @@ public static class DropSmoke
     /// </summary>
     public static void ExpectFieldBodies(BreakingBay bay, string when)
     {
-        var found = bay.Drops.GetChildren().OfType<Area3D>().SelectMany(field => field.GetOverlappingBodies());
+        // The shredder's field takes nothing until the station builds one, and the engine refuses to list its bodies.
+        var fields = bay.Drops.GetChildren().OfType<Area3D>().Where(field => field.Monitoring);
+        var found = fields.SelectMany(field => field.GetOverlappingBodies());
         var same = found.OfType<RigidBody3D>().ToHashSet().SetEquals(bay.Drops.Caught());
         SmokeChecks.ExpectEqual(same, true, $"whether the fields hold the bodies the engine finds in them {when}");
     }
