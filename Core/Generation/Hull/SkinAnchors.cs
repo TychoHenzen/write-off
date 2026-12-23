@@ -30,6 +30,6 @@ internal static class SkinAnchors
         ctx.Draft.Add(Stock.Frame(ctx.Plan, id, box));
         ctx.Draft.Join(JointKind.Bolt, id, room.OnSpine ? Frames.Keel : ring.Floor);
         var at = new Vector3(room.Across, low, ring.Z);
-        ctx.Draft.JoinAt(JointKind.Bolt, id, band.Slabs[skin.FloorEdge(room.Across)], at);
+        ctx.Draft.BoltAt(id, band.Slabs[skin.FloorEdge(room.Across)], at);
     }
 }

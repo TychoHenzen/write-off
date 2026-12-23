@@ -32,8 +32,11 @@ internal sealed class ShipDraft
     public void Join(JointKind kind, string first, string second) =>
         Fix(kind, [first, second], Contact.Between(_byId[first], _byId[second]).Center);
 
-    /// <summary>One joint at <paramref name="at"/>, which both parts must reach.</summary>
-    public void JoinAt(JointKind kind, string first, string second, Vector3 at) => Fix(kind, [first, second], at);
+    /// <summary>One bolt at <paramref name="at"/>, which both parts must reach.</summary>
+    public void BoltAt(string first, string second, Vector3 at) => Fix(JointKind.Bolt, [first, second], at);
+
+    /// <summary>One weld at <paramref name="at"/>, which both parts must reach.</summary>
+    public void WeldAt(string first, string second, Vector3 at) => Fix(JointKind.Weld, [first, second], at);
 
     /// <summary>A joint near each end of where the two parts touch.</summary>
     public void Seam(JointKind kind, string first, string second)

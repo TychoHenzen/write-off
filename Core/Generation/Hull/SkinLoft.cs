@@ -7,7 +7,7 @@ internal static class SkinLoft
     public static IReadOnlyList<Band> Add(Skinning ctx, string prefix, IReadOnlyList<Station> rings)
     {
         var bands = Enumerable.Range(0, rings.Count - 1)
-            .Select(at => Cut(ctx, $"{prefix}-{at}", rings[at], rings[at + 1]))
+            .Select(at => Cut(ctx, new Stretch($"{prefix}-{at}", rings[at], rings[at + 1])))
             .ToList();
         foreach (var band in bands)
         {
@@ -24,8 +24,9 @@ internal static class SkinLoft
 
     // The corners of each slab run from the ring behind to the ring ahead, so that its outside faces away from the
     // middle line. The rings have the same edge directions, so the four corners lie in one plane.
-    private static Band Cut(Skinning ctx, string id, Station from, Station to)
+    private static Band Cut(Skinning ctx, Stretch stretch)
     {
+        var (id, from, to) = (stretch.Id, stretch.From, stretch.To);
         var slabs = Enumerable.Range(0, from.Count).Select(at => $"{id}-{at}").ToList();
         for (var at = 0; at < slabs.Count; at++)
         {
@@ -35,14 +36,16 @@ internal static class SkinLoft
         return new Band(from, to, slabs);
     }
 
+    private readonly record struct Stretch(string Id, Station From, Station To);
+
     // Each slab is welded to the one beside it along the edge that runs from one ring to the next.
     private static void RoundAbout(Skinning ctx, Band band)
     {
         for (var at = 0; at < band.Slabs.Count; at++)
         {
             var next = (at + 1) % band.Slabs.Count;
-            var edge = new SkinBolts.Edge(band.From.Corner(next), band.To.Corner(next));
-            SkinBolts.Weld(ctx, band.Slabs[at], band.Slabs[next], edge);
+            var (first, second) = (band.Slabs[at], band.Slabs[next]);
+            SkinBolts.Weld(ctx, new SkinBolts.Seam(first, second, band.From.Corner(next), band.To.Corner(next)));
         }
     }
 
@@ -51,8 +54,8 @@ internal static class SkinLoft
     {
         for (var at = 0; at < behind.Slabs.Count; at++)
         {
-            var edge = new SkinBolts.Edge(behind.To.Corner(at), behind.To.Corner(at + 1));
-            SkinBolts.Weld(ctx, behind.Slabs[at], ahead.Slabs[at], edge);
+            var (first, second) = (behind.Slabs[at], ahead.Slabs[at]);
+            SkinBolts.Weld(ctx, new SkinBolts.Seam(first, second, behind.To.Corner(at), behind.To.Corner(at + 1)));
         }
     }
 }

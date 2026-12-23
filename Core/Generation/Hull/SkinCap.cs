@@ -9,8 +9,7 @@ internal static class SkinCap
         SkinSlabs.Add(ctx, id, [.. Enumerable.Range(0, tip.Count).Reverse().Select(tip.Corner)]);
         for (var at = 0; at < tip.Count; at++)
         {
-            var edge = new SkinBolts.Edge(tip.Corner(at), tip.Corner(at + 1));
-            SkinBolts.Weld(ctx, id, first.Slabs[at], edge);
+            SkinBolts.Weld(ctx, new SkinBolts.Seam(id, first.Slabs[at], tip.Corner(at), tip.Corner(at + 1)));
         }
     }
 }

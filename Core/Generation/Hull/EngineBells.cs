@@ -24,7 +24,7 @@ internal static class EngineBells
         var bands = SkinLoft.Add(ctx, $"{SkinParts.Prefix}bell-{engine.Id}", [mouth, Flared(ctx, mouth)]);
         foreach (var at in new[] { 0, sides / 2 })
         {
-            ctx.Draft.JoinAt(JointKind.Bolt, engine.Id, bands[0].Slabs[at], mouth.Corner(at));
+            ctx.Draft.BoltAt(engine.Id, bands[0].Slabs[at], mouth.Corner(at));
         }
     }
 

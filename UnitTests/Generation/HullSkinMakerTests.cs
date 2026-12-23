@@ -68,9 +68,11 @@ public sealed class HullSkinMakerTests
 
     private static IEnumerable<SkinRing> Rings(int seed) => SkinRings.Of(seed).Runs.SelectMany(each => each.Rings);
 
-    private static (HullPlan Plan, Core.Generation.Hull.SkinRun Run, IReadOnlyList<SkinRing> Rings) Spine(int seed)
+    private static Spined Spine(int seed)
     {
         var (plan, runs) = SkinRings.Of(seed);
-        return (plan, runs[0].Run, runs[0].Rings);
+        return new Spined(plan, runs[0].Run, runs[0].Rings);
     }
+
+    private sealed record Spined(HullPlan Plan, Core.Generation.Hull.SkinRun Run, IReadOnlyList<SkinRing> Rings);
 }
