@@ -325,6 +325,24 @@ script = ExtResource("art_model")
 MeshPath = "res://Assets/Models/synty/Sci-Fi Space/SM_Veh_Part_Engine_03.obj"
 SkinPath = "res://Assets/Materials/write-off/sci-fi-space.tres"
 
+[sub_resource type="Resource" id="Resource_breaker"]
+script = ExtResource("art_model")
+MeshPath = "res://Game/Ship/Hardware/breaker.obj"
+SkinPath = "res://Game/Ship/Hardware/hardware.tres"
+FacesRoom = true
+
+[sub_resource type="Resource" id="Resource_valve"]
+script = ExtResource("art_model")
+MeshPath = "res://Game/Ship/Hardware/valve.obj"
+SkinPath = "res://Game/Ship/Hardware/hardware.tres"
+
+[sub_resource type="Resource" id="Resource_hatch"]
+script = ExtResource("art_model")
+MeshPath = "res://Game/Ship/Hardware/hatch.obj"
+SkinPath = "res://Game/Ship/Hardware/hardware.tres"
+FillsBox = true
+BearsMarks = false
+
 [sub_resource type="Resource" id="Resource_girder"]
 script = ExtResource("art_model")
 MeshPath = "res://Assets/Models/synty/Construction/SM_Prop_I_Beam_01.obj"
@@ -353,6 +371,7 @@ Looks =Dictionary[String, Material]({
 "breaker": SubResource("StandardMaterial3D_look_breaker"),
 "valve": SubResource("StandardMaterial3D_look_valve"),
 "airlock": SubResource("StandardMaterial3D_look_hatch"),
+"airlock-hatch": SubResource("StandardMaterial3D_look_hatch"),
 "reactor-core": SubResource("StandardMaterial3D_look_core"),
 "bunk": SubResource("StandardMaterial3D_look_bunk"),
 "locker": SubResource("StandardMaterial3D_look_locker"),
@@ -382,7 +401,10 @@ Models = Dictionary[String, Resource]({
 "reactor-core": SubResource("Resource_reactor_core"),
 "chair": SubResource("Resource_crew_chair"),
 "log-terminal": SubResource("Resource_log_terminal"),
-"drive": SubResource("Resource_drive")
+"drive": SubResource("Resource_drive"),
+"breaker": SubResource("Resource_breaker"),
+"valve": SubResource("Resource_valve"),
+"airlock-hatch": SubResource("Resource_hatch")
 })
 FrameModel = SubResource("Resource_girder")
 

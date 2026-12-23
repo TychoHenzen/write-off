@@ -30,6 +30,8 @@ public static class ShipAssembly
             Condition = part.Condition ?? 1,
             Fluids = part.Fluids ?? [],
             Look = part.Look ?? "",
+            Front = part.Front ?? PartFront.Room,
+            SliceLook = part.SliceLook ?? "",
             Marks = part.Marks ?? [],
             Indoors = Weathering.Bordered(ship.Indoors ?? [], part),
             Pressurised = Weathering.Bordered(ship.Pressurised ?? [], part),

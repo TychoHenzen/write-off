@@ -1,0 +1,58 @@
+[
+  {
+    "name": "e2-valve-under-the-seed-1-hull",
+    "shows": "valve2",
+    "examples": ["E2"],
+    "ship_frame": true,
+    "eye": [2.9, -5.5, 15],
+    "target": [1.5, -4.1, 15],
+    "wait": 20,
+    "press": ["toggle_help"]
+  },
+  {
+    "name": "e1-breaker-in-the-seed-1-module",
+    "shows": "breaker1",
+    "examples": ["E1"],
+    "ship_frame": true,
+    "eye": [-0.9, -0.9, 14.6],
+    "target": [-2.95, -1.3, 15],
+    "wait": 5
+  },
+  {
+    "name": "e1-breaker-behind-a-seed-2-doorway",
+    "shows": "breaker1",
+    "examples": ["E1"],
+    "ship_frame": true,
+    "eye": [-1.2, -0.9, -20.4],
+    "target": [-1.73, -1.3, -22.8],
+    "press": ["next_hauler"],
+    "wait": 60
+  },
+  {
+    "name": "e1-breaker-at-the-seed-2-pod",
+    "shows": "breaker11",
+    "examples": ["E1"],
+    "ship_frame": true,
+    "eye": [-5.2, -1, 27.6],
+    "target": [-4.53, -1.3, 26.58],
+    "wait": 5
+  },
+  {
+    "name": "e3-hatch-from-outside-the-seed-2-hull",
+    "shows": "bridge1-airlock-hatch-1",
+    "examples": ["E3"],
+    "ship_frame": true,
+    "eye": [9.5, -1.45, -25.01],
+    "target": [5.03, -1.45, -25.01],
+    "wait": 5
+  },
+  {
+    "name": "e3-hatch-from-inside-the-seed-2-airlock",
+    "shows": "bridge1-airlock-hatch-1",
+    "examples": ["E3"],
+    "ship_frame": true,
+    "eye": [3.85, -0.9, -23.3],
+    "target": [5.03, -1.45, -25.01],
+    "wait": 5
+  }
+]

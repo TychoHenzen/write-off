@@ -11,7 +11,7 @@ internal static class Breakers
         var part = Stock.Part(PartKind.Component, mount.Id, site.Box);
         var materials = plan.Tunables.Fittings.Breaker.Materials;
         var signs = mount.Signs(site.LabelAt, site.LabelFacing);
-        draft.Add(part with { Materials = materials, Look = "breaker", Signs = signs });
+        draft.Add(part with { Materials = materials, Look = "breaker", Signs = signs, Front = site.Front });
         draft.Join(JointKind.Clip, site.Cable, mount.Id);
         draft.Seam(JointKind.Bolt, site.Wall, mount.Id);
     }

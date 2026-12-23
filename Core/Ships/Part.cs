@@ -41,6 +41,17 @@ public sealed record Part
     /// <summary>The name of how the part is drawn, or empty when its id and materials decide.</summary>
     public string Look { get; init; } = "";
 
+    /// <summary>
+    /// Which way the front of the part's model looks, when the model has one. A model that has none ignores it.
+    /// </summary>
+    public PartFront Front { get; init; }
+
+    /// <summary>
+    /// The look a slice of the part wears, or empty when a slice keeps <see cref="Look"/>. A look that draws the part
+    /// as one whole thing, such as a hatch, names the plain look its pieces fall back to.
+    /// </summary>
+    public string SliceLook { get; init; } = "";
+
     /// <summary>What the ship's past left on the part. A slice keeps the marks of the plate it came from.</summary>
     public IReadOnlyList<PartMark> Marks { get; init; } = [];
 

@@ -33,10 +33,19 @@ public static class ModelMeshes
         return mesh;
     }
 
-    private static System.Numerics.Matrix4x4 Placing(ModelLook model, Part part, Core.Geometry.Box bounds) =>
-        model.FacesFore ? ModelFacing.Fore(part, bounds)
-        : model.FacesRoom ? ModelFacing.Into(part, bounds)
-        : ModelFit.Into(part, bounds);
+    // A model that fills its box takes the box whole axis for axis, one that faces fore or into the room turns to it,
+    // and any other stands upright.
+    private static System.Numerics.Matrix4x4 Placing(ModelLook model, Part part, Box bounds)
+    {
+        if (model.FillsBox)
+        {
+            return ModelFit.Stretched(bounds, part.Shape.Bounds());
+        }
+
+        return model.FacesFore ? ModelFacing.Fore(part, bounds)
+            : model.FacesRoom ? ModelFacing.Into(part, bounds)
+            : ModelFit.Into(part, bounds);
+    }
 
     // A stretch bends normals the other way to the surface, so they move by the inverse transpose.
     private static Godot.Collections.Array Moved(Godot.Collections.Array arrays, Transform3D fit)

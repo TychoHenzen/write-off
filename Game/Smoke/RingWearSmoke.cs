@@ -13,7 +13,8 @@ namespace WriteOff.Game.Smoke;
 /// A scripted check of the years the hauler the bay starts with spent adrift in the ring: every plate is drawn both
 /// pitted and crusted with ice, and both passes know the rooms the plate borders, so they leave bare its surface that
 /// faces into one; every fuel and coolant pipe is drawn with frozen fluid around its leak; and the marks lie in a fixed
-/// order: ring wear over a fire's scorch, and the pits over the ice, so they show through it.
+/// order: ring wear over a fire's scorch, and the pits over the ice, so they show through it. The airlock hatch is
+/// the one plate drawn with no marks over it, because its model is a door of its own.
 /// </summary>
 public partial class RingWearSmoke : Node
 {
@@ -21,6 +22,7 @@ public partial class RingWearSmoke : Node
     private const string Scorched = nameof(PartMark.Scorched);
     private const string Pitted = nameof(PartMark.Pitted);
     private const string IceCrust = nameof(PartMark.IceCrust);
+    private const string HatchLook = "airlock-hatch";
 
     [Export]
     public BreakingBay Bay { get; set; } = null!;
@@ -33,8 +35,14 @@ public partial class RingWearSmoke : Node
         var pipes = parts.Where(part => part.Look.StartsWith("pipe-", StringComparison.Ordinal)).ToList();
         SmokeChecks.ExpectAbove(plates.Count, 0, "the plates");
         SmokeChecks.ExpectAbove(pipes.Count, 0, "the fuel and coolant pipes");
-        var worn = plates.Count(part => Wears(part, Pitted) && Wears(part, IceCrust));
-        SmokeChecks.ExpectEqual(worn, plates.Count, "the plates drawn pitted and iced where they face space");
+        var hatches = plates.Where(part => part.Look == HatchLook).ToList();
+        var worn = plates.Except(hatches).ToList();
+        SmokeChecks.ExpectAbove(hatches.Count, 0, "the airlock hatches");
+        SmokeChecks.ExpectEqual(
+            worn.Count(part => Wears(part, Pitted) && Wears(part, IceCrust)), worn.Count,
+            "the plates drawn pitted and iced where they face space");
+        SmokeChecks.ExpectEqual(
+            hatches.Count(part => Overlay(part) is null), hatches.Count, "the airlock hatches drawn with no marks");
         var walled = plates.Count(part => part.Indoors.Count > 0);
         SmokeChecks.ExpectEqual(walled, plates.Count, "the plates that border a room");
         FrozenLeaks.Expect(Bay.Ship, pipes);
