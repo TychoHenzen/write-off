@@ -12,7 +12,7 @@ namespace WriteOff.Game.Smoke;
 /// <summary>
 /// A scripted check of the shredder. Before the station builds one the bay shows no machine and its hopper takes
 /// nothing. Once built, the machine stands beside the mixed chute, and the player switches it off and on with the use
-/// key. Plates tipped into the hopper wait there through a night with the shredder off, and a night with it on sorts
+/// key. Parts tipped into the hopper wait there through a night with the shredder off, and a night with it on sorts
 /// them into bins graded B or C, never A.
 /// </summary>
 public partial class ShredderSmoke : Node
@@ -72,7 +72,7 @@ public partial class ShredderSmoke : Node
     {
         await SmokeChecks.Tap(tree, "dev_hopper_scrap");
         await SmokeChecks.PhysicsFrames(tree, SettleFrames * 4);
-        SmokeChecks.ExpectEqual(Hopper().Count > 0, true, "whether the hopper holds the tipped plates");
+        SmokeChecks.ExpectEqual(Hopper().Count > 0, true, "whether the hopper holds the tipped parts");
     }
 
     private async Task Sleep(SceneTree tree)
