@@ -1,4 +1,6 @@
+using System.Text.Json.Serialization;
 using WriteOff.Core.Sorting;
+using WriteOff.Core.Station;
 using WriteOff.Core.Trade;
 
 namespace WriteOff.Core.Survival;
@@ -39,6 +41,13 @@ public sealed record StationDay
 
     /// <summary>The ids of the self-sufficiency modules the station has built, one of each at most.</summary>
     public IReadOnlyList<string> Modules { get; init; } = [];
+
+    /// <summary>Whether the shredder is switched on for the night, once the station has built one.</summary>
+    public bool ShredderOn { get; init; } = true;
+
+    /// <summary>Whether the station has built the shredder and it is switched on, so it runs tonight.</summary>
+    [JsonIgnore]
+    public bool ShredderRuns => ShredderOn && Modules.Contains(ShredderTunables.Id);
 
     /// <summary>The same day with <paramref name="lots"/> added to the sorted stock the station holds.</summary>
     public StationDay Stowed(IEnumerable<StockLot> lots) => this with { Stock = Stock.Plus(lots) };

@@ -68,7 +68,7 @@ public sealed class CatalogueTests
         Trading.Modules.Modules[0] with { Price = price };
 
     private static Catalogue Shelf(StationModule module) =>
-        new(new ModuleTunables { Modules = [module] }, Trading.Tender, Trading.Survival);
+        new(Trading.Modules with { Modules = [module] }, Trading.Tender, Trading.Survival);
 
     // 50 credits for the 4 litres a day uses.
     private static SupplyRate Dearer(SupplyRate rate) =>
