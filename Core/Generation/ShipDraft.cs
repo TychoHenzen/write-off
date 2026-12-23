@@ -22,12 +22,18 @@ internal sealed class ShipDraft
 
     public bool Has(string id) => _byId.ContainsKey(id);
 
+    /// <summary>The parts added so far, in the order they were added.</summary>
+    public IReadOnlyList<PartDefinition> Parts => _parts;
+
     /// <summary>The space each part takes so far.</summary>
     public IEnumerable<Box> Boxes => _parts.Select(part => new Box(part.Center, part.Size));
 
     /// <summary>One joint in the middle of where the two parts touch.</summary>
     public void Join(JointKind kind, string first, string second) =>
         Fix(kind, [first, second], Contact.Between(_byId[first], _byId[second]).Center);
+
+    /// <summary>One joint at <paramref name="at"/>, which both parts must reach.</summary>
+    public void JoinAt(JointKind kind, string first, string second, Vector3 at) => Fix(kind, [first, second], at);
 
     /// <summary>A joint near each end of where the two parts touch.</summary>
     public void Seam(JointKind kind, string first, string second)

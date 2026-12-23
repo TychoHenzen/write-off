@@ -28,7 +28,7 @@ public sealed class GeneratedShipAssemblyTests
     [InlineData(7)]
     public static void Define_Seed_IsAsLongAsItsStatsSay(int seed)
     {
-        var parts = Hauled.Definition(seed).Parts;
+        var parts = Hauled.BoxParts(seed);
 
         var bounds = Box.Around(parts.SelectMany(part =>
             new[] { part.Center - (part.Size / 2), part.Center + (part.Size / 2) }));
@@ -52,7 +52,7 @@ public sealed class GeneratedShipAssemblyTests
     [InlineData(7)]
     public static void Define_Seed_NoTwoPartsOverlap(int seed)
     {
-        var parts = Hauled.Definition(seed).Parts;
+        var parts = Hauled.BoxParts(seed);
 
         var overlapping = parts.SelectMany((part, at) => parts.Skip(at + 1)
             .Where(other => Clearances.Gap(Hauled.Bounds(part), Hauled.Bounds(other)) < -Slack)

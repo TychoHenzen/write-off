@@ -33,7 +33,9 @@ public sealed class ShipGeneratorRingTimeTests
     [Trait("Example", "E5")]
     public static void Assemble_AHaulerAdrift_GivesEveryPlateTheOneOrTwoRoomsItBorders()
     {
-        var plates = Hauled.Graph(Hauled.Unburnt).Parts.Where(part => part.Kind == PartKind.Plate);
+        var walls = Hauled.BoxParts(Hauled.Unburnt).Select(part => new PartId(part.Id)).ToHashSet();
+        var parts = Hauled.Graph(Hauled.Unburnt).Parts;
+        var plates = parts.Where(part => part.Kind == PartKind.Plate && walls.Contains(part.Id));
 
         Assert.All(plates, plate => Assert.InRange(plate.Indoors.Count, 1, 2));
     }

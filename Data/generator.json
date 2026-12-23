@@ -13,8 +13,53 @@
   "batch_size": 12,
   "part_condition": { "from": 0.5, "to": 1 },
   "makers": {
-    "halvorsen_yards": { "frame_size": 0.5, "frame_mass_per_metre": 40, "plate_mass_per_square_metre": 13 },
-    "meridian_kinetic": { "frame_size": 0.35, "frame_mass_per_metre": 18, "plate_mass_per_square_metre": 6 }
+    "halvorsen_yards": {
+      "frame_size": 0.5,
+      "frame_mass_per_metre": 40,
+      "plate_mass_per_square_metre": 13,
+      "skin": {
+        "thickness": 0.05,
+        "mass_per_square_metre": 2,
+        "side_reach": 0.2,
+        "crown": 0.9,
+        "chamfer": 1.0,
+        "nose_share": 0.1,
+        "nose": [
+          { "along": 1, "scale": 0.35 },
+          { "along": 0.5, "scale": 0.75 }
+        ],
+        "joint_scale": 1,
+        "joint_reach": 1.5,
+        "joint_flat": 0,
+        "bell_length": 2.4,
+        "bell_flare": 1.3,
+        "bell_sides": 6
+      }
+    },
+    "meridian_kinetic": {
+      "frame_size": 0.35,
+      "frame_mass_per_metre": 18,
+      "plate_mass_per_square_metre": 6,
+      "skin": {
+        "thickness": 0.03,
+        "mass_per_square_metre": 0.08,
+        "side_reach": 0.2,
+        "crown": 0.8,
+        "sides": 10,
+        "roundness": 3.5,
+        "nose_share": 0.08,
+        "nose": [
+          { "along": 1, "scale": 0.3 },
+          { "along": 0.5, "scale": 0.72 }
+        ],
+        "joint_scale": 1.03,
+        "joint_reach": 0.25,
+        "joint_flat": 0.15,
+        "bell_length": 2.4,
+        "bell_flare": 1.4,
+        "bell_sides": 8
+      }
+    }
   },
   "crew": { "class_one": { "fewest": 1, "most": 2 }, "class_two": { "fewest": 2, "most": 3 } },
   "layout": {
@@ -30,7 +75,7 @@
     "metres_per_share": 1,
     "shortest_hold": 11,
     "heaviest_hold_plate": 950,
-    "pod_gap": 1.2
+    "pod_gap": 2.5
   },
   "modules": {
     "bridge": {

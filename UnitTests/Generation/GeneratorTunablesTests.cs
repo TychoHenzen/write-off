@@ -50,6 +50,38 @@ public sealed class GeneratorTunablesTests
     [InlineData("\"metres_per_share\": 1", "\"metres_per_share\": 1.2", "layout.class_two[0].length leaves")]
     [InlineData("\"shortest_hold\": 11", "\"shortest_hold\": 0", "layout.shortest_hold must be above 0")]
     [InlineData("\"heaviest_hold_plate\": 950", "\"heaviest_hold_plate\": 0", "layout.heaviest_hold_plate must be")]
+    [InlineData("\"thickness\": 0.05", "\"thickness\": 0",
+        "makers.halvorsen_yards.skin.thickness must be above 0")]
+    [InlineData("\"mass_per_square_metre\": 0.08", "\"mass_per_square_metre\": 0",
+        "makers.meridian_kinetic.skin.mass_per_square_metre must be above 0")]
+    [InlineData("\"side_reach\": 0.2,", "\"side_reach\": 0,",
+        "makers.halvorsen_yards.skin.side_reach must be above 0")]
+    [InlineData("\"crown\": 0.9", "\"crown\": 0",
+        "makers.halvorsen_yards.skin.crown must be above 0")]
+    [InlineData("\"chamfer\": 1.0", "\"chamfer\": 0",
+        "makers.halvorsen_yards.skin.chamfer must be above 0")]
+    [InlineData("\"sides\": 10", "\"sides\": 2",
+        "makers.meridian_kinetic.skin.sides must be above 0")]
+    [InlineData("\"roundness\": 3.5", "\"roundness\": 0",
+        "makers.meridian_kinetic.skin.roundness must be above 0")]
+    [InlineData("\"nose_share\": 0.1", "\"nose_share\": 0",
+        "makers.halvorsen_yards.skin.nose_share must be above 0")]
+    [InlineData("\"along\": 0.5, \"scale\": 0.75", "\"along\": 0, \"scale\": 0.75",
+        "makers.halvorsen_yards.skin.nose[1].along must be above 0")]
+    [InlineData("\"along\": 1, \"scale\": 0.35", "\"along\": 1, \"scale\": 0",
+        "makers.halvorsen_yards.skin.nose[0].scale must be above 0")]
+    [InlineData("\"joint_scale\": 1,", "\"joint_scale\": 0,",
+        "makers.halvorsen_yards.skin.joint_scale must be above 0")]
+    [InlineData("\"joint_reach\": 1.5", "\"joint_reach\": 0",
+        "makers.halvorsen_yards.skin.joint_reach must be above 0")]
+    [InlineData("\"joint_flat\": 0.15", "\"joint_flat\": -1",
+        "makers.meridian_kinetic.skin.joint_flat must be 0 or more")]
+    [InlineData("\"bell_length\": 2.4", "\"bell_length\": 0",
+        "makers.halvorsen_yards.skin.bell_length must be above 0")]
+    [InlineData("\"bell_flare\": 1.3", "\"bell_flare\": 0",
+        "makers.halvorsen_yards.skin.bell_flare must be above 0")]
+    [InlineData("\"bell_sides\": 6", "\"bell_sides\": 5",
+        "makers.halvorsen_yards.skin.bell_sides must be an even number above 2")]
     public static void Parse_UnusableValue_FailsNamingIt(string find, string replace, string problem) =>
         Assert.Contains(
             problem,

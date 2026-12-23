@@ -20,7 +20,7 @@ public sealed class GeneratedShipFurnitureFitTests
 
     private static IEnumerable<string> Clashes(int seed)
     {
-        var parts = Hauled.Definition(seed).Parts;
+        var parts = Hauled.BoxParts(seed);
         return parts.Where(Furnished.Is).SelectMany(thing => parts
             .Where(other => other.Id != thing.Id)
             .Where(other => Clearances.Gap(Hauled.Bounds(thing), Hauled.Bounds(other)) < -Slack)
