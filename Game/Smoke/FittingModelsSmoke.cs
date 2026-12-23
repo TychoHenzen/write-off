@@ -12,11 +12,10 @@ namespace WriteOff.Game.Smoke;
 
 /// <summary>
 /// A scripted check of the four fittings that were plain coloured boxes, in the docked hauler of the generator file's
-/// seed: every crate, chair, reactor core and log terminal is drawn as a model that fills its own box, wearing the
-/// hauler fittings' material, a tall crate is drawn as a tall model, each chair has its backrest away from the console
-/// ahead of it, and the terminal's screen is on its face toward the bow, where its records are shown inside the
-/// screen's own bounds. CI never checks out the assets repository, so there each fitting stays a plain box, and the
-/// check expects that look instead.
+/// seed: each is drawn as a model that fills its own box in the hauler fittings' material, a tall crate as a tall one,
+/// each chair with its backrest away from the console ahead of it, the terminal with its screen fore and its records
+/// inside that screen. Each keeps its stream's colour on the material overlay and shows its marks. CI has no assets
+/// repository, so there each stays a plain box, and the check expects that.
 /// </summary>
 public partial class FittingModelsSmoke : Node
 {
@@ -45,6 +44,7 @@ public partial class FittingModelsSmoke : Node
             var parts = Bay.Ship.Graph.Parts.Where(part => part.Look == look).ToList();
             SmokeChecks.ExpectAbove(parts.Count, 0, $"the {look} parts of the hauler");
             parts.ForEach(expect);
+            FittingKeeps.Expect(Bay.Ship, parts);
         }
 
         if (art)
