@@ -61,6 +61,22 @@ public sealed record BinReport : DropReport
             yield break;
         }
 
+        foreach (var line in Held())
+        {
+            yield return line;
+        }
+
+        yield return Wording.Invariant($"{graded.Purity * 100:0.#}% {Point.Material.Name}, {Wording.Of(graded.Grade)}");
+        yield return Wording.Worth(Worth);
+        if (Worst is not null)
+        {
+            yield return $"Dragging it down: {Worst}";
+        }
+    }
+
+    // What the bin holds besides its grade: its pieces, and what the strip bench and the shredder sent it.
+    private IEnumerable<string> Held()
+    {
         if (Count > 0)
         {
             var pieces = Mass - Stripped - Shredded.Total;
@@ -75,13 +91,6 @@ public sealed record BinReport : DropReport
         if (Shredded.Total > 0)
         {
             yield return Wording.Invariant($"{Shredded.Total:0} kg shredded");
-        }
-
-        yield return Wording.Invariant($"{graded.Purity * 100:0.#}% {Point.Material.Name}, {Wording.Of(graded.Grade)}");
-        yield return Wording.Worth(Worth);
-        if (Worst is not null)
-        {
-            yield return $"Dragging it down: {Worst}";
         }
     }
 }

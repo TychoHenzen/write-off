@@ -78,7 +78,7 @@ public partial class StationStores : Node
         _panel.Show(today);
     }
 
-    /// <summary>A night passes: the shredder sorts its hopper, and the player eats, drinks, breathes and wakes.</summary>
+    /// <summary>A night passes: the shredder sorts its hopper, and the player eats, drinks and wakes.</summary>
     public void Sleep()
     {
         Bay.Ship.Discard(_today.ShredderRuns ? Bay.Drops.Hopper.Shred(Catalogue.Shredder) : []);

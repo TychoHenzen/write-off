@@ -17,7 +17,6 @@ public partial class DropPoints : Node3D
 {
     private DropSigns _signs = new();
     private HeldPiece _held = new();
-    private CatchFields? _fields;
     private DropWatch? _watch;
     private ShipView? _ship;
 
@@ -51,13 +50,12 @@ public partial class DropPoints : Node3D
         Tanks = tanks;
         _signs = new DropSigns();
         _held = new HeldPiece();
-        _fields = new CatchFields(rules.Catch);
-        _watch = new DropWatch(rules, _fields, tanks, ship);
+        _watch = new DropWatch(rules, tanks, ship);
         _ship = ship;
         var overlay = new MaterialOverlay(rules.Catalog);
         foreach (var point in rules.DropPoints)
         {
-            AddChild(_fields.Add(point));
+            AddChild(_watch.Fields.Add(point));
             AddChild(DropPointNodes.Box(point, BoxMaterial, overlay));
             AddChild(_signs.Add(point));
         }
@@ -67,7 +65,7 @@ public partial class DropPoints : Node3D
     }
 
     /// <summary>Each free piece that touches a drop point's field, and so is being drawn in.</summary>
-    public IEnumerable<RigidBody3D> Caught() => _fields?.Caught() ?? [];
+    public IEnumerable<RigidBody3D> Caught() => _watch?.Fields.Caught() ?? [];
 
     /// <summary>The free pieces the Tender pays for when it buys the sorted stock.</summary>
     public IReadOnlyList<RigidBody3D> ForSale() =>
@@ -83,8 +81,8 @@ public partial class DropPoints : Node3D
     public override void _PhysicsProcess(double delta)
     {
         var held = _held.Follow(_ship!.Bodies.HeldBy(Player.Tools.Hand.Grapple));
-        _fields!.DrawIn(this, _ship.Bodies.Free.Awake, held);
-        _watch!.Feed.Refresh(this);
+        _watch!.Fields.DrawIn(this, _ship.Bodies.Free.Awake, held);
+        _watch.Feed.Refresh(this);
         _watch.Work.Step(_ship, this, (float)delta);
 
         // After the step, which moves the bench's work, and a strip, which changes what lies on the bench.

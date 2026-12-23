@@ -1,10 +1,6 @@
 namespace WriteOff.Core.Station;
 
-/// <summary>What the Tender sells in one row of its catalogue: its name, its price, and when it runs.</summary>
-/// <param name="Id">The name the save keeps the build by.</param>
-/// <param name="Name">What the catalogue calls it.</param>
-/// <param name="Price">What the Tender charges for it once, in credits.</param>
-/// <param name="Runs">The words that say when it starts to run, for the notice of its building.</param>
+/// <summary>One row of the catalogue: the id the save keeps, the name, the price in credits, and when it runs.</summary>
 internal readonly record struct CatalogueRow(string Id, string Name, double Price, string Runs)
 {
     /// <summary>The row of a module.</summary>

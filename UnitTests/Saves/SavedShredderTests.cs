@@ -7,7 +7,7 @@ using Xunit;
 
 namespace WriteOff.UnitTests.Saves;
 
-/// <summary>What a save keeps of the shredder: the one built and its switch, and the metal it sent to the bins.</summary>
+/// <summary>What a save keeps of the shredder: the one built, its switch, and the metal it sent to the bins.</summary>
 public sealed class SavedShredderTests
 {
     private static readonly ShipRecord Unchanged = ShipRecord.Between(Worked.Made, Worked.Made);

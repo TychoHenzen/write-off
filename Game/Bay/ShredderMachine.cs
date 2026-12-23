@@ -54,7 +54,7 @@ public partial class ShredderMachine : Node3D
         var built = today.Modules.Contains(ShredderTunables.Id);
         Visible = built;
         Body.CollisionLayer = built ? _layer : 0;
-        HopperGate.Apply(Bay.Drops, built);
+        HopperGate.Apply(Bay.Drops, today);
         if (!built)
         {
             return;

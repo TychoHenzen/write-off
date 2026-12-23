@@ -14,20 +14,23 @@ public sealed class DropWatch
 {
     /// <summary>Builds the watch of <paramref name="rules"/>' drop points over the free pieces of the ship.</summary>
     /// <param name="rules">The drop points and their rules.</param>
-    /// <param name="fields">The catch fields of the drop points, which say which pieces are in them.</param>
     /// <param name="tanks">The tanks the tank farm shows.</param>
     /// <param name="ship">The ship whose free pieces the drop points read.</param>
-    public DropWatch(SortingRules rules, CatchFields fields, TankFarm tanks, ShipView ship)
+    public DropWatch(SortingRules rules, TankFarm tanks, ShipView ship)
     {
+        this.Fields = new CatchFields(rules.Catch);
         var bench = new StripBench(rules);
         var stock = new ShredderStock();
         var keys = BayControls.Keys(ToolControls.UseTool);
         var stations = new Stations(tanks, bench) { UseKey = keys, Shredded = stock };
         this.Survey = new DropSurvey(rules, DataFiles.Load<PriceList>("prices.json"), stations);
-        this.Feed = new SurveyFeed(this.Survey, fields, ship.Bodies.Free);
+        this.Feed = new SurveyFeed(this.Survey, this.Fields, ship.Bodies.Free);
         this.Work = new BenchWork(bench, this.Survey, this.Feed);
         this.Hopper = new ShredderHopper(this.Survey, this.Feed, stock);
     }
+
+    /// <summary>The fields that catch the pieces tipped into each drop point.</summary>
+    public CatchFields Fields { get; }
 
     public DropSurvey Survey { get; }
 
