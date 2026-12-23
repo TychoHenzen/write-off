@@ -19,6 +19,6 @@ internal sealed record BreakerSite
 
     public required SignFacing LabelFacing { get; init; }
 
-    /// <summary>Which way the breaker's lever and panel look: into the room unless the site says otherwise.</summary>
-    public PartFront Front { get; init; }
+    /// <summary>Which way the breaker's lever and panel look, or null for into the room.</summary>
+    public PartFront? Front { get; init; }
 }

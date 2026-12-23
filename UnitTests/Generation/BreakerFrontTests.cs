@@ -28,7 +28,7 @@ public sealed class BreakerFrontTests
     public static void Define_HaulersOfManySeeds_PutABreakerAtEachSite()
     {
         var fronts = Seeds.SelectMany(seed => Hauled.Definition(seed).Parts)
-            .Where(part => part.Look == "breaker").Select(part => part.Front).Distinct();
+            .Where(part => part.Look == "breaker").Select(part => part.Front ?? PartFront.Room).Distinct();
 
         Assert.Equal([PartFront.Room, PartFront.Aft, PartFront.Outward], fronts.Order());
     }
@@ -42,7 +42,7 @@ public sealed class BreakerFrontTests
         var graph = Hauled.Graph(1234).Parts.Where(part => part.Look == "breaker").ToList();
 
         Assert.Equal(made.Count, graph.Count);
-        Assert.All(graph, part => Assert.Equal(made[part.Id.Value].Front, part.Front));
+        Assert.All(graph, part => Assert.Equal(made[part.Id.Value].Front ?? PartFront.Room, part.Front));
         Assert.Contains(graph, part => part.Front == PartFront.Outward);
     }
 }

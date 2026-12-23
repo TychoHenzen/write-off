@@ -30,7 +30,7 @@ public sealed record PartDefinition
     public string Look { get; init; } = "";
 
     /// <summary>Which way the front of the part's model looks. Left out, it looks into the room.</summary>
-    public PartFront Front { get; init; }
+    public PartFront? Front { get; init; }
 
     /// <summary>The look a slice of the part wears. Left out, a slice keeps the part's look.</summary>
     public string SliceLook { get; init; } = "";
