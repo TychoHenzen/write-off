@@ -50,6 +50,17 @@ public sealed class GeneratedShipComputerRecordsTests
         Assert.Matches(@"^(Fix \d: \d+,000 km from the planet, bearing \d+ deg\n?){3}$", nav);
     }
 
+    [Fact]
+    [Trait("Example", "E3")]
+    public static void Documents_ShipWithPods_CountsThePodsAmongItsModules()
+    {
+        var podded = Enumerable.Range(1, 200).Select(Hauled.Ship).First(ship => ship.Pods.Count > 0);
+
+        var record = Single(podded, DocumentKind.MaintenanceRecord);
+
+        Assert.Contains($"{podded.Modules.Count + podded.Pods.Count} modules", record);
+    }
+
     private static IReadOnlyList<PartSign> OnScreen(int seed) => Hauled.Named(Hauled.Definition(seed), "reactor4-")
         .Single(part => part.Look == Computers.Terminal).Signs;
 

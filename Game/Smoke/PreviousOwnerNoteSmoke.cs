@@ -12,8 +12,8 @@ namespace WriteOff.Game.Smoke;
 /// <summary>
 /// A scripted check of the bay as the game starts it: the hauler of the generator file's seed is the early-era
 /// Halvorsen Yards hauler the first note of the station's previous owner asks for, and the screen of the log terminal
-/// in its reactor room stays dark until a power cell is plugged in, and then shows that note under its own
-/// heading, word for word, among the ship's other records.
+/// in its reactor room stays dark until the player plugs in a power cell with the records key, and then shows that
+/// note under its own heading, word for word, among the ship's other records.
 /// </summary>
 public partial class PreviousOwnerNoteSmoke : Node
 {
@@ -27,8 +27,10 @@ public partial class PreviousOwnerNoteSmoke : Node
     [Export]
     public BreakingBay Bay { get; set; } = null!;
 
-    public override void _Ready()
+    public override async void _Ready()
     {
+        SmokeGui.SizeWindow(GetTree());
+        await SmokeChecks.PhysicsFrames(GetTree(), 2);
         var tunables = DataFiles.Load<GeneratorTunables>(Shipyard.GeneratorFile);
         var hauler = ShipGenerator.Generate(tunables.Seed, tunables);
         SmokeChecks.ExpectEqual(tunables.Seed, 1, "the seed the bay starts from");
@@ -46,7 +48,7 @@ public partial class PreviousOwnerNoteSmoke : Node
             "whether the words on the reactor room's log terminal end with the note");
         SmokeChecks.ExpectEqual(screen.IsVisibleInTree(), false, "whether the dead log terminal's screen shows");
         ExpectDeadLook(mesh);
-        Bay.Ship.Apply(Computers.Plug(Bay.Ship.Graph, terminal.Id));
+        await RecordsKeyCheck.ExpectPlugged(Bay, terminal.Id, screen);
         SmokeChecks.ExpectEqual(screen.IsVisibleInTree(), true, "whether the powered log terminal's screen shows");
         SmokeChecks.ExpectEqual(DeadScreens.Shows(mesh), false, "whether the powered log terminal looks dead");
         SmokeChecks.Pass(this);

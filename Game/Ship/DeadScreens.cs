@@ -31,15 +31,22 @@ public static class DeadScreens
         if (Computers.IsTerminal(part) && !part.Powered)
         {
             Darken(mesh);
+            return;
         }
-        else if (Shows(mesh))
-        {
-            mesh.MaterialOverride = null;
-        }
+
+        Restore(mesh);
     }
 
     /// <summary>Whether <paramref name="mesh"/> wears the dead look.</summary>
     public static bool Shows(MeshInstance3D mesh) => mesh.MaterialOverride is { ResourceName: DeadName };
+
+    private static void Restore(MeshInstance3D mesh)
+    {
+        if (Shows(mesh))
+        {
+            mesh.MaterialOverride = null;
+        }
+    }
 
     // ASSUMPTION: a part drawn as a model wears one glowing skin on every surface, so the first surface's skin
     // stands for the model. A part drawn as a plain box has no glow to put out.

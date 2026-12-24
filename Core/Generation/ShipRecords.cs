@@ -33,8 +33,9 @@ internal static class ShipRecords
         var maker = Wording.Capitalised(Wording.Words(ship.Stats.Maker));
         var fires = ship.History.Count(served => served.Kind == ServiceEventKind.Fire);
         var repairs = fires == 0 ? "No repairs on file." : "Engineering rewired after the fire.";
+        var modules = ship.Modules.Count + ship.Pods.Count;
         return Wording.Invariant(
-            $"{maker} hauler, {ship.Condition.Age:0} years in service, {ship.Modules.Count} modules. {repairs}");
+            $"{maker} hauler, {ship.Condition.Age:0} years in service, {modules} modules. {repairs}");
     }
 
     private static string Navigation(int seed) => string.Join(

@@ -8,8 +8,9 @@ namespace WriteOff.Game.Smoke;
 
 /// <summary>
 /// A scripted check of a data core at the station. The core of the wreck lies on the workshop bench with its seal
-/// unbroken, and the broker offers 400 credits for it. The player reads it with the records key, and the broker then
-/// offers 200 credits, and the core is up for sale at that.
+/// unbroken, and the broker offers 400 credits for it. A press of the records key with the crosshair off the bench
+/// reads nothing. Pressed on the bench, the key reads it, and the broker then offers 200 credits, and the core is up
+/// for sale at that.
 /// </summary>
 public partial class DataCoreSmoke : Node
 {
@@ -28,8 +29,14 @@ public partial class DataCoreSmoke : Node
         await SmokeChecks.PhysicsFrames(tree, SettleFrames);
         ExpectOffer("sealed. The broker offers 400 credits", 400);
 
+        // A press with the crosshair off the bench reads nothing.
+        Bay.Player.LookAt(Bay.Player.GlobalPosition + Vector3.Left);
+        await SmokeChecks.PhysicsFrames(tree, 2);
+        await SmokeChecks.Tap(tree, UiActions.ReadRecords);
+        ExpectOffer("sealed. The broker offers 400 credits", 400);
+
         var bench = Bay.GetNode<Node3D>("Workshop").GlobalPosition;
-        Bay.Player.GlobalPosition = bench + new Vector3(0, 0.6f, 2.8f);
+        Bay.Player.GlobalPosition = bench + new Vector3(0, 0.6f, 2.0f);
         Bay.Player.LookAt(bench + new Vector3(0, -0.2f, 0));
         await SmokeChecks.PhysicsFrames(tree, 2);
         await SmokeChecks.Tap(tree, UiActions.ReadRecords);

@@ -2,7 +2,6 @@ using System.Linq;
 using Godot;
 using WriteOff.Core.Power;
 using WriteOff.Core.Ships;
-using WriteOff.Core.Sorting;
 using WriteOff.Game.Common;
 using WriteOff.Game.Player;
 
@@ -10,8 +9,9 @@ namespace WriteOff.Game.Bay;
 
 /// <summary>
 /// The key that reads a wreck's records. Pressed with the crosshair on a dead ship computer, it plugs the nearest
-/// battery bank into it, which then shows its records. Pressed anywhere else, it reads the data core on the workshop
-/// bench, which the broker then values at half. The player is told what each press did.
+/// battery bank into it, which then shows its records. Pressed with the crosshair on the workshop bench, it reads the
+/// data core there, which the broker then values at half. Pressed anywhere else it reads nothing. The player is told
+/// what each press did.
 /// </summary>
 public partial class RecordsKey : Node
 {
@@ -22,6 +22,10 @@ public partial class RecordsKey : Node
     [Export]
     public BreakingBay Bay { get; set; } = null!;
 
+    /// <summary>The bench's solid body, which the crosshair must be on to read the data core.</summary>
+    [Export]
+    public CollisionObject3D Bench { get; set; } = null!;
+
     public override void _PhysicsProcess(double delta)
     {
         if (!Input.IsActionJustPressed(UiActions.ReadRecords) || !CanPress())
@@ -29,23 +33,23 @@ public partial class RecordsKey : Node
             return;
         }
 
-        var aimed = AimedPart();
-        if (aimed is { } computer && Computers.IsTerminal(Bay.Ship.Graph.Part(computer)))
+        var hit = Aim();
+        if (ToolAim.Of(Bay.Ship, hit, Vector3.Right)?.Part is { } computer
+            && Computers.IsTerminal(Bay.Ship.Graph.Part(computer)))
         {
             Plug(computer);
             return;
         }
 
-        ReadCore();
+        Say(new CoreReading(Bay, Bench).Press(hit));
     }
 
     private bool CanPress() => Bay.Player.Tools.Camera.Current && Bay.Player.Tired.ControlResponse > 0;
 
-    private PartId? AimedPart()
+    private Godot.Collections.Dictionary Aim()
     {
         var player = Bay.Player;
-        var hit = ToolAim.Cast(player.Tired.Aim(player.Tools.Camera), player.Tools.Hand.Reach, player.GetRid());
-        return ToolAim.Of(Bay.Ship, hit, Vector3.Right)?.Part;
+        return ToolAim.Cast(player.Tired.Aim(player.Tools.Camera), player.Tools.Hand.Reach, player.GetRid());
     }
 
     private void Plug(PartId computer)
@@ -73,21 +77,6 @@ public partial class RecordsKey : Node
 
     private Vector3 Middle(PartId part) =>
         Bay.Ship.Bodies.Of(part).ToGlobal(Bay.Ship.Graph.Part(part).Shape.Centroid.ToGodot());
-
-    private void ReadCore()
-    {
-        var report = Bay.Drops.Reports.OfType<WorkshopReport>().FirstOrDefault();
-        var unread = report?.Cores.FirstOrDefault(core => !core.Parts[0].Opened);
-        if (unread is null)
-        {
-            Say("No sealed data core lies on the workshop bench");
-            return;
-        }
-
-        var core = unread.Parts[0];
-        Bay.Ship.Apply(Computers.Read(Bay.Ship.Graph, core.Id));
-        Say($"Read the data core {core.Id}. The broker now offers less for it.\n{Computers.RecordsOf(core)}");
-    }
 
     private void Say(string notice)
     {
