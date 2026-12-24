@@ -33,6 +33,25 @@ public sealed class SaveFilesTests
         Assert.Equal(["water_recycler"], read.Station.Day.Modules);
     }
 
+    [Fact]
+    [Trait("Example", "E7")]
+    public static void Read_ASaveOfAWorld_KeepsItsSeed()
+    {
+        var game = Worked.Game(Noon, 3) with { WorldSeed = 48213 };
+
+        var read = SaveFiles.Read(SaveJson.Write(game), "test");
+
+        Assert.Equal(48213, read.WorldSeed);
+    }
+
+    [Fact]
+    public static void Read_ASaveMadeBeforeTheSeedWasKept_HoldsNoWorldSeed()
+    {
+        var read = SaveFiles.Read(SaveJson.Write(Worked.Game(Noon, 3)), "test");
+
+        Assert.Null(read.WorldSeed);
+    }
+
     [Theory]
     [InlineData("not a save")]
     [InlineData("null")]

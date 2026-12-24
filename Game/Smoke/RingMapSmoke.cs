@@ -62,8 +62,11 @@ public partial class RingMapSmoke : Node
         SmokeChecks.ExpectEqual(terminal.Look, LogTerminal, "the look of the part that holds the crew message");
         var middle = terminal.Center.ToGodot();
         await BaySmoke.LookFrom(Bay, middle + new Vector3(0, 0, -1.5f), middle);
+        SmokeChecks.ExpectEqual(Bay.Story.Log.Read.Count, 0, "how many fragments the dead terminal gave");
+        StoryDevKeys.Power(Bay, terminal.Id);
+        await SmokeChecks.PhysicsFrames(tree, 5);
         var read = Bay.Story.Log.Read.Select(fragment => fragment.Id);
-        SmokeChecks.ExpectEqual(read.Contains(Fragment), true, "whether the terminal was read");
+        SmokeChecks.ExpectEqual(read.Contains(Fragment), true, "whether the powered terminal was read");
 
         await SmokeChecks.Tap(tree, UiActions.RingMap);
         var places = Bay.Story.Map.Marks.Where(mark => mark.Kind == MapMarkKind.Place).Select(mark => mark.Label);
@@ -89,6 +92,7 @@ public partial class RingMapSmoke : Node
         var place = Bay.Story.Map.Marks.Single(mark => mark.Kind == MapMarkKind.Place);
         SmokeChecks.ExpectBelow((shuttle.At - place.At).Length(), 50, "how far the shuttle lies from the beacon");
         await SmokeChecks.Tap(tree, UiActions.RingMap);
+        await RingMapAdriftCheck.ExpectTakenWreckLeaves(Bay);
         await SmokeChecks.Tap(tree, UiActions.LaunchShuttle);
         await SmokeChecks.Tap(tree, UiActions.BoardShuttle);
     }

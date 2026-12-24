@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Godot;
 using WriteOff.Core.Ring;
+using WriteOff.Core.Ships;
 using WriteOff.Core.Story;
 using WriteOff.Game.Bay;
 using WriteOff.Game.Common;
@@ -70,7 +71,7 @@ public partial class StoryDesk : Node
     public override void _PhysicsProcess(double delta)
     {
         var tools = _bay.Player.Tools;
-        Read(tools.HasTools ? tools.Hand.Aimed?.Part.Papers : null);
+        Read(tools.HasTools && tools.Hand.Aimed is { } aimed ? Computers.PapersShown(aimed.Part) : null);
         // ASSUMPTION: a wreck lies where the story file put it, since the anchor wrecks only turn in place.
         var near = _shuttle.Flying ? Log.PlaceNear(_shuttle.InRing, World.Story.NearMetres) : null;
         _shuttle.Name(near?.Name);
@@ -89,7 +90,7 @@ public partial class StoryDesk : Node
             return;
         }
 
-        var marks = RingMap.Of(_ring, World, Log);
+        var marks = RingMap.Of(_ring, RingMap.Scattered(World, _shuttle.Adrift(_ring, World)), Log);
         Map.Open(RingMap.Band(_ring), _shuttle.Flying ? [.. marks, RingMap.ShuttleAt(_shuttle.InRing)] : marks);
     }
 }

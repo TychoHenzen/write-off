@@ -20,7 +20,7 @@ public static class StoryPlacement
             scatter.Place(fragment);
         }
 
-        return new StoryWorld(setting.Story, [.. anchors, .. scatter.Hosts]);
+        return new StoryWorld(setting.Story, [.. anchors, .. scatter.Hosts], worldSeed);
     }
 
     private static Host Anchored(AnchorWreck anchor, StorySetting setting)

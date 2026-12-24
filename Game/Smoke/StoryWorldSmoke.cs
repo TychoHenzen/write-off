@@ -10,8 +10,8 @@ namespace WriteOff.Game.Smoke;
 
 /// <summary>
 /// A scripted check of the story's debug inputs. One docks the wreck that holds the first note and faces its log
-/// terminal, which shows the note. Another builds the world again from story seed 2, and the same input then docks
-/// another wreck whose terminal shows the same words.
+/// terminal, which shows nothing until another input plugs a power cell in. Another builds the world again from story
+/// seed 2, and the same inputs then dock another wreck whose terminal shows the same words.
 /// </summary>
 public partial class StoryWorldSmoke : Node
 {
@@ -46,6 +46,10 @@ public partial class StoryWorldSmoke : Node
         var terminal = Bay.Ship.Graph.Parts.First(part =>
             part.Look == LogTerminal && part.Papers.Contains(StoryDevKeys.Note));
         var mesh = PartNodes.MeshOf(Bay.Ship.Bodies.Of(terminal.Id), terminal.Id);
-        return (Bay.Berth.Fitting.Docked!.Seed, mesh.GetChildren().OfType<Label3D>().Single().Text);
+        var screen = mesh.GetChildren().OfType<Label3D>().Single();
+        SmokeChecks.ExpectEqual(screen.IsVisibleInTree(), false, "whether the dead screen shows");
+        await SmokeChecks.Tap(tree, "dev_power_note_terminal");
+        SmokeChecks.ExpectEqual(screen.IsVisibleInTree(), true, "whether the powered screen shows");
+        return (Bay.Berth.Fitting.Docked!.Seed, screen.Text);
     }
 }

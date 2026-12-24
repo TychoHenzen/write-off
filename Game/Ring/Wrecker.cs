@@ -32,14 +32,20 @@ public sealed class Wrecker
     /// <summary>The story of the game's world, which the wrecks hold.</summary>
     public StoryWorld World => _yard.World;
 
-    /// <summary>The wrecker of the data files, which draws with <paramref name="art"/>.</summary>
-    public static Wrecker Loaded(ShipArt art) => new(
-        new WreckRules(
+    /// <summary>
+    /// The wrecker of the data files, which draws with <paramref name="art"/> and holds the story of the world built
+    /// from <paramref name="worldSeed"/>.
+    /// </summary>
+    public static Wrecker Loaded(ShipArt art, int worldSeed)
+    {
+        var rules = new WreckRules(
             DataFiles.Load<GeneratorTunables>(Shipyard.GeneratorFile),
             DataFiles.Load<ScanTunables>("scanning.json").Hazards,
-            DataFiles.Load<TowTunables>("towing.json")),
-        art,
-        DataFiles.Load<FieldTunables>("field.json"));
+            DataFiles.Load<TowTunables>("towing.json"));
+        var wrecker = new Wrecker(rules, art, DataFiles.Load<FieldTunables>("field.json"));
+        wrecker._yard.Reseed(worldSeed);
+        return wrecker;
+    }
 
     /// <summary>
     /// The hauler of <paramref name="spot"/>'s seed: one body of all its parts, turned and placed so its middle sits

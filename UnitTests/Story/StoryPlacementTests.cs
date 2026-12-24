@@ -42,6 +42,14 @@ public sealed class StoryPlacementTests
 
 
     [Fact]
+    [Trait("Example", "E7")]
+    public static void Of_AWorldSeed_IsKeptOnTheWorldSoASaveCanBuildItAgain()
+    {
+        Assert.Equal(7, Storied.World(7).Seed);
+        Assert.Equal(Storied.World(7).Spots, Storied.World(Storied.World(7).Seed).Spots);
+    }
+
+    [Fact]
     public static void Of_TheSameSeedTwice_GivesTheSameWorld()
     {
         Assert.Equal(

@@ -76,7 +76,7 @@ public partial class BreakingBay : Node3D
         Budget.Configure(new ActiveBodyBudget(DataFiles.Load<PhysicsTunables>("physics.json")));
         Hud.Watch(Player, controls);
         var generator = DataFiles.Load<GeneratorTunables>(Shipyard.GeneratorFile);
-        var yard = new Shipyard(generator, Ship.Art);
+        var yard = StoryShelf.Begin(this, new Shipyard(generator, Ship.Art));
         Berth = new Berth(this, layout, yard);
         Story = StoryDesk.Open(this, yard.World);
         Berth.Dock(ShipFile);

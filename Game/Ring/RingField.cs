@@ -3,6 +3,7 @@ using System.Linq;
 using Godot;
 using WriteOff.Core.Ring;
 using WriteOff.Core.Scanning;
+using WriteOff.Game.Bay;
 using WriteOff.Game.Common;
 using WriteOff.Game.Ship;
 
@@ -55,7 +56,7 @@ public partial class RingField : Node3D
 
         _layout = DataFiles.Load<RingLayout>("ring.json");
         Position = _layout.Origin.ToGodot();
-        _wrecker = Wrecker.Loaded(Art);
+        _wrecker = Wrecker.Loaded(Art, GetParent<BreakingBay>().Story.World.Seed);
         var grains = _layout.Grains(_wrecker.World.Spots);
         AddChild(GrainScatter.Of([.. grains.Where(grain => grain.Kind == GrainKind.Rock)], Rock));
         AddChild(GrainScatter.Of([.. grains.Where(grain => grain.Kind == GrainKind.Ice)], Ice));
