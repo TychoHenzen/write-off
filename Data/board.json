@@ -1,0 +1,12 @@
+{
+  "reach": 5,
+  "notice_seconds": 4,
+  "column_width": 1.5,
+  "card_width": 1.3,
+  "card_height": 1.1,
+  "row_spacing": 1.25,
+  "heading_height": 0.5,
+  "margin": 0.25,
+  "min_columns": 3,
+  "min_rows": 2
+}
