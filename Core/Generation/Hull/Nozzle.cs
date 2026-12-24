@@ -29,7 +29,7 @@ internal static class Nozzle
     public static string Disc(Skinning ctx, string id, Station throat)
     {
         var rim = throat.Scaled(Plug).At(throat.Z + ctx.Skin.Thickness);
-        SkinSlabs.Add(ctx, id, [.. Enumerable.Range(0, rim.Count).Select(rim.Corner)], Look);
+        SkinSlabs.Add(ctx, new SkinSlab(id, [.. Enumerable.Range(0, rim.Count).Select(rim.Corner)], Look));
         return id;
     }
 

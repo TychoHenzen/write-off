@@ -8,7 +8,7 @@ internal static class SkinCap
     public static void Nose(Skinning ctx, string id, Band first)
     {
         var tip = first.From;
-        SkinSlabs.Add(ctx, id, [.. Enumerable.Range(0, tip.Count).Reverse().Select(tip.Corner)]);
+        SkinSlabs.Add(ctx, new SkinSlab(id, [.. Enumerable.Range(0, tip.Count).Reverse().Select(tip.Corner)]));
         for (var at = 0; at < tip.Count; at++)
         {
             SkinBolts.Weld(ctx, new SkinBolts.Seam(id, first.Slabs[at], tip.Corner(at), tip.Corner(at + 1)));
@@ -26,7 +26,7 @@ internal static class SkinCap
         for (var at = 0; at < tip.Count; at++)
         {
             var plate = $"{id}-{at}";
-            SkinSlabs.Add(ctx, plate, [hub, tip.Corner(at), tip.Corner(at + 1)]);
+            SkinSlabs.Add(ctx, new SkinSlab(plate, [hub, tip.Corner(at), tip.Corner(at + 1)]));
             SkinBolts.Weld(ctx, new SkinBolts.Seam(plate, last.Slabs[at], tip.Corner(at), tip.Corner(at + 1)));
             var next = $"{id}-{(at + 1) % tip.Count}";
             SkinBolts.Weld(ctx, new SkinBolts.Seam(plate, next, hub, tip.Corner(at + 1)));

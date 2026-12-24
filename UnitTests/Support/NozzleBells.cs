@@ -20,7 +20,7 @@ internal static class NozzleBells
 
         private List<Vector3> Ring(Func<IEnumerable<Vector3>, float> at)
         {
-            var corners = Walls.SelectMany(slab => slab.Slab!.Corners).ToList();
+            var corners = this.Walls.SelectMany(slab => slab.Slab!.Corners).ToList();
             return [.. corners.Where(corner => Math.Abs(corner.Z - at(corners)) < 0.01f)];
         }
     }

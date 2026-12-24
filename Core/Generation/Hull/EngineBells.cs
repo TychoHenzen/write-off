@@ -52,7 +52,7 @@ internal static class EngineBells
     {
         var id = $"{SkinParts.Prefix}bell-{engine.Id}";
         var rings = Nozzle.Of(ctx.Skin.Bell, Mouth(ctx.Skin.Bell.Sides, mount, engine.Center.X));
-        var bands = SkinLoft.Add(ctx, id, rings, Nozzle.Look);
+        var bands = SkinLoft.Add(ctx, new SkinLoft.Course(id, rings, Nozzle.Look));
         var throat = rings[0];
         foreach (var at in new[] { 0, throat.Count / 2 })
         {

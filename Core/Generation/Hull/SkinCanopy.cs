@@ -24,7 +24,7 @@ internal static class SkinCanopy
         var slabs = box.Slabs(prefix).ToList();
         foreach (var slab in slabs)
         {
-            SkinSlabs.Add(ctx, slab.Id, slab.Corners, slab.Look);
+            SkinSlabs.Add(ctx, slab);
         }
 
         Fuse(ctx, slabs);
@@ -49,7 +49,7 @@ internal static class SkinCanopy
     }
 
     // Each pair of slabs that share an edge is welded along it.
-    private static void Fuse(Skinning ctx, IReadOnlyList<CanopyBox.CanopySlab> slabs)
+    private static void Fuse(Skinning ctx, IReadOnlyList<SkinSlab> slabs)
     {
         for (var at = 0; at < slabs.Count; at++)
         {

@@ -20,18 +20,18 @@ internal readonly record struct CanopyBox(
     /// Every slab of the block, its id starting with <paramref name="prefix"/>, with the look of each. The windows are
     /// the lower slabs of the front and the sides, and the corners of each run counter-clockwise seen from outside.
     /// </summary>
-    public IEnumerable<CanopySlab> Slabs(string prefix)
+    public IEnumerable<SkinSlab> Slabs(string prefix)
     {
         var low = SlopeAt(Sill);
-        yield return new($"{prefix}-front-window", SkinParts.WindowLook, Across((Floor, Front), (Sill, low)));
-        yield return new($"{prefix}-front-roof", "", Across((Sill, low), (Top, Crest)));
-        yield return new($"{prefix}-top", "", Across((Top, Crest), (Top, Back)));
-        yield return new($"{prefix}-back-low", "", Across((Floor, Back), (Sill, Back)));
-        yield return new($"{prefix}-back-high", "", Across((Sill, Back), (Top, Back)));
+        yield return new($"{prefix}-front-window", Across((Floor, Front), (Sill, low)), SkinParts.WindowLook);
+        yield return new($"{prefix}-front-roof", Across((Sill, low), (Top, Crest)));
+        yield return new($"{prefix}-top", Across((Top, Crest), (Top, Back)));
+        yield return new($"{prefix}-back-low", Across((Floor, Back), (Sill, Back)));
+        yield return new($"{prefix}-back-high", Across((Sill, Back), (Top, Back)));
         foreach (var (name, x) in new[] { ("left", Left), ("right", Right) })
         {
-            yield return new($"{prefix}-{name}-window", SkinParts.WindowLook, Side(x, (Floor, Front), (Sill, low)));
-            yield return new($"{prefix}-{name}-roof", "", Side(x, (Sill, low), (Top, Crest)));
+            yield return new($"{prefix}-{name}-window", Side(x, (Floor, Front), (Sill, low)), SkinParts.WindowLook);
+            yield return new($"{prefix}-{name}-roof", Side(x, (Sill, low), (Top, Crest)));
         }
     }
 
@@ -52,6 +52,4 @@ internal readonly record struct CanopyBox(
         return Vector3.Dot(normal, centre - inside) < 0 ? [.. corners.Reverse()] : corners;
     }
 
-    /// <summary>One slab of the block: its id, its look and its corners.</summary>
-    public readonly record struct CanopySlab(string Id, string Look, IReadOnlyList<Vector3> Corners);
 }

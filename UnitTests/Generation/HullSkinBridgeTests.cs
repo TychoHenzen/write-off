@@ -6,7 +6,7 @@ using Xunit;
 
 namespace WriteOff.UnitTests.Generation;
 
-/// <summary>A canopy with a dark window band stands on a Halvorsen bridge, inside the skin and above its roof.</summary>
+/// <summary>A canopy with a dark window band stands on a Halvorsen bridge, in the skin and above its roof.</summary>
 public sealed class HullSkinBridgeTests
 {
     // An odd seed gives a Halvorsen hauler.

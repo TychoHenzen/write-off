@@ -38,7 +38,10 @@ public sealed record BellTunables
             .Concat(Curve >= 1 ? [] : [$"{name}.curve must be 1 or more"])
             .Concat(Flare >= LeastFlare ? [] : [$"{name}.flare must be 1.8 or more"])
             .Concat(LengthRatio >= LeastLengthRatio ? [] : [$"{name}.length_ratio must be 1.2 or more"])
-            .Concat(Sides >= FewestSides && Sides % 2 == 0
-                ? []
-                : [$"{name}.sides must be an even number of {FewestSides} or more"]);
+            .Concat(SidesProblems(name));
+
+    private IEnumerable<string> SidesProblems(string name) =>
+        Sides >= FewestSides && Sides % 2 == 0
+            ? []
+            : [$"{name}.sides must be an even number of {FewestSides} or more"];
 }

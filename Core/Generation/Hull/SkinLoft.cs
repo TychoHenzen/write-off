@@ -4,8 +4,9 @@ namespace WriteOff.Core.Generation.Hull;
 internal static class SkinLoft
 {
     /// <summary>The bands from one ring to the next, with every slab welded to its neighbours.</summary>
-    public static IReadOnlyList<Band> Add(Skinning ctx, string prefix, IReadOnlyList<Station> rings, string look = "")
+    public static IReadOnlyList<Band> Add(Skinning ctx, Course course)
     {
+        var (prefix, rings, look) = (course.Prefix, course.Rings, course.Look);
         var bands = Enumerable.Range(0, rings.Count - 1)
             .Select(at => Cut(ctx, new Stretch($"{prefix}-{at}", rings[at], rings[at + 1]), look))
             .ToList();
@@ -31,11 +32,14 @@ internal static class SkinLoft
         for (var at = 0; at < slabs.Count; at++)
         {
             var corners = new[] { from.Corner(at), from.Corner(at + 1), to.Corner(at + 1), to.Corner(at) };
-            SkinSlabs.Add(ctx, slabs[at], corners, look);
+            SkinSlabs.Add(ctx, new SkinSlab(slabs[at], corners, look));
         }
 
         return new Band(from, to, slabs);
     }
+
+    /// <summary>The rings to loft through, from the bow to the stern, the id the slabs start with and their look.</summary>
+    public readonly record struct Course(string Prefix, IReadOnlyList<Station> Rings, string Look = "");
 
     private readonly record struct Stretch(string Id, Station From, Station To);
 

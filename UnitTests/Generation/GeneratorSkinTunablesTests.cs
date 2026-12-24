@@ -25,7 +25,8 @@ public sealed class GeneratorSkinTunablesTests
     [InlineData("\"roundness\": 2.4", "\"roundness\": 0",
         "makers.meridian_kinetic.skin.roundness must be above 1, was 0")]
     [InlineData("\"sides\": 20,",
-        "\"sides\": 18, \"canopy\": { \"width\": 0.5, \"length\": 0.7, \"height\": 1.3, \"rake\": 2, \"window\": 0.65 },",
+        "\"sides\": 18, \"canopy\": { \"width\": 0.5, \"length\": 0.7, \"height\": 1.3, \"rake\": 2, "
+        + "\"window\": 0.65 },",
         "makers.meridian_kinetic.skin.canopy needs sides divisible by 4")]
     [InlineData("\"nose_share\": 0.07", "\"nose_share\": 0",
         "makers.halvorsen_yards.skin.nose_share must be above 0")]

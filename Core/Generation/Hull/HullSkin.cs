@@ -13,7 +13,7 @@ internal static class HullSkin
         var ctx = Skinning.For(draft, plan);
         foreach (var run in SkinRun.Of(plan))
         {
-            var bands = SkinLoft.Add(ctx, run.Prefix, SkinStations.Of(ctx, run));
+            var bands = SkinLoft.Add(ctx, new SkinLoft.Course(run.Prefix, SkinStations.Of(ctx, run)));
             SkinCap.Nose(ctx, $"{run.Prefix}-cap", bands[0]);
             SkinCap.Stern(ctx, run.Stern, bands[^1]);
             SkinAnchors.Add(ctx, run, bands);
