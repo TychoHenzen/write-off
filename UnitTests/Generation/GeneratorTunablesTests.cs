@@ -43,8 +43,8 @@ public sealed class GeneratorTunablesTests
     [InlineData("\"from\": 0.5, \"to\": 1 }", "\"from\": 0.001, \"to\": 0.004 }", "part_condition must stay from 0.01")]
     [InlineData("\"from\": 0.5, \"to\": 1 }", "\"from\": 0.5, \"to\": 2 }", "part_condition must stay from 0.01")]
     [InlineData("\"from\": 0.5, \"to\": 1 }", "\"from\": 0.9, \"to\": 0.5 }", "part_condition must run up")]
-    [InlineData("\"min_value\": 10000", "\"min_value\": 70000", "value.min_value is above value.max_value")]
-    [InlineData("\"max_value\": 69000", "\"max_value\": 0", "value.max_value must be above 0")]
+    [InlineData("\"min_value\": 10000", "\"min_value\": 80000", "value.min_value is above value.max_value")]
+    [InlineData("\"max_value\": 70000", "\"max_value\": 0", "value.max_value must be above 0")]
     [InlineData("\"price\": 0.2", "\"price\": 0", "value.prices.ferrous must be above 0")]
     [InlineData("\"length\": 48", "\"length\": 35", "layout.class_two[0].length leaves a cargo hold shorter")]
     [InlineData("\"metres_per_share\": 1", "\"metres_per_share\": 1.2", "layout.class_two[0].length leaves")]
@@ -52,17 +52,17 @@ public sealed class GeneratorTunablesTests
     [InlineData("\"heaviest_hold_plate\": 950", "\"heaviest_hold_plate\": 0", "layout.heaviest_hold_plate must be")]
     [InlineData("\"thickness\": 0.05", "\"thickness\": 0",
         "makers.halvorsen_yards.skin.thickness must be above 0")]
-    [InlineData("\"mass_per_square_metre\": 0.07", "\"mass_per_square_metre\": 0",
+    [InlineData("\"mass_per_square_metre\": 0.03", "\"mass_per_square_metre\": 0",
         "makers.meridian_kinetic.skin.mass_per_square_metre must be above 0")]
     [InlineData("\"side_reach\": 0.2,", "\"side_reach\": 0,",
         "makers.halvorsen_yards.skin.side_reach must be above 0")]
     [InlineData("\"crown\": 0.9", "\"crown\": 0",
         "makers.halvorsen_yards.skin.crown must be above 0")]
-    [InlineData("\"chamfer\": 1.0", "\"chamfer\": 0",
+    [InlineData("\"chamfer\": 0.3", "\"chamfer\": 0",
         "makers.halvorsen_yards.skin.chamfer must be above 0")]
-    [InlineData("\"sides\": 10", "\"sides\": 2",
+    [InlineData("\"sides\": 20", "\"sides\": 2",
         "makers.meridian_kinetic.skin.sides must be above 0")]
-    [InlineData("\"roundness\": 3.5", "\"roundness\": 0",
+    [InlineData("\"roundness\": 2.4", "\"roundness\": 0",
         "makers.meridian_kinetic.skin.roundness must be above 0")]
     [InlineData("\"nose_share\": 0.09", "\"nose_share\": 0",
         "makers.halvorsen_yards.skin.nose_share must be above 0")]
@@ -74,7 +74,7 @@ public sealed class GeneratorTunablesTests
         "makers.halvorsen_yards.skin.joint_scale must be above 0")]
     [InlineData("\"joint_reach\": 1.5", "\"joint_reach\": 0",
         "makers.halvorsen_yards.skin.joint_reach must be above 0")]
-    [InlineData("\"joint_flat\": 0,", "\"joint_flat\": -1,",
+    [InlineData("\"joint_flat\": 0.5,", "\"joint_flat\": -1,",
         "makers.meridian_kinetic.skin.joint_flat must be 0 or more")]
     [InlineData("\"slope_run\": 2.0", "\"slope_run\": 0",
         "makers.halvorsen_yards.skin.slope_run must be above 0")]

@@ -24,17 +24,18 @@ public sealed class HullSkinMakerTests
 
     [Fact]
     [Trait("Example", "E3")]
-    public static void Skin_OfAMeridianHauler_IsATubeOfManySidesAtOtherAngles()
+    public static void Skin_OfAMeridianHauler_IsATubeOfAtLeastTwentySidesAtOtherAngles()
     {
         var sides = Hauled.Tunables.Makers.MeridianKinetic.Skin.Sides;
 
+        Assert.InRange(sides ?? 0, 20, 64);
         Assert.All(Rings(Meridian), ring => Assert.Equal(sides, ring.Count));
         Assert.Contains(Rings(Meridian).SelectMany(SkinRings.Angles), angle => Math.Abs((angle % 45) - 22.5f) < 20);
     }
 
     [Fact]
     [Trait("Example", "E3")]
-    public static void Skin_OfAMeridianHauler_WearsAThinBeadOnTheTubeAtEveryJoint()
+    public static void Skin_OfAMeridianHauler_WearsARaisedRingOnTheTubeAtEveryJoint()
     {
         var scale = Hauled.Tunables.Makers.MeridianKinetic.Skin.JointScale;
         var (_, _, bare) = Spine(Meridian, SkinRings.NoCollars(Hauled.Tunables));
@@ -48,7 +49,22 @@ public sealed class HullSkinMakerTests
             Assert.Equal(scale, joint / tube, 0.002f);
         }
 
-        Assert.InRange(scale, 1.005f, 1.05f);
+        Assert.InRange(scale, 1.1f, 1.15f);
+    }
+
+    [Fact]
+    [Trait("Example", "E3")]
+    public static void Skin_OfAHalvorsenHauler_HasAFlatRoofAndSidesAndALargeChineBelow()
+    {
+        var skin = Hauled.Tunables.Makers.HalvorsenYards.Skin;
+
+        Assert.True(skin.BottomChamfer > 3 * skin.Chamfer);
+        Assert.All(Rings(Halvorsen), ring =>
+        {
+            Assert.Equal(ring.Corner(3).Y, ring.Corner(4).Y, 0.01f);
+            Assert.Equal(ring.Corner(1).X, ring.Corner(2).X, 0.01f);
+            Assert.True(ring.Corner(1).Y - ring.Corner(0).Y > 3 * (ring.Corner(3).Y - ring.Corner(2).Y));
+        });
     }
 
     [Fact]

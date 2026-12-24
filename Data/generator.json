@@ -22,7 +22,8 @@
         "mass_per_square_metre": 2,
         "side_reach": 0.2,
         "crown": 0.9,
-        "chamfer": 1.0,
+        "chamfer": 0.3,
+        "bottom_chamfer": 1.2,
         "nose_share": 0.09,
         "nose": [
           { "along": 1, "scale": 0.35 },
@@ -42,11 +43,11 @@
       "plate_mass_per_square_metre": 6,
       "skin": {
         "thickness": 0.03,
-        "mass_per_square_metre": 0.07,
+        "mass_per_square_metre": 0.03,
         "side_reach": 0.2,
         "crown": 0.8,
-        "sides": 10,
-        "roundness": 3.5,
+        "sides": 20,
+        "roundness": 2.4,
         "nose_share": 0.08,
         "nose": [
           { "along": 1, "scale": 0.3 },
@@ -54,9 +55,9 @@
         ],
         "slope_run": 2.5,
         "stern_scale": 0.85,
-        "joint_scale": 1.03,
-        "joint_reach": 0.25,
-        "joint_flat": 0,
+        "joint_scale": 1.12,
+        "joint_reach": 0.35,
+        "joint_flat": 0.5,
         "bell": { "length": 2.5, "length_ratio": 1.25, "mouth": 0.25, "flare": 2.2, "curve": 2.4, "sides": 18 }
       }
     }
@@ -75,7 +76,7 @@
     "metres_per_share": 1,
     "shortest_hold": 11,
     "heaviest_hold_plate": 950,
-    "pod_gap": 2.5
+    "pod_gap": 3.75
   },
   "modules": {
     "bridge": {
@@ -445,6 +446,6 @@
       { "material": "insulation_foam", "price": 0.3 }
     ],
     "min_value": 10000,
-    "max_value": 69000
+    "max_value": 70000
   }
 }
