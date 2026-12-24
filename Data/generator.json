@@ -437,6 +437,16 @@
       "pressurised_chance": 0.5
     }
   },
+  "registry": {
+    "swapped_chance": 0.17,
+    "lost_chance": 0.17,
+    "halvorsen_prefix": "HY",
+    "meridian_prefix": "MK",
+    "names": ["Calder Reach", "Ostara", "Pale Harvest", "Wren of Tamsin", "Lantern Bay", "Iron Margaret", "Kestrel Dawn", "Long Meridian"],
+    "plate_size": { "x": 1.6, "y": 0.5, "z": 0.1 },
+    "plate_height": 1.4,
+    "plate_materials": [{ "material": "ferrous", "mass": 6 }]
+  },
   "value": {
     "prices": [
       { "material": "ferrous", "price": 0.2 },

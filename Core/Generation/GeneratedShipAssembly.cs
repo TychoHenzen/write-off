@@ -34,6 +34,7 @@ public static class GeneratedShipAssembly
         PodMounts.Add(draft, plan);
         FittingMounts.Add(draft, plan, ship.Fittings);
         Furnishing.Add(draft, plan);
+        SerialPlates.Add(draft, plan, ship);
 
         // The skin goes on last, because its slabs' boxes would crowd the furniture out of its rooms.
         HullSkin.Add(draft, plan);
