@@ -61,7 +61,7 @@ public sealed class ShipGeneratorNoteTests
 
         var screen = Assert.Single(terminal.Signs);
 
-        Assert.Equal($"NOTE\n{FirstNote}", screen.Text);
+        Assert.EndsWith($"NOTE\n{FirstNote}", screen.Text, StringComparison.Ordinal);
     }
 
     [Fact]

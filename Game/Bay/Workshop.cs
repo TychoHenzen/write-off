@@ -32,6 +32,7 @@ public partial class Workshop : Node3D
         var point = DataFiles.Load<SortingRules>("sorting.json").DropPoints
             .First(each => each.Kind == DropKind.WorkshopBench);
         Position = point.Center.ToGodot() + (Vector3.Down * BenchDrop);
+        AddChild(new RecordsKey { Bay = Bay, Bench = Bench });
     }
 
     public override void _PhysicsProcess(double delta)

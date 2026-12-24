@@ -9,4 +9,10 @@ public sealed record PartSign(string Text, Vector3 At, SignFacing Facing)
     /// The width in metres its words wrap at, as on a screen, which shows them small. Left out, they never wrap.
     /// </summary>
     public float Width { get; init; }
+
+    /// <summary>Whether the words show only while the part is <see cref="Part.Powered"/>, as a screen's do.</summary>
+    public bool NeedsPower { get; init; }
+
+    /// <summary>Whether the words show on <paramref name="part"/> now: words that need power wait for a cell.</summary>
+    public bool ShownOn(Part part) => !NeedsPower || part.Powered;
 }

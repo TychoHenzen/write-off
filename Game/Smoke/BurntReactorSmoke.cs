@@ -76,7 +76,8 @@ public partial class BurntReactorSmoke : Node
             .Select(document => document.Kind);
         SmokeChecks.ExpectEqual(
             string.Join(", ", kinds),
-            $"{DocumentKind.DamageControlLog}, {DocumentKind.CrewMessage}",
+            $"{DocumentKind.DamageControlLog}, {DocumentKind.CrewMessage}, {DocumentKind.MaintenanceRecord}, "
+                + $"{DocumentKind.NavHistory}",
             "the documents the reactor room's log terminal shows");
     }
 }

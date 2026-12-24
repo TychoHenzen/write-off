@@ -39,7 +39,11 @@ public sealed record PriceBoard
         [.. Supplies.Where(supply => supply.Supply == kind)];
 
     /// <summary>What the buyer pays for <paramref name="lot"/>, in credits.</summary>
-    public double Worth(StockLot lot) => BuyerOf(lot.Channel).Price * Grades.Of(lot.Grade) * lot.Kilograms;
+    public double Worth(StockLot lot) =>
+        lot.Offer ?? (BuyerOf(lot.Channel).Price * Grades.Of(lot.Grade) * lot.Kilograms);
+
+    /// <summary>The name of the buyer of <paramref name="lot"/>.</summary>
+    public string BuyerNameOf(StockLot lot) => lot.Offer is null ? BuyerOf(lot.Channel).Buyer : "the broker";
 
     private static string Line(BuyerRate buyer) =>
         Wording.Invariant(

@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using Godot;
 using WriteOff.Core.Ships;
 using WriteOff.Game.Common;
@@ -25,9 +26,25 @@ public static class PartSigns
     public static void Add(MeshInstance3D mesh, Part part, PartLook look)
     {
         var screen = look.Model is null || mesh.Mesh is not { } shown ? null : ModelScreen.Of(shown);
-        foreach (var sign in part.Signs)
+        foreach (var sign in part.Signs.Where(sign => sign.Facing != SignFacing.Stored))
         {
-            mesh.AddChild(Create(sign, screen));
+            var label = Create(sign, screen);
+            label.Visible = sign.ShownOn(part);
+            mesh.AddChild(label);
+        }
+    }
+
+    /// <summary>
+    /// Shows the signs of <paramref name="part"/> that its power now lets show, on the labels
+    /// <see cref="Add"/> put under <paramref name="mesh"/>, in the order of the part's signs.
+    /// </summary>
+    public static void Relight(MeshInstance3D mesh, Part part)
+    {
+        var shown = part.Signs.Where(sign => sign.Facing != SignFacing.Stored).ToList();
+        var labels = mesh.GetChildren().OfType<Label3D>().ToList();
+        for (var at = 0; at < labels.Count && at < shown.Count; at++)
+        {
+            labels[at].Visible = shown[at].ShownOn(part);
         }
     }
 

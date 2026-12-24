@@ -17,6 +17,7 @@ public sealed class PowerTunablesTests
         Assert.Equal(4, power.ShadowHours);
         Assert.Equal(3, power.FuelCellHours);
         Assert.Equal(2, power.BatteryBankHours);
+        Assert.Equal(3, power.PlugReach);
     }
 
     [Theory]
@@ -26,6 +27,7 @@ public sealed class PowerTunablesTests
     [InlineData("\"fuel_cell_hours\": 3", "fuel_cell_hours")]
     [InlineData("\"battery_bank_hours\": 2", "battery_bank_hours")]
     [InlineData("\"install_notice_seconds\": 8", "install_notice_seconds")]
+    [InlineData("\"plug_reach\": 3", "plug_reach")]
     public static void Problems_AValueOfZero_NamesIt(string line, string name) =>
         Assert.Contains(
             $"{name} must be above 0",
