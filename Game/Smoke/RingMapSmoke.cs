@@ -29,6 +29,15 @@ public partial class RingMapSmoke : Node
     {
         var tree = GetTree();
         var spawn = Bay.Player.GlobalPosition;
+        await MapOpens(tree);
+        await ReadPodsMessage(tree);
+        Bay.Player.GlobalPosition = spawn;
+        await FlyByBeacon(tree);
+        SmokeChecks.Pass(this);
+    }
+
+    private async Task MapOpens(SceneTree tree)
+    {
         await SmokeChecks.Tap(tree, UiActions.RingMap);
         SmokeChecks.ExpectEqual(Bay.Story.Map.Visible, true, "whether the ring map opens on its key");
         SmokeChecks.ExpectEqual(Bay.Hud.Help.Visible, false, "whether the help shows over the map");
@@ -39,7 +48,11 @@ public partial class RingMapSmoke : Node
         await SmokeChecks.Tap(tree, UiActions.RingMap);
         SmokeChecks.ExpectEqual(Bay.Story.Map.Visible, false, "whether the ring map closes on its key");
         SmokeChecks.ExpectEqual(Bay.Hud.Help.Visible, true, "whether the help comes back with the map closed");
+    }
 
+    // Aiming at the terminal that holds the crew message reads it, and the map then marks the place it names.
+    private async Task ReadPodsMessage(SceneTree tree)
+    {
         var generator = DataFiles.Load<GeneratorTunables>(Shipyard.GeneratorFile);
         var world = StoryShelf.WorldOf(generator);
         Bay.Berth.DockSeed(world.Hosts.Single(host => host.Held.Any(held => held.Id == Fragment)).Spot.Seed);
@@ -56,9 +69,6 @@ public partial class RingMapSmoke : Node
         var places = Bay.Story.Map.Marks.Where(mark => mark.Kind == MapMarkKind.Place).Select(mark => mark.Label);
         SmokeChecks.ExpectEqual(string.Join(",", places), "Old salvage beacon", "the places marked after reading");
         await SmokeChecks.Tap(tree, UiActions.RingMap);
-        Bay.Player.GlobalPosition = spawn;
-        await FlyByBeacon(tree);
-        SmokeChecks.Pass(this);
     }
 
     private async Task FlyByBeacon(SceneTree tree)

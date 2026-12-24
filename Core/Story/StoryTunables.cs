@@ -17,7 +17,7 @@ public sealed record StoryTunables : ITunables
     /// <summary>How long the notice that a fragment was read stays up, in seconds.</summary>
     public required float NoticeSeconds { get; init; }
 
-    /// <summary>How close the shuttle must fly to a marked anchor wreck for its HUD to name the place, in metres.</summary>
+    /// <summary>How near a marked anchor wreck the shuttle must fly for its HUD to name the place, in metres.</summary>
     public required float NearMetres { get; init; }
 
     /// <summary>The places scattered wrecks take, in order.</summary>

@@ -39,7 +39,7 @@ public sealed class Shipyard
     /// <summary>The story of the game's world, which says which wreck holds which fragment.</summary>
     public StoryWorld World => _world.Value;
 
-    /// <summary>Builds the story again as a new game of <paramref name="worldSeed"/> would, for later dockings.</summary>
+    /// <summary>Builds the story again as a new game of <paramref name="worldSeed"/> would, for later ships.</summary>
     public void Reseed(int worldSeed) =>
         _world = new System.Lazy<StoryWorld>(() => StoryShelf.WorldOf(Generator, worldSeed));
 

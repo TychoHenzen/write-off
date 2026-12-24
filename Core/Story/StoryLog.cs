@@ -14,7 +14,7 @@ public sealed class StoryLog(StoryTunables story)
     public IReadOnlyList<AnchorWreck> Places =>
         [.. story.Anchors.Where(anchor => Read.Any(fragment => fragment.Place == anchor.Id))];
 
-    /// <summary>The marked place within <paramref name="metres"/> of <paramref name="at"/> in the ring, if any.</summary>
+    /// <summary>The marked place within <paramref name="metres"/> of <paramref name="at"/>, if any.</summary>
     public AnchorWreck? PlaceNear(Vector3 at, float metres) =>
         Places.FirstOrDefault(place => Vector3.Distance(place.Spot.Position, at) <= metres);
 
