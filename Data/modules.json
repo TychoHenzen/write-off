@@ -24,5 +24,14 @@
       "saves": 0.7,
       "running_kits": 0.6
     }
-  ]
+  ],
+  "shredder": {
+    "name": "Shredder",
+    "price": 800,
+    "power_kwh": 24,
+    "targets": [
+      { "material": "ferrous", "recovery": 0.9, "fines": 0.06 },
+      { "material": "light_alloy", "recovery": 0.8, "fines": 0.14 }
+    ]
+  }
 }

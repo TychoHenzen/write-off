@@ -32,7 +32,7 @@ public static class Slicing
     {
         var halves = Cut(graph, slice)?.Halves
             ?? throw new ArgumentException($"{slice.Part} cannot be sliced along that plane.", nameof(slice));
-        var whole = graph.Part(slice.Part);
+        var whole = Plain(graph.Part(slice.Part));
         var frontKeeps = halves.Front.Outline.Area >= halves.Back.Outline.Area;
         var kept = Kept(whole, frontKeeps ? halves.Front : halves.Back);
         var rest = Offcut(whole, kept, frontKeeps ? halves.Back : halves.Front);
@@ -45,6 +45,11 @@ public static class Slicing
             .Append(Slagged(offcut, slag / 2));
         return new Sliced(new StructureGraph(graph.Keel, parts, joints), kept.Id, offcut.Id);
     }
+
+    // A slice of a part that is drawn as one whole thing, such as a hatch, is no whole thing, so it wears a plain look.
+    private static Part Plain(Part whole) => whole.SliceLook.Length == 0
+        ? whole
+        : whole with { Look = whole.SliceLook, SliceLook = "" };
 
     private static Part Kept(Part whole, Prism shape)
     {

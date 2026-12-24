@@ -40,6 +40,20 @@ public partial class BoxModel : Resource
     [Export]
     public Godot.Collections.Array<Resource> Alternates { get; set; } = [];
 
+    /// <summary>
+    /// Whether the model stretches to fill the whole box, such as a hatch that closes a gap whose width differs from
+    /// ship to ship, instead of keeping its proportions.
+    /// </summary>
+    [Export]
+    public bool FillsBox { get; set; }
+
+    /// <summary>
+    /// Whether the part's marks, such as the ring's pitting and grime, are drawn over the model. A model that has a
+    /// look of its own to show, such as a hatch's door, turns this off, so its marks stay on the part but not on it.
+    /// </summary>
+    [Export]
+    public bool BearsMarks { get; set; } = true;
+
     /// <summary>The model as loaded with its alternates, or null when its mesh is missing.</summary>
     public ModelLook? Load() => ArtFiles.Load<Mesh>(MeshPath) is { } mesh
         ? new ModelLook(mesh, ArtFiles.Load<Material>(SkinPath))
@@ -47,6 +61,8 @@ public partial class BoxModel : Resource
             FacesRoom = FacesRoom,
             FacesFore = FacesFore,
             Alternates = [.. Alternates.OfType<BoxModel>().Select(model => model.Load()).OfType<ModelLook>()],
+            FillsBox = FillsBox,
+            BearsMarks = BearsMarks,
         }
         : null;
 }

@@ -67,6 +67,17 @@ public static class ModelFit
         return Matrix4x4.CreateTranslation(-model.Center) * linear * Matrix4x4.CreateTranslation(part.Center);
     }
 
+    /// <summary>
+    /// Stretches the model axis for axis to fill the box: its X along the box's X, its Y along Y and its Z along Z,
+    /// whatever the box's proportions, so a model made to lie across the box never turns on its side.
+    /// </summary>
+    public static Matrix4x4 Stretched(Box model, Box part)
+    {
+        Require(model);
+        return Matrix4x4.CreateTranslation(-model.Center) * Matrix4x4.CreateScale(part.Size / model.Size) *
+            Matrix4x4.CreateTranslation(part.Center);
+    }
+
     // How much the model can grow, unturned, before it meets the box on some axis.
     private static float Growth(Vector3 model, Vector3 part) =>
         MathF.Min(part.X / model.X, MathF.Min(part.Y / model.Y, part.Z / model.Z));

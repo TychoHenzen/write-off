@@ -40,3 +40,6 @@ quality-gate-comment.md
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# A global gitignore may hide *.obj, so the hardware models are let through here
+!/Game/Ship/Hardware/*.obj

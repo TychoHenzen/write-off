@@ -14,6 +14,12 @@ public sealed record ModelLook(Mesh Mesh, Material? Skin)
     /// <summary>Whether its front, along its own +Z axis, turns to face the ship's bow.</summary>
     public bool FacesFore { get; init; }
 
+    /// <summary>Whether it stretches to fill its part's whole box, as a frame's model does.</summary>
+    public bool FillsBox { get; init; }
+
+    /// <summary>Whether its part's marks are drawn over it. A model with a look of its own turns this off.</summary>
+    public bool BearsMarks { get; init; } = true;
+
     /// <summary>Models of the same thing at other proportions, such as a taller crate.</summary>
     public IReadOnlyList<ModelLook> Alternates { get; init; } = [];
 

@@ -32,7 +32,7 @@ public sealed class PartLooks
     {
         var stream = MaterialOverlay.Shows(part);
         var model = _palette.Model(part);
-        var (surface, mark) = (Surface(part, stream), _palette.Mark(part));
+        var (surface, mark) = (Surface(part, stream), model is { BearsMarks: false } ? null : _palette.Mark(part));
         return new PartLook(surface, _paints[stream], model, mark, _palette.Melted(part), _palette.Leak(part));
     }
 

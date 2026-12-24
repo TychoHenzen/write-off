@@ -51,6 +51,7 @@
 [ext_resource type="Script" path="res://Game/Bay/ShadowSky.cs" id="43_sky"]
 [ext_resource type="PackedScene" path="res://Game/Bay/Floodlights.tscn" id="44_flood"]
 [ext_resource type="PackedScene" path="res://Game/Bay/WorkshopBench.tscn" id="45_bench"]
+[ext_resource type="PackedScene" path="res://Game/Bay/Shredder.tscn" id="48_shredder"]
 [ext_resource type="Script" path="res://Game/Bay/BayLights.cs" id="46_lights"]
 [ext_resource type="Script" path="res://Game/Bay/BayPower.cs" id="47_power"]
 
@@ -340,6 +341,24 @@ script = ExtResource("art_model")
 MeshPath = "res://Assets/Models/synty/Sci-Fi Space/SM_Veh_Part_Engine_03.obj"
 SkinPath = "res://Assets/Materials/write-off/sci-fi-space.tres"
 
+[sub_resource type="Resource" id="Resource_breaker"]
+script = ExtResource("art_model")
+MeshPath = "res://Game/Ship/Hardware/breaker.obj"
+SkinPath = "res://Game/Ship/Hardware/hardware.tres"
+FacesRoom = true
+
+[sub_resource type="Resource" id="Resource_valve"]
+script = ExtResource("art_model")
+MeshPath = "res://Game/Ship/Hardware/valve.obj"
+SkinPath = "res://Game/Ship/Hardware/hardware.tres"
+
+[sub_resource type="Resource" id="Resource_hatch"]
+script = ExtResource("art_model")
+MeshPath = "res://Game/Ship/Hardware/hatch.obj"
+SkinPath = "res://Game/Ship/Hardware/hardware.tres"
+FillsBox = true
+BearsMarks = false
+
 [sub_resource type="Resource" id="Resource_girder"]
 script = ExtResource("art_model")
 MeshPath = "res://Assets/Models/synty/Construction/SM_Prop_I_Beam_01.obj"
@@ -368,6 +387,7 @@ Looks =Dictionary[String, Material]({
 "breaker": SubResource("StandardMaterial3D_look_breaker"),
 "valve": SubResource("StandardMaterial3D_look_valve"),
 "airlock": SubResource("StandardMaterial3D_look_hatch"),
+"airlock-hatch": SubResource("StandardMaterial3D_look_hatch"),
 "engine-bell": SubResource("StandardMaterial3D_look_bell"),
 "bridge-window": SubResource("StandardMaterial3D_look_window"),
 "reactor-core": SubResource("StandardMaterial3D_look_core"),
@@ -399,7 +419,10 @@ Models = Dictionary[String, Resource]({
 "reactor-core": SubResource("Resource_reactor_core"),
 "chair": SubResource("Resource_crew_chair"),
 "log-terminal": SubResource("Resource_log_terminal"),
-"drive": SubResource("Resource_drive")
+"drive": SubResource("Resource_drive"),
+"breaker": SubResource("Resource_breaker"),
+"valve": SubResource("Resource_valve"),
+"airlock-hatch": SubResource("Resource_hatch")
 })
 FrameModel = SubResource("Resource_girder")
 
@@ -740,6 +763,9 @@ script = ExtResource("42_tug")
 Ring = NodePath("../Ring")
 
 [node name="Workshop" parent="." node_paths=PackedStringArray("Bay") instance=ExtResource("45_bench")]
+Bay = NodePath("..")
+
+[node name="Shredder" parent="." node_paths=PackedStringArray("Bay") instance=ExtResource("48_shredder")]
 Bay = NodePath("..")
 
 [node name="BayLights" type="Node" parent="." node_paths=PackedStringArray("Bay", "Sun", "Floodlights", "Sky", "ShuttleLamp", "ShuttleView", "Guide", "Workshop")]

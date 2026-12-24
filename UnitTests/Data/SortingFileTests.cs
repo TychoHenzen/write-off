@@ -40,7 +40,8 @@ public sealed class SortingFileTests
     public static void SortingJson_DropPoints_ABinPerStreamThenRackChuteTankFarmAndTheBenches() =>
         Assert.Equal(
             [DropKind.Bin, DropKind.Bin, DropKind.Bin, DropKind.Bin, DropKind.Bin, DropKind.Bin, DropKind.PartsRack,
-                DropKind.MixedChute, DropKind.TankFarm, DropKind.StripBench, DropKind.WorkshopBench],
+                DropKind.MixedChute, DropKind.TankFarm, DropKind.StripBench, DropKind.WorkshopBench,
+                DropKind.Shredder],
             Sorting.DropPoints.Select(point => point.Kind));
 
     [Fact]
