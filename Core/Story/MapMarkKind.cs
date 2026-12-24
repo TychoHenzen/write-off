@@ -11,4 +11,7 @@ public enum MapMarkKind
 
     /// <summary>A place a fragment has named.</summary>
     Place,
+
+    /// <summary>The player's shuttle, while it flies in the ring.</summary>
+    Shuttle,
 }

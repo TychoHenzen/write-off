@@ -1,3 +1,4 @@
+using System.Numerics;
 using WriteOff.Core.Story;
 using WriteOff.UnitTests.Support;
 using Xunit;
@@ -43,5 +44,37 @@ public sealed class StoryLogTests
         log.Reads(["pods-away"]);
 
         Assert.Equal(["beacon"], log.Places.Select(anchor => anchor.Id));
+    }
+
+    private static AnchorWreck? BeaconSeenFrom(StoryLog log, float metres) =>
+        log.PlaceNear(
+            Storied.Story.AnchorOf("beacon").Spot.Position + new Vector3(metres, 0, 0), Storied.Story.NearMetres);
+
+    [Fact]
+    [Trait("Example", "E6")]
+    public static void PlaceNear_ByAMarkedAnchorWreck_NamesThePlace()
+    {
+        var log = new StoryLog(Storied.Story);
+        log.Reads(["pods-away"]);
+
+        var near = BeaconSeenFrom(log, Storied.Story.NearMetres / 2);
+
+        Assert.Equal("Old salvage beacon", near!.Name);
+    }
+
+    [Fact]
+    [Trait("Example", "E6")]
+    public static void PlaceNear_ByAnAnchorWreckNoFragmentNamed_NamesNothing()
+    {
+        Assert.Null(BeaconSeenFrom(new StoryLog(Storied.Story), 0));
+    }
+
+    [Fact]
+    public static void PlaceNear_FartherThanTheRange_NamesNothing()
+    {
+        var log = new StoryLog(Storied.Story);
+        log.Reads(["pods-away"]);
+
+        Assert.Null(BeaconSeenFrom(log, Storied.Story.NearMetres * 2));
     }
 }

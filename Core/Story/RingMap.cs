@@ -18,6 +18,16 @@ public static class RingMap
         .. log.Places.Select(place => new MapMark(MapMarkKind.Place, place.Name, Across(place.Spot.Position))),
     ];
 
+    /// <summary>The mark of a shuttle that flies <paramref name="inRing"/>, in metres from the ring's origin.</summary>
+    public static MapMark ShuttleAt(Vector3 inRing) => new(MapMarkKind.Shuttle, "Shuttle", Across(inRing));
+
+    /// <summary>The stretch of the middle band the ring file fills with grains, which the map draws as the ring.</summary>
+    public static MapRegion Band(RingLayout layout)
+    {
+        var half = new Vector2(layout.Debris.Band.X, layout.Debris.Band.Z) / 2;
+        return new MapRegion(-half, half);
+    }
+
     private static MapMark Wreck(WreckSpot spot) => new(MapMarkKind.Wreck, "Wreck", Across(spot.Position));
 
     private static Vector2 Across(Vector3 position) => new(position.X, position.Z);

@@ -17,6 +17,9 @@ public sealed record StoryTunables : ITunables
     /// <summary>How long the notice that a fragment was read stays up, in seconds.</summary>
     public required float NoticeSeconds { get; init; }
 
+    /// <summary>How close the shuttle must fly to a marked anchor wreck for its HUD to name the place, in metres.</summary>
+    public required float NearMetres { get; init; }
+
     /// <summary>The places scattered wrecks take, in order.</summary>
     public required IReadOnlyList<HostSpot> HostSpots { get; init; }
 
@@ -36,6 +39,7 @@ public sealed record StoryTunables : ITunables
         TuningChecks.Positive("story.per_wreck", PerWreck)
             .Concat(TuningChecks.Positive("story.seed_span", SeedSpan))
             .Concat(TuningChecks.Positive("story.notice_seconds", NoticeSeconds))
+            .Concat(TuningChecks.Positive("story.near_metres", NearMetres))
             .Concat(HostSpots.Count < Scattered.Count()
                 ? ["story.host_spots needs a spot for each scattered fragment"] : []);
 

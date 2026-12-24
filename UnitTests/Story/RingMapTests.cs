@@ -76,4 +76,23 @@ public sealed class RingMapTests
 
         Assert.Equal(new Vector2(-Storied.Ring.Origin.X, -Storied.Ring.Origin.Z), station.At);
     }
+
+    [Fact]
+    [Trait("Example", "E6")]
+    public static void ShuttleAt_AShuttleInTheRing_MarksWhereItFlies()
+    {
+        var mark = RingMap.ShuttleAt(new Vector3(-700, 5, 710));
+
+        Assert.Equal(MapMarkKind.Shuttle, mark.Kind);
+        Assert.Equal(new Vector2(-700, 710), mark.At);
+    }
+
+    [Fact]
+    public static void Band_IsTheRingFilesBandAroundItsOrigin()
+    {
+        var band = RingMap.Band(Storied.Ring);
+
+        Assert.Equal(new Vector2(-Storied.Ring.Debris.Band.X, -Storied.Ring.Debris.Band.Z) / 2, band.Low);
+        Assert.Equal(-band.Low, band.High);
+    }
 }

@@ -1,3 +1,5 @@
+using System.Numerics;
+
 namespace WriteOff.Core.Story;
 
 /// <summary>The fragments the player has read, and so the places they have been told of.</summary>
@@ -11,6 +13,10 @@ public sealed class StoryLog(StoryTunables story)
     /// <summary>The anchor wrecks the fragments read so far name, in the order of the story file.</summary>
     public IReadOnlyList<AnchorWreck> Places =>
         [.. story.Anchors.Where(anchor => Read.Any(fragment => fragment.Place == anchor.Id))];
+
+    /// <summary>The marked place within <paramref name="metres"/> of <paramref name="at"/> in the ring, if any.</summary>
+    public AnchorWreck? PlaceNear(Vector3 at, float metres) =>
+        Places.FirstOrDefault(place => Vector3.Distance(place.Spot.Position, at) <= metres);
 
     /// <summary>Notes that the player read <paramref name="ids"/>, and returns the fragments new to the log.</summary>
     public IReadOnlyList<Fragment> Reads(IEnumerable<string> ids) =>
