@@ -13,7 +13,7 @@ public sealed record BoardHang(
     /// <summary>The depth of the cork, and so the distance from its middle to its face.</summary>
     public const float CorkDepth = 0.04f;
 
-    /// <summary>The place laid out at <paramref name="at"/> on the cork's face, <paramref name="lift"/> metres off it.</summary>
+    /// <summary>The place <paramref name="at"/> on the cork's face, <paramref name="lift"/> metres off it.</summary>
     public Vector3 Point(System.Numerics.Vector2 at, float lift) =>
         new(at.X, (Spread.Size.Y / 2) + at.Y, (CorkDepth / 2) + lift);
 }

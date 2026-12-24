@@ -9,7 +9,7 @@ namespace WriteOff.Core.Story;
 /// </summary>
 public readonly record struct PinShip(string Origin, string Name)
 {
-    /// <summary>The ship <paramref name="docked"/> in the jaws, a generated hauler by seed, any other by name.</summary>
+    /// <summary>The ship <paramref name="docked"/> in the jaws, a hauler by its seed, any other by name.</summary>
     public static PinShip Of(DockedShip docked) =>
         new(docked.Seed is { } seed ? $"seed {seed}" : $"ship {docked.Name}", docked.Name);
 }

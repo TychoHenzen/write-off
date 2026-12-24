@@ -18,7 +18,8 @@ public sealed class EvidenceBoardFindTests
 
         var groups = board.Groups;
 
-        Assert.Equal(["Halvorsen Yards, early, 42 m", "Meridian Kinetic, middle, 30 m"], groups.Select(g => g.Ship.Name));
+        var names = groups.Select(group => group.Ship.Name);
+        Assert.Equal(["Halvorsen Yards, early, 42 m", "Meridian Kinetic, middle, 30 m"], names);
         Assert.Equal(["LOG\nfire", "PHOTO\ncrew"], groups[0].Pins.Select(pin => pin.Words));
         Assert.Equal(["MANIFEST\ncrates"], groups[1].Pins.Select(pin => pin.Words));
     }
