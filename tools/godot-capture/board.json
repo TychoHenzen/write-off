@@ -1,0 +1,11 @@
+[
+  {"name":"e5-board-empty","eye":[-10,-8.1,34.4],"target":[-10,-8.15,31.04],"wait":30},
+  {"name":"e5-find-log-seed-1","ship_frame":true,"eye":[2.15,-0.3,18.8],"target":[2.15,-1.9,18.3],"wait":30},
+  {"name":"e5-find-photo-seed-1","ship_frame":true,"eye":[-2.4,-1.5,-17.3],"target":[-2.4,-2.5,-17.82],"wait":30},
+  {"name":"e5-next-hauler-seed-3","eye":[-10,-8.1,34.4],"target":[-10,-8.15,31.04],"press":["next_hauler","next_hauler"],"wait":120},
+  {"name":"e5-find-manifest-seed-3","ship_frame":true,"eye":[-3.2,0.3,-2.3],"target":[-3.2,-1.6,-2.78],"wait":30},
+  {"name":"e5-board-two-groups","eye":[-10,-8.1,34.4],"target":[-10,-8.15,31.04],"wait":30},
+  {"name":"e5-string-pick-photo","eye":[-11.5,-9.03,33.04],"target":[-11.5,-9.03,31.04],"press":["use_tool"],"wait":20},
+  {"name":"e5-string-draw-manifest","eye":[-10,-7.78,33.04],"target":[-10,-7.78,31.04],"press":["use_tool"],"wait":20},
+  {"name":"e5-board-string","eye":[-10,-8.1,34.4],"target":[-10,-8.15,31.04],"wait":30}
+]

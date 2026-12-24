@@ -18,6 +18,7 @@ public static class BoardBuild
     private const float HeadingPixel = 0.004f;
     private const float HeadingLift = 0.02f;
     private const int HeadingFont = 40;
+    private const int HeadingOutline = 10;
 
     public static Node3D Of(EvidenceBoard board, BoardTunables tunables, BoardLook look)
     {
@@ -54,8 +55,9 @@ public static class BoardBuild
         Text = heading.Title,
         PixelSize = HeadingPixel,
         FontSize = HeadingFont,
-        Modulate = Colors.Black,
-        OutlineSize = 0,
+        Modulate = Colors.White,
+        OutlineModulate = Colors.Black,
+        OutlineSize = HeadingOutline,
         AutowrapMode = TextServer.AutowrapMode.WordSmart,
         Width = (hang.Tunables.ColumnWidth - 0.1f) / HeadingPixel,
         Position = hang.Point(heading.At, HeadingLift),
