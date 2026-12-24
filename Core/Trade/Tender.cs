@@ -82,7 +82,7 @@ public sealed class Tender(TradeTunables trade)
 
     private static string Sold(StockLot lot, PriceBoard board)
     {
-        var buyer = board.BuyerOf(lot.Channel).Buyer;
+        var buyer = board.BuyerNameOf(lot);
         var worth = board.Worth(lot);
         return Wording.Invariant($"Sold {lot.Kilograms:#,0.#} kg of {lot.Name} to {buyer} for {worth:#,0.#} cr");
     }

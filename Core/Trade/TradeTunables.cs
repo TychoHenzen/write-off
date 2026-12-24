@@ -1,4 +1,5 @@
 using WriteOff.Core.Materials;
+using WriteOff.Core.Sorting;
 using WriteOff.Core.Survival;
 using WriteOff.Core.Tuning;
 namespace WriteOff.Core.Trade;
@@ -33,6 +34,9 @@ public sealed record TradeTunables : ITunables
     /// <summary>How selling a great deal of one stream in one call lowers its buyer's price.</summary>
     public required MarketTunables Market { get; init; }
 
+    /// <summary>What the broker pays for a data core, which the Tender sells for the player.</summary>
+    public required BrokerTerms Broker { get; init; }
+
     /// <summary>The contracts the Tender offers.</summary>
     public required ContractTunables Contracts { get; init; }
 
@@ -60,6 +64,7 @@ public sealed record TradeTunables : ITunables
             .Concat(TuningChecks.Positive("drift", Drift))
             .Concat(Drift < 1 ? [] : [$"drift must be below 1, was {Drift}"])
             .Concat(Market.Problems())
+            .Concat(Broker.Problems())
             .Concat(Contracts.Problems(Drift))
             .Concat(Contracts.Offers.Where(offer => Buyers.All(buyer => buyer.Channel != offer.Channel))
                 .Select(offer => $"contracts.offers names {offer.Channel}, which no buyer takes"))

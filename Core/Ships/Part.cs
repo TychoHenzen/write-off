@@ -76,6 +76,15 @@ public sealed record Part
     /// </summary>
     public PartId? StrippedFrom { get; init; }
 
+    /// <summary>Whether a power cell is plugged into the part, so that the signs which need power show.</summary>
+    public bool Powered { get; init; }
+
+    /// <summary>Whether the records the part stores have been read, which lowers what a buyer offers.</summary>
+    public bool Opened { get; init; }
+
+    /// <summary>Whether the part shows <paramref name="sign"/> now: a sign that needs power waits for a cell.</summary>
+    public bool Shows(PartSign sign) => !sign.NeedsPower || Powered;
+
     /// <summary>The part's name on signs: its id, or what a bench component holds now and where it came from.</summary>
     public string Name => StrippedFrom is { } source
         ? Wording.Invariant($"{Composition[0].Mass:0.#} kg {Composition[0].Material.Name} from {source}")

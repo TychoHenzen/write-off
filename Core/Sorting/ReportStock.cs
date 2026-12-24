@@ -11,7 +11,7 @@ public static class ReportStock
     public const string MixedScrap = "mixed_scrap";
     /// <summary>The lots the <paramref name="reports"/> read, not counting a drop point with nothing to sell.</summary>
     public static IReadOnlyList<StockLot> Of(IEnumerable<DropReport> reports) =>
-        [.. reports.Select(Lot).Where(lot => lot.Kilograms > 0)];
+        [.. reports.SelectMany(Lots).Where(lot => lot.Kilograms > 0)];
     /// <summary>A lot of stream <paramref name="material"/> in <paramref name="grade"/>. Below C it is scrap.</summary>
     public static StockLot Graded(string material, Grade grade, double kilograms) =>
         grade == Grade.MixedScrap ? new(MixedScrap, null, kilograms) : new(material, grade, kilograms);
@@ -26,6 +26,9 @@ public static class ReportStock
             DropKind.TankFarm => Fluids,
             _ => null,
         };
+
+    private static IEnumerable<StockLot> Lots(DropReport report) =>
+        report is WorkshopReport workshop ? workshop.Lots : [Lot(report)];
 
     private static StockLot Lot(DropReport report) =>
         report switch

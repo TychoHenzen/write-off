@@ -27,11 +27,16 @@ public sealed record PowerTunables : ITunables
     /// <summary>How long the notice of an installed battery bank stays on the screen, in seconds of play.</summary>
     public required double InstallNoticeSeconds { get; init; }
 
+    /// <summary>How far a power cell may lie from a ship computer and still be plugged into it, in metres.</summary>
+    // ASSUMPTION: a cell within 3 m is within a player's reach of the computer, as the driver's reach is 3 m.
+    public required double PlugReach { get; init; }
+
     public IEnumerable<string> Problems() =>
         TuningChecks.Positive("shadow_starts_after_seconds", ShadowStartsAfterSeconds)
             .Concat(TuningChecks.Positive("seconds_per_shadow_hour", SecondsPerShadowHour))
             .Concat(TuningChecks.Positive("shadow_hours", ShadowHours))
             .Concat(TuningChecks.Positive("fuel_cell_hours", FuelCellHours))
             .Concat(TuningChecks.Positive("battery_bank_hours", BatteryBankHours))
-            .Concat(TuningChecks.Positive("install_notice_seconds", InstallNoticeSeconds));
+            .Concat(TuningChecks.Positive("install_notice_seconds", InstallNoticeSeconds))
+            .Concat(TuningChecks.Positive("plug_reach", PlugReach));
 }

@@ -1,5 +1,6 @@
 using WriteOff.Core.Sorting;
 using WriteOff.Core.Tools;
+using WriteOff.Core.Trade;
 using WriteOff.Game.Common;
 using WriteOff.Game.Ship;
 using PriceList = WriteOff.Core.Materials.PriceList;
@@ -22,7 +23,9 @@ public sealed class DropWatch
         var bench = new StripBench(rules);
         var stock = new ShredderStock();
         var keys = BayControls.Keys(ToolControls.UseTool);
-        var stations = new Stations(tanks, bench) { UseKey = keys, Shredded = stock };
+        var broker = DataFiles.Load<TradeTunables>("trade.json").Broker;
+        var read = BayControls.Keys(UiActions.ReadRecords);
+        var stations = new Stations(tanks, bench) { UseKey = keys, ReadKey = read, Broker = broker, Shredded = stock };
         this.Survey = new DropSurvey(rules, DataFiles.Load<PriceList>("prices.json"), stations);
         this.Feed = new SurveyFeed(this.Survey, this.Fields, ship.Bodies.Free);
         this.Work = new BenchWork(bench, this.Survey, this.Feed);

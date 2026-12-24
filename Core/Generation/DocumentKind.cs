@@ -11,4 +11,10 @@ public enum DocumentKind
 
     /// <summary>A short note in the previous owner's own hand.</summary>
     Note,
+
+    /// <summary>The ship's maintenance record: its age, its builder and the repairs on file.</summary>
+    MaintenanceRecord,
+
+    /// <summary>The ship's nav history: the places in the ring where it last fixed its position.</summary>
+    NavHistory,
 }

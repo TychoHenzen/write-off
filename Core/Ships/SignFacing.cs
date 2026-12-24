@@ -20,4 +20,7 @@ public enum SignFacing
 
     /// <summary>Flat, read from below, the words running from stern to bow.</summary>
     Underside,
+
+    /// <summary>Held on the part but drawn nowhere, such as the records stored on a data core.</summary>
+    Stored,
 }
