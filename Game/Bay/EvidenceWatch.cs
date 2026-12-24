@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using WriteOff.Core.Story;
@@ -23,12 +24,13 @@ public partial class EvidenceWatch : Node
     {
         var docked = Bay.Berth.Fitting.Docked;
         var part = Bay.Player.Tools.Hand?.Aimed?.Part;
-        if (docked is null || part is null || part.Evidence.Count == 0)
+        IReadOnlyList<string> shown = part is null ? [] : ShownEvidence.On(part);
+        if (docked is null || shown.Count == 0)
         {
             return;
         }
 
-        var added = Bay.Board.Find(PinShip.Of(docked.Named), part.Evidence);
+        var added = Bay.Board.Find(PinShip.Of(docked.Named), shown);
         if (added.Count > 0)
         {
             var kinds = string.Join(", ", added.Select(pin => pin.Words.Split('\n')[0].ToLowerInvariant()));

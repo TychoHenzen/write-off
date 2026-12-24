@@ -24,6 +24,12 @@ public sealed class BoardTunablesTests
             (Shipped with { CardHeight = Shipped.RowSpacing }).Problems());
 
     [Fact]
+    public static void Problems_FewerMaxColumnsThanMinColumns_AreListed() =>
+        Assert.Contains(
+            "max_columns must be at least min_columns",
+            (Shipped with { MaxColumns = Shipped.MinColumns - 1 }).Problems());
+
+    [Fact]
     public static void Problems_NoReach_AreListed() => Assert.NotEmpty((Shipped with { Reach = 0 }).Problems());
 
     [Fact]

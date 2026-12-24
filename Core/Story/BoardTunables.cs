@@ -32,6 +32,12 @@ public sealed record BoardTunables : ITunables
     /// <summary>The columns the cork has before any ship is found, so that the board is never a sliver.</summary>
     public required int MinColumns { get; init; }
 
+    /// <summary>
+    /// The most columns one band of the cork holds, so the cork never grows wider than this however many ships are
+    /// found. A ship past it starts a new band below.
+    /// </summary>
+    public required int MaxColumns { get; init; }
+
     /// <summary>The rows of cards the cork has at least.</summary>
     public required int MinRows { get; init; }
 
@@ -46,6 +52,7 @@ public sealed record BoardTunables : ITunables
             .Concat(TuningChecks.Positive("margin", Margin))
             .Concat(TuningChecks.Positive("min_columns", MinColumns))
             .Concat(TuningChecks.Positive("min_rows", MinRows))
+            .Concat(MaxColumns >= MinColumns ? [] : ["max_columns must be at least min_columns"])
             .Concat(CardWidth < ColumnWidth ? [] : ["card_width must be less than column_width"])
             .Concat(CardHeight < RowSpacing ? [] : ["card_height must be less than row_spacing"]);
 }

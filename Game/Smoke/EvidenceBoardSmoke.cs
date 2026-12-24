@@ -18,6 +18,7 @@ namespace WriteOff.Game.Smoke;
 /// </summary>
 public partial class EvidenceBoardSmoke : Node
 {
+    private const int FirstShip = 1;
     private const int SecondShip = 3;
     private const int SettleFrames = 5;
 
@@ -52,7 +53,7 @@ public partial class EvidenceBoardSmoke : Node
 
     private async Task Find(SceneTree tree)
     {
-        await BoardLooks.Over(Bay, part => part.Look == "log-terminal");
+        await BoardFindChecks.TerminalDarkThenPowered(Bay);
         await BoardLooks.Over(Bay, part => part.Look == "bunk" && part.Evidence.Count > 0);
         _pins = Bay.Board.Pins.Count;
         SmokeChecks.ExpectAbove(_pins, 1, "the pins after the terminal and the crew's photo");
@@ -81,6 +82,7 @@ public partial class EvidenceBoardSmoke : Node
     private void ExpectBoard(EvidenceBoard board, string what)
     {
         SmokeChecks.ExpectEqual(board.Groups.Count, 2, $"the groups on {what}");
+        BoardFindChecks.ExpectNames(board, FirstShip, SecondShip);
         SmokeChecks.ExpectEqual(board.Pins.Count, _pins, $"the pins on {what}");
         SmokeChecks.ExpectEqual(board.Groups[1].Pins.Count, 1, $"the second ship's pins on {what}");
     }

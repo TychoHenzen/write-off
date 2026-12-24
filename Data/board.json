@@ -8,5 +8,6 @@
   "heading_height": 0.5,
   "margin": 0.25,
   "min_columns": 3,
+  "max_columns": 6,
   "min_rows": 2
 }
