@@ -18,7 +18,7 @@ public static class TenderReadout
 
     private static string Line(StockLot lot, PriceBoard board)
     {
-        var buyer = board.BuyerOf(lot.Channel).Buyer;
+        var buyer = board.BuyerNameOf(lot);
         return Wording.Invariant($"{lot.Kilograms:#,0.#} kg {lot.Name}: {board.Worth(lot):#,0.#} cr from {buyer}");
     }
 }

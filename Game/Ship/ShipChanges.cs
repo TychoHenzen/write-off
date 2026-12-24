@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using WriteOff.Core.Ships;
@@ -15,15 +16,8 @@ public static class ShipChanges
     /// </summary>
     public static void Show(ShipView ship, ShipChange change)
     {
-        if (change is Stripped stripped)
+        if (ShownInPlace(ship, change))
         {
-            ComponentBodies.Replace(ship.Bodies, stripped, ship.Looks);
-            return;
-        }
-
-        if (change is Knocked knocked)
-        {
-            Recarry(ship, knocked);
             return;
         }
 
@@ -38,11 +32,35 @@ public static class ShipChanges
         ship.Overlay.Carry(split.Leaving.SelectMany(ship.Graph.JointsOf).Select(joint => joint.Id).Distinct(), piece);
     }
 
+    // A change that cuts no joint and splits nothing shows on the nodes that are there, and says whether it did.
+    private static bool ShownInPlace(ShipView ship, ShipChange change)
+    {
+        switch (change)
+        {
+            case Stripped stripped:
+                ComponentBodies.Replace(ship.Bodies, stripped, ship.Looks);
+                return true;
+            case Knocked knocked:
+                Recarry(ship, knocked.Parts);
+                return true;
+            case CoreRead read:
+                Recarry(ship, [read.Core]);
+                return true;
+            case Plugged plugged:
+                var mesh = PartNodes.MeshOf(ship.Bodies.Of(plugged.Computer), plugged.Computer);
+                PartSigns.Relight(mesh, ship.Graph.Part(plugged.Computer));
+                DeadScreens.Show(mesh, ship.Graph.Part(plugged.Computer));
+                return true;
+            default:
+                return false;
+        }
+    }
+
     // A knock changes no node. The free pieces that carry the worn parts take the pieces the graph now holds, which
     // the drop points read, and the clamped ship holds no piece.
-    private static void Recarry(ShipView ship, Knocked knocked)
+    private static void Recarry(ShipView ship, IEnumerable<PartId> worn)
     {
-        foreach (var part in knocked.Parts)
+        foreach (var part in worn)
         {
             if (ship.Bodies.Of(part) is RigidBody3D body)
             {

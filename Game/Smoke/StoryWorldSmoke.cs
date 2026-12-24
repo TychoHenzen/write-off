@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using System.Threading.Tasks;
 using Godot;
@@ -28,10 +29,14 @@ public partial class StoryWorldSmoke : Node
         var (secondSeed, second) = await NoteWreck(tree);
 
         SmokeChecks.ExpectEqual(first.Contains(Words), true, "the words of the first note under seed 1");
-        SmokeChecks.ExpectEqual(second, first, "the words of the first note under seed 2");
+        SmokeChecks.ExpectEqual(NoteOf(second), NoteOf(first), "the words of the first note under seed 2");
         SmokeChecks.ExpectEqual(secondSeed != firstSeed, true, "whether the note sits in another wreck under seed 2");
         SmokeChecks.Pass(this);
     }
+
+    // The screen lists the wreck's own records, which differ from wreck to wreck, and then its notes, each a paragraph.
+    private static string NoteOf(string screen) =>
+        screen.Split("\n\n").First(paragraph => paragraph.Contains(Words, StringComparison.Ordinal));
 
     // Docks the wreck that holds the first note, faces its terminal and reads what the screen shows.
     private async Task<(int Seed, string Text)> NoteWreck(SceneTree tree)

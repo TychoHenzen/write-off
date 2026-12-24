@@ -12,7 +12,7 @@ internal sealed class ReportBuilder
     private readonly TankFarm _tanks;
     private readonly ShredderStock _shredded;
     private readonly StripBench _bench;
-    private readonly string _useKey;
+    private readonly WorkshopDesk _desk;
 
     /// <param name="rules">The drop points and their rules.</param>
     /// <param name="prices">What the boxes' contents sell for.</param>
@@ -25,7 +25,7 @@ internal sealed class ReportBuilder
         _tanks = stations.Tanks;
         _shredded = stations.Shredded;
         _bench = stations.Bench;
-        _useKey = stations.UseKey;
+        _desk = new WorkshopDesk(stations.UseKey) { ReadKey = stations.ReadKey, Broker = stations.Broker };
     }
 
     /// <summary>The report on <paramref name="inside"/>, the pieces in the box at <paramref name="point"/>.</summary>
@@ -37,7 +37,7 @@ internal sealed class ReportBuilder
         DropKind.MixedChute => ChuteReport.Of(point, inside, _prices),
         DropKind.TankFarm => TankReport.Of(point, _tanks.Contents, _prices),
         DropKind.StripBench => BenchReport.Of(point, inside, _bench),
-        DropKind.WorkshopBench => WorkshopReport.Of(point, inside, _useKey),
+        DropKind.WorkshopBench => WorkshopReport.Of(point, inside, _desk),
         DropKind.Shredder => ShredderReport.Of(point, inside),
         _ => throw new ArgumentOutOfRangeException(nameof(point), point.Kind, "Unknown kind of drop point."),
     };
@@ -45,11 +45,13 @@ internal sealed class ReportBuilder
     /// <summary>
     /// The pieces of <paramref name="inside"/>, the pieces in the box at <paramref name="point"/>, that
     /// <see cref="ReportStock"/> counts as stock to sell: all of a bin's or the chute's, and the parts the rack takes.
-    /// The bench and the workshop hold work in hand, and the tank farm takes no pieces.
+    /// The bench holds work in hand, the workshop holds the data cores the broker buys and no other piece, and the
+    /// tank farm takes no pieces.
     /// </summary>
     public IEnumerable<Piece> ForSale(DropPoint point, IReadOnlyList<Piece> inside) => point.Kind switch
     {
         DropKind.Bin or DropKind.MixedChute => inside,
+        DropKind.WorkshopBench => inside.Where(piece => _desk.Broker is not null && BrokerDesk.Takes(piece)),
         DropKind.PartsRack => inside.Where(piece => _values.Rack.Refusal(piece) is null),
         _ => [],
     };

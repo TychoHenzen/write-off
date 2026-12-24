@@ -69,7 +69,7 @@ public sealed class WorkshopReportTests
     }
 
     private static WorkshopReport Report(params Piece[] inside) =>
-        WorkshopReport.Of(Drops.Workshop, inside, "MouseLeft");
+        WorkshopReport.Of(Drops.Workshop, inside, new WorkshopDesk("MouseLeft"));
 
     private static Part Battery(string id, string look) => Drops.Part(id, 20, 0) with { Look = look };
 }

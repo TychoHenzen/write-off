@@ -41,6 +41,7 @@
     { "action": "supply_right", "label": "Supplies: the option after", "keys": ["Right"], "listed": false },
     { "action": "buy_supply", "label": "Supplies: buy the marked option", "keys": ["M"], "listed": false },
     { "action": "open_catalogue", "label": "Tender: the catalogue of modules", "keys": ["V"], "listed": false },
+    { "action": "read_records", "label": "Plug a power cell into the computer you aim at, or read the data core on the workshop bench", "keys": ["5"], "listed": false },
     { "action": "field_strip", "label": "Shuttle: hold to cut the wreck ahead", "keys": ["H"] },
     { "action": "batch_preview", "label": "Batch preview (pauses the game)", "keys": ["B"] },
     { "action": "ring_map", "label": "Ring map", "keys": ["Tab"] },

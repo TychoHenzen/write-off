@@ -36,9 +36,13 @@ public sealed record GeneratedShip
     /// <summary>The hand-written notes the previous owner left in the ship, which the seed alone never gives.</summary>
     public IReadOnlyList<Document> Notes { get; init; } = [];
 
+    /// <summary>The ship's maintenance record and nav history, which every ship's computer keeps.</summary>
+    public IReadOnlyList<Document> Logs => ShipRecords.Of(this);
+
     /// <summary>
-    /// The logs and messages the crew left about <see cref="History"/>, in the same order, then the
-    /// <see cref="Notes"/>.
+    /// The logs and messages the crew left about <see cref="History"/>, in the same order, then the <see cref="Logs"/>
+    /// and the <see cref="Notes"/>.
     /// </summary>
-    public IReadOnlyList<Document> Documents => [.. History.SelectMany(served => served.Documents), .. Notes];
+    public IReadOnlyList<Document> Documents =>
+        [.. History.SelectMany(served => served.Documents), .. Logs, .. Notes];
 }

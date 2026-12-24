@@ -54,11 +54,6 @@ public sealed class GeneratedShipRecordsTests
 
     [Fact]
     [Trait("Example", "E3")]
-    public static void Define_NothingInItsPastAndNoNote_ItsLogTerminalShowsNothing() =>
-        Assert.Empty(Terminal(Hauled.Definition(Hauled.Bare)).Signs);
-
-    [Fact]
-    [Trait("Example", "E3")]
     public static void Generate_SeedsOneTo12Twice_GivesEachTheSameDocuments()
     {
         var first = Enumerable.Range(1, 12).Select(seed => ShipGenerator.Generate(seed, Hauled.Tunables).Documents);

@@ -36,6 +36,7 @@ public static class UiActions
     public static readonly StringName RingMap = "ring_map";
     public static readonly StringName SaveGame = "save_game";
     public static readonly StringName LoadGame = "load_game";
+    public static readonly StringName ReadRecords = "read_records";
 
     /// <summary>Every action above. The controls file must bind each one.</summary>
     public static IReadOnlyList<string> All { get; } =
@@ -43,6 +44,6 @@ public static class UiActions
         ReleaseMouse, ToggleHelp, ToggleStructureOverlay, ToggleMaterialOverlay, SendFeedback, NextHauler,
         ClearBerth, BatchPreview, BoardShuttle, LaunchShuttle, LongRangeScan, ClosePass, TowLock, TowPulse, TowRelease,
         EndDay, PriceBoard, OpenTender, TenderSell, OpenSupplies, SupplyUp, SupplyDown, SupplyLeft, SupplyRight,
-        BuySupply, OpenCatalogue, FieldStrip, RingMap, SaveGame, LoadGame,
+        BuySupply, OpenCatalogue, FieldStrip, RingMap, SaveGame, LoadGame, ReadRecords,
     ];
 }

@@ -41,9 +41,7 @@ public sealed record Part
     /// <summary>The name of how the part is drawn, or empty when its id and materials decide.</summary>
     public string Look { get; init; } = "";
 
-    /// <summary>
-    /// Which way the front of the part's model looks, when the model has one. A model that has none ignores it.
-    /// </summary>
+    /// <summary>Which way the front of the part's model looks, if it has one. A model with none ignores it.</summary>
     public PartFront Front { get; init; }
 
     /// <summary>
@@ -78,6 +76,15 @@ public sealed record Part
     /// material, not an intact part.
     /// </summary>
     public PartId? StrippedFrom { get; init; }
+
+    /// <summary>Whether a power cell is plugged into the part, so that the signs which need power show.</summary>
+    public bool Powered { get; init; }
+
+    /// <summary>Whether the records the part stores have been read, which lowers what a buyer offers.</summary>
+    public bool Opened { get; init; }
+
+    /// <summary>Whether the part shows <paramref name="sign"/> now: a sign that needs power waits for a cell.</summary>
+    public bool Shows(PartSign sign) => !sign.NeedsPower || Powered;
 
     /// <summary>The part's name on signs: its id, or what a bench component holds now and where it came from.</summary>
     public string Name => StrippedFrom is { } source
