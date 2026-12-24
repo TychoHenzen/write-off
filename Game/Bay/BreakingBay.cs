@@ -10,6 +10,7 @@ using WriteOff.Game.Hud;
 using WriteOff.Game.Player;
 using WriteOff.Game.Preview;
 using WriteOff.Game.Ship;
+using WriteOff.Game.Story;
 
 namespace WriteOff.Game.Bay;
 
@@ -20,6 +21,8 @@ namespace WriteOff.Game.Bay;
 public partial class BreakingBay : Node3D
 {
     public Berth Berth { get; private set; } = null!;
+    public StoryDesk Story { get; private set; } = null!;
+
 
     [Export]
     public EvaPlayer Player { get; set; } = null!;
@@ -73,7 +76,9 @@ public partial class BreakingBay : Node3D
         Budget.Configure(new ActiveBodyBudget(DataFiles.Load<PhysicsTunables>("physics.json")));
         Hud.Watch(Player, controls);
         var generator = DataFiles.Load<GeneratorTunables>(Shipyard.GeneratorFile);
-        Berth = new Berth(this, layout, new Shipyard(generator, Ship.Art));
+        var yard = new Shipyard(generator, Ship.Art);
+        Berth = new Berth(this, layout, yard);
+        Story = StoryDesk.Open(this, yard.World);
         Berth.Dock(ShipFile);
         Batch.Configure(Berth);
         Feedback.Configure(DataFiles.Load<FeedbackTunables>("feedback.json"), this, new GitHubCli());

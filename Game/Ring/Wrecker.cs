@@ -4,6 +4,7 @@ using WriteOff.Core.Generation;
 using WriteOff.Core.Ring;
 using WriteOff.Core.Scanning;
 using WriteOff.Core.Shuttle;
+using WriteOff.Core.Story;
 using WriteOff.Game.Bay;
 using WriteOff.Game.Common;
 using WriteOff.Game.Ship;
@@ -28,6 +29,9 @@ public sealed class Wrecker
         _pricing = new StripPricing(rules.Generator.Value, _yard.Sorting.Grades);
     }
 
+    /// <summary>The story of the game's world, which the wrecks hold.</summary>
+    public StoryWorld World => _yard.World;
+
     /// <summary>The wrecker of the data files, which draws with <paramref name="art"/>.</summary>
     public static Wrecker Loaded(ShipArt art) => new(
         new WreckRules(
@@ -43,7 +47,7 @@ public sealed class Wrecker
     /// </summary>
     public RingWreck Build(WreckSpot spot)
     {
-        var ship = ShipGenerator.Generate(spot.Seed, _rules.Generator);
+        var ship = ShipGenerator.Generate(spot.Seed, _rules.Generator) with { Notes = World.NotesOf(spot.Seed) };
         var definition = GeneratedShipAssembly.Define(ship, _rules.Generator);
         var wreck = Wreck.Of(ship, definition, _rules.Hazards);
         var basis = new Basis(Vector3.Up, spot.Turn);

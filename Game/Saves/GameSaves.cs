@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using WriteOff.Core.Saves;
 using WriteOff.Game.Common;
 
@@ -25,6 +26,7 @@ public static class GameSaves
             Bay = BaySaves.Of(bay),
             Ring = RingSaves.Of(desk.Ring),
             Player = BodySaves.Of(bay.Player.Transform, bay.Player.Velocity, default),
+            Read = [.. bay.Story.Log.Read.Select(fragment => fragment.Id)],
         };
     }
 
@@ -36,6 +38,7 @@ public static class GameSaves
         bay.Power.SecondsSinceDawn = game.Station.SecondsSinceDawn;
         bay.Stores.Tired.Tiredness.State = game.Station.Tired;
         bay.Stores.Track(game.Station.Day);
+        bay.Story.Log.Reads(game.Read);
         if (game.Ring is { } ring)
         {
             RingSaves.Apply(desk.Ring, ring);

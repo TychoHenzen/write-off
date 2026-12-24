@@ -1,0 +1,6 @@
+[
+  {"name":"e6-map-before-reading","eye":[0,0,35],"target":[0,-6,-10],"press":["ring_map"],"wait":30},
+  {"name":"e6-notice-pods-read","eye":[0,0,35],"target":[0,-6,-10],"press":["ring_map","dev_read_pods_away"],"wait":30},
+  {"name":"e6-map-beacon-marked","eye":[0,0,35],"target":[0,-6,-10],"press":["ring_map"],"wait":30},
+  {"name":"e6-map-tally-marked","eye":[0,0,35],"target":[0,-6,-10],"press":["ring_map","dev_read_beacon_ledger","ring_map"],"wait":30}
+]

@@ -55,13 +55,14 @@ public partial class RingField : Node3D
 
         _layout = DataFiles.Load<RingLayout>("ring.json");
         Position = _layout.Origin.ToGodot();
-        var grains = _layout.Grains();
+        _wrecker = Wrecker.Loaded(Art);
+        var grains = _layout.Grains(_wrecker.World.Spots);
         AddChild(GrainScatter.Of([.. grains.Where(grain => grain.Kind == GrainKind.Rock)], Rock));
         AddChild(GrainScatter.Of([.. grains.Where(grain => grain.Kind == GrainKind.Ice)], Ice));
         AddChild(GrainBodies.Of(grains));
-        _wrecker = Wrecker.Loaded(Art);
-        NextSeed = _layout.Wrecks.Max(spot => spot.Seed) + 1;
-        foreach (var spot in _layout.Wrecks)
+        var spots = _layout.Wrecks.Concat(_wrecker.World.Spots).ToList();
+        NextSeed = spots.Max(spot => spot.Seed) + 1;
+        foreach (var spot in spots)
         {
             Add(spot);
         }

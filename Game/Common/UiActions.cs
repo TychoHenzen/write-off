@@ -33,6 +33,7 @@ public static class UiActions
     public static readonly StringName BuySupply = "buy_supply";
     public static readonly StringName OpenCatalogue = "open_catalogue";
     public static readonly StringName FieldStrip = "field_strip";
+    public static readonly StringName RingMap = "ring_map";
     public static readonly StringName SaveGame = "save_game";
     public static readonly StringName LoadGame = "load_game";
 
@@ -42,6 +43,6 @@ public static class UiActions
         ReleaseMouse, ToggleHelp, ToggleStructureOverlay, ToggleMaterialOverlay, SendFeedback, NextHauler,
         ClearBerth, BatchPreview, BoardShuttle, LaunchShuttle, LongRangeScan, ClosePass, TowLock, TowPulse, TowRelease,
         EndDay, PriceBoard, OpenTender, TenderSell, OpenSupplies, SupplyUp, SupplyDown, SupplyLeft, SupplyRight,
-        BuySupply, OpenCatalogue, FieldStrip, SaveGame, LoadGame,
+        BuySupply, OpenCatalogue, FieldStrip, RingMap, SaveGame, LoadGame,
     ];
 }

@@ -7,12 +7,13 @@ using WriteOff.Core.Ships;
 using WriteOff.Game.Bay;
 using WriteOff.Game.Common;
 using WriteOff.Game.Ship;
+using WriteOff.Game.Story;
 
 namespace WriteOff.Game.Smoke;
 
 /// <summary>
-/// A scripted check of the four fittings that were plain coloured boxes, in the docked hauler of the generator file's
-/// seed: each is drawn as a model that fills its own box in the hauler fittings' material, a tall crate as a tall one,
+/// A scripted check of the four fittings that were plain coloured boxes, in the docked hauler of the first wreck of the
+/// story: each is drawn as a model that fills its own box in the hauler fittings' material, a tall crate as a tall one,
 /// each chair with its backrest away from the console ahead of it, the terminal with its screen fore and its records
 /// inside that screen. Each keeps its stream's colour on the material overlay and shows its marks. CI has no assets
 /// repository, so there each stays a plain box, and the check expects that.
@@ -32,7 +33,7 @@ public partial class FittingModelsSmoke : Node
     {
         var tunables = DataFiles.Load<GeneratorTunables>(Shipyard.GeneratorFile);
         new Berth(Bay, DataFiles.Load<BayLayout>("bay.json"), new Shipyard(tunables, Bay.Ship.Art))
-            .DockSeed(tunables.Seed);
+            .DockSeed(StoryShelf.WorldOf(tunables).Hosts.First(host => host.Held.Count > 0).Spot.Seed);
         await SmokeChecks.PhysicsFrames(GetTree(), 5);
 
         // ASSUMPTION: the fittings' skin is in the assets repository exactly when the models are, so no skin file
