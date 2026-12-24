@@ -6,6 +6,9 @@ public static class SkinParts
     /// <summary>What the id of every slab, bell and strut of the skin starts with.</summary>
     public const string Prefix = "skin-";
 
+    /// <summary>The look of every slab of an engine bell, which the ship's art paints as dark, hot metal.</summary>
+    public const string BellLook = "engine-bell";
+
     /// <summary>Whether the part named <paramref name="id"/> is a slab, a bell or a strut of the skin.</summary>
     public static bool Is(string id) => id.StartsWith(Prefix, StringComparison.Ordinal);
 }

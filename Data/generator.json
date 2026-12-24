@@ -29,14 +29,11 @@
           { "along": 0.5, "scale": 0.75 }
         ],
         "slope_run": 2.0,
-        "stern_scale": 0.75,
+        "stern_scale": 0.85,
         "joint_scale": 1,
         "joint_reach": 1.5,
         "joint_flat": 0,
-        "bell_length": 1.5,
-        "bell_mouth": 0.8,
-        "bell_flare": 1.2,
-        "bell_sides": 6
+        "bell": { "length": 2.5, "length_ratio": 1.2, "mouth": 0.27, "flare": 1.9, "curve": 1.7, "sides": 16 }
       }
     },
     "meridian_kinetic": {
@@ -56,14 +53,11 @@
           { "along": 0.5, "scale": 0.72 }
         ],
         "slope_run": 2.5,
-        "stern_scale": 0.75,
+        "stern_scale": 0.85,
         "joint_scale": 1.03,
         "joint_reach": 0.25,
         "joint_flat": 0,
-        "bell_length": 1.5,
-        "bell_mouth": 0.8,
-        "bell_flare": 1.25,
-        "bell_sides": 8
+        "bell": { "length": 2.5, "length_ratio": 1.25, "mouth": 0.25, "flare": 2.2, "curve": 2.4, "sides": 18 }
       }
     }
   },

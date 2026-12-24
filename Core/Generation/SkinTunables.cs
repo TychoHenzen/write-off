@@ -47,17 +47,8 @@ public sealed record SkinTunables
     /// <summary>How far each side of a joint the bead stays at its full size, in metres. Zero for a peak.</summary>
     public required float JointFlat { get; init; }
 
-    /// <summary>How long the bell round an engine is, in metres.</summary>
-    public required float BellLength { get; init; }
-
-    /// <summary>The bell's mouth as a share of the height of the plate that closes the stern.</summary>
-    public required float BellMouth { get; init; }
-
-    /// <summary>The bell's far end as a share of its mouth.</summary>
-    public required float BellFlare { get; init; }
-
-    /// <summary>How many slabs go round a bell, an even number.</summary>
-    public required int BellSides { get; init; }
+    /// <summary>The engine bells behind the stern.</summary>
+    public required BellTunables Bell { get; init; }
 
     internal IEnumerable<string> Problems(string name) =>
         TuningChecks.Positive($"{name}.thickness", Thickness)
@@ -67,14 +58,11 @@ public sealed record SkinTunables
             .Concat(TuningChecks.Positive($"{name}.nose_share", NoseShare))
             .Concat(TuningChecks.Positive($"{name}.slope_run", SlopeRun))
             .Concat(TuningChecks.Positive($"{name}.stern_scale", SternScale))
-            .Concat(TuningChecks.Positive($"{name}.bell_mouth", BellMouth))
             .Concat(TuningChecks.Positive($"{name}.joint_scale", JointScale))
             .Concat(TuningChecks.Positive($"{name}.joint_reach", JointReach))
             .Concat(Flat(name))
-            .Concat(TuningChecks.Positive($"{name}.bell_length", BellLength))
-            .Concat(TuningChecks.Positive($"{name}.bell_flare", BellFlare))
+            .Concat(Bell.Problems($"{name}.bell"))
             .Concat(Nose.SelectMany((ring, at) => RingProblems($"{name}.nose[{at}]", ring)))
-            .Concat(Evenly(name))
             .Concat(Nose.Count > 0 ? [] : [$"{name}.nose needs at least one ring"]);
 
     /// <summary>The problems with a skin that a slab hull is built from.</summary>
@@ -92,7 +80,4 @@ public sealed record SkinTunables
 
     private IEnumerable<string> Flat(string name) =>
         JointFlat >= 0 ? [] : [$"{name}.joint_flat must be 0 or more"];
-
-    private IEnumerable<string> Evenly(string name) =>
-        BellSides > 2 && BellSides % 2 == 0 ? [] : [$"{name}.bell_sides must be an even number above 2"];
 }

@@ -30,7 +30,8 @@ public partial class RingWearSmoke : Node
     {
         await SmokeChecks.PhysicsFrames(GetTree(), SettleFrames);
         var parts = Bay.Ship.Graph.Parts;
-        var plates = parts.Where(part => part.Kind == PartKind.Plate).ToList();
+        // ASSUMPTION: an engine bell is hot metal, so it wears no pits or ice and the smoke run leaves it out.
+        var plates = parts.Where(part => part.Kind == PartKind.Plate && part.Look != SkinParts.BellLook).ToList();
         var pipes = parts.Where(part => part.Look.StartsWith("pipe-", StringComparison.Ordinal)).ToList();
         SmokeChecks.ExpectAbove(plates.Count, 0, "the plates");
         SmokeChecks.ExpectAbove(pipes.Count, 0, "the fuel and coolant pipes");

@@ -76,18 +76,22 @@ public sealed class GeneratorTunablesTests
         "makers.halvorsen_yards.skin.joint_reach must be above 0")]
     [InlineData("\"joint_flat\": 0,", "\"joint_flat\": -1,",
         "makers.meridian_kinetic.skin.joint_flat must be 0 or more")]
-    [InlineData("\"bell_length\": 1.5", "\"bell_length\": 0",
-        "makers.halvorsen_yards.skin.bell_length must be above 0")]
-    [InlineData("\"bell_flare\": 1.2,", "\"bell_flare\": 0,",
-        "makers.halvorsen_yards.skin.bell_flare must be above 0")]
     [InlineData("\"slope_run\": 2.0", "\"slope_run\": 0",
         "makers.halvorsen_yards.skin.slope_run must be above 0")]
-    [InlineData("\"stern_scale\": 0.75", "\"stern_scale\": 0",
+    [InlineData("\"stern_scale\": 0.85", "\"stern_scale\": 0",
         "makers.halvorsen_yards.skin.stern_scale must be above 0")]
-    [InlineData("\"bell_mouth\": 0.8", "\"bell_mouth\": 0",
-        "makers.halvorsen_yards.skin.bell_mouth must be above 0")]
-    [InlineData("\"bell_sides\": 6", "\"bell_sides\": 5",
-        "makers.halvorsen_yards.skin.bell_sides must be an even number above 2")]
+    [InlineData("\"length\": 2.5, \"length_ratio\": 1.2", "\"length\": 0, \"length_ratio\": 1.2",
+        "makers.halvorsen_yards.skin.bell.length must be above 0")]
+    [InlineData("\"mouth\": 0.27, \"flare\": 1.9", "\"mouth\": 0, \"flare\": 1.9",
+        "makers.halvorsen_yards.skin.bell.mouth must be above 0")]
+    [InlineData("\"flare\": 1.9", "\"flare\": 1.5",
+        "makers.halvorsen_yards.skin.bell.flare must be 1.8 or more")]
+    [InlineData("\"length_ratio\": 1.2", "\"length_ratio\": 1",
+        "makers.halvorsen_yards.skin.bell.length_ratio must be 1.2 or more")]
+    [InlineData("\"curve\": 1.7", "\"curve\": 0.5",
+        "makers.halvorsen_yards.skin.bell.curve must be 1 or more")]
+    [InlineData("\"sides\": 16 }", "\"sides\": 14 }",
+        "makers.halvorsen_yards.skin.bell.sides must be an even number of 16 or more")]
     public static void Parse_UnusableValue_FailsNamingIt(string find, string replace, string problem) =>
         Assert.Contains(
             problem,

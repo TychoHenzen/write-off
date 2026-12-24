@@ -4,10 +4,10 @@ namespace WriteOff.Core.Generation.Hull;
 internal static class SkinLoft
 {
     /// <summary>The bands from one ring to the next, with every slab welded to its neighbours.</summary>
-    public static IReadOnlyList<Band> Add(Skinning ctx, string prefix, IReadOnlyList<Station> rings)
+    public static IReadOnlyList<Band> Add(Skinning ctx, string prefix, IReadOnlyList<Station> rings, string look = "")
     {
         var bands = Enumerable.Range(0, rings.Count - 1)
-            .Select(at => Cut(ctx, new Stretch($"{prefix}-{at}", rings[at], rings[at + 1])))
+            .Select(at => Cut(ctx, new Stretch($"{prefix}-{at}", rings[at], rings[at + 1]), look))
             .ToList();
         foreach (var band in bands)
         {
@@ -24,13 +24,14 @@ internal static class SkinLoft
 
     // The corners of each slab run from the ring behind to the ring ahead, so that its outside faces away from the
     // middle line. The rings have the same edge directions, so the four corners lie in one plane.
-    private static Band Cut(Skinning ctx, Stretch stretch)
+    private static Band Cut(Skinning ctx, Stretch stretch, string look)
     {
         var (id, from, to) = (stretch.Id, stretch.From, stretch.To);
         var slabs = Enumerable.Range(0, from.Count).Select(at => $"{id}-{at}").ToList();
         for (var at = 0; at < slabs.Count; at++)
         {
-            SkinSlabs.Add(ctx, slabs[at], [from.Corner(at), from.Corner(at + 1), to.Corner(at + 1), to.Corner(at)]);
+            var corners = new[] { from.Corner(at), from.Corner(at + 1), to.Corner(at + 1), to.Corner(at) };
+            SkinSlabs.Add(ctx, slabs[at], corners, look);
         }
 
         return new Band(from, to, slabs);

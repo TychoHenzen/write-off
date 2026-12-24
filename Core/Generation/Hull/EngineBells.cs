@@ -4,8 +4,8 @@ using WriteOff.Core.Ships;
 namespace WriteOff.Core.Generation.Hull;
 
 /// <summary>
-/// Flares a bell out behind each engine of a run, from the plate that closes its stern, so every bell stands clear
-/// of the skin. The bells' mouths are sized from the stern, not from the small engine face inside it.
+/// Flares a nozzle out behind each engine of a run, from the plate that closes its stern, so every bell stands clear
+/// of the skin. The bells' exits are sized from the stern, not from the small engine face inside it.
 /// </summary>
 internal static class EngineBells
 {
@@ -34,30 +34,39 @@ internal static class EngineBells
         ctx.Draft.Parts.Where(part => part.Look == EngineLook
             && run.Rooms.Any(room => part.Id.StartsWith($"{room.Id}-", StringComparison.Ordinal)));
 
-    // The half width and half height of every mouth: as high as the cap allows, and as wide, so far as the cap's
-    // sides and the bell beside it leave room.
+    // The radius of every exit, which makes it round: as high as the cap allows and as wide as the bell beside it
+    // leaves room. An exit stands behind the cap, so it may be wider than the cap, but its throat, which is smaller by
+    // the flare, must still sit inside the cap's sides.
     private static Bore BoreOf(Skinning ctx, Station cap, IReadOnlyList<float> across)
     {
+        var bell = ctx.Skin.Bell;
         var (left, right) = (cap.Ring.Min(corner => corner.X), cap.Ring.Max(corner => corner.X));
-        var high = ctx.Skin.BellMouth * (cap.Ring.Max(corner => corner.Y) - cap.Ring.Min(corner => corner.Y)) / 2;
-        var side = across.Min(x => Math.Min(x - left, right - x)) * Fit;
+        var high = bell.Mouth * (cap.Ring.Max(corner => corner.Y) - cap.Ring.Min(corner => corner.Y)) / 2;
+        var side = across.Min(x => Math.Min(x - left, right - x)) * Fit * bell.Flare;
         var gap = across.Zip(across.Skip(1), (from, to) => to - from).DefaultIfEmpty(float.MaxValue).Min();
-        return new Bore(Math.Min(high, Math.Min(side, gap / 2 * Fit / ctx.Skin.BellFlare)), high);
+        var radius = Math.Min(high, Math.Min(side, gap / 2 * Fit));
+        return new Bore(radius, radius);
     }
 
     private static void Bell(Skinning ctx, Mounting mount, PartDefinition engine)
     {
-        var sides = ctx.Skin.BellSides;
-        var mouth = Mouth(sides, mount, engine.Center.X);
-        var flared = mouth.Scaled(ctx.Skin.BellFlare).At(mouth.Z + ctx.Skin.BellLength);
-        var bands = SkinLoft.Add(ctx, $"{SkinParts.Prefix}bell-{engine.Id}", [mouth, flared]);
-        foreach (var at in new[] { 0, sides / 2 })
+        var id = $"{SkinParts.Prefix}bell-{engine.Id}";
+        var rings = Nozzle.Of(ctx.Skin.Bell, Mouth(ctx.Skin.Bell.Sides, mount, engine.Center.X));
+        var bands = SkinLoft.Add(ctx, id, rings, Nozzle.Look);
+        var throat = rings[0];
+        foreach (var at in new[] { 0, throat.Count / 2 })
         {
-            var corner = mouth.Corner(at);
-            var plate = SkinCap.SternPlateAt(mount.Ring, mount.Cap, new Vector2(corner.X, corner.Y));
-            ctx.Draft.BoltAt(plate, bands[0].Slabs[at], corner);
+            var corner = throat.Corner(at);
+            ctx.Draft.BoltAt(Plate(mount, corner), bands[0].Slabs[at], corner);
         }
+
+        var disc = Nozzle.Disc(ctx, $"{id}-disc", throat);
+        var seat = throat.Corner(0) with { Z = throat.Z + (ctx.Skin.Thickness / 2) };
+        ctx.Draft.BoltAt(Plate(mount, throat.Corner(0)), disc, seat);
     }
+
+    private static string Plate(Mounting mount, Vector3 corner) =>
+        SkinCap.SternPlateAt(mount.Ring, mount.Cap, new Vector2(corner.X, corner.Y));
 
     // The bore inscribed with the bell's sides, with a corner at the middle of each of its edges, on the stern's
     // last ring and in line with the engine behind it.

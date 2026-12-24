@@ -18,10 +18,10 @@ public sealed class HullSkinPartsTests
         {
             var definition = Hauled.Definition(seed);
             var engines = definition.Parts.Where(part => part.Look == "drive").ToList();
-            var sides = Hauled.Tunables.Makers.For(Hauled.Ship(seed).Stats.Maker).Skin.BellSides;
+            var sides = Hauled.Tunables.Makers.For(Hauled.Ship(seed).Stats.Maker).Skin.Bell.Sides;
 
             Assert.NotEmpty(engines);
-            Assert.All(engines, engine => Assert.Equal(sides, Bell(definition, engine).Count()));
+            Assert.All(engines, engine => Assert.Equal((sides * 3) + 1, Bell(definition, engine).Count()));
             Assert.All(engines, engine => Assert.All(Bell(definition, engine), slab =>
                 Assert.True(slab.Slab!.Corners.Min(corner => corner.Z) >= Rear(engine) - 0.01f)));
         }
