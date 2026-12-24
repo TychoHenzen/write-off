@@ -2,5 +2,10 @@
   {"name":"e6-map-before-reading","eye":[0,0,35],"target":[0,-6,-10],"press":["ring_map"],"wait":30},
   {"name":"e6-notice-pods-read","eye":[0,0,35],"target":[0,-6,-10],"press":["ring_map","dev_read_pods_away"],"wait":30},
   {"name":"e6-map-beacon-marked","eye":[0,0,35],"target":[0,-6,-10],"press":["ring_map"],"wait":30},
-  {"name":"e6-map-tally-marked","eye":[0,0,35],"target":[0,-6,-10],"press":["ring_map","dev_read_beacon_ledger","ring_map"],"wait":30}
+  {"name":"e6-map-tally-marked","eye":[0,0,35],"target":[0,-6,-10],"press":["ring_map","dev_read_beacon_ledger","ring_map"],"wait":30},
+  {"name":"e6-shuttle-launched","press":["ring_map","board_shuttle","launch_shuttle"],"wait":30},
+  {"name":"e6-shuttle-names-beacon","shuttle":[-750,-30,750],"wait":30},
+  {"name":"e6-map-shuttle-at-beacon","press":["ring_map"],"wait":30},
+  {"name":"e7-note-wreck-seed-1","press":["ring_map","launch_shuttle","board_shuttle","dev_dock_note_wreck","dev_face_note_terminal"],"wait":60},
+  {"name":"e7-note-wreck-seed-2","press":["dev_story_seed_2","dev_dock_note_wreck","dev_face_note_terminal"],"wait":60}
 ]
