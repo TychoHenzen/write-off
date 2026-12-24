@@ -11,8 +11,8 @@ public static class ToolReadout
 {
     /// <summary>
     /// One line each for the tool, the work, the warning when the joint in the crosshair is live, the piece, the
-    /// fluids it holds, what the aimed part is worth, and what the registry says of its serial. A line with nothing to
-    /// show is left out.
+    /// fluids it holds, what the aimed part is worth, or whose remains it is, and what the registry says of its
+    /// serial. A line with nothing to show is left out.
     /// </summary>
     public static string Of(ToolHand hand, PanelTerms terms)
     {
@@ -21,7 +21,7 @@ public static class ToolReadout
         string[] lines =
         [
             Tool(hand.Selection), Work(hand), Live(hand, piece), Piece(piece, terms.Grades), Holds(piece),
-            part is null ? string.Empty : terms.Values.Line(part), Registered(part),
+            PartLine.Of(part, terms), Registered(part),
         ];
         return string.Join('\n', lines.Where(line => line.Length > 0));
     }
