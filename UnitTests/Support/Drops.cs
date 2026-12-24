@@ -24,6 +24,16 @@ internal static class Drops
     public static readonly DropPoint Bench = Point(DropKind.StripBench, 20);
     public static readonly DropPoint Workshop = Point(DropKind.WorkshopBench, 24);
     public static readonly DropPoint Shredder = Point(DropKind.Shredder, 28);
+    public static readonly DropPoint Recovery = Point(DropKind.RecoveryBay, 32);
+
+    /// <summary>What the recovery bay pays, in round numbers.</summary>
+    public static RecoveryRule Pay { get; } = new()
+    {
+        FeeCredits = 600,
+        RoughShare = 0.25,
+        BonusCredits = 400,
+        Morale = 3,
+    };
 
     public static SortingRules Rules { get; } = new SortingRules
     {
@@ -39,12 +49,20 @@ internal static class Drops
             ComponentMinSide = 0.25f,
             ComponentGap = 0.1f,
         },
+        RecoveryBay = Pay,
         Catch = new CatchField { Pull = 3, LinearDamp = 3, AngularDamp = 3 },
         DropPoints = [FerrousBin, AlloyBin, Rack, Chute, TankFarm, Bench, Workshop, Shredder],
     };
 
     /// <summary>The drop points that are not bins.</summary>
-    public static IReadOnlyList<DropPoint> Others { get; } = [Rack, Chute, TankFarm, Bench, Workshop, Shredder];
+    public static IReadOnlyList<DropPoint> Others { get; } =
+        [Rack, Chute, TankFarm, Bench, Workshop, Shredder, Recovery];
+
+    /// <summary>
+    /// The same rules with the recovery bay beside the other drop points. <see cref="Rules"/> leaves it out, so the
+    /// tests of the survey over the original drop points keep their report numbers.
+    /// </summary>
+    public static SortingRules WithRecovery { get; } = Rules with { DropPoints = [.. Rules.DropPoints, Recovery] };
 
     public static MaterialListing Listing(string id, string colour) => new MaterialListing { Id = id, Colour = colour };
 

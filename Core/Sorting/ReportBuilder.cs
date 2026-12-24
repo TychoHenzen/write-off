@@ -13,6 +13,7 @@ internal sealed class ReportBuilder
     private readonly ShredderStock _shredded;
     private readonly StripBench _bench;
     private readonly WorkshopDesk _desk;
+    private readonly RecoveryRule _recovery;
 
     /// <param name="rules">The drop points and their rules.</param>
     /// <param name="prices">What the boxes' contents sell for.</param>
@@ -20,6 +21,7 @@ internal sealed class ReportBuilder
     public ReportBuilder(SortingRules rules, PriceList prices, Stations stations)
     {
         _prices = prices;
+        _recovery = rules.RecoveryBay;
         _terms = new BinTerms(rules.Grades, prices);
         _values = new PartValues(rules.PartsRack, prices);
         _tanks = stations.Tanks;
@@ -30,7 +32,21 @@ internal sealed class ReportBuilder
 
     /// <summary>The report on <paramref name="inside"/>, the pieces in the box at <paramref name="point"/>.</summary>
     /// <exception cref="ArgumentOutOfRangeException">The point is of a kind the survey does not know.</exception>
-    public DropReport Build(DropPoint point, IReadOnlyList<Piece> inside) => point.Kind switch
+    public DropReport Build(DropPoint point, IReadOnlyList<Piece> inside)
+    {
+        if (point.Kind == DropKind.RecoveryBay)
+        {
+            return RecoveryReport.Of(point, inside, _recovery);
+        }
+
+        var refused = inside.Where(Remains.In).ToList();
+        var report = Reading(point, [.. inside.Except(refused)]);
+        return report with { Refusals = [.. refused.Select(Refusal)] };
+    }
+
+    private static string Refusal(Piece piece) => $"{piece.Name} holds crew remains, which only the recovery bay takes";
+
+    private DropReport Reading(DropPoint point, IReadOnlyList<Piece> inside) => point.Kind switch
     {
         DropKind.Bin => BinReport.Of(point, this.Held(point, inside), _terms),
         DropKind.PartsRack => RackReport.Of(point, inside, _values),
@@ -46,9 +62,14 @@ internal sealed class ReportBuilder
     /// The pieces of <paramref name="inside"/>, the pieces in the box at <paramref name="point"/>, that
     /// <see cref="ReportStock"/> counts as stock to sell: all of a bin's or the chute's, and the parts the rack takes.
     /// The bench holds work in hand, the workshop holds the data cores the broker buys and no other piece, and the
-    /// tank farm takes no pieces.
+    /// tank farm takes no pieces. Crew remains are stock of the recovery bay alone.
     /// </summary>
-    public IEnumerable<Piece> ForSale(DropPoint point, IReadOnlyList<Piece> inside) => point.Kind switch
+    public IEnumerable<Piece> ForSale(DropPoint point, IReadOnlyList<Piece> inside) =>
+        point.Kind == DropKind.RecoveryBay
+            ? inside.Where(Remains.Alone)
+            : Sellable(point, inside.Where(piece => !Remains.In(piece)).ToList());
+
+    private IEnumerable<Piece> Sellable(DropPoint point, IReadOnlyList<Piece> inside) => point.Kind switch
     {
         DropKind.Bin or DropKind.MixedChute => inside,
         DropKind.WorkshopBench => inside.Where(piece => _desk.Broker is not null && BrokerDesk.Takes(piece)),

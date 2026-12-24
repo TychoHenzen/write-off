@@ -43,7 +43,7 @@ public sealed record PriceBoard
         lot.Offer ?? (BuyerOf(lot.Channel).Price * Grades.Of(lot.Grade) * lot.Kilograms);
 
     /// <summary>The name of the buyer of <paramref name="lot"/>.</summary>
-    public string BuyerNameOf(StockLot lot) => lot.Offer is null ? BuyerOf(lot.Channel).Buyer : "the broker";
+    public string BuyerNameOf(StockLot lot) => lot.Offer is null ? BuyerOf(lot.Channel).Buyer : lot.Buyer;
 
     private static string Line(BuyerRate buyer) =>
         Wording.Invariant(

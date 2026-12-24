@@ -29,5 +29,5 @@ public sealed class CatchFieldTests
     public static void Problems_NoPull_SaysSo() =>
         Assert.Equal(
             ["catch.pull must be above 0, was 0"],
-            (Drops.Rules with { Catch = Field with { Pull = 0 } }).Problems());
+            (Drops.WithRecovery with { Catch = Field with { Pull = 0 } }).Problems());
 }
