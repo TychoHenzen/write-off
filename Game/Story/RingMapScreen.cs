@@ -1,88 +1,73 @@
-using System;
 using System.Collections.Generic;
-using System.Linq;
 using Godot;
 using WriteOff.Core.Story;
 
 namespace WriteOff.Game.Story;
 
 /// <summary>
-/// The ring map over the whole screen: the station, each wreck adrift and each place a fragment named, seen from
-/// above the ring's plane and scaled so every mark fits.
+/// The ring map: a panel in the middle of the screen, over a dimmed view, that shows the ring's middle band, the
+/// station, each wreck adrift, each place a fragment named and the shuttle, seen from above. It sits on
+/// a canvas layer of its own above the HUD, and takes the viewport's size, so nothing of the HUD shows through it.
 /// </summary>
 public partial class RingMapScreen : Control
 {
-    private const float Margin = 120;
-    private const float WreckRadius = 5;
-    private const float PlaceRadius = 10;
-    private const int FontSize = 18;
-    private static readonly Color Backdrop = new(0.02f, 0.04f, 0.07f, 0.92f);
-    private static readonly Color StationColour = new(0.4f, 0.85f, 1);
-    private static readonly Color WreckColour = new(0.75f, 0.78f, 0.8f);
-    private static readonly Color PlaceColour = new(1, 0.65f, 0.2f);
+    private const float PanelShare = 0.8f;
+    private static readonly Vector2 Room = new(190, 40);
+    private static readonly Color Dim = new(0, 0, 0, 0.92f);
+    private static readonly Color PanelColour = new(0.03f, 0.06f, 0.1f);
+    private static readonly Color Edge = new(0.4f, 0.85f, 1);
     private IReadOnlyList<MapMark> _marks = [];
+    private MapRegion _band;
+    private bool _helpShown;
 
     /// <summary>What the map shows now.</summary>
     public IReadOnlyList<MapMark> Marks => _marks;
 
+    /// <summary>The HUD's help text, hidden while the map is up.</summary>
+    public Label Help { get; set; } = null!;
+
     public override void _Ready()
     {
-        SetAnchorsPreset(LayoutPreset.FullRect);
         MouseFilter = MouseFilterEnum.Ignore;
+        GetViewport().SizeChanged += Fit;
         Hide();
     }
 
-    /// <summary>Shows the map with <paramref name="marks"/>.</summary>
-    public void Open(IReadOnlyList<MapMark> marks)
+    /// <summary>Shows the map of <paramref name="band"/> with <paramref name="marks"/>.</summary>
+    public void Open(MapRegion band, IReadOnlyList<MapMark> marks)
     {
-        _marks = marks;
+        (_band, _marks) = (band, marks);
+        (_helpShown, Help.Visible) = (Help.Visible, false);
+        Fit();
         Show();
-        QueueRedraw();
+    }
+
+    /// <summary>Hides the map and puts the help text back as it was.</summary>
+    public void Close()
+    {
+        Hide();
+        Help.Visible = _helpShown;
     }
 
     public override void _Draw()
     {
+        var screen = GetViewportRect().Size;
+        DrawRect(new Rect2(Vector2.Zero, screen), Dim);
+        var panel = new Rect2(screen * (1 - PanelShare) / 2, screen * PanelShare);
+        DrawRect(panel, PanelColour);
+        DrawRect(panel, Edge, false, 2);
         var font = ThemeDB.FallbackFont;
-        DrawRect(new Rect2(Vector2.Zero, Size), Backdrop);
-        DrawString(font, new Vector2(Margin / 2, Margin / 2), "Ring map", fontSize: FontSize * 2);
-        foreach (var mark in _marks)
+        DrawString(font, panel.Position + new Vector2(Room.Y, Room.Y + MapPlot.FontSize), "Ring map", fontSize: 36);
+        if (_marks.Count > 0)
         {
-            Mark(mark, Screen(mark), font);
+            new MapPlot(this, panel, Room).Draw(_band, _marks);
         }
     }
 
-    private void Mark(MapMark mark, Vector2 at, Font font)
+    // The control takes the viewport's size itself, since an anchor alone leaves it with none until a layout runs.
+    private void Fit()
     {
-        if (mark.Kind == MapMarkKind.Wreck)
-        {
-            DrawCircle(at, WreckRadius, WreckColour);
-            return;
-        }
-
-        var station = mark.Kind == MapMarkKind.Station;
-        var colour = station ? StationColour : PlaceColour;
-        if (station)
-        {
-            DrawRect(new Rect2(at - (Vector2.One * WreckRadius), Vector2.One * WreckRadius * 2), colour);
-        }
-        else
-        {
-            DrawArc(at, PlaceRadius, 0, Mathf.Tau, 24, colour, 3);
-        }
-
-        var beside = at + new Vector2(PlaceRadius * 1.5f, FontSize / 3f);
-        DrawString(font, beside, mark.Label, fontSize: FontSize, modulate: colour);
-    }
-
-    // The marks' bounds fill the screen inside the margin, with one scale on both axes so the ring is not stretched.
-    private Vector2 Screen(MapMark mark)
-    {
-        var low = new Vector2(_marks.Min(m => m.At.X), _marks.Min(m => m.At.Y));
-        var high = new Vector2(_marks.Max(m => m.At.X), _marks.Max(m => m.At.Y));
-        var room = Size - (Vector2.One * Margin * 2);
-        var span = new Vector2(Math.Max(1, high.X - low.X), Math.Max(1, high.Y - low.Y));
-        var scale = Math.Min(room.X / span.X, room.Y / span.Y);
-        var offset = (Size - (span * scale)) / 2;
-        return offset + ((new Vector2(mark.At.X, mark.At.Y) - low) * scale);
+        SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        QueueRedraw();
     }
 }

@@ -25,7 +25,7 @@ public sealed class Shipyard
 
     private readonly StructureTunables _structure = DataFiles.Load<StructureTunables>("structure.json");
     private readonly ShipArt _art;
-    private readonly System.Lazy<StoryWorld> _world;
+    private System.Lazy<StoryWorld> _world;
 
     public Shipyard(GeneratorTunables generator, ShipArt art)
     {
@@ -38,6 +38,10 @@ public sealed class Shipyard
 
     /// <summary>The story of the game's world, which says which wreck holds which fragment.</summary>
     public StoryWorld World => _world.Value;
+
+    /// <summary>Builds the story again as a new game of <paramref name="worldSeed"/> would, for later dockings.</summary>
+    public void Reseed(int worldSeed) =>
+        _world = new System.Lazy<StoryWorld>(() => StoryShelf.WorldOf(Generator, worldSeed));
 
     public SortingRules Sorting { get; } = DataFiles.Load<SortingRules>("sorting.json");
 
