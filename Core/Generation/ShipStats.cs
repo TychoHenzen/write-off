@@ -41,7 +41,11 @@ public sealed record ShipStats
     /// <summary>The size band a ship <paramref name="length"/> metres long is in.</summary>
     internal static ShipClass ClassOfLength(float length) => length <= 30f ? ShipClass.One : ShipClass.Two;
 
-    private string MakerName => this.Maker == ShipMaker.HalvorsenYards ? "Halvorsen Yards" : "Meridian Kinetic";
+    /// <summary>The company's name as the nameplate and the registry write it.</summary>
+    internal static string NameOf(ShipMaker maker) =>
+        maker == ShipMaker.HalvorsenYards ? "Halvorsen Yards" : "Meridian Kinetic";
+
+    private string MakerName => NameOf(this.Maker);
 
     private string EraName => this.Era == ShipEra.Early ? "early" : "middle";
 }

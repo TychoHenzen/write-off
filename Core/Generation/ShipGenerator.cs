@@ -21,6 +21,7 @@ public static class ShipGenerator
             Fittings = maker.Fittings(layout.Modules, layout.Pods),
             History = tunables.History.PastOf(seed),
             Condition = tunables.History.Condition.Of(seed, maker.Era, layout.Modules.Count + layout.Pods.Count),
+            Plate = ShipRegistry.PlateOf(seed, maker.Maker, tunables.Registry),
             Notes = PreviousOwnerNotes.Of(seed),
         };
     }

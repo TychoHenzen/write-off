@@ -41,6 +41,9 @@ public sealed record PartDefinition
     /// <summary>The words painted on the part. Left out, it carries none.</summary>
     public IReadOnlyList<PartSign> Signs { get; init; } = [];
 
+    /// <summary>What the relay's public registry says about the part's serial. Left out, it has none.</summary>
+    public string Registry { get; init; } = "";
+
     /// <summary>
     /// How much of its worth the part kept, above 0 and up to 1: 0.8 is 80% condition. Left out, the part is as new.
     /// </summary>

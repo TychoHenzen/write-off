@@ -53,6 +53,7 @@ public sealed class GeneratedShipSnapshotTests
         Assert.Equal(expected.Look, part.Look);
         Assert.Equal(expected.Marks, part.Marks);
         Assert.Equal(expected.Signs, part.Signs);
+        Assert.Equal(expected.Registry, part.Registry);
     }
 
     [Fact]

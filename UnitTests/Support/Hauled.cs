@@ -18,6 +18,16 @@ internal static class Hauled
     /// <summary>The first seed whose hauler's past holds nothing and which no previous-owner note asks for.</summary>
     public static readonly int Bare = FirstSeed(ship => ship.History.Count == 0 && ship.Notes.Count == 0);
 
+    /// <summary>The first seed whose Halvorsen hauler wears the serial of a Meridian ship.</summary>
+    public static readonly int Swapped = FirstSeed(ship =>
+        ship.Stats.Maker == ShipMaker.HalvorsenYards && Says(ship, "new name"));
+
+    /// <summary>The first seed whose hauler the registry lists as lost with all hands.</summary>
+    public static readonly int Lost = FirstSeed(ship => Says(ship, "lost with"));
+
+    /// <summary>The first seed whose hauler wears its own serial, which the registry lists as written off.</summary>
+    public static readonly int Honest = FirstSeed(ship => Says(ship, "written off"));
+
     /// <summary>The hauler of <paramref name="seed"/>, with the past the shipped data file makes likely.</summary>
     public static GeneratedShip Ship(int seed) => ShipGenerator.Draft(seed, Tunables);
 
@@ -38,6 +48,9 @@ internal static class Hauled
 
     public static IEnumerable<PartDefinition> Named(ShipDefinition ship, string prefix) =>
         ship.Parts.Where(part => part.Id.StartsWith(prefix, StringComparison.Ordinal));
+
+    private static bool Says(GeneratedShip ship, string words) =>
+        ship.Plate.Entry.Contains(words, StringComparison.Ordinal);
 
     private static int FirstSeed(Func<GeneratedShip, bool> wanted) =>
         Enumerable.Range(1, 200).First(seed => wanted(Ship(seed)));
