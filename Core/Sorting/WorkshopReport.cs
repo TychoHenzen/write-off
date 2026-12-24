@@ -62,20 +62,13 @@ public sealed record WorkshopReport : DropReport
 
     private IEnumerable<string> Lines()
     {
-        if (Ready is { } bank)
-        {
-            yield return $"{bank.Name} ready to install";
-            yield return $"Aim at the bench and press {Desk.UseKey}";
-        }
-
-        foreach (var line in Cores.Count == 0 ? [] : BrokerDesk.Lines(Cores, Desk, Desk.Broker!))
-        {
-            yield return line;
-        }
-
-        if (Ready is null && Cores.Count == 0 && Others.Count == 0)
-        {
-            yield return "Set a battery bank here to install it";
-        }
+        var held = BankLines().Concat(CoreLines()).ToList();
+        return held.Count == 0 && Others.Count == 0 ? ["Set a battery bank here to install it"] : held;
     }
+
+    private IEnumerable<string> BankLines() =>
+        Ready is { } bank ? [$"{bank.Name} ready to install", $"Aim at the bench and press {Desk.UseKey}"] : [];
+
+    private IEnumerable<string> CoreLines() =>
+        Cores.Count == 0 ? [] : BrokerDesk.Lines(Cores, Desk, Desk.Broker!);
 }

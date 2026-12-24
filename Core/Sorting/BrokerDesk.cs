@@ -3,7 +3,7 @@ using WriteOff.Core.Ships;
 
 namespace WriteOff.Core.Sorting;
 
-/// <summary>The data cores on the workshop bench: what the broker offers for each, and how a player reads one.</summary>
+/// <summary>The data cores on the workshop bench: what the broker offers for each, and how it is read.</summary>
 internal static class BrokerDesk
 {
     /// <summary>Whether <paramref name="piece"/> is a data core pulled out on its own.</summary>
