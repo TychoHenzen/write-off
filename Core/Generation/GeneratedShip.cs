@@ -27,6 +27,9 @@ public sealed record GeneratedShip
     /// <summary>The state the ship's years left it in.</summary>
     public required ShipCondition Condition { get; init; }
 
+    /// <summary>The serial on the ship's hull plate, and what the relay's public registry says about it.</summary>
+    public required SerialPlate Plate { get; init; }
+
     /// <summary>The hand-written notes the previous owner left in the ship, which the seed alone never gives.</summary>
     public IReadOnlyList<Document> Notes { get; init; } = [];
 

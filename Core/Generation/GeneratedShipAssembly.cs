@@ -1,3 +1,4 @@
+using WriteOff.Core.Generation.Hull;
 using WriteOff.Core.Ships;
 using WriteOff.Core.Tuning;
 
@@ -33,6 +34,10 @@ public static class GeneratedShipAssembly
         PodMounts.Add(draft, plan);
         FittingMounts.Add(draft, plan, ship.Fittings);
         Furnishing.Add(draft, plan);
+        SerialPlates.Add(draft, plan, ship);
+
+        // The skin goes on last, because its slabs' boxes would crowd the furniture out of its rooms.
+        HullSkin.Add(draft, plan);
         var marked = RingTime.Mark(Scorching.Mark(draft.ToDefinition(ship.Stats.Nameplate), plan, ship.History), plan);
         var worn = Conditioning.Mark(Records.Post(marked, plan, ship), tunables.PartCondition, ship.Seed);
         var definition = worn with { Pressurised = RoomSpaces.Pressurised(plan, ship.Condition.Rooms) };

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using WriteOff.Core.Generation;
 using WriteOff.Core.Geometry;
 using WriteOff.Core.Ships;
 using WriteOff.Game.Bay;
@@ -31,7 +32,8 @@ public partial class RingWearSmoke : Node
     {
         await SmokeChecks.PhysicsFrames(GetTree(), SettleFrames);
         var parts = Bay.Ship.Graph.Parts;
-        var plates = parts.Where(part => part.Kind == PartKind.Plate).ToList();
+        // ASSUMPTION: an engine bell is hot metal, so it wears no pits or ice and the smoke run leaves it out.
+        var plates = parts.Where(part => part.Kind == PartKind.Plate && !SkinParts.IsDark(part.Look)).ToList();
         var pipes = parts.Where(part => part.Look.StartsWith("pipe-", StringComparison.Ordinal)).ToList();
         SmokeChecks.ExpectAbove(plates.Count, 0, "the plates");
         SmokeChecks.ExpectAbove(pipes.Count, 0, "the fuel and coolant pipes");
@@ -43,8 +45,10 @@ public partial class RingWearSmoke : Node
             "the plates drawn pitted and iced where they face space");
         SmokeChecks.ExpectEqual(
             hatches.Count(part => Overlay(part) is null), hatches.Count, "the airlock hatches drawn with no marks");
-        var walled = plates.Count(part => part.Indoors.Count > 0);
-        SmokeChecks.ExpectEqual(walled, plates.Count, "the plates that border a room");
+        var wall = plates.Where(part => !SkinParts.Is(part.Id.Value)).ToList();
+        var walled = wall.Count(part => part.Indoors.Count > 0);
+        SmokeChecks.ExpectEqual(walled, wall.Count, "the plates that border a room");
+        SmokeChecks.ExpectEqual(wall.Count < plates.Count, true, "whether skin plates border no room");
         FrozenLeaks.Expect(Bay.Ship, pipes);
         ExpectOrder(Scorched, IceCrust, Pitted);
         SmokeChecks.Pass(this);

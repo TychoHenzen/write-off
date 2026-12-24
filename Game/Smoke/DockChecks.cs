@@ -57,9 +57,13 @@ public static class DockChecks
         return last;
     }
 
-    /// <summary>The lance slices a roof plate of the docked hauler, and the jaws hold it where it stands.</summary>
+    /// <summary>
+    /// With the skin cut away, the lance slices a roof plate of the docked hauler,
+    /// and the jaws hold it where it stands.
+    /// </summary>
     public static async Task ExpectCutHeld(SceneTree tree, BreakingBay bay)
     {
+        BaySmoke.StripSkin(bay);
         var (parts, berth) = (bay.Ship.Graph.Parts.Count, bay.Ship.GlobalPosition);
         await SmokeChecks.Tap(tree, ToolControls.SelectCutter);
         await SmokeChecks.Tap(tree, ToolControls.SwitchCutterMode);

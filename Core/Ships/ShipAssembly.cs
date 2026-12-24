@@ -25,7 +25,7 @@ public static class ShipAssembly
         {
             Id = new PartId(part.Id),
             Kind = part.Kind,
-            Shape = Prism.FromBox(part.Center, part.Size - new Vector3(gap)),
+            Shape = part.Slab?.ToPrism(gap) ?? Prism.FromBox(part.Center, part.Size - new Vector3(gap)),
             Composition = part.Materials,
             Condition = part.Condition ?? 1,
             Fluids = part.Fluids ?? [],
@@ -36,6 +36,7 @@ public static class ShipAssembly
             Indoors = Weathering.Bordered(ship.Indoors ?? [], part),
             Pressurised = Weathering.Bordered(ship.Pressurised ?? [], part),
             Signs = part.Signs ?? [],
+            Registry = part.Registry ?? "",
         });
         var graph = new StructureGraph(new PartId(ship.Keel), parts, ship.Joints.Select(ToJoint));
         TuningJson.ThrowIfAny(LooseJoints(graph, tunables.JointTolerance).Concat(Unreached(graph)), source);

@@ -52,6 +52,7 @@
 [ext_resource type="PackedScene" path="res://Game/Bay/Floodlights.tscn" id="44_flood"]
 [ext_resource type="PackedScene" path="res://Game/Bay/WorkshopBench.tscn" id="45_bench"]
 [ext_resource type="PackedScene" path="res://Game/Bay/Shredder.tscn" id="48_shredder"]
+[ext_resource type="PackedScene" path="res://Game/Bay/StationTerminal.tscn" id="49_terminal"]
 [ext_resource type="Script" path="res://Game/Bay/BayLights.cs" id="46_lights"]
 [ext_resource type="Script" path="res://Game/Bay/BayPower.cs" id="47_power"]
 
@@ -167,6 +168,22 @@ emission_enabled = true
 emission = Color(0.25, 1, 0.8, 1)
 emission_energy_multiplier = 0.35
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_look_bell"]
+albedo_color = Color(0.1, 0.1, 0.11, 1)
+metallic = 0.3
+roughness = 0.6
+emission_enabled = true
+emission = Color(0.25, 0.3, 0.45, 1)
+emission_energy_multiplier = 0.05
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_look_window"]
+albedo_color = Color(0.015, 0.02, 0.03, 1)
+metallic = 0.1
+roughness = 0.7
+emission_enabled = true
+emission = Color(0.2, 0.3, 0.5, 1)
+emission_energy_multiplier = 0.03
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_look_bunk"]
 albedo_color = Color(0.25, 0.38, 0.75, 1)
 roughness = 0.55
@@ -182,6 +199,11 @@ roughness = 0.55
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_look_chair"]
 albedo_color = Color(0.55, 0.12, 0.12, 1)
 roughness = 0.55
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_look_serial_plate"]
+albedo_color = Color(0.07, 0.12, 0.2, 1)
+metallic = 0.3
+roughness = 0.7
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_look_terminal"]
 albedo_color = Color(0.04, 0.06, 0.07, 1)
@@ -372,12 +394,15 @@ Looks =Dictionary[String, Material]({
 "valve": SubResource("StandardMaterial3D_look_valve"),
 "airlock": SubResource("StandardMaterial3D_look_hatch"),
 "airlock-hatch": SubResource("StandardMaterial3D_look_hatch"),
+"engine-bell": SubResource("StandardMaterial3D_look_bell"),
+"bridge-window": SubResource("StandardMaterial3D_look_window"),
 "reactor-core": SubResource("StandardMaterial3D_look_core"),
 "bunk": SubResource("StandardMaterial3D_look_bunk"),
 "locker": SubResource("StandardMaterial3D_look_locker"),
 "crate": SubResource("StandardMaterial3D_look_crate"),
 "chair": SubResource("StandardMaterial3D_look_chair"),
-"log-terminal": SubResource("StandardMaterial3D_look_terminal")
+"log-terminal": SubResource("StandardMaterial3D_look_terminal"),
+"serial-plate": SubResource("StandardMaterial3D_look_serial_plate")
 })
 Marks = Dictionary[String, Material]({
 "Scorched": SubResource("ShaderMaterial_scorched"),
@@ -748,6 +773,11 @@ Ring = NodePath("../Ring")
 Bay = NodePath("..")
 
 [node name="Shredder" parent="." node_paths=PackedStringArray("Bay") instance=ExtResource("48_shredder")]
+Bay = NodePath("..")
+
+; Beside the workshop bench, which stands at (0, -9.8, 31), with its face toward the player's side of the bay.
+[node name="StationTerminal" parent="." node_paths=PackedStringArray("Bay") instance=ExtResource("49_terminal")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6, -9.8, 31)
 Bay = NodePath("..")
 
 [node name="BayLights" type="Node" parent="." node_paths=PackedStringArray("Bay", "Sun", "Floodlights", "Sky", "ShuttleLamp", "ShuttleView", "Guide", "Workshop")]

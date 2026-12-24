@@ -11,18 +11,24 @@ public static class ToolReadout
 {
     /// <summary>
     /// One line each for the tool, the work, the warning when the joint in the crosshair is live, the piece, the
-    /// fluids it holds, and what the aimed part is worth. A line with nothing to show is left out.
+    /// fluids it holds, what the aimed part is worth, and what the registry says of its serial. A line with nothing to
+    /// show is left out.
     /// </summary>
     public static string Of(ToolHand hand, PanelTerms terms)
     {
         var piece = Aimed(hand);
+        var part = AimedPart(hand);
         string[] lines =
         [
             Tool(hand.Selection), Work(hand), Live(hand, piece), Piece(piece, terms.Grades), Holds(piece),
-            AimedPart(hand) is { } part ? terms.Values.Line(part) : string.Empty,
+            part is null ? string.Empty : terms.Values.Line(part), Registered(part),
         ];
         return string.Join('\n', lines.Where(line => line.Length > 0));
     }
+
+    // What the registry says about the serial the aimed part carries, read as the crosshair rests there.
+    private static string Registered(Part? part) =>
+        part is { Registry.Length: > 0 } ? $"Registry: {part.Registry}" : string.Empty;
 
     private static string Tool(ToolSelection selection)
     {

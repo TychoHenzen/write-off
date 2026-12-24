@@ -42,7 +42,7 @@ public partial class GeneratedShipSmoke : Node
         Breakup.Unbolt(Bay.Ship);
         await SmokeChecks.PhysicsFrames(GetTree(), SettleFrames);
         var pieces = Bay.Ship.Bodies.Free.All.ToList();
-        SmokeChecks.ExpectAbove(pieces.Count, Bay.Ship.Graph.Parts.Count / 2, "the free pieces once unbolted");
+        SmokeChecks.ExpectAbove(pieces.Count, BaySmoke.Bolted(Bay) / 2, "the free pieces once unbolted");
         var fastest = pieces.Max(body => body.LinearVelocity.Length());
         SmokeChecks.ExpectBelow(fastest, AtRest, "the speed of the fastest freed piece");
         SmokeChecks.Pass(this);
