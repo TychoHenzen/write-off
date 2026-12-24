@@ -10,6 +10,8 @@ public sealed record Document(DocumentKind Kind, string Text)
     {
         DocumentKind.DamageControlLog => "DAMAGE CONTROL LOG",
         DocumentKind.Note => "NOTE",
+        DocumentKind.Photo => "PHOTO",
+        DocumentKind.Manifest => "MANIFEST",
         _ => "CREW MESSAGE",
     };
 }

@@ -28,7 +28,7 @@ internal static class Records
             parts[at] = Screen(parts[at], DocumentsOf(made, room), plan.Thickness);
         }
 
-        return ship with { Parts = parts };
+        return ship with { Parts = Keepsakes.Add(parts, made.Stats) };
     }
 
     // ASSUMPTION: the previous owner's notes are on the engineering log terminal, because it is the only log
@@ -50,6 +50,10 @@ internal static class Records
     {
         var face = terminal.Center - new Vector3(0, 0, (terminal.Size.Z + thickness) / 2);
         var text = string.Join("\n\n", documents.Select(document => document.Shown));
-        return terminal with { Signs = [new PartSign(text, face, SignFacing.Fore) { Width = terminal.Size.X }] };
+        return terminal with
+        {
+            Signs = [new PartSign(text, face, SignFacing.Fore) { Width = terminal.Size.X }],
+            Evidence = [.. documents.Select(document => document.Shown)],
+        };
     }
 }

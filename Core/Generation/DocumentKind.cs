@@ -11,4 +11,10 @@ public enum DocumentKind
 
     /// <summary>A short note in the previous owner's own hand.</summary>
     Note,
+
+    /// <summary>A printed photo of the crew, kept where they lived.</summary>
+    Photo,
+
+    /// <summary>The list of what the ship carried, kept with the freight.</summary>
+    Manifest,
 }
