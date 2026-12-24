@@ -35,6 +35,28 @@ public sealed class RegistryScreenTests
     }
 
     [Fact]
+    [Trait("Example", "E3")]
+    public static void Of_ShipWithAHullPlateAndAnEnginePlate_ListsEachPlateInTheOrderOfTheShipsParts()
+    {
+        var hull = Hauled.Definition(Hauled.Swapped).Parts.Single(part => part.Id == "hull-serial-plate");
+        var engine = Hauled.Definition(Hauled.Honest).Parts.Single(part => part.Id == "hull-serial-plate") with
+        {
+            Id = "engine-serial-plate",
+        };
+        var ship = ShipFiles.KeelAndPlate with { Parts = [engine, hull] };
+
+        Assert.Equal(
+            [
+                "REGISTRY",
+                $"In the jaws: {ship.Name}",
+                $"Engine plate: {engine.Registry}",
+                $"Hull plate: {hull.Registry}",
+            ],
+            RegistryScreen.Of(ship).Split('\n'));
+        Assert.NotEqual(engine.Registry, hull.Registry);
+    }
+
+    [Fact]
     public static void Of_ShipWithAnotherPlateKind_LabelsEachByWhereItIsBolted()
     {
         var plate = Hauled.Definition(Hauled.Honest).Parts.Single(part => part.Id == "hull-serial-plate");
