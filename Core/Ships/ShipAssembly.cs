@@ -37,6 +37,7 @@ public static class ShipAssembly
             Pressurised = Weathering.Bordered(ship.Pressurised ?? [], part),
             Signs = part.Signs ?? [],
             Registry = part.Registry ?? "",
+            Papers = part.Papers ?? [],
         });
         var graph = new StructureGraph(new PartId(ship.Keel), parts, ship.Joints.Select(ToJoint));
         TuningJson.ThrowIfAny(LooseJoints(graph, tunables.JointTolerance).Concat(Unreached(graph)), source);

@@ -44,6 +44,9 @@ public sealed record PartDefinition
     /// <summary>What the relay's public registry says about the part's serial. Left out, it has none.</summary>
     public string Registry { get; init; } = "";
 
+    /// <summary>The ids of the story fragments the part shows, such as a terminal's screen. Left out, none.</summary>
+    public IReadOnlyList<string> Papers { get; init; } = [];
+
     /// <summary>
     /// The plate's own shape when it is not a box. <see cref="Center"/> and <see cref="Size"/> then hold its bounds.
     /// Left out, the part is the box.

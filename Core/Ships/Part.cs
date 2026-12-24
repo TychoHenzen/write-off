@@ -70,6 +70,9 @@ public sealed record Part
     /// <summary>What the relay's public registry says about the serial the part carries, or empty if none.</summary>
     public string Registry { get; init; } = "";
 
+    /// <summary>The ids of the story fragments the part shows, read as the crosshair rests there.</summary>
+    public IReadOnlyList<string> Papers { get; init; } = [];
+
     /// <summary>
     /// The part the strip bench took this one out of, or null for a part of the ship. A bench component is sorted
     /// material, not an intact part.

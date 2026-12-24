@@ -20,4 +20,7 @@ public sealed record SavedGame
 
     /// <summary>Where the player floats, and how they move.</summary>
     public required SavedBody Player { get; init; }
+
+    /// <summary>The ids of the story fragments the player has read, which put places on the ring map.</summary>
+    public IReadOnlyList<string> Read { get; init; } = [];
 }

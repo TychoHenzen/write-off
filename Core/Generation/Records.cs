@@ -50,6 +50,11 @@ internal static class Records
     {
         var face = terminal.Center - new Vector3(0, 0, (terminal.Size.Z + thickness) / 2);
         var text = string.Join("\n\n", documents.Select(document => document.Shown));
-        return terminal with { Signs = [new PartSign(text, face, SignFacing.Fore) { Width = terminal.Size.X }] };
+        var papers = documents.Select(document => document.Fragment).OfType<string>().ToList();
+        return terminal with
+        {
+            Signs = [new PartSign(text, face, SignFacing.Fore) { Width = terminal.Size.X }],
+            Papers = papers,
+        };
     }
 }

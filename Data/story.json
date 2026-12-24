@@ -1,0 +1,108 @@
+{
+  "world_seed": 1,
+  "per_wreck": 2,
+  "seed_span": 200,
+  "notice_seconds": 8,
+  "host_spots": [
+    { "position": { "x": -250, "y": 10, "z": 190 }, "turn": 0.4, "spin": { "x": 0.2, "y": 0.3, "z": 0.2 } },
+    { "position": { "x": -480, "y": -20, "z": -130 }, "turn": 1.9, "spin": { "x": 0.25, "y": 0.35, "z": 0.1 } },
+    { "position": { "x": 140, "y": 25, "z": 400 }, "turn": 2.6, "spin": { "x": 0.1, "y": 0.4, "z": 0.2 } },
+    { "position": { "x": 520, "y": 0, "z": 240 }, "turn": 0.9, "spin": { "x": 0.3, "y": 0.2, "z": 0.2 } },
+    { "position": { "x": -110, "y": -30, "z": -450 }, "turn": 3.1, "spin": { "x": 0.2, "y": 0.3, "z": 0.3 } },
+    { "position": { "x": 650, "y": 35, "z": -380 }, "turn": 1.2, "spin": { "x": 0.15, "y": 0.4, "z": 0.2 } },
+    { "position": { "x": -590, "y": 15, "z": 480 }, "turn": 2.2, "spin": { "x": 0.2, "y": 0.25, "z": 0.3 } },
+    { "position": { "x": 350, "y": -10, "z": 650 }, "turn": 0.2, "spin": { "x": 0.3, "y": 0.3, "z": 0.1 } },
+    { "position": { "x": -700, "y": 0, "z": -300 }, "turn": 2.9, "spin": { "x": 0.2, "y": 0.35, "z": 0.25 } },
+    { "position": { "x": 720, "y": 20, "z": 90 }, "turn": 1.6, "spin": { "x": 0.25, "y": 0.2, "z": 0.3 } },
+    { "position": { "x": -60, "y": 40, "z": 720 }, "turn": 0.7, "spin": { "x": 0.1, "y": 0.35, "z": 0.3 } }
+  ],
+  "anchors": [
+    {
+      "id": "beacon",
+      "name": "Old salvage beacon",
+      "spot": {
+        "seed": 37,
+        "position": { "x": -720, "y": -30, "z": 720 },
+        "turn": 1.1,
+        "spin": { "x": 0.2, "y": 0.3, "z": 0.2 }
+      }
+    },
+    {
+      "id": "tally",
+      "name": "Scratched tally",
+      "spot": {
+        "seed": 52,
+        "position": { "x": 700, "y": -40, "z": -700 },
+        "turn": 2.4,
+        "spin": { "x": 0.15, "y": 0.35, "z": 0.2 }
+      }
+    }
+  ],
+  "fragments": [
+    {
+      "id": "note-1", "kind": "note",
+      "text": "That's the fourth Halvorsen with the same signature on the dump tag. Who signs off on that many ships?",
+      "needs": { "maker": "halvorsen_yards", "era": "early" }
+    },
+    {
+      "id": "note-2", "kind": "note",
+      "text": "Insurer already paid out on this one. So why'd someone pay me to drag it further in? Took the money anyway.",
+      "needs": { "maker": "meridian_kinetic", "era": "middle" }
+    },
+    {
+      "id": "note-3", "kind": "crew_message",
+      "text": "Fire's out, everyone's fine. Captain wants her written off anyway. Says we leave her in the ring and the breaker out there won't ask questions.",
+      "needs": { "maker": "halvorsen_yards", "era": "early", "fire": true }
+    },
+    {
+      "id": "note-4", "kind": "note",
+      "text": "Coming back for this one. Something's off about the hold. Don't sell it on before I've had a proper look.",
+      "needs": { "maker": "meridian_kinetic", "era": "middle" }
+    },
+    {
+      "id": "note-5", "kind": "note",
+      "text": "Whoever wrote up this fire did a tidy job. Too tidy. Real fires don't read like that.",
+      "needs": { "maker": "halvorsen_yards", "era": "early", "fire": true }
+    },
+    {
+      "id": "note-6", "kind": "note",
+      "text": "Sold the core to the broker without looking. Three weeks of air. Didn't want to know what was on it.",
+      "needs": { "maker": "meridian_kinetic", "era": "middle" }
+    },
+    {
+      "id": "note-7", "kind": "note",
+      "text": "Told the Tender captain it was all scrap. Didn't even haggle. Never seen that before.",
+      "needs": { "maker": "halvorsen_yards", "era": "early" }
+    },
+    {
+      "id": "note-8", "kind": "note",
+      "text": "Crew on this one never got paid. Once she's scrapped out here the claim's dead. Someone's paying good money to make sure of that.",
+      "needs": { "maker": "meridian_kinetic", "era": "middle" }
+    },
+    {
+      "id": "note-9", "kind": "note",
+      "text": "Keeping the notebook out here now, not on the station. Anyone who comes looking there finds tins and tools.",
+      "needs": { "maker": "halvorsen_yards", "era": "early" }
+    },
+    {
+      "id": "note-10", "kind": "note",
+      "text": "Pretty sure this fire was set. Half hoping it was, honestly. Beats the other options.",
+      "needs": { "maker": "meridian_kinetic", "era": "middle", "fire": true }
+    },
+    {
+      "id": "pods-away", "kind": "crew_message", "place": "beacon",
+      "text": "All hands off in the pods. I'm last out. The ledger stays with the old salvage beacon, past the dust. Whoever wants it knows the way.",
+      "needs": { "pod_launched": true }
+    },
+    {
+      "id": "beacon-ledger", "kind": "note", "anchor": "beacon", "place": "tally",
+      "text": "Four ships logged here, and none of the dump tags match the hulls. The rest is scratched into a bunk frame at the tally.",
+      "needs": {}
+    },
+    {
+      "id": "tally-bunk", "kind": "note", "anchor": "tally",
+      "text": "Last tally. The shuttle isn't here. I know where it went, and I'm not writing it down.",
+      "needs": {}
+    }
+  ]
+}
