@@ -66,9 +66,9 @@ public sealed class GeneratorTunablesTests
         "makers.meridian_kinetic.skin.roundness must be above 0")]
     [InlineData("\"nose_share\": 0.09", "\"nose_share\": 0",
         "makers.halvorsen_yards.skin.nose_share must be above 0")]
-    [InlineData("\"along\": 0.5, \"scale\": 0.75", "\"along\": 0, \"scale\": 0.75",
-        "makers.halvorsen_yards.skin.nose[1].along must be above 0")]
-    [InlineData("\"along\": 1, \"scale\": 0.35", "\"along\": 1, \"scale\": 0",
+    [InlineData("\"along\": 0.333, \"scale\": 0.8", "\"along\": 0, \"scale\": 0.8",
+        "makers.halvorsen_yards.skin.nose[2].along must be above 0")]
+    [InlineData("\"along\": 1, \"scale\": 0.4", "\"along\": 1, \"scale\": 0",
         "makers.halvorsen_yards.skin.nose[0].scale must be above 0")]
     [InlineData("\"joint_scale\": 1,", "\"joint_scale\": 0,",
         "makers.halvorsen_yards.skin.joint_scale must be above 0")]

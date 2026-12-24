@@ -26,10 +26,13 @@
         "bottom_chamfer": 1.2,
         "nose_share": 0.09,
         "nose": [
-          { "along": 1, "scale": 0.35 },
-          { "along": 0.5, "scale": 0.75 }
+          { "along": 1, "scale": 0.4 },
+          { "along": 0.667, "scale": 0.6 },
+          { "along": 0.333, "scale": 0.8 }
         ],
         "slope_run": 2.0,
+        "ramp_length": 5,
+        "ramp_share": 0.334,
         "stern_scale": 0.85,
         "joint_scale": 1,
         "joint_reach": 1.5,

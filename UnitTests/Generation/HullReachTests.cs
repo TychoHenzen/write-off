@@ -1,4 +1,5 @@
 using WriteOff.Core.Generation.Hull;
+using WriteOff.UnitTests.Support;
 using Xunit;
 
 namespace WriteOff.UnitTests.Generation;
@@ -65,4 +66,16 @@ public sealed class HullReachTests
     [Fact]
     public static void Breaks_OfAFlatReach_AreOnlyTheRunsEnds() =>
         Assert.Equal([0f, 20f], new Reach([new(0, 10, 3), new(10, 20, 3)], Run).Breaks().Order());
+
+    [Fact]
+    [Trait("Example", "E9")]
+    public static void At_ASlabSkin_TakesFiveMetresToChangeEvenASmallStep()
+    {
+        var skin = Hauled.Tunables.Makers.HalvorsenYards.Skin;
+        var reach = new Reach([new(0, 10, 4.5f), new(10, 20, 3.9f)], skin);
+
+        Assert.Equal(4.5f, reach.At(10), 0.001f);
+        Assert.Equal(3.9f, reach.At(15), 0.001f);
+        Assert.True(reach.At(12) > 4.1f);
+    }
 }

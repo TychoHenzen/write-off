@@ -38,6 +38,18 @@ public sealed record SkinTunables
     /// <summary>The metres of ship the skin takes to change its reach by one metre: 1.73 is 30 degrees.</summary>
     public required float SlopeRun { get; init; }
 
+    /// <summary>
+    /// The fewest metres of ship that the skin takes to change its reach from one module to the next. Left out, it
+    /// takes only what its slope run needs.
+    /// </summary>
+    public float? RampLength { get; init; }
+
+    /// <summary>
+    /// The share of the shorter of two neighbouring modules that the skin takes to change its reach from one to the
+    /// other, when that is longer than the ramp length. Left out, it adds nothing.
+    /// </summary>
+    public float? RampShare { get; init; }
+
     /// <summary>The size of the plate that closes the stern, as a share of the stern's section.</summary>
     public required float SternScale { get; init; }
 
@@ -64,6 +76,7 @@ public sealed record SkinTunables
             .Concat(TuningChecks.Positive($"{name}.joint_scale", JointScale))
             .Concat(TuningChecks.Positive($"{name}.joint_reach", JointReach))
             .Concat(Flat(name))
+            .Concat(Ramp(name))
             .Concat(Bell.Problems($"{name}.bell"))
             .Concat(Nose.SelectMany((ring, at) => RingProblems($"{name}.nose[{at}]", ring)))
             .Concat(Nose.Count > 0 ? [] : [$"{name}.nose needs at least one ring"]);
@@ -81,6 +94,9 @@ public sealed record SkinTunables
     private static IEnumerable<string> RingProblems(string name, NoseRing ring) =>
         TuningChecks.Positive($"{name}.along", ring.Along)
             .Concat(TuningChecks.Positive($"{name}.scale", ring.Scale));
+
+    private IEnumerable<string> Ramp(string name) =>
+        (RampLength ?? 0) >= 0 && (RampShare ?? 0) >= 0 ? [] : [$"{name}.ramp_length and ramp_share must be 0 or more"];
 
     private IEnumerable<string> Flat(string name) =>
         JointFlat >= 0 ? [] : [$"{name}.joint_flat must be 0 or more"];

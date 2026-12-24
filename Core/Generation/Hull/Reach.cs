@@ -3,7 +3,7 @@ namespace WriteOff.Core.Generation.Hull;
 /// <summary>
 /// How far out the skin reaches on one side of its section along a run: the smallest reach that holds every module,
 /// never falls between two modules that reach farther, and never changes faster than one metre in <c>run</c> metres,
-/// so a change of reach slopes over the narrower module and never steps at the joint.
+/// so a change of reach slopes over the length its maker's ramp asks for and never steps at the joint.
 /// </summary>
 internal sealed class Reach
 {
@@ -19,6 +19,13 @@ internal sealed class Reach
     {
         _plateaus = Filled(modules);
         _run = run;
+    }
+
+    /// <param name="modules">The modules front to back.</param>
+    /// <param name="skin">The maker's skin, which says how long a change of reach takes.</param>
+    public Reach(IReadOnlyList<Plateau> modules, SkinTunables skin)
+        : this(modules, Ramps.Run(Filled(modules), skin))
+    {
     }
 
     /// <summary>How far out the skin reaches at <paramref name="z"/>.</summary>

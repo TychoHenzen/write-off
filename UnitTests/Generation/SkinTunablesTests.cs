@@ -23,6 +23,36 @@ public sealed class SkinTunablesTests
     }
 
     [Fact]
+    [Trait("Example", "E9")]
+    public static void Slabs_RampEachChangeOverFiveMetresOrAThirdOfTheShorterModule()
+    {
+        Assert.True(Slabs.RampLength >= 5);
+        Assert.InRange(Slabs.RampShare ?? 0, 0.33f, 0.5f);
+        Assert.Null(Tubes.RampLength);
+    }
+
+    [Fact]
+    [Trait("Example", "E9")]
+    public static void Slabs_NarrowTheBowOverAtLeastThreeRingsToAboutAThirdOfTheBridge()
+    {
+        var rings = Slabs.Nose.OrderBy(ring => ring.Along).ToList();
+
+        Assert.True(rings.Count >= 3);
+        Assert.Equal(1, rings[^1].Along);
+        Assert.InRange(rings[^1].Scale, 0.3f, 0.5f);
+        Assert.All(rings.Zip(rings.Skip(1)), pair => Assert.True(pair.First.Scale - pair.Second.Scale > 0.1f));
+        Assert.Equal(rings.OrderByDescending(ring => ring.Scale), rings.OrderBy(ring => ring.Along));
+    }
+
+    [Theory]
+    [InlineData(-1, 0)]
+    [InlineData(0, -0.1f)]
+    public static void Problems_ANegativeRamp_SaysItMustBeZeroOrMore(float length, float share) =>
+        Assert.Contains(
+            "skin.ramp_length and ramp_share must be 0 or more",
+            (Slabs with { RampLength = length, RampShare = share }).Problems("skin"));
+
+    [Fact]
     public static void SlabProblems_NoChamfer_SaysItMustBeAboveZero() =>
         Assert.Contains("skin.chamfer must be above 0, was 0", (Tubes with { Chamfer = null }).SlabProblems("skin"));
 
