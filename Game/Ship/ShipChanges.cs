@@ -49,6 +49,7 @@ public static class ShipChanges
             case Plugged plugged:
                 var mesh = PartNodes.MeshOf(ship.Bodies.Of(plugged.Computer), plugged.Computer);
                 PartSigns.Relight(mesh, ship.Graph.Part(plugged.Computer));
+                DeadScreens.Show(mesh, ship.Graph.Part(plugged.Computer));
                 return true;
             default:
                 return false;

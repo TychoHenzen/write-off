@@ -45,8 +45,30 @@ public partial class PreviousOwnerNoteSmoke : Node
             true,
             "whether the words on the reactor room's log terminal end with the note");
         SmokeChecks.ExpectEqual(screen.IsVisibleInTree(), false, "whether the dead log terminal's screen shows");
+        ExpectDeadLook(mesh);
         Bay.Ship.Apply(Computers.Plug(Bay.Ship.Graph, terminal.Id));
         SmokeChecks.ExpectEqual(screen.IsVisibleInTree(), true, "whether the powered log terminal's screen shows");
+        SmokeChecks.ExpectEqual(DeadScreens.Shows(mesh), false, "whether the powered log terminal looks dead");
         SmokeChecks.Pass(this);
+    }
+
+    // A terminal drawn as a glowing model wears the dead look, with its glow off, until it is powered, and no other
+    // part does. Where the assets repository is missing a terminal is a plain box with no glow, so it wears none.
+    private void ExpectDeadLook(MeshInstance3D mesh)
+    {
+        var glows = mesh.Mesh.SurfaceGetMaterial(0) is StandardMaterial3D { EmissionEnabled: true };
+        SmokeChecks.ExpectEqual(DeadScreens.Shows(mesh), glows, "whether the dead log terminal wears its dead look");
+        if (glows)
+        {
+            var dead = (StandardMaterial3D)mesh.MaterialOverride;
+            SmokeChecks.ExpectEqual(dead.EmissionEnabled, false, "whether the dead look still glows");
+        }
+
+        foreach (var part in Bay.Ship.Graph.Parts)
+        {
+            var shown = DeadScreens.Shows(PartNodes.MeshOf(Bay.Ship.Bodies.Of(part.Id), part.Id));
+            var dead = glows && Computers.IsTerminal(part);
+            SmokeChecks.ExpectEqual(shown, dead, $"whether {part.Id} wears the dead look");
+        }
     }
 }

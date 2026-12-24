@@ -32,6 +32,7 @@ public static class PartNodes
         body.AddChild(mesh);
         Reshape(body, part, look);
         PartSigns.Add(mesh, part, look);
+        DeadScreens.Show(mesh, part);
     }
 
     /// <summary>Gives the part's nodes on <paramref name="body"/> the part's new shape, after a slice.</summary>
