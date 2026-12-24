@@ -14,8 +14,12 @@ public sealed record MakerTunables
     /// <summary>In kilograms per square metre of plate.</summary>
     public required double PlateMassPerSquareMetre { get; init; }
 
+    /// <summary>The skin that wraps its ships.</summary>
+    public required SkinTunables Skin { get; init; }
+
     internal IEnumerable<string> Problems(string name) =>
         TuningChecks.Positive($"{name}.frame_size", FrameSize)
             .Concat(TuningChecks.Positive($"{name}.frame_mass_per_metre", FrameMassPerMetre))
-            .Concat(TuningChecks.Positive($"{name}.plate_mass_per_square_metre", PlateMassPerSquareMetre));
+            .Concat(TuningChecks.Positive($"{name}.plate_mass_per_square_metre", PlateMassPerSquareMetre))
+            .Concat(Skin.Problems($"{name}.skin"));
 }

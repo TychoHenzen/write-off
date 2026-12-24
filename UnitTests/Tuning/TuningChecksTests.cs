@@ -22,6 +22,19 @@ public sealed class TuningChecksTests
     public static void Positive_ZeroNegativeOrNaN_NamesTheValue(double value, string expected) =>
         Assert.Equal([expected], TuningChecks.Positive("rate", value));
 
+    [Theory]
+    [InlineData(1.0001)]
+    [InlineData(2.4)]
+    public static void Above_PastTheFloor_NoProblem(double value) =>
+        Assert.Empty(TuningChecks.Above("roundness", value, 1));
+
+    [Theory]
+    [InlineData(1, "roundness must be above 1, was 1")]
+    [InlineData(0.5, "roundness must be above 1, was 0.5")]
+    [InlineData(double.NaN, "roundness must be above 1, was NaN")]
+    public static void Above_OnOrBelowTheFloor_NamesFloorAndValue(double value, string expected) =>
+        Assert.Equal([expected], TuningChecks.Above("roundness", value, 1));
+
     [Fact]
     public static void Positive_CommaDecimalCulture_StillWritesAPoint()
     {

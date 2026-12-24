@@ -4,8 +4,8 @@ namespace WriteOff.Core.Generation;
 
 /// <summary>
 /// Leaves the marks of a hauler's years adrift in the ring: pits and a crust of ice on its plates and frozen fluid on
-/// its pipes. It records the hull's rooms and airlocks, out to the plates around them, so the pits and the ice show
-/// only where a plate faces space, as <see cref="Weathering"/> says.
+/// its pipes, but none on the engine bells and the bridge windows. It records the hull's rooms and airlocks, out to the
+/// plates around them, so the pits and the ice show only where a plate faces space, as <see cref="Weathering"/> says.
 /// </summary>
 internal static class RingTime
 {
@@ -16,7 +16,9 @@ internal static class RingTime
     // it stands under that belly or out past a narrower room.
     private static PartDefinition Age(PartDefinition part)
     {
-        if (part.Kind == PartKind.Plate)
+        // ASSUMPTION: an engine bell is hot metal and a window is glass, so no ice crusts them and the pitting would
+        // hide their dark look.
+        if (part.Kind == PartKind.Plate && !SkinParts.IsDark(part.Look))
         {
             // ASSUMPTION: ice crusts over the pitting, because the crust forms on a hull that is already pitted.
             return Add(part, PartMark.Pitted, PartMark.IceCrust);

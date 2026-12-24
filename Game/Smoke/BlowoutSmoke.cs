@@ -35,6 +35,7 @@ public partial class BlowoutSmoke : Node
     public override async void _Ready()
     {
         var tree = GetTree();
+        BaySmoke.StripSkin(Bay);
         await SmokeChecks.Tap(tree, ToolControls.SelectCutter);
         await SmokeChecks.Tap(tree, ToolControls.SwitchCutterMode);
         await BaySmoke.LookFrom(Bay, Eye, Wall);

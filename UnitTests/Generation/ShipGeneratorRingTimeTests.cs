@@ -6,13 +6,15 @@ namespace WriteOff.UnitTests.Generation;
 
 public sealed class ShipGeneratorRingTimeTests
 {
+    private static readonly string[] DarkLooks = ["engine-bell", "bridge-window"];
+
     [Fact]
     [Trait("Example", "E5")]
-    public static void Define_AHaulerAdrift_PitsEveryPlateAndNothingElse()
+    public static void Define_AHaulerAdrift_PitsEveryPlateButADarkOneAndNothingElse()
     {
         var parts = Hauled.Definition(Hauled.Unburnt).Parts;
 
-        var plates = parts.Where(part => part.Kind == PartKind.Plate).ToList();
+        var plates = parts.Where(part => part.Kind == PartKind.Plate && !DarkLooks.Contains(part.Look)).ToList();
         Assert.Contains(plates, plate => plate.Id == "bow-wall");
         Assert.Contains(plates, plate => plate.Id.Contains("-deck", StringComparison.Ordinal));
         Assert.Contains(plates, plate => plate.Id.Contains("-airlock-", StringComparison.Ordinal));
@@ -21,11 +23,11 @@ public sealed class ShipGeneratorRingTimeTests
 
     [Fact]
     [Trait("Example", "E5")]
-    public static void Define_AHaulerAdrift_CrustsEveryPlateWithIceAndNothingElse()
+    public static void Define_AHaulerAdrift_CrustsEveryPlateButADarkOneWithIceAndNothingElse()
     {
         var parts = Hauled.Definition(Hauled.Unburnt).Parts;
 
-        var plates = parts.Where(part => part.Kind == PartKind.Plate).ToList();
+        var plates = parts.Where(part => part.Kind == PartKind.Plate && !DarkLooks.Contains(part.Look)).ToList();
         AssertOnlyTheseCarry(PartMark.IceCrust, plates, parts);
     }
 
@@ -33,7 +35,9 @@ public sealed class ShipGeneratorRingTimeTests
     [Trait("Example", "E5")]
     public static void Assemble_AHaulerAdrift_GivesEveryPlateTheOneOrTwoRoomsItBorders()
     {
-        var plates = Hauled.Graph(Hauled.Unburnt).Parts.Where(part => part.Kind == PartKind.Plate);
+        var walls = Hauled.BoxParts(Hauled.Unburnt).Select(part => new PartId(part.Id)).ToHashSet();
+        var parts = Hauled.Graph(Hauled.Unburnt).Parts;
+        var plates = parts.Where(part => part.Kind == PartKind.Plate && walls.Contains(part.Id));
 
         Assert.All(plates, plate => Assert.InRange(plate.Indoors.Count, 1, 2));
     }

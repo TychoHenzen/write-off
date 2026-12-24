@@ -56,7 +56,7 @@ public sealed class HaulerPodTests
             var graph = Hauled.Graph(seed);
 
             Assert.Equal(graph.Parts.Count, graph.ConnectedTo(graph.Keel).Count);
-            var parts = definition.Parts;
+            var parts = Hauled.BoxParts(seed);
             var overlapping = parts.SelectMany((part, at) => parts.Skip(at + 1)
                 .Where(other => Clearances.Gap(Hauled.Bounds(part), Hauled.Bounds(other)) < -Slack)
                 .Select(other => $"seed {seed}: {part.Id} and {other.Id}"));

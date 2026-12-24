@@ -44,6 +44,13 @@ internal static class Hauled
         ship.Modules.Count(module => module.Kind == ModuleKind.Cargo) +
         ship.Pods.Count(pod => pod.Kind == ModuleKind.Cargo);
 
+    /// <summary>
+    /// The parts of the hauler of <paramref name="seed"/> that are boxes, all but the slabs of its skin. A slab's
+    /// bounds say nothing of where it lies, so a check of where boxes stand leaves the slabs out.
+    /// </summary>
+    public static IReadOnlyList<PartDefinition> BoxParts(int seed) =>
+        [.. Definition(seed).Parts.Where(part => part.Slab is null)];
+
     public static Box Bounds(PartDefinition part) => new(part.Center, part.Size);
 
     public static IEnumerable<PartDefinition> Named(ShipDefinition ship, string prefix) =>

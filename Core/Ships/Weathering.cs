@@ -18,8 +18,14 @@ public static class Weathering
     /// <summary>The spaces of <paramref name="indoors"/> the box of <paramref name="part"/> borders.</summary>
     // A space within twice the reach of the box holds every point the reach finds from the part's surface, which
     // never stands out of that box, a slice of it included.
+    // A slab is never a wall of a room: it is skin laid over the plating, so it faces space on both sides.
     internal static IReadOnlyList<Box> Bordered(IEnumerable<Box> indoors, PartDefinition part)
     {
+        if (part.Slab is not null)
+        {
+            return [];
+        }
+
         var near = new Box(part.Center, part.Size + new Vector3(4 * Reach));
         return [.. indoors.Where(near.Overlaps)];
     }
