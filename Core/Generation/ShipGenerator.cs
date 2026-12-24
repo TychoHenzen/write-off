@@ -11,10 +11,12 @@ public static class ShipGenerator
     {
         var maker = MakerStyles.Of(seed);
         var layout = HaulerLayout.Of(seed, tunables.Layout);
+        var stats = HaulerBy(maker, layout.Length);
         return new GeneratedShip
         {
             Seed = seed,
-            Stats = HaulerBy(maker, layout.Length),
+            Stats = stats,
+            Roster = tunables.Remains.RosterOf(seed, tunables.Crew.For(stats.Class).Of(seed)),
             Modules = layout.Modules,
             Pods = layout.Pods,
             Lines = [.. Enum.GetValues<NetworkKind>().Select(network => Main(network, maker, layout.Modules))],

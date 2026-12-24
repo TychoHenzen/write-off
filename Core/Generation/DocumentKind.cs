@@ -17,4 +17,7 @@ public enum DocumentKind
 
     /// <summary>The ship's nav history: the places in the ring where it last fixed its position.</summary>
     NavHistory,
+
+    /// <summary>The ship's crew roster: the name of each crew member, in bunk order.</summary>
+    CrewRoster,
 }

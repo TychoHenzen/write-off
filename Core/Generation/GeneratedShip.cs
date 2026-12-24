@@ -24,6 +24,9 @@ public sealed record GeneratedShip
     /// <summary>What happened to the ship during its service life, oldest first.</summary>
     public required IReadOnlyList<ServiceEvent> History { get; init; }
 
+    /// <summary>The names on the ship's crew roster, one for each bunk, in bunk order.</summary>
+    public required IReadOnlyList<string> Roster { get; init; }
+
     /// <summary>The state the ship's years left it in.</summary>
     public required ShipCondition Condition { get; init; }
 

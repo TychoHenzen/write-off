@@ -16,14 +16,15 @@ internal static class Conditioning
     private const float OnePercent = 0.01f;
 
     // ASSUMPTION: only a component rolls a condition, because condition lowers a part value and only a component has
-    // one. The roll is kept to a whole percent, the finest the readouts show, so what they show is what is stored.
+    // one. A crew member's remains keep full condition, because only a knock or a cut lowers it. The roll is kept to
+    // a whole percent, the finest the readouts show, so what they show is what is stored.
     public static ShipDefinition Mark(ShipDefinition ship, SpanTunables span, int seed)
     {
         PartDefinition Rolled(PartDefinition part, int number)
         {
             var share = (ValueNoise.At(new Vector3(number, Row, 0), seed) + 1) / 2;
             var kept = Math.Round(span.At(share), WholePercent);
-            return part.Kind == PartKind.Component ? part with { Condition = kept } : part;
+            return part.Kind == PartKind.Component && part.Look != Remains.Look ? part with { Condition = kept } : part;
         }
 
         return ship with { Parts = [.. ship.Parts.Select(Rolled)] };

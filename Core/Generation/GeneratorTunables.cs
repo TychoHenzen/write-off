@@ -61,6 +61,9 @@ public sealed record GeneratorTunables : ITunables
 
     public required HistoryTunables History { get; init; }
 
+    /// <summary>Who a ship's crew were and which of them stayed aboard.</summary>
+    public required RemainsTunables Remains { get; init; }
+
     /// <summary>The serial plate on a hauler's hull, and what the relay's public registry says about it.</summary>
     public required RegistryTunables Registry { get; init; }
 
@@ -89,6 +92,7 @@ public sealed record GeneratorTunables : ITunables
             .Concat(Lines.Problems())
             .Concat(Fittings.Problems())
             .Concat(History.Problems())
+            .Concat(Remains.Problems(Crew.Most))
             .Concat(Registry.Problems())
             .Concat(Value.Problems())
             .Concat(GeneratorFit.Problems(this));

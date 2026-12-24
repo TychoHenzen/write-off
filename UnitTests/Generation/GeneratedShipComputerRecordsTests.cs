@@ -18,7 +18,7 @@ public sealed class GeneratedShipComputerRecordsTests
         var screen = Assert.Single(OnScreen(Hauled.Bare));
 
         var headings = screen.Text.Split("\n\n").Select(entry => entry.Split('\n')[0]);
-        Assert.Equal(["MAINTENANCE RECORD", "NAV HISTORY"], headings);
+        Assert.Equal(["MAINTENANCE RECORD", "NAV HISTORY", "CREW ROSTER"], headings);
     }
 
     [Fact]

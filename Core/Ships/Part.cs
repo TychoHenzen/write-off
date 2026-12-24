@@ -41,9 +41,7 @@ public sealed record Part
     /// <summary>The name of how the part is drawn, or empty when its id and materials decide.</summary>
     public string Look { get; init; } = "";
 
-    /// <summary>
-    /// Which way the front of the part's model looks, when the model has one. A model that has none ignores it.
-    /// </summary>
+    /// <summary>Which way the front of the part's model looks, if it has one. A model with none ignores it.</summary>
     public PartFront Front { get; init; }
 
     /// <summary>
@@ -69,6 +67,9 @@ public sealed record Part
 
     /// <summary>What the relay's public registry says about the serial the part carries, or empty if none.</summary>
     public string Registry { get; init; } = "";
+
+    /// <summary>The names on the crew roster of the ship the part came from.</summary>
+    public IReadOnlyList<string> Roster { get; init; } = [];
 
     /// <summary>
     /// The part the strip bench took this one out of, or null for a part of the ship. A bench component is sorted
