@@ -35,6 +35,12 @@ public sealed record SkinTunables
     /// <summary>The nose's rings from the bow back, the last one the blunt tip.</summary>
     public required IReadOnlyList<NoseRing> Nose { get; init; }
 
+    /// <summary>A raked bow that starts at the bridge's aft wall. Left out, the nose is only its rings.</summary>
+    public BowTunables? Bow { get; init; }
+
+    /// <summary>A cockpit block over the bridge, with a band of windows. Left out, the roof stays bare.</summary>
+    public CanopyTunables? Canopy { get; init; }
+
     /// <summary>The metres of ship the skin takes to change its reach by one metre: 1.73 is 30 degrees.</summary>
     public required float SlopeRun { get; init; }
 
@@ -75,11 +81,10 @@ public sealed record SkinTunables
             .Concat(TuningChecks.Positive($"{name}.stern_scale", SternScale))
             .Concat(TuningChecks.Positive($"{name}.joint_scale", JointScale))
             .Concat(TuningChecks.Positive($"{name}.joint_reach", JointReach))
-            .Concat(Flat(name))
-            .Concat(Ramp(name))
+            .Concat(SkinChecks.Shape(name, this))
             .Concat(Bell.Problems($"{name}.bell"))
-            .Concat(Nose.SelectMany((ring, at) => RingProblems($"{name}.nose[{at}]", ring)))
-            .Concat(Nose.Count > 0 ? [] : [$"{name}.nose needs at least one ring"]);
+            .Concat(Bow?.Problems($"{name}.bow", this) ?? [])
+            .Concat(Canopy?.Problems($"{name}.canopy") ?? []);
 
     /// <summary>The problems with a skin that a slab hull is built from.</summary>
     internal IEnumerable<string> SlabProblems(string name) =>
@@ -90,14 +95,4 @@ public sealed record SkinTunables
     internal IEnumerable<string> TubeProblems(string name) =>
         TuningChecks.Positive($"{name}.sides", (Sides ?? 0) - 2)
             .Concat(TuningChecks.Positive($"{name}.roundness", Roundness ?? 0));
-
-    private static IEnumerable<string> RingProblems(string name, NoseRing ring) =>
-        TuningChecks.Positive($"{name}.along", ring.Along)
-            .Concat(TuningChecks.Positive($"{name}.scale", ring.Scale));
-
-    private IEnumerable<string> Ramp(string name) =>
-        (RampLength ?? 0) >= 0 && (RampShare ?? 0) >= 0 ? [] : [$"{name}.ramp_length and ramp_share must be 0 or more"];
-
-    private IEnumerable<string> Flat(string name) =>
-        JointFlat >= 0 ? [] : [$"{name}.joint_flat must be 0 or more"];
 }

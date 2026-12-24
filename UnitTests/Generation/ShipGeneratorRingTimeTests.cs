@@ -6,13 +6,15 @@ namespace WriteOff.UnitTests.Generation;
 
 public sealed class ShipGeneratorRingTimeTests
 {
+    private static readonly string[] DarkLooks = ["engine-bell", "bridge-window"];
+
     [Fact]
     [Trait("Example", "E5")]
-    public static void Define_AHaulerAdrift_PitsEveryPlateButAnEngineBellAndNothingElse()
+    public static void Define_AHaulerAdrift_PitsEveryPlateButADarkOneAndNothingElse()
     {
         var parts = Hauled.Definition(Hauled.Unburnt).Parts;
 
-        var plates = parts.Where(part => part.Kind == PartKind.Plate && part.Look != "engine-bell").ToList();
+        var plates = parts.Where(part => part.Kind == PartKind.Plate && !DarkLooks.Contains(part.Look)).ToList();
         Assert.Contains(plates, plate => plate.Id == "bow-wall");
         Assert.Contains(plates, plate => plate.Id.Contains("-deck", StringComparison.Ordinal));
         Assert.Contains(plates, plate => plate.Id.Contains("-airlock-", StringComparison.Ordinal));
@@ -21,11 +23,11 @@ public sealed class ShipGeneratorRingTimeTests
 
     [Fact]
     [Trait("Example", "E5")]
-    public static void Define_AHaulerAdrift_CrustsEveryPlateButAnEngineBellWithIceAndNothingElse()
+    public static void Define_AHaulerAdrift_CrustsEveryPlateButADarkOneWithIceAndNothingElse()
     {
         var parts = Hauled.Definition(Hauled.Unburnt).Parts;
 
-        var plates = parts.Where(part => part.Kind == PartKind.Plate && part.Look != "engine-bell").ToList();
+        var plates = parts.Where(part => part.Kind == PartKind.Plate && !DarkLooks.Contains(part.Look)).ToList();
         AssertOnlyTheseCarry(PartMark.IceCrust, plates, parts);
     }
 

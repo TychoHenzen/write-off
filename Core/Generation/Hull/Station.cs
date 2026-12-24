@@ -13,6 +13,12 @@ internal sealed record Station(float Z, Vector2 Centre, IReadOnlyList<Vector2> R
     /// <summary>How high the ring's top stands.</summary>
     public float Apex => Ring.Max(corner => corner.Y);
 
+    /// <summary>How wide the ring is, side to side.</summary>
+    public float Width => Ring.Max(corner => corner.X) - Ring.Min(corner => corner.X);
+
+    /// <summary>How tall the ring is, floor to top.</summary>
+    public float Height => Apex - Ring.Min(corner => corner.Y);
+
     /// <summary>How far the ring's farthest side stands from its centre.</summary>
     public float Reach => new[]
     {

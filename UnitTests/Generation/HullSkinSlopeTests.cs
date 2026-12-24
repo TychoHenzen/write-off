@@ -5,7 +5,7 @@ using SkinRing = WriteOff.Core.Generation.Hull.Station;
 
 namespace WriteOff.UnitTests.Generation;
 
-/// <summary>A Halvorsen hauler is one long angular hull: gentle ramps between modules and a wedge for a bow.</summary>
+/// <summary>A Halvorsen hauler is one long angular hull: gentle ramps between modules and a raked bow.</summary>
 public sealed class HullSkinSlopeTests
 {
     // An odd seed gives a Halvorsen hauler.
@@ -33,7 +33,7 @@ public sealed class HullSkinSlopeTests
 
     [Fact]
     [Trait("Example", "E9")]
-    public static void Skin_OfAHalvorsenHauler_NarrowsInWidthAndHeightToAWedgeBowOverAtLeastThreeStations()
+    public static void Skin_OfAHalvorsenHauler_NarrowsInWidthAndHeightToABlunterWedgeTipThanItsBridge()
     {
         foreach (var seed in Halvorsen)
         {
@@ -41,11 +41,10 @@ public sealed class HullSkinSlopeTests
             var (run, rings) = runs[0];
             var ahead = rings.Where(ring => ring.Z < run.Rooms[0].Start - plan.Thickness - 0.01f).ToList();
             var midship = rings.MaxBy(SkinRings.Width)!;
+            var bridge = SkinRings.At(rings, run.Rooms[0].Start);
 
-            Assert.True(ahead.Count >= 3, $"seed {seed}: {ahead.Count} nose stations");
-            Assert.All(ahead.Zip(ahead.Skip(1)), pair => Assert.True(
-                SkinRings.Width(pair.First) < SkinRings.Width(pair.Second) && Height(pair.First) < Height(pair.Second),
-                $"seed {seed}: the nose does not narrow in width and height"));
+            Assert.Single(ahead);
+            Assert.True(SkinRings.Width(ahead[0]) < SkinRings.Width(bridge) && Height(ahead[0]) < Height(bridge));
             Assert.InRange(SkinRings.Width(ahead[0]) / SkinRings.Width(midship), 0.25f, 0.45f);
             Assert.InRange(Height(ahead[0]) / Height(midship), 0.2f, 0.45f);
         }

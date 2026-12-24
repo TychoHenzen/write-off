@@ -33,15 +33,23 @@ public sealed class SkinTunablesTests
 
     [Fact]
     [Trait("Example", "E9")]
-    public static void Slabs_NarrowTheBowOverAtLeastThreeRingsToAboutAThirdOfTheBridge()
+    public static void Slabs_RakeTheBowFromTheBridgeToATipOfAboutAThirdOfTheWidthWithTheRoofNearlyLevel()
     {
-        var rings = Slabs.Nose.OrderBy(ring => ring.Along).ToList();
+        Assert.Equal(1, Assert.Single(Slabs.Nose).Along);
+        Assert.InRange(Slabs.Nose[0].Scale, 0.3f, 0.5f);
+        Assert.InRange(Slabs.Bow!.Height, 0.3f, 0.5f);
+        Assert.InRange(Slabs.Bow.Roof, 0, 0.25f);
+        Assert.Null(Tubes.Bow);
+    }
 
-        Assert.True(rings.Count >= 3);
-        Assert.Equal(1, rings[^1].Along);
-        Assert.InRange(rings[^1].Scale, 0.3f, 0.5f);
-        Assert.All(rings.Zip(rings.Skip(1)), pair => Assert.True(pair.First.Scale - pair.Second.Scale > 0.1f));
-        Assert.Equal(rings.OrderByDescending(ring => ring.Scale), rings.OrderBy(ring => ring.Along));
+    [Fact]
+    [Trait("Example", "E9")]
+    public static void Slabs_RaiseACanopyOfAboutHalfTheHullsWidthWithAWindowBandOverTheBridge()
+    {
+        Assert.InRange(Slabs.Canopy!.Width, 0.4f, 0.6f);
+        Assert.InRange(Slabs.Canopy.Window, 0.4f, 0.8f);
+        Assert.True(Slabs.Canopy.Height > 0.5f && Slabs.Canopy.Rake > 0);
+        Assert.Null(Tubes.Canopy);
     }
 
     [Theory]

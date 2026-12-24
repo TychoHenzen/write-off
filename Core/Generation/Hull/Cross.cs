@@ -46,6 +46,11 @@ internal readonly record struct Cross(float Across, float Half, float Top, float
         (this with { Top = MathF.Max(Top, other.Top) })
             .Spanning(MathF.Min(Left, other.Left), MathF.Max(Right, other.Right));
 
+    /// <summary>The smallest face holding this one and <paramref name="other"/>, tall and low enough for both.</summary>
+    public Cross Holding(Cross other) =>
+        (this with { Top = MathF.Max(Top, other.Top), Bottom = MathF.Min(Bottom, other.Bottom) })
+            .Spanning(MathF.Min(Left, other.Left), MathF.Max(Right, other.Right));
+
     // The face of this height that runs from one side to the other.
     private Cross Spanning(float left, float right) =>
         this with { Across = (left + right) / 2, Half = (right - left) / 2 };
