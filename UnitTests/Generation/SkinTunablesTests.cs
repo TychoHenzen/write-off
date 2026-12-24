@@ -27,6 +27,12 @@ public sealed class SkinTunablesTests
         Assert.Contains("skin.chamfer must be above 0, was 0", (Tubes with { Chamfer = null }).SlabProblems("skin"));
 
     [Fact]
+    public static void SlabProblems_NoBottomChamfer_SaysItMustBeAboveZero() =>
+        Assert.Contains(
+            "skin.bottom_chamfer must be above 0, was 0",
+            (Slabs with { BottomChamfer = null }).SlabProblems("skin"));
+
+    [Fact]
     public static void TubeProblems_NoSidesOrRoundness_SaysBothMustBeAboveZero()
     {
         var problems = (Slabs with { Sides = null, Roundness = null }).TubeProblems("skin").ToList();

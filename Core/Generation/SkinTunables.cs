@@ -17,8 +17,11 @@ public sealed record SkinTunables
     /// <summary>How far the skin stands above the roof and below the floor beams, in metres.</summary>
     public required float Crown { get; init; }
 
-    /// <summary>The leg of the slanted slabs at the corners of a slab hull's section, in metres.</summary>
+    /// <summary>The leg of the slanted slabs along the roof of a slab hull's section, in metres.</summary>
     public float? Chamfer { get; init; }
+
+    /// <summary>The leg of the slanted slabs along the floor of a slab hull's section, in metres.</summary>
+    public float? BottomChamfer { get; init; }
 
     /// <summary>How many slabs go round a tube hull's section. Tube hulls only.</summary>
     public int? Sides { get; init; }
@@ -67,7 +70,8 @@ public sealed record SkinTunables
 
     /// <summary>The problems with a skin that a slab hull is built from.</summary>
     internal IEnumerable<string> SlabProblems(string name) =>
-        TuningChecks.Positive($"{name}.chamfer", Chamfer ?? 0);
+        TuningChecks.Positive($"{name}.chamfer", Chamfer ?? 0)
+            .Concat(TuningChecks.Positive($"{name}.bottom_chamfer", BottomChamfer ?? 0));
 
     /// <summary>The problems with a skin that a tube hull is built from.</summary>
     internal IEnumerable<string> TubeProblems(string name) =>
