@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Godot;
+using WriteOff.Core.Generation;
 using WriteOff.Core.Ships;
 using WriteOff.Core.Tools;
 using WriteOff.Game.Bay;
@@ -56,6 +57,24 @@ public static class BaySmoke
     /// </summary>
     public static Joint? JointAt(BreakingBay bay, Vector3 position) =>
         bay.Ship.Graph.Joints.FirstOrDefault(joint => joint.Position.ToGodot().DistanceTo(position) < SamePlace);
+
+    /// <summary>
+    /// Cuts the skin off the ship and out of the bay, as a player does piece by piece, so the plating stands bare. Each
+    /// slab, bell and strut comes away free and is thrown out of the bay.
+    /// </summary>
+    public static void StripSkin(BreakingBay bay)
+    {
+        var skin = bay.Ship.Graph.Parts.Where(part => SkinParts.Is(part.Id.Value)).Select(part => part.Id).ToList();
+        var joints = skin.SelectMany(bay.Ship.Graph.JointsOf).DistinctBy(joint => joint.Id);
+        Sever(bay, joints);
+        bay.Ship.Discard([.. skin.Select(bay.Ship.Bodies.Of).OfType<RigidBody3D>().Distinct()]);
+    }
+
+    /// <summary>
+    /// How many parts of the ship are bolted pieces, not slabs of the skin, which are welded to one another and so stay
+    /// in a few pieces when a ship is unbolted.
+    /// </summary>
+    public static int Bolted(BreakingBay bay) => bay.Ship.Graph.Parts.Count(part => !SkinParts.Is(part.Id.Value));
 
     /// <summary>Undoes each of <paramref name="joints"/> at once, as if a tool had, and leaves no slag.</summary>
     public static void Sever(BreakingBay bay, IEnumerable<Joint> joints)

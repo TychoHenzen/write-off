@@ -42,6 +42,12 @@ public sealed record PartDefinition
     public IReadOnlyList<PartSign> Signs { get; init; } = [];
 
     /// <summary>
+    /// The plate's own shape when it is not a box. <see cref="Center"/> and <see cref="Size"/> then hold its bounds.
+    /// Left out, the part is the box.
+    /// </summary>
+    public SlabShape? Slab { get; init; }
+
+    /// <summary>
     /// How much of its worth the part kept, above 0 and up to 1: 0.8 is 80% condition. Left out, the part is as new.
     /// </summary>
     public double? Condition { get; init; }
@@ -67,6 +73,7 @@ public sealed record PartDefinition
             .Concat(fluids.SelectMany(entry => TuningChecks.Positive($"{Id}.{entry.FluidId}", entry.Mass)))
             .Concat(TuningChecks.Repeated(Id, fluids.Select(entry => entry.FluidId)))
             .Concat(Fluid.Ids.Blank($"{Id}.fluids", fluids.Select(entry => entry.FluidId)))
+            .Concat(Slab?.Problems(Id) ?? [])
             .Concat(Kept());
     }
 

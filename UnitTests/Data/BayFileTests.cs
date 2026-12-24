@@ -7,7 +7,7 @@ namespace WriteOff.UnitTests.Data;
 /// <summary>The shipped bay file fails to load, naming the value, when the capture zone or corridor is wrong.</summary>
 public sealed class BayFileTests
 {
-    private const string Center = "  \"capture_zone_center\": { \"x\": 0, \"y\": 92, \"z\": -10 },\n";
+    private const string Center = "  \"capture_zone_center\": { \"x\": 0, \"y\": 92, \"z\": -12 },\n";
     private const string Size = "  \"capture_zone_size\": { \"x\": 120, \"y\": 50, \"z\": 120 },\n";
     private const string Direction = "{ \"x\": 0, \"y\": 0.07, \"z\": -1 }";
 

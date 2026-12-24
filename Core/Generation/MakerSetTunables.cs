@@ -16,5 +16,7 @@ public sealed record MakerSetTunables
 
     internal IEnumerable<string> Problems() =>
         HalvorsenYards.Problems("makers.halvorsen_yards")
-            .Concat(MeridianKinetic.Problems("makers.meridian_kinetic"));
+            .Concat(MeridianKinetic.Problems("makers.meridian_kinetic"))
+            .Concat(HalvorsenYards.Skin.SlabProblems("makers.halvorsen_yards.skin"))
+            .Concat(MeridianKinetic.Skin.TubeProblems("makers.meridian_kinetic.skin"));
 }

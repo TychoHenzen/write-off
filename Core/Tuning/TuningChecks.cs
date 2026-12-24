@@ -7,11 +7,16 @@ namespace WriteOff.Core.Tuning;
 public static class TuningChecks
 {
     /// <summary>A problem when <paramref name="value"/> is not above zero. NaN is a problem too.</summary>
-    public static IEnumerable<string> Positive(string name, double value)
+    public static IEnumerable<string> Positive(string name, double value) => Above(name, value, 0);
+
+    /// <summary>
+    /// A problem when <paramref name="value"/> is not above <paramref name="floor"/>. NaN is a problem too.
+    /// </summary>
+    public static IEnumerable<string> Above(string name, double value, double floor)
     {
-        if (!(value > 0))
+        if (!(value > floor))
         {
-            yield return string.Create(CultureInfo.InvariantCulture, $"{name} must be above 0, was {value}");
+            yield return string.Create(CultureInfo.InvariantCulture, $"{name} must be above {floor}, was {value}");
         }
     }
 

@@ -1,0 +1,35 @@
+[
+  {
+    "name": "halvorsen-seed1-from-the-front",
+    "examples": ["E3", "E9"],
+    "shows": "Ship",
+    "eye": [0, 4, 30],
+    "target": [0, -4, -10],
+    "wait": 20
+  },
+  {
+    "name": "halvorsen-seed1-from-the-side",
+    "examples": ["E3", "E9"],
+    "shows": "Ship",
+    "eye": [14, 6, -10],
+    "target": [0, -4, -10],
+    "wait": 10
+  },
+  {
+    "name": "meridian-seed2-from-the-front",
+    "examples": ["E3", "E9"],
+    "shows": "Ship",
+    "eye": [0, 4, 30],
+    "target": [0, -4, -10],
+    "press": ["next_hauler"],
+    "wait": 60
+  },
+  {
+    "name": "meridian-seed2-from-the-side",
+    "examples": ["E3", "E9"],
+    "shows": "Ship",
+    "eye": [14, 6, -10],
+    "target": [0, -4, -10],
+    "wait": 10
+  }
+]
