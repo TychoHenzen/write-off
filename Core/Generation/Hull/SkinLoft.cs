@@ -38,7 +38,7 @@ internal static class SkinLoft
         return new Band(from, to, slabs);
     }
 
-    /// <summary>The rings to loft through, from the bow to the stern, the id the slabs start with and their look.</summary>
+    /// <summary>The rings to loft through, the id the slabs start with and the look of the slabs.</summary>
     public readonly record struct Course(string Prefix, IReadOnlyList<Station> Rings, string Look = "");
 
     private readonly record struct Stretch(string Id, Station From, Station To);
