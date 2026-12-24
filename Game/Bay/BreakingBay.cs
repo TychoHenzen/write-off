@@ -4,6 +4,7 @@ using WriteOff.Core.Eva;
 using WriteOff.Core.Feedback;
 using WriteOff.Core.Generation;
 using WriteOff.Core.Physics;
+using WriteOff.Core.Story;
 using WriteOff.Game.Common;
 using WriteOff.Game.Feedback;
 using WriteOff.Game.Hud;
@@ -20,6 +21,9 @@ namespace WriteOff.Game.Bay;
 public partial class BreakingBay : Node3D
 {
     public Berth Berth { get; private set; } = null!;
+
+    /// <summary>What the player has found, which a loaded save replaces.</summary>
+    public EvidenceBoard Board { get; set; } = new();
 
     [Export]
     public EvaPlayer Player { get; set; } = null!;
