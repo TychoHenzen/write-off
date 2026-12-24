@@ -94,5 +94,5 @@ public sealed record SkinTunables
     /// <summary>The problems with a skin that a tube hull is built from.</summary>
     internal IEnumerable<string> TubeProblems(string name) =>
         TuningChecks.Positive($"{name}.sides", (Sides ?? 0) - 2)
-            .Concat(TuningChecks.Positive($"{name}.roundness", Roundness ?? 0));
+            .Concat(TuningChecks.Above($"{name}.roundness", Roundness ?? 0, 1));
 }

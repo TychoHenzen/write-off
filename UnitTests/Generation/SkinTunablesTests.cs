@@ -70,6 +70,18 @@ public sealed class SkinTunablesTests
             "skin.bottom_chamfer must be above 0, was 0",
             (Slabs with { BottomChamfer = null }).SlabProblems("skin"));
 
+    [Theory]
+    [InlineData(18)]
+    [InlineData(22)]
+    public static void Problems_ACanopyOnATubeWithNoFlatTop_SaysItNeedsFourSides(int sides) =>
+        Assert.Contains(
+            "skin.canopy needs sides divisible by 4",
+            (Tubes with { Sides = sides, Canopy = Slabs.Canopy }).Problems("skin").Single());
+
+    [Fact]
+    public static void Problems_ACanopyOnATubeOfFourTimesSomeSides_IsNone() =>
+        Assert.Empty((Tubes with { Sides = 24, Canopy = Slabs.Canopy }).Problems("skin"));
+
     [Fact]
     public static void TubeProblems_NoSidesOrRoundness_SaysBothMustBeAboveZero()
     {

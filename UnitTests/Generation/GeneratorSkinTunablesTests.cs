@@ -20,8 +20,13 @@ public sealed class GeneratorSkinTunablesTests
         "makers.halvorsen_yards.skin.chamfer must be above 0")]
     [InlineData("\"sides\": 20", "\"sides\": 2",
         "makers.meridian_kinetic.skin.sides must be above 0")]
+    [InlineData("\"roundness\": 2.4", "\"roundness\": 1",
+        "makers.meridian_kinetic.skin.roundness must be above 1, was 1")]
     [InlineData("\"roundness\": 2.4", "\"roundness\": 0",
-        "makers.meridian_kinetic.skin.roundness must be above 0")]
+        "makers.meridian_kinetic.skin.roundness must be above 1, was 0")]
+    [InlineData("\"sides\": 20,",
+        "\"sides\": 18, \"canopy\": { \"width\": 0.5, \"length\": 0.7, \"height\": 1.3, \"rake\": 2, \"window\": 0.65 },",
+        "makers.meridian_kinetic.skin.canopy needs sides divisible by 4")]
     [InlineData("\"nose_share\": 0.07", "\"nose_share\": 0",
         "makers.halvorsen_yards.skin.nose_share must be above 0")]
     [InlineData("\"along\": 1, \"scale\": 0.4", "\"along\": 0, \"scale\": 0.4",
