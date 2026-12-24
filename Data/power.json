@@ -4,5 +4,6 @@
   "shadow_hours": 4,
   "fuel_cell_hours": 3,
   "battery_bank_hours": 2,
-  "install_notice_seconds": 8
+  "install_notice_seconds": 8,
+  "plug_reach": 3
 }
