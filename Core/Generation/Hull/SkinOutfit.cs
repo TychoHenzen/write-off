@@ -5,8 +5,9 @@ namespace WriteOff.Core.Generation.Hull;
 
 /// <summary>
 /// Puts a role's modules on the outside of the hull, so that a tanker or a liner does not look like a hauler of the
-/// same maker: a cylindrical tank on each side of a tank module's skin here, with the caps and straps of <see cref="TankFittings"/>, and a row of round windows along each
-/// side of each deck of cabins in <see cref="SkinPortholes"/>. Each piece is bolted to the slab it stands on.
+/// same maker: a cylindrical tank on each side of a tank module's skin here, with the caps and straps of
+/// <see cref="TankFittings"/>, and a row of round windows along each deck of cabins in <see cref="SkinPortholes"/>.
+/// Each piece is bolted to the slab it stands on.
 /// </summary>
 internal static class SkinOutfit
 {

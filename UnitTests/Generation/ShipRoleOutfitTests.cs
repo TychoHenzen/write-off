@@ -62,14 +62,24 @@ public sealed class ShipRoleOutfitTests
         Assert.All(OfRole(ShipRole.Tanker), ship =>
         {
             var parts = Hauled.Definition(ship.Seed).Parts;
-            var (top, bottom) = (parts.Max(part => part.Center.Y + (part.Size.Y / 2)), parts.Min(part => part.Center.Y - (part.Size.Y / 2)));
+            var top = parts.Max(part => part.Center.Y + (part.Size.Y / 2));
+            var bottom = parts.Min(part => part.Center.Y - (part.Size.Y / 2));
+            var joints = Hauled.Definition(ship.Seed).Joints;
             foreach (var tank in parts.Where(part => part.Look == "outer-tank"))
             {
-                var held = Hauled.Definition(ship.Seed).Joints.SelectMany(joint => new[] { (joint.A, joint.B), (joint.B, joint.A) });
+                var held = joints.SelectMany(joint => new[] { (joint.A, joint.B), (joint.B, joint.A) });
 
-                Assert.True(tank.Size.Y >= 0.3 * (top - bottom), $"{tank.Id} is {tank.Size.Y} m tall in a hull {top - bottom} m tall");
-                Assert.Equal(4, parts.Count(part => part.Look == "outer-tank-cap" && part.Id.StartsWith(tank.Id, StringComparison.Ordinal)));
-                Assert.Equal(3, held.Count(pair => pair.Item1 == tank.Id && pair.Item2.Contains("-strap-", StringComparison.Ordinal)));
+                Assert.True(
+                    tank.Size.Y >= 0.3 * (top - bottom),
+                    $"{tank.Id} is {tank.Size.Y} m tall in a hull {top - bottom} m tall");
+                Assert.Equal(
+                    4,
+                    parts.Count(part => part.Look == "outer-tank-cap"
+                        && part.Id.StartsWith(tank.Id, StringComparison.Ordinal)));
+                Assert.Equal(
+                    3,
+                    held.Count(pair => pair.Item1 == tank.Id
+                        && pair.Item2.Contains("-strap-", StringComparison.Ordinal)));
             }
         });
 }

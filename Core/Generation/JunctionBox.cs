@@ -25,7 +25,7 @@ internal static class JunctionBox
         var (size, depth) = (fittings.JunctionBox.Size, fittings.JunctionLid.Depth);
         var footprint = new Footprint(new Vector3(room.Across, 0, (bay.Rings[0].Z + bay.Rings[1].Z) / 2), size);
         var (top, bottom) = (room.RoofTop, room.RoofTop - size.Y);
-        var body = footprint.Between(bottom + depth, top);
+        var body = Between(footprint, bottom + depth, top);
         var id = JunctionBoxes.BoxId(bay);
         draft.Add(Stock.Part(PartKind.Component, id, body) with
         {
@@ -34,7 +34,7 @@ internal static class JunctionBox
         });
         draft.Seam(JointKind.Bolt, Plating.RoofId(bay), id);
         var mount = new Mount(draft, plan, bay);
-        AddLid(mount, footprint.Between(bottom, bottom + depth));
+        AddLid(mount, Between(footprint, bottom, bottom + depth));
         foreach (var side in ShipSides.Both)
         {
             var root = new Vector3(footprint.Middle.X + (side * size.X / 2), body.Center.Y, footprint.Middle.Z);
@@ -67,16 +67,15 @@ internal static class JunctionBox
         mount.Draft.Join(JointKind.Clip, JunctionBoxes.BoxId(bay), StubId(bay, side));
     }
 
+    private static Box Between(Footprint footprint, float low, float high) => Box.Around(
+    [
+        footprint.Middle + new Vector3(-footprint.Size.X / 2, low, -footprint.Size.Z / 2),
+        footprint.Middle + new Vector3(footprint.Size.X / 2, high, footprint.Size.Z / 2),
+    ]);
+
     /// <summary>Where the box is being built: the draft, the plan and the bay it hangs in.</summary>
     private readonly record struct Mount(ShipDraft Draft, HullPlan Plan, RoomBay Bay);
 
     /// <summary>The box's middle on the roof line and its size, for cutting slices.</summary>
-    private readonly record struct Footprint(Vector3 Middle, Vector3 Size)
-    {
-        public Box Between(float low, float high) => Box.Around(
-        [
-            Middle + new Vector3(-Size.X / 2, low, -Size.Z / 2),
-            Middle + new Vector3(Size.X / 2, high, Size.Z / 2),
-        ]);
-    }
+    private readonly record struct Footprint(Vector3 Middle, Vector3 Size);
 }
