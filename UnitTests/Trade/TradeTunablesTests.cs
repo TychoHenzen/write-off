@@ -76,6 +76,7 @@ public sealed class TradeTunablesTests
     [InlineData("\"recovery_days\": 7", "\"recovery_days\": 0", "market.recovery_days must be above 0")]
     [InlineData("\"floor_share\": 0.2", "\"floor_share\": 1", "market.floor_share must be below 1")]
     [InlineData("\"premium\": 1.6", "\"premium\": 1.1", "contracts.premium must beat the market")]
+    [InlineData("\"broker_share\": 0.5", "\"broker_share\": 0", "hazmat.broker_share must be above 0")]
     [InlineData("\"kilograms\": 200,", "\"kilograms\": 0,", "contracts.offers.light_alloy.kilograms must")]
     [InlineData("\"light_alloy\", \"grade\"", "\"gold\", \"grade\"", "gold, which no buyer takes")]
     [InlineData("\"channel\": \"copper\"", "\"channel\": \"ferrous\"", "buyers lists ferrous more than once")]

@@ -74,5 +74,5 @@ public sealed class YardWorthTests
     }
 
     private static DropSurvey Survey(TankFarm tanks) =>
-        new(Sorting, Prices, new Stations(tanks, new StripBench(Sorting)));
+        new(Sorting, Prices, new Stations(tanks, new StripBench(Sorting)) { Hazmat = Trading.Trade.Hazmat });
 }

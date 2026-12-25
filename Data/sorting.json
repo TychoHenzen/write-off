@@ -26,6 +26,7 @@
     { "id": "strip_bench", "kind": "strip_bench", "center": { "x": -17, "y": -8, "z": 28 }, "size": { "x": 6, "y": 6, "z": 6 } },
     { "id": "workshop_bench", "kind": "workshop_bench", "center": { "x": 0, "y": -8, "z": 31 }, "size": { "x": 6, "y": 6, "z": 6 } },
     { "id": "shredder", "kind": "shredder", "center": { "x": -28.5, "y": -8, "z": 15 }, "size": { "x": 3, "y": 6, "z": 8 } },
-    { "id": "recovery_bay", "kind": "recovery_bay", "center": { "x": -9, "y": 4, "z": 34 }, "size": { "x": 6, "y": 6, "z": 6 } }
+    { "id": "recovery_bay", "kind": "recovery_bay", "center": { "x": -9, "y": 4, "z": 34 }, "size": { "x": 6, "y": 6, "z": 6 } },
+    { "id": "hazmat_locker", "kind": "hazmat_locker", "center": { "x": 9, "y": 4, "z": 34 }, "size": { "x": 6, "y": 6, "z": 6 } }
   ]
 }

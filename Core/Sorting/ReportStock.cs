@@ -1,6 +1,6 @@
 using WriteOff.Core.Materials;
 namespace WriteOff.Core.Sorting;
-/// <summary>Reads what the drop points hold as stock the Tender buys, one lot for each thing it buys.</summary>
+/// <summary>Reads what the drop points hold as stock buyers pay for, one lot for each thing they buy.</summary>
 public static class ReportStock
 {
     /// <summary>The channel of the intact parts the parts rack holds.</summary>
@@ -25,6 +25,7 @@ public static class ReportStock
             DropKind.MixedChute => MixedScrap,
             DropKind.TankFarm => Fluids,
             DropKind.RecoveryBay => RecoveryRule.Channel,
+            DropKind.HazmatLocker => HazmatTerms.Channel,
             _ => null,
         };
 
@@ -33,6 +34,7 @@ public static class ReportStock
         {
             WorkshopReport workshop => workshop.Lots,
             RecoveryReport recovery => recovery.Lots,
+            HazmatReport hazmat => hazmat.Lots,
             _ => [Lot(report)],
         };
 

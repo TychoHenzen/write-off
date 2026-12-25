@@ -26,4 +26,7 @@ public enum DropKind
 
     /// <summary>Crew remains, one each, which the Reserve office pays a fee for.</summary>
     RecoveryBay,
+
+    /// <summary>Reactor cores, which the licensed handler pays a bounty for and the broker offers more for.</summary>
+    HazmatLocker,
 }
