@@ -48,12 +48,12 @@
     "eye": [
       0.6,
       0.4,
-      -3.0
+      -3
     ],
     "target": [
       0,
       2.45,
-      -1.0
+      -1
     ],
     "ship_frame": true,
     "press": [
@@ -154,12 +154,12 @@
     "eye": [
       0,
       0.6,
-      -1.0
+      -1
     ],
     "target": [
       0,
       2.4,
-      -1.0
+      -1
     ],
     "ship_frame": true,
     "press": [
@@ -178,12 +178,12 @@
     "eye": [
       0,
       0.6,
-      -1.0
+      -1
     ],
     "target": [
       0,
       -2.5,
-      -1.0
+      -1
     ],
     "ship_frame": true,
     "hold": [
@@ -193,6 +193,28 @@
       "throw_piece"
     ],
     "wait": 120
+  },
+  {
+    "name": "yacht-salon-junction-box-in-the-gap",
+    "examples": [
+      "E2"
+    ],
+    "shows": "salon6-junction-lid-1",
+    "eye": [
+      0.6,
+      0.4,
+      -3
+    ],
+    "target": [
+      0,
+      2.45,
+      -1
+    ],
+    "ship_frame": true,
+    "press": [
+      "select_driver"
+    ],
+    "wait": 20
   },
   {
     "name": "yacht-salon-junction-box-close",
@@ -223,8 +245,8 @@
     ],
     "shows": "Ship",
     "eye": [
-      20,
-      8,
+      13,
+      0,
       -10
     ],
     "target": [
@@ -301,19 +323,78 @@
     "wait": 60
   },
   {
-    "name": "preview-of-tankers",
+    "name": "preview-of-haulers",
     "examples": [
       "E3"
     ],
     "press": [
       "batch_preview",
-      "batch_next_role",
       "batch_next_role"
     ],
     "wait": 60
   },
   {
+    "name": "preview-of-tankers",
+    "examples": [
+      "E3"
+    ],
+    "press": [
+      "batch_next_role"
+    ],
+    "wait": 45
+  },
+  {
     "name": "preview-of-liners",
+    "examples": [
+      "E3"
+    ],
+    "press": [
+      "batch_next_role"
+    ],
+    "wait": 45
+  },
+  {
+    "name": "preview-of-mining-tugs",
+    "examples": [
+      "E3"
+    ],
+    "press": [
+      "batch_next_role"
+    ],
+    "wait": 45
+  },
+  {
+    "name": "preview-of-patrols",
+    "examples": [
+      "E3"
+    ],
+    "press": [
+      "batch_next_role"
+    ],
+    "wait": 45
+  },
+  {
+    "name": "preview-of-yachts",
+    "examples": [
+      "E3"
+    ],
+    "press": [
+      "batch_next_role"
+    ],
+    "wait": 45
+  },
+  {
+    "name": "preview-of-colony-transports",
+    "examples": [
+      "E3"
+    ],
+    "press": [
+      "batch_next_role"
+    ],
+    "wait": 45
+  },
+  {
+    "name": "preview-of-survey-ships",
     "examples": [
       "E3"
     ],
