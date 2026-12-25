@@ -37,6 +37,9 @@ public partial class ToolBelt : Node
     /// <summary>The tool state. Set by <see cref="Configure"/>.</summary>
     public ToolHand Hand => _hand!;
 
+    /// <summary>Whether the suit has its tools yet, which it does once a ship is docked.</summary>
+    public bool HasTools => _hand is not null;
+
     /// <summary>The tool panel's text.</summary>
     public string Readout => ToolReadout.Of(Hand, _terms!);
 

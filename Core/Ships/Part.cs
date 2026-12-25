@@ -17,9 +17,7 @@ public sealed record Part
     /// <summary>What the part is made of. A compound part, such as a wall panel, lists several materials.</summary>
     public required IReadOnlyList<MaterialMass> Composition { get; init; }
 
-    /// <summary>
-    /// Slag the lance left on the part, in kg. It adds mass and counts against every material's purity.
-    /// </summary>
+    /// <summary>Slag the lance left on the part, in kg. It adds mass and lowers every material's purity.</summary>
     public double Slag { get; init; }
 
     /// <summary>
@@ -68,12 +66,17 @@ public sealed record Part
     /// <summary>What the relay's public registry says about the serial the part carries, or empty if none.</summary>
     public string Registry { get; init; } = "";
 
+    /// <summary>The ids of the story fragments the part shows, read as the crosshair rests there.</summary>
+    public IReadOnlyList<string> Papers { get; init; } = [];
+
+    /// <summary>The items a player finds by looking at the part up close. A slice holds none.</summary>
+    public IReadOnlyList<string> Evidence { get; init; } = [];
+
     /// <summary>The names on the crew roster of the ship the part came from.</summary>
     public IReadOnlyList<string> Roster { get; init; } = [];
 
     /// <summary>
-    /// The part the strip bench took this one out of, or null for a part of the ship. A bench component is sorted
-    /// material, not an intact part.
+    /// The part the strip bench took this out of, or null for a ship part. A bench component is not an intact part.
     /// </summary>
     public PartId? StrippedFrom { get; init; }
 
@@ -82,9 +85,6 @@ public sealed record Part
 
     /// <summary>Whether the records the part stores have been read, which lowers what a buyer offers.</summary>
     public bool Opened { get; init; }
-
-    /// <summary>Whether the part shows <paramref name="sign"/> now: a sign that needs power waits for a cell.</summary>
-    public bool Shows(PartSign sign) => !sign.NeedsPower || Powered;
 
     /// <summary>The part's name on signs: its id, or what a bench component holds now and where it came from.</summary>
     public string Name => StrippedFrom is { } source

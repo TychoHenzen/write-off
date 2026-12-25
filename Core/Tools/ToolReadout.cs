@@ -11,8 +11,8 @@ public static class ToolReadout
 {
     /// <summary>
     /// One line each for the tool, the work, the warning when the joint in the crosshair is live, the piece, the
-    /// fluids it holds, what the aimed part is worth, or whose remains it is, and what the registry says of its
-    /// serial. A line with nothing to show is left out.
+    /// fluids it holds, what the aimed part is worth, or whose remains it is, what the registry says of its serial,
+    /// and the photo or manifest it carries. A line with nothing to show is left out.
     /// </summary>
     public static string Of(ToolHand hand, PanelTerms terms)
     {
@@ -21,7 +21,7 @@ public static class ToolReadout
         string[] lines =
         [
             Tool(hand.Selection), Work(hand), Live(hand, piece), Piece(piece, terms.Grades), Holds(piece),
-            PartLine.Of(part, terms), Registered(part),
+            PartLine.Of(part, terms), Registered(part), Shown(part),
         ];
         return string.Join('\n', lines.Where(line => line.Length > 0));
     }
@@ -29,6 +29,10 @@ public static class ToolReadout
     // What the registry says about the serial the aimed part carries, read as the crosshair rests there.
     private static string Registered(Part? part) =>
         part is { Registry.Length: > 0 } ? $"Registry: {part.Registry}" : string.Empty;
+
+    // A photo or a manifest has no screen, so the panel says it. A log terminal shows its own words on its screen.
+    private static string Shown(Part? part) =>
+        part is { Evidence.Count: > 0, Signs.Count: 0 } ? string.Join('\n', part.Evidence) : string.Empty;
 
     private static string Tool(ToolSelection selection)
     {

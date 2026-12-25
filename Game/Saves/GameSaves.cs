@@ -1,6 +1,9 @@
 using System;
+using System.Linq;
 using WriteOff.Core.Saves;
+using WriteOff.Core.Story;
 using WriteOff.Game.Common;
+using WriteOff.Game.Story;
 
 namespace WriteOff.Game.Saves;
 
@@ -25,17 +28,23 @@ public static class GameSaves
             Bay = BaySaves.Of(bay),
             Ring = RingSaves.Of(desk.Ring),
             Player = BodySaves.Of(bay.Player.Transform, bay.Player.Velocity, default),
+            Read = [.. bay.Story.Log.Read.Select(fragment => fragment.Id)],
+            WorldSeed = bay.Story.World.Seed,
+            Board = bay.Board.Saved(),
         };
     }
 
     public static void Apply(SaveDesk desk, SavedGame game)
     {
         var bay = desk.Bay;
+        StoryShelf.Reseed(bay, game.WorldSeed ?? StoryShelf.FileSeed);
         BayRestore.Apply(bay, game.Bay);
         bay.Stores.SuitAir.UsedSeconds = game.Station.SuitAirSeconds;
         bay.Power.SecondsSinceDawn = game.Station.SecondsSinceDawn;
         bay.Stores.Tired.Tiredness.State = game.Station.Tired;
         bay.Stores.Track(game.Station.Day);
+        bay.Story.Log.Reads(game.Read);
+        bay.Board = EvidenceBoard.From(game.Board);
         if (game.Ring is { } ring)
         {
             RingSaves.Apply(desk.Ring, ring);

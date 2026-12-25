@@ -10,6 +10,8 @@ public static class Numerics
 
     public static System.Numerics.Vector3 ToNumerics(this Vector3 value) => new(value.X, value.Y, value.Z);
 
+    public static Vector2 ToGodot(this System.Numerics.Vector2 value) => new(value.X, value.Y);
+
     public static Vector3 ToGodot(this System.Numerics.Vector3 value) => new(value.X, value.Y, value.Z);
 
     public static System.Numerics.Quaternion ToNumerics(this Quaternion value) =>

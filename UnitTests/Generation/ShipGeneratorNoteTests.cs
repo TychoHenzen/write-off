@@ -1,4 +1,6 @@
 using WriteOff.Core.Generation;
+using WriteOff.Core.Ships;
+using WriteOff.Core.Story;
 using WriteOff.UnitTests.Support;
 using Xunit;
 
@@ -9,76 +11,52 @@ public sealed class ShipGeneratorNoteTests
     private const string FirstNote =
         "That's the fourth Halvorsen with the same signature on the dump tag. Who signs off on that many ships?";
 
-    [Fact]
-    [Trait("Example", "E6")]
-    public static void Generate_FirstSeed_BuildsAnEarlyEraHalvorsenYardsHaulerWithoutRebuildingIt()
-    {
-        var ship = ShipGenerator.Generate(Hauled.Tunables.Seed, Hauled.Tunables);
-
-        Assert.Equal(
-            (1, ShipRole.Hauler, ShipMaker.HalvorsenYards, ShipEra.Early),
-            (ship.Seed, ship.Stats.Role, ship.Stats.Maker, ship.Stats.Era));
-    }
+    private static readonly Host Holder = Storied.HostOf(Storied.World(1), "note-1");
 
     [Fact]
-    [Trait("Example", "E6")]
-    public static void Generate_FirstSeed_DocumentsHoldTheNoteWordForWord()
+    public static void Generate_AnySeed_HoldsNoNoteUntilTheWorldPlacesOne()
     {
-        var documents = ShipGenerator.Generate(Hauled.Tunables.Seed, Hauled.Tunables).Documents;
-
-        Assert.Contains(documents, document => document is { Kind: DocumentKind.Note, Text: FirstNote });
-    }
-
-    [Fact]
-    [Trait("Example", "E6")]
-    public static void Generate_FirstSeedByItsHistoryOdds_DocumentsHoldTheNoteWordForWord()
-    {
-        var documents = ShipGenerator.Draft(Hauled.Tunables.Seed, Hauled.Tunables).Documents;
-
-        Assert.Contains(documents, document => document.Text == FirstNote);
-    }
-
-    [Fact]
-    [Trait("Example", "E6")]
-    public static void Define_FirstSeed_APartOfTheWreckShowsTheNoteWordForWord()
-    {
-        var ship = ShipGenerator.Generate(Hauled.Tunables.Seed, Hauled.Tunables);
-
-        var parts = GeneratedShipAssembly.Define(ship, Hauled.Tunables).Parts;
-        var signs = parts.SelectMany(part => part.Signs);
-
-        Assert.Contains(signs, sign => sign.Text.Contains(FirstNote, StringComparison.Ordinal));
-    }
-
-    [Fact]
-    [Trait("Example", "E6")]
-    public static void Define_FirstSeed_TheReactorRoomsLogTerminalShowsTheNoteUnderItsOwnHeading()
-    {
-        var ship = ShipGenerator.Generate(Hauled.Tunables.Seed, Hauled.Tunables);
-        var parts = GeneratedShipAssembly.Define(ship, Hauled.Tunables).Parts;
-        var terminal = parts.Single(part => part.Id.StartsWith("reactor4-", StringComparison.Ordinal)
-            && part.Look == Records.Terminal);
-
-        var screen = Assert.Single(terminal.Signs);
-
-        Assert.EndsWith($"NOTE\n{FirstNote}", screen.Text, StringComparison.Ordinal);
-    }
-
-    [Fact]
-    [Trait("Example", "E6")]
-    public static void Generate_OtherSeeds_HoldNoNoteUntilTheirWordsAreWiredIn()
-    {
-        var notes = Enumerable.Range(2, 40).SelectMany(seed => ShipGenerator.Generate(seed, Hauled.Tunables).Notes);
+        var notes = Enumerable.Range(1, 40).SelectMany(seed => ShipGenerator.Generate(seed, Hauled.Tunables).Notes);
 
         Assert.Empty(notes);
     }
 
     [Fact]
-    public static void Generate_FirstSeedTwice_GivesTheSameDocuments()
+    [Trait("Example", "E6")]
+    public static void Define_ShipHoldingTheFirstNote_TheReactorTerminalShowsItUnderItsOwnHeading()
     {
-        var first = ShipGenerator.Generate(Hauled.Tunables.Seed, Hauled.Tunables).Documents;
-        var second = ShipGenerator.Generate(Hauled.Tunables.Seed, Hauled.Tunables).Documents;
+        var parts = HolderParts();
+
+        var terminal = parts.Single(part => part.Id.StartsWith("reactor4-", StringComparison.Ordinal)
+            && part.Look == Records.Terminal);
+
+        Assert.Contains($"NOTE\n{FirstNote}", Assert.Single(terminal.Signs).Text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    [Trait("Example", "E6")]
+    public static void Define_ShipHoldingTheFirstNote_TheTerminalNamesTheFragmentsItShows()
+    {
+        var parts = HolderParts();
+
+        var terminal = parts.Single(part => part.Look == Records.Terminal && part.Papers.Count > 0);
+
+        Assert.Contains("note-1", terminal.Papers);
+    }
+
+    [Fact]
+    public static void Generate_TheSeedTwice_GivesTheSameDocuments()
+    {
+        var first = ShipGenerator.Generate(Holder.Spot.Seed, Hauled.Tunables).Documents;
+        var second = ShipGenerator.Generate(Holder.Spot.Seed, Hauled.Tunables).Documents;
 
         Assert.Equal(first, second);
+    }
+
+    private static IReadOnlyList<PartDefinition> HolderParts()
+    {
+        var ship = ShipGenerator.Generate(Holder.Spot.Seed, Hauled.Tunables);
+        var notes = Holder.Held.Select(held => held.Paper).ToList();
+        return GeneratedShipAssembly.Define(ship with { Notes = notes }, Hauled.Tunables).Parts;
     }
 }

@@ -23,6 +23,18 @@
     "rings": 48,
     "segments": 96
   },
+  "outcrop": {
+    "center": { "x": -10, "y": -6, "z": 48.5 },
+    "radius": 6,
+    "stretch": { "x": 1.6, "y": 1.8, "z": 0.8 },
+    "seed": 23,
+    "lumps": [
+      { "height": 0.7, "spacing": 4 },
+      { "height": 0.25, "spacing": 1.5 }
+    ],
+    "rings": 36,
+    "segments": 72
+  },
   "chamber_center": { "x": 0, "y": 4, "z": -78 },
   "chamber_size": { "x": 14, "y": 10, "z": 34 }
 }

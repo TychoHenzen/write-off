@@ -19,6 +19,7 @@ public sealed record RingLayout : ITunables
     public IEnumerable<string> Problems() =>
         (Wrecks.Count > 0 ? Array.Empty<string>() : ["wrecks must list at least one wreck"]).Concat(Debris.Problems());
 
-    /// <summary>The ring's grains, clear of each wreck.</summary>
-    public IReadOnlyList<Grain> Grains() => Debris.Scatter([.. Wrecks.Select(wreck => wreck.Position)]);
+    /// <summary>The ring's grains, clear of each wreck of the file and of each of <paramref name="beside"/>.</summary>
+    public IReadOnlyList<Grain> Grains(IEnumerable<WreckSpot> beside) =>
+        Debris.Scatter([.. Wrecks.Concat(beside).Select(wreck => wreck.Position)]);
 }

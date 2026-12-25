@@ -7,7 +7,8 @@ namespace WriteOff.Core.Bay;
 
 /// <summary>
 /// The asteroid the bay is dug into, read from <c>Data/crater.json</c>: a ball of rock with a crescent-shaped crater
-/// bitten out of its side, and a chamber dug into the crater's back wall.
+/// bitten out of its side, a chamber dug into the crater's back wall, and a small outcrop of rock behind the workshop
+/// bench for the evidence board to hang on.
 /// </summary>
 public sealed record CraterLayout : ITunables
 {
@@ -16,6 +17,12 @@ public sealed record CraterLayout : ITunables
 
     /// <summary>The ball of rock that is dug away above the bay's floor to leave the crater.</summary>
     public required RockBall Bite { get; init; }
+
+    /// <summary>
+    /// A ball of rock that stands in the bay's open space, behind the workshop bench, and is added to the rock after
+    /// the bite is dug, so the bite never cuts it. The bay has no rock wall near the bench, so this is the wall.
+    /// </summary>
+    public required RockBall Outcrop { get; init; }
 
     /// <summary>The centre of the chamber dug into the crater's back wall, in metres in the bay's frame.</summary>
     public required Vector3 ChamberCenter { get; init; }
@@ -29,6 +36,7 @@ public sealed record CraterLayout : ITunables
     public IEnumerable<string> Problems() =>
         Asteroid.Problems("asteroid")
             .Concat(Bite.Problems("bite"))
+            .Concat(Outcrop.Problems("outcrop"))
             .Concat(TuningChecks.Positive("chamber_size", ChamberSize));
 
     /// <summary>

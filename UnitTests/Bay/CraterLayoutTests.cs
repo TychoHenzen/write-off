@@ -32,11 +32,13 @@ public sealed class CraterLayoutTests
         {
             Asteroid = Rocks.Ball with { Radius = -1 },
             Bite = Rocks.Ball with { Rings = 0 },
+            Outcrop = Rocks.Ball with { Segments = 2 },
             ChamberSize = new Vector3(4, 0, 4),
         };
 
         var names = broken.Problems().Select(problem => problem.Split(' ')[0]).ToList();
 
-        Assert.Equal(["asteroid.radius", "asteroid.lumps", "bite.rings", "chamber_size.y"], names);
+        Assert.Equal(
+            ["asteroid.radius", "asteroid.lumps", "bite.rings", "outcrop.segments", "chamber_size.y"], names);
     }
 }
