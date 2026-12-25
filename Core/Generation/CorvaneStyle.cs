@@ -25,11 +25,13 @@ internal sealed record CorvaneStyle(ShipEra Period)
         return [.. modules.Select((module, index) => index == at ? module with { Maker = donor } : module)];
     }
 
-    // A Meridian module keeps its habit of a labelled breaker and valve where it joins the module in front of it.
+    // A Meridian module keeps its habit of a labelled breaker and valve where it joins the module in front of it, and
+    // labels the pair in its reactor room too, so every fitting inside a Meridian module carries its stencil.
     public override IReadOnlyList<ShipFitting> Fittings(
         IReadOnlyList<ShipModule> modules, IReadOnlyList<SideModule> pods) =>
     [
-        .. InReactor(modules),
+        .. InReactor(modules).Select(fitting =>
+            modules[fitting.Fore].Maker == ShipMaker.MeridianKinetic ? MeridianStyle.Labelled(fitting) : fitting),
         .. Enumerable.Range(1, modules.Count - 1)
             .Where(at => modules[at].Maker == ShipMaker.MeridianKinetic)
             .SelectMany(at => MeridianStyle.AtJoint(at - 1, at)),

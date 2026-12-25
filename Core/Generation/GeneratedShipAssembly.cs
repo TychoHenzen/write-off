@@ -24,6 +24,7 @@ public static class GeneratedShipAssembly
         Plating.Add(draft, plan);
         Walls.Add(draft, plan);
         Airlocks.Add(draft, plan);
+        ModuleSurfaces.Add(draft, plan);
         foreach (var line in ship.Lines)
         {
             Pipes.Add(draft, plan, line);

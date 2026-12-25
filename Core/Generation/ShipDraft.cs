@@ -20,6 +20,21 @@ internal sealed class ShipDraft
         _parts.Add(part);
     }
 
+    /// <summary>
+    /// Swaps each part that <paramref name="which"/> picks for what <paramref name="change"/> makes of it.
+    /// </summary>
+    public void Replace(Func<PartDefinition, bool> which, Func<PartDefinition, PartDefinition> change)
+    {
+        for (var at = 0; at < _parts.Count; at++)
+        {
+            if (which(_parts[at]))
+            {
+                _parts[at] = change(_parts[at]);
+                _byId[_parts[at].Id] = _parts[at];
+            }
+        }
+    }
+
     public bool Has(string id) => _byId.ContainsKey(id);
 
     /// <summary>The parts added so far, in the order they were added.</summary>

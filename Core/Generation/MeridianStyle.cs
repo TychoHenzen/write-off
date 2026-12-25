@@ -22,5 +22,9 @@ internal sealed record MeridianStyle()
         [Labelled(FittingKind.Breaker, fore, aft), Labelled(FittingKind.Valve, fore, aft)];
 
     private static ShipFitting Labelled(FittingKind kind, int fore, int aft) =>
-        new ShipFitting(kind, fore, aft) { Label = kind.ToString().ToUpperInvariant() };
+        Labelled(new ShipFitting(kind, fore, aft));
+
+    /// <summary>The fitting with its kind stencilled on it, the way Meridian marks every one.</summary>
+    internal static ShipFitting Labelled(ShipFitting fitting) =>
+        fitting with { Label = fitting.Kind.ToString().ToUpperInvariant() };
 }
