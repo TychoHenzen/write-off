@@ -440,6 +440,19 @@
       "pressurised_chance": 0.5
     }
   },
+  "remains": {
+    "names": [
+      "Marit Solheim", "Oluwaseun Adeyemi", "Tomas Brandl", "Ines Carvalho", "Dmitri Volkov", "Yuki Tanabe",
+      "Hana Okafor", "Ruben Castellan", "Priya Nandakumar", "Lars Ekdahl", "Zofia Wrobel", "Kwame Asante"
+    ],
+    "chance": 0.34,
+    "bare_chance": 0.25,
+    "size": { "x": 0.6, "y": 0.3, "z": 1.7 },
+    "materials": [
+      { "material": "polymer", "mass": 24 },
+      { "material": "insulation_foam", "mass": 12 }
+    ]
+  },
   "registry": {
     "swapped_chance": 0.17,
     "lost_chance": 0.17,

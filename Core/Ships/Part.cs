@@ -17,9 +17,7 @@ public sealed record Part
     /// <summary>What the part is made of. A compound part, such as a wall panel, lists several materials.</summary>
     public required IReadOnlyList<MaterialMass> Composition { get; init; }
 
-    /// <summary>
-    /// Slag the lance left on the part, in kg. It adds mass and counts against every material's purity.
-    /// </summary>
+    /// <summary>Slag the lance left on the part, in kg. It adds mass and lowers every material's purity.</summary>
     public double Slag { get; init; }
 
     /// <summary>
@@ -74,9 +72,11 @@ public sealed record Part
     /// <summary>The items a player finds by looking at the part up close. A slice holds none.</summary>
     public IReadOnlyList<string> Evidence { get; init; } = [];
 
+    /// <summary>The names on the crew roster of the ship the part came from.</summary>
+    public IReadOnlyList<string> Roster { get; init; } = [];
+
     /// <summary>
-    /// The part the strip bench took this one out of, or null for a part of the ship. A bench component is sorted
-    /// material, not an intact part.
+    /// The part the strip bench took this out of, or null for a ship part. A bench component is not an intact part.
     /// </summary>
     public PartId? StrippedFrom { get; init; }
 

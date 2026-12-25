@@ -7,7 +7,7 @@ namespace WriteOff.UnitTests.Sorting;
 
 public sealed class SortingRulesTests
 {
-    private static readonly SortingRules Rules = Drops.Rules;
+    private static readonly SortingRules Rules = Drops.WithRecovery;
 
     [Fact]
     public static void Problems_TwoStreamsAndAScale_None() => Assert.Empty(Rules.Problems());

@@ -24,11 +24,17 @@ public static class ReportStock
             DropKind.PartsRack => Parts,
             DropKind.MixedChute => MixedScrap,
             DropKind.TankFarm => Fluids,
+            DropKind.RecoveryBay => RecoveryRule.Channel,
             _ => null,
         };
 
     private static IEnumerable<StockLot> Lots(DropReport report) =>
-        report is WorkshopReport workshop ? workshop.Lots : [Lot(report)];
+        report switch
+        {
+            WorkshopReport workshop => workshop.Lots,
+            RecoveryReport recovery => recovery.Lots,
+            _ => [Lot(report)],
+        };
 
     private static StockLot Lot(DropReport report) =>
         report switch

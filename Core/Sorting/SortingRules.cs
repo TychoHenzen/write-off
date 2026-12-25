@@ -25,6 +25,9 @@ public sealed record SortingRules : ITunables
     /// <summary>What the strip bench takes and how long it works.</summary>
     public required StripRule StripBench { get; init; }
 
+    /// <summary>What the recovery bay takes and pays.</summary>
+    public required RecoveryRule RecoveryBay { get; init; }
+
     /// <summary>How each drop point slows what drifts into it.</summary>
     public required CatchField Catch { get; init; }
 
@@ -55,6 +58,7 @@ public sealed record SortingRules : ITunables
             .Concat(Grades.Problems().Select(problem => $"grades.{problem}"))
             .Concat(PartsRack.Problems())
             .Concat(StripBench.Problems())
+            .Concat(RecoveryBay.Problems())
             .Concat(Catch.Problems())
             .Concat(DropPointChecks.Of(this));
     }

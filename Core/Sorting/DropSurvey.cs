@@ -61,11 +61,12 @@ public sealed class DropSurvey
     /// <summary>Drops <paramref name="piece"/>, which is gone or no longer free, from every drop point.</summary>
     public void Forget(Piece piece) => Changed(_noted.Forget(piece));
 
-    /// <summary>The noted pieces in the strip bench's box, in piece name order, for the bench to work on.</summary>
-    public IReadOnlyList<LoosePiece> OnBench() => _noted.In(_benchAt);
+    /// <summary>The noted pieces in the strip bench's box but crew remains, in name order, for the bench.</summary>
+    public IReadOnlyList<LoosePiece> OnBench() =>
+        [.. _noted.In(_benchAt).Where(loose => !Remains.In(loose.Piece))];
 
-    /// <summary>The noted pieces in the shredder's hopper, in piece name order.</summary>
-    public IReadOnlyList<Piece> InHopper() => Inside(_hopperAt);
+    /// <summary>The noted pieces in the shredder's hopper but crew remains, in piece name order.</summary>
+    public IReadOnlyList<Piece> InHopper() => [.. Inside(_hopperAt).Where(piece => !Remains.In(piece))];
 
     /// <summary>
     /// The noted pieces the lots of <see cref="ReportStock.Of"/> are made of, in the sorting file's order: those in a
