@@ -3,8 +3,8 @@ namespace WriteOff.Core.Generation.Hull;
 /// <summary>
 /// Wraps the ship in one skin: slabs over every module that run from a nose at the bow to a closed stern, sloping
 /// where a narrow module meets a wider one, shaped in the maker's style, with a bell behind each engine and, where its
-/// maker gives one, a canopy over the bridge. The skin lies outside the plating, so the player cuts through it to reach
-/// the rooms.
+/// maker gives one, a canopy over the bridge, and the tanks and portholes that show a role from outside.
+/// The skin lies outside the plating, so the player cuts through it to reach the rooms.
 /// </summary>
 internal static class HullSkin
 {
@@ -18,6 +18,7 @@ internal static class HullSkin
             SkinCap.Stern(ctx, run.Stern, bands[^1]);
             SkinAnchors.Add(ctx, run, bands);
             SkinCanopy.Add(ctx, run, bands);
+            SkinOutfit.Add(ctx, run, bands);
             EngineBells.Add(ctx, run, bands[^1].To);
         }
     }

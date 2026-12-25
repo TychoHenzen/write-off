@@ -34,6 +34,7 @@ internal static class GeneratorChecks
             .Concat(tunables.Layout.Problems())
             .Concat(tunables.Lines.Problems())
             .Concat(tunables.Fittings.Problems())
+            .Concat(tunables.Outfit.Problems())
             .Concat(tunables.History.Problems())
             .Concat(tunables.Registry.Problems());
 }

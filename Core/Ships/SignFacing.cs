@@ -21,6 +21,12 @@ public enum SignFacing
     /// <summary>Flat, read from below, the words running from stern to bow.</summary>
     Underside,
 
+    /// <summary>
+    /// Flat, read from below like <see cref="Underside"/>, but in small letters that fit the underside of a small part,
+    /// such as the lid of a junction box.
+    /// </summary>
+    Lid,
+
     /// <summary>Held on the part but drawn nowhere, such as the records stored on a data core.</summary>
     Stored,
 }

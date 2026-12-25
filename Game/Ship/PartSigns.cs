@@ -15,6 +15,7 @@ public static class PartSigns
     private const float OverRoofPixelSize = 0.012f;
     private const float StencilPixelSize = 0.01f;
     private const float TagPixelSize = 0.008f;
+    private const float LidPixelSize = 0.0025f;
     private const float OnWallPixelSize = 0.004f;
     private const int FontSize = 64;
     private const int OutlineSize = 16;
@@ -74,7 +75,7 @@ public static class PartSigns
     {
         SignFacing.Fore => new Basis(Vector3.Up, MathF.PI),
         SignFacing.Topside => new Basis(Vector3.Back, Vector3.Right, Vector3.Up),
-        SignFacing.Underside => new Basis(Vector3.Forward, Vector3.Right, Vector3.Down),
+        SignFacing.Underside or SignFacing.Lid => new Basis(Vector3.Forward, Vector3.Right, Vector3.Down),
         _ => Basis.Identity,
     };
 
@@ -82,6 +83,7 @@ public static class PartSigns
     {
         SignFacing.Up => OverRoofPixelSize,
         SignFacing.Topside or SignFacing.Underside => StencilPixelSize,
+        SignFacing.Lid => LidPixelSize,
         SignFacing.Tag => TagPixelSize,
         _ => OnWallPixelSize,
     };

@@ -12,8 +12,11 @@ public static class SkinParts
     /// <summary>The look of a canopy's window slabs, which the ship's art paints as dark glass.</summary>
     public const string WindowLook = "bridge-window";
 
-    /// <summary>Whether a slab of this look is dark, so that the pits and ice of the ring would hide it.</summary>
-    public static bool IsDark(string look) => look is BellLook or WindowLook;
+    /// <summary>The look of a porthole of a cabin deck, which the ship's art paints as pale glass.</summary>
+    public const string PortholeLook = "porthole";
+
+    /// <summary>Whether a slab of this look is dark or glass, so that the ring's pits and ice would hide it.</summary>
+    public static bool IsDark(string look) => look is BellLook or WindowLook or PortholeLook;
 
     /// <summary>Whether the part named <paramref name="id"/> is a slab, a bell or a strut of the skin.</summary>
     public static bool Is(string id) => id.StartsWith(Prefix, StringComparison.Ordinal);

@@ -56,7 +56,8 @@ public sealed class SatoBrandtJunctionTests
             foreach (var box in definition.Parts.Where(Is("junction-box")))
             {
                 var trimId = box.Id.Replace("junction-box", "ceiling-trim", StringComparison.Ordinal);
-                var boxJoints = definition.Joints.Where(joint => joint.A == box.Id || joint.B == box.Id).ToList();
+                var boxJoints = definition.Joints.Where(joint => joint.A == box.Id || joint.B == box.Id)
+                    .Where(joint => !JunctionParts.OnTheBox(joint)).ToList();
                 var trimJoints = definition.Joints.Where(joint => joint.A == trimId || joint.B == trimId).ToList();
 
                 Assert.NotEmpty(trimJoints);
@@ -74,7 +75,8 @@ public sealed class SatoBrandtJunctionTests
             var definition = Hauled.Definition(ship.Seed);
             var held = definition.Parts.Where(Is("junction-box")).SelectMany(box => definition.Joints
                 .Where(joint => joint.A == box.Id || joint.B == box.Id)
-                .Select(joint => joint.A == box.Id ? joint.B : joint.A));
+                .Select(joint => joint.A == box.Id ? joint.B : joint.A))
+                .Where(id => !JunctionParts.OnTheBox(id));
 
             Assert.All(held, id => Assert.Contains("-roof-", id, StringComparison.Ordinal));
         });

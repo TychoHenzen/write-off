@@ -1,5 +1,3 @@
-using System.Numerics;
-using WriteOff.Core.Geometry;
 using WriteOff.Core.Ships;
 
 namespace WriteOff.Core.Generation;
@@ -8,7 +6,7 @@ namespace WriteOff.Core.Generation;
 /// Gives each room of a maker that hides its junction boxes one box, where the room's wiring meets, up against the roof
 /// plate between two roof beams. A strip of ceiling trim, clipped to those beams, covers it from the room, and the
 /// walls of the room hide no box. A room too short for the box between its beams, such as a small ship's drive room,
-/// has none.
+/// has none. The box itself, with its lid and its stubs of cable, is made by <see cref="JunctionBox"/>.
 /// </summary>
 internal static class JunctionBoxes
 {
@@ -21,7 +19,7 @@ internal static class JunctionBoxes
 
         foreach (var bay in plan.AllRooms.Select(room => room.MiddleBay).Where(bay => Fits(plan, bay)))
         {
-            AddBox(draft, plan, bay);
+            JunctionBox.Add(draft, plan, bay);
             AddTrim(draft, plan, bay);
         }
     }
@@ -35,20 +33,6 @@ internal static class JunctionBoxes
 
     /// <summary>The id of the strip of ceiling trim under the bay's junction box.</summary>
     public static string TrimId(RoomBay bay) => bay.Id("ceiling-trim");
-
-    private static void AddBox(ShipDraft draft, HullPlan plan, RoomBay bay)
-    {
-        var (room, fitting) = (bay.Room, plan.Tunables.Fittings.JunctionBox);
-        var (size, middle) = (fitting.Size, new Vector3(bay.Room.Across, 0, (bay.Rings[0].Z + bay.Rings[1].Z) / 2));
-        var box = Box.Around(
-        [
-            middle + new Vector3(-size.X / 2, room.RoofTop - size.Y, -size.Z / 2),
-            middle + new Vector3(size.X / 2, room.RoofTop, size.Z / 2),
-        ]);
-        var part = Stock.Part(PartKind.Component, BoxId(bay), box);
-        draft.Add(part with { Materials = fitting.Materials, Look = "junction-box" });
-        draft.Seam(JointKind.Bolt, Plating.RoofId(bay), BoxId(bay));
-    }
 
     private static void AddTrim(ShipDraft draft, HullPlan plan, RoomBay bay)
     {

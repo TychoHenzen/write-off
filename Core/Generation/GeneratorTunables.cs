@@ -68,6 +68,9 @@ public sealed record GeneratorTunables : ITunables
 
     public required FittingSetTunables Fittings { get; init; }
 
+    /// <summary>The tanks and portholes that show a role on the outside of the hull.</summary>
+    public required OutfitTunables Outfit { get; init; }
+
     public required HistoryTunables History { get; init; }
 
     /// <summary>Who a ship's crew were and which of them stayed aboard.</summary>

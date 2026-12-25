@@ -47,6 +47,10 @@ internal static class Furnishing
             JointKind.Bolt,
             host ?? throw new InvalidDataException($"{fixture.Id} stands over no deck plate"),
             fixture.Id);
+        if (prop.Look == CabinDoors.CabinLook)
+        {
+            CabinDoors.Add(draft, plan, fixture, box);
+        }
     }
 
     private readonly record struct Standing(Fixture Fixture, Box Box);
