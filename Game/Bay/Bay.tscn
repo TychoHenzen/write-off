@@ -783,10 +783,13 @@ Bay = NodePath("..")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6, -9.8, 31)
 Bay = NodePath("..")
 
-; The evidence board stands on legs on the other side of the workshop bench from the terminal, with its face toward the
-; player's side of the bay. The bay has no visible wall to hang it on. Its origin is the middle of the cork's bottom edge.
+; The evidence board hangs on the rock outcrop that stands behind the workshop bench (the "outcrop" of Data/crater.json),
+; on brackets that run from its frame to the rock, each as long as the gap at its own spot (see BoardBrackets). The bay
+; has no rock wall near the bench, so the outcrop is the wall. The board is turned half a turn about the vertical, so its
+; face looks toward the bench and the ship, and its back, which the brackets leave, is toward the rock. Its origin is the
+; middle of the cork's bottom edge, 0.8 to 1.7 m in front of the rock.
 [node name="CorkBoard" parent="." node_paths=PackedStringArray("Bay") instance=ExtResource("50_board")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, -9.9, 31)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -10, -9.9, 43.1)
 Bay = NodePath("..")
 
 [node name="EvidenceWatch" type="Node" parent="." node_paths=PackedStringArray("Bay")]

@@ -1,11 +1,12 @@
 [
-  {"name":"e5-board-empty","eye":[-10,-8.1,34.4],"target":[-10,-8.15,31.04],"wait":30},
-  {"name":"e5-find-log-seed-1","ship_frame":true,"eye":[2.15,-0.3,18.8],"target":[2.15,-1.9,18.3],"wait":30},
+  {"name":"e5-board-empty","eye":[-10,-8.1,39.7],"target":[-10,-8.15,43.06],"shows":"CorkBoard","wait":30},
   {"name":"e5-find-photo-seed-1","ship_frame":true,"eye":[-2.4,-1.5,-17.3],"target":[-2.4,-2.5,-17.82],"wait":30},
-  {"name":"e5-next-hauler-seed-3","eye":[-10,-8.1,34.4],"target":[-10,-8.15,31.04],"press":["next_hauler","next_hauler"],"wait":120},
+  {"name":"e5-next-hauler-seed-3","eye":[-10,-8.1,39.7],"target":[-10,-8.15,43.06],"press":["next_hauler","next_hauler"],"wait":120},
   {"name":"e5-find-manifest-seed-3","ship_frame":true,"eye":[-3.2,0.3,-2.3],"target":[-3.2,-1.6,-2.78],"wait":30},
-  {"name":"e5-board-two-groups","eye":[-10,-8.1,34.4],"target":[-10,-8.15,31.04],"wait":30},
-  {"name":"e5-string-pick-photo","eye":[-11.5,-9.03,33.04],"target":[-11.5,-9.03,31.04],"press":["use_tool"],"wait":20},
-  {"name":"e5-string-draw-manifest","eye":[-10,-7.78,33.04],"target":[-10,-7.78,31.04],"press":["use_tool"],"wait":20},
-  {"name":"e5-board-string","eye":[-10,-8.1,34.4],"target":[-10,-8.15,31.04],"wait":30}
+  {"name":"e5-board-two-groups","eye":[-10,-8.1,39.7],"target":[-10,-8.15,43.06],"shows":"CorkBoard","wait":30},
+  {"name":"e5-string-pick-photo","eye":[-8.5,-7.78,41.06],"target":[-8.5,-7.78,43.06],"press":["use_tool"],"wait":20},
+  {"name":"e5-string-draw-manifest","eye":[-10,-7.78,41.06],"target":[-10,-7.78,43.06],"press":["use_tool"],"wait":20},
+  {"name":"e5-board-string","eye":[-10,-8.1,39.7],"target":[-10,-8.15,43.06],"shows":"CorkBoard","wait":30},
+  {"name":"e5-board-brackets-on-rock","eye":[-17,-9.35,41.5],"target":[-12.1,-9.5,43.6],"shows":"Bracket1","wait":30},
+  {"name":"e5-board-on-the-outcrop","eye":[-21,-8.9,37.6],"target":[-10,-8.4,43.1],"shows":"CorkBoard","wait":30}
 ]

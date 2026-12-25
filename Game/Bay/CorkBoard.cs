@@ -1,16 +1,19 @@
 using Godot;
+using WriteOff.Core.Bay;
 using WriteOff.Core.Story;
 using WriteOff.Game.Common;
 
 namespace WriteOff.Game.Bay;
 
 /// <summary>
-/// The corkboard of what the player has found, standing in the breaking bay. It draws the bay's evidence board and
-/// draws it again whenever a pin or a string is added, or a pin is picked up or put down, or a save replaces the board.
+/// The corkboard of what the player has found, hanging on the outcrop of rock behind the workshop bench. It draws the
+/// bay's evidence board and draws it again whenever a pin or a string is added, or a pin is picked up or put down, or a
+/// save replaces the board.
 /// </summary>
 public partial class CorkBoard : Node3D
 {
     private BoardTunables _tunables = null!;
+    private RockSurface _rock = null!;
     private Node3D? _hang;
     private Shown _shown;
 
@@ -41,7 +44,11 @@ public partial class CorkBoard : Node3D
     [Export]
     public Material Cord { get; set; } = null!;
 
-    public override void _Ready() => _tunables = DataFiles.Load<BoardTunables>("board.json");
+    public override void _Ready()
+    {
+        _tunables = DataFiles.Load<BoardTunables>("board.json");
+        _rock = new RockSurface(DataFiles.Load<CraterLayout>("crater.json").Outcrop);
+    }
 
     public override void _PhysicsProcess(double delta)
     {
@@ -54,7 +61,9 @@ public partial class CorkBoard : Node3D
 
         _shown = now;
         Retire(_hang);
-        _hang = BoardBuild.Of(board, _tunables, new BoardLook(Cork, Frame, Card, Picture, Pin, Held, Cord));
+        var look = new BoardLook(Cork, Frame, Card, Picture, Pin, Held, Cord);
+        var wall = new BoardWall(_rock, Bay.GlobalTransform.AffineInverse() * GlobalTransform);
+        _hang = BoardBuild.Of(board, new BoardKit(_tunables, look, wall));
         AddChild(_hang);
     }
 

@@ -18,12 +18,14 @@ internal static class Rocks
     };
 
     /// <summary>
-    /// A 100 m asteroid around the origin, with <see cref="Ball"/> bitten out of it and a 4 m chamber behind the bite.
+    /// A 100 m asteroid around the origin, with <see cref="Ball"/> bitten out of it, a 4 m chamber behind the bite and
+    /// a 5 m outcrop of rock off to one side.
     /// </summary>
     public static CraterLayout Crater { get; } = new()
     {
         Asteroid = Ball with { Center = Vector3.Zero, Radius = 100 },
         Bite = Ball,
+        Outcrop = Ball with { Center = new(30, 2, 3), Radius = 5 },
         ChamberCenter = new(1, 2, -10),
         ChamberSize = new(4, 4, 4),
     };

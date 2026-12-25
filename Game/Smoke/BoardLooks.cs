@@ -13,6 +13,10 @@ namespace WriteOff.Game.Smoke;
 public static class BoardLooks
 {
     private const float AboveTop = 0.6f;
+
+    // A look straight down is parallel to the engine's up, which it warns it cannot turn to, so the eye stands a hand's
+    // width off the vertical.
+    private const float OffTheVertical = 0.1f;
     private const float FromCard = 2f;
 
     /// <summary>
@@ -23,15 +27,16 @@ public static class BoardLooks
     {
         var bounds = bay.Ship.Graph.Parts.First(which).Shape.Bounds();
         var middle = bounds.Center.ToGodot();
-        await BaySmoke.LookFrom(bay, middle + new Vector3(0, (bounds.Size.Y / 2) + AboveTop, 0), middle);
+        var above = new Vector3(0, (bounds.Size.Y / 2) + AboveTop, OffTheVertical);
+        await BaySmoke.LookFrom(bay, middle + above, middle);
     }
 
     /// <summary>Floats the player a little way in front of the card of <paramref name="pin"/>, looking at it.</summary>
     public static async Task Before(BreakingBay bay, PinId pin)
     {
-        var card = Card(bay, pin).GlobalPosition;
-        bay.Player.GlobalPosition = card + new Vector3(0, 0, FromCard);
-        bay.Player.LookAt(card);
+        var card = Card(bay, pin);
+        bay.Player.GlobalPosition = card.GlobalPosition + (card.GlobalTransform.Basis.Z * FromCard);
+        bay.Player.LookAt(card.GlobalPosition);
         await SmokeChecks.PhysicsFrames(bay.GetTree(), 2);
     }
 

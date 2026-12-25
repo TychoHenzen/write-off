@@ -40,6 +40,7 @@ public partial class EvidenceBoardSmoke : Node
         SmokeChecks.ExpectEqual(Bay.Board.Pins.Count, 0, "the pins before the player has found anything");
         await Find(tree);
         await Link(tree);
+        await BoardBracketChecks.HangOnTheRock(Bay);
         await SmokeChecks.Tap(tree, UiActions.SaveGame);
         var loaded = await loads.InAFreshGame();
         await SmokeChecks.PhysicsFrames(tree, SettleFrames);
