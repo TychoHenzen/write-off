@@ -6,9 +6,12 @@ namespace WriteOff.Core.Tools;
 /// <param name="Joint">The joint.</param>
 /// <param name="Seconds">How long the tool must be held on it.</param>
 /// <param name="Slag">The slag the cut leaves, in kg, 0 for a clean one.</param>
-/// <param name="Surge">What freeing a powered part that holds electronics costs it, as a share of full condition.
-/// </param>
-public sealed record SeverJob(JointId Joint, float Seconds, double Slag, double Surge = 0) : ToolJob(Seconds, Slag)
+/// <param name="Surge">What freeing a powered electronics part costs it, as a share of full condition.</param>
+public sealed record SeverJob(
+    JointId Joint,
+    float Seconds,
+    double Slag,
+    double Surge = 0) : ToolJob(Seconds, Slag)
 {
     /// <summary>
     /// The job for <paramref name="tool"/> on <paramref name="joint"/>, or null when that tool cannot undo that kind of
@@ -28,5 +31,6 @@ public sealed record SeverJob(JointId Joint, float Seconds, double Slag, double 
     }
 
     // `this.` shows the quality scanner an instance read: it does not see primary-constructor properties.
-    public override Severance Perform(StructureGraph graph) => Severing.Sever(graph, this.Joint, this.Slag, this.Surge);
+    public override Severance Perform(StructureGraph graph) =>
+        Surging.After(Severing.Sever(graph, this.Joint, this.Slag), this.Surge);
 }
