@@ -69,6 +69,13 @@ extends Node
 # dev_sun_returns in a debug build, which move the day to the shadow pass, and
 # dev_bank_on_bench, which cuts the wreck's battery bank free onto the workshop
 # bench.
+# "press" also takes the inputs of Game/Bay/WellbeingDevKeys.cs in a debug build:
+# dev_food_gone, dev_water_gone, dev_stores_gone and dev_stores_back set the
+# stores, dev_morale_minus_5, dev_morale_0, dev_morale_5 and dev_morale_20 set
+# morale, dev_player_rested makes the player freshly slept, and dev_awake_<N>
+# (720, 900, 1200, 1500, 1900, 2300, 2400) keeps them awake for N seconds at the
+# pace the stores and morale give, and starts the next wave's announcement when
+# they are then tired. Press dev_awake_<N> last in a shot's list.
 
 const Sight := preload("sight.gd")
 const OFF_SCREEN := Vector2i(-20000, -20000)

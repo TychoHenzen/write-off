@@ -42,6 +42,21 @@ internal static class Awake
         return seconds;
     }
 
+    /// <summary>
+    /// The level of a player with <paramref name="wellbeing"/> who has just slept and stays awake for
+    /// <paramref name="seconds"/> seconds, a second at a time, without using a tool.
+    /// </summary>
+    public static TirednessLevel LevelAfter(Wellbeing wellbeing, int seconds)
+    {
+        var tiredness = new Tiredness(Tunables) { Wellbeing = wellbeing };
+        for (var second = 0; second < seconds; second++)
+        {
+            tiredness.Pass(1);
+        }
+
+        return tiredness.Level;
+    }
+
     /// <summary>Lets time pass in ticks until the wave is in <paramref name="phase"/>, and returns how long.</summary>
     public static double PassUntil(Tiredness tiredness, TirednessPhase phase)
     {

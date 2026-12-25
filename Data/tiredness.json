@@ -8,5 +8,11 @@
   "mild_wave_response": 0.5,
   "heavy_drift_radians": 0.15,
   "view_ease_seconds": 0.8,
-  "hard_work_extra": 1
+  "hard_work_extra": 1,
+  "wellbeing": {
+    "no_food_extra": 0.5,
+    "no_water_extra": 1,
+    "morale_seconds_per_point": 60,
+    "morale_max_seconds": 600
+  }
 }
