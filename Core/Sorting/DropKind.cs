@@ -23,4 +23,7 @@ public enum DropKind
 
     /// <summary>The hopper of the shredder: anything tipped in waits there until a night the shredder runs.</summary>
     Shredder,
+
+    /// <summary>Crew remains, one each, which the Reserve office pays a fee for.</summary>
+    RecoveryBay,
 }

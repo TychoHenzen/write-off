@@ -8,6 +8,9 @@ public abstract record DropReport
 
     public required DropPoint Point { get; init; }
 
+    /// <summary>A line on each piece of crew remains in the point's box, which only the recovery bay takes.</summary>
+    public IReadOnlyList<string> Refusals { get; init; } = [];
+
     /// <summary>The readout: the drop point's title, then a line or more on what it holds.</summary>
     public abstract string Text { get; }
 
@@ -22,6 +25,6 @@ public abstract record DropReport
     {
         var held = stored.LinesAt(Point).ToList();
         var lines = Text.Split('\n').Where(line => held.Count == 0 || line != Vacant);
-        return string.Join('\n', lines.Concat(held));
+        return string.Join('\n', lines.Concat(held).Concat(Refusals));
     }
 }

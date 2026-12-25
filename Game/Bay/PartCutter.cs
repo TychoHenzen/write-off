@@ -33,8 +33,8 @@ public sealed class PartCutter(ShipView ship)
         return ship.Graph.Part(part.Id);
     }
 
-    // Joined to the ship, and no joint of it holds fuel or air.
-    private static bool Cuttable(StructureGraph graph, Part part)
+    /// <summary>Whether <paramref name="part"/> is joined to the ship and no joint of it holds fuel or air.</summary>
+    public static bool Cuttable(StructureGraph graph, Part part)
     {
         var joints = graph.JointsOf(part.Id);
         return joints.Count > 0 && joints.All(joint => !LiveCut.Of(graph, joint).IsLive);

@@ -53,6 +53,9 @@ public sealed record PartDefinition
     /// </summary>
     public IReadOnlyList<string> Evidence { get; init; } = [];
 
+    /// <summary>The names on the ship's crew roster, for a crew member's remains. Left out, it has none.</summary>
+    public IReadOnlyList<string> Roster { get; init; } = [];
+
     /// <summary>
     /// The plate's own shape when it is not a box. <see cref="Center"/> and <see cref="Size"/> then hold its bounds.
     /// Left out, the part is the box.

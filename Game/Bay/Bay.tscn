@@ -208,6 +208,10 @@ albedo_color = Color(0.07, 0.12, 0.2, 1)
 metallic = 0.3
 roughness = 0.7
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_look_remains"]
+albedo_color = Color(0.82, 0.84, 0.8, 1)
+roughness = 0.85
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_look_terminal"]
 albedo_color = Color(0.04, 0.06, 0.07, 1)
 roughness = 0.9
@@ -405,7 +409,8 @@ Looks =Dictionary[String, Material]({
 "crate": SubResource("StandardMaterial3D_look_crate"),
 "chair": SubResource("StandardMaterial3D_look_chair"),
 "log-terminal": SubResource("StandardMaterial3D_look_terminal"),
-"serial-plate": SubResource("StandardMaterial3D_look_serial_plate")
+"serial-plate": SubResource("StandardMaterial3D_look_serial_plate"),
+"crew-remains": SubResource("StandardMaterial3D_look_remains")
 })
 Marks = Dictionary[String, Material]({
 "Scorched": SubResource("ShaderMaterial_scorched"),
@@ -450,6 +455,11 @@ SkinPath = "res://Assets/Materials/write-off/construction.tres"
 script = ExtResource("art_model")
 MeshPath = "res://Assets/Models/synty/Construction/SM_Prop_Pallet_01.obj"
 SkinPath = "res://Assets/Materials/write-off/construction.tres"
+
+[sub_resource type="Resource" id="Resource_recovery"]
+script = ExtResource("art_model")
+MeshPath = "res://Assets/Models/synty/Sci-Fi Space/SM_Prop_Bed_01.obj"
+SkinPath = "res://Assets/Materials/write-off/sci-fi-space.tres"
 
 [sub_resource type="Resource" id="Resource_tanks"]
 script = ExtResource("art_model")
@@ -705,7 +715,8 @@ Models = Dictionary[String, Resource]({
 "Bin": SubResource("Resource_bin"),
 "MixedChute": SubResource("Resource_chute"),
 "PartsRack": SubResource("Resource_rack"),
-"TankFarm": SubResource("Resource_tanks")
+"TankFarm": SubResource("Resource_tanks"),
+"RecoveryBay": SubResource("Resource_recovery")
 })
 
 [node name="Shuttle" parent="." node_paths=PackedStringArray("Tired") instance=ExtResource("19_shuttle")]

@@ -26,6 +26,7 @@ internal static class ShipRecords
     [
         new(DocumentKind.MaintenanceRecord, Maintenance(ship)),
         new(DocumentKind.NavHistory, Navigation(ship.Seed)),
+        new(DocumentKind.CrewRoster, Roster(ship.Roster)),
     ];
 
     private static string Maintenance(GeneratedShip ship)
@@ -37,6 +38,9 @@ internal static class ShipRecords
         return Wording.Invariant(
             $"{maker} hauler, {ship.Condition.Age:0} years in service, {modules} modules. {repairs}");
     }
+
+    private static string Roster(IReadOnlyList<string> names) =>
+        string.Join('\n', names.Select((name, at) => Wording.Invariant($"Bunk {at + 1}: {name}")));
 
     private static string Navigation(int seed) => string.Join(
         '\n',

@@ -23,4 +23,7 @@ public enum DocumentKind
 
     /// <summary>The list of what the ship carried, kept with the freight.</summary>
     Manifest,
+
+    /// <summary>The ship's crew roster: the name of each crew member, in bunk order.</summary>
+    CrewRoster,
 }

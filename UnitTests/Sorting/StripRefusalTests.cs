@@ -45,14 +45,15 @@ public sealed class StripRefusalTests
     public static void Problems_NoSetupAndNoRate_NamesBoth() =>
         Assert.Equal(
             ["strip_bench.setup must be above 0, was 0", "strip_bench.rate must be above 0, was -1"],
-            (Drops.Rules with { StripBench = Drops.Rules.StripBench with { Setup = 0, Rate = -1 } }).Problems());
+            (Drops.WithRecovery with { StripBench = Drops.Rules.StripBench with { Setup = 0, Rate = -1 } })
+                .Problems());
 
     [Fact]
     public static void Problems_NoComponentSizes_NamesEach()
     {
         var sizeless = Drops.Rules.StripBench with { ComponentDensity = 0, ComponentMinSide = 0, ComponentGap = -1 };
 
-        var problems = (Drops.Rules with { StripBench = sizeless }).Problems();
+        var problems = (Drops.WithRecovery with { StripBench = sizeless }).Problems();
 
         Assert.Equal(
             [
