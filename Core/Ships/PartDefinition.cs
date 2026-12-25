@@ -48,6 +48,12 @@ public sealed record PartDefinition
     public IReadOnlyList<string> Papers { get; init; } = [];
 
     /// <summary>
+    /// The items a player finds by looking at the part up close, each as it reads, such as a log on a terminal's
+    /// screen or a photo's caption. Left out, there is nothing to find.
+    /// </summary>
+    public IReadOnlyList<string> Evidence { get; init; } = [];
+
+    /// <summary>
     /// The plate's own shape when it is not a box. <see cref="Center"/> and <see cref="Size"/> then hold its bounds.
     /// Left out, the part is the box.
     /// </summary>

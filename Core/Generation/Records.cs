@@ -27,13 +27,11 @@ internal static class Records
             }
 
             var documents = DocumentsOf(made, room);
-            var text = string.Join("\n\n", documents.Select(document => document.Shown));
-            var papers = documents.Select(document => document.Fragment).OfType<string>().ToList();
-            parts[at] = Screen(parts[at], text, plan.Thickness) with { Papers = papers };
-            parts = [.. parts.Select(part => IsCoreOf(part, room) ? Stored(part, text) : part)];
+            parts[at] = Screen(parts[at], documents, plan.Thickness);
+            parts = [.. parts.Select(part => IsCoreOf(part, room) ? Stored(part, documents) : part)];
         }
 
-        return ship with { Parts = parts };
+        return ship with { Parts = Keepsakes.Add(parts, made.Stats) };
     }
 
     // ASSUMPTION: the previous owner's notes are on the engineering log terminal, because it is the only log
@@ -55,14 +53,23 @@ internal static class Records
     // bow, and the words float half a plate off it, as a door's sign does off its wall. A terminal drawn as a model
     // shows them on the model's own screen instead, which the game finds from the model's mesh, so this place and
     // width are only for a terminal drawn as a plain box. The words show only once a power cell is plugged in.
-    private static PartDefinition Screen(PartDefinition terminal, string text, float thickness)
+    private static PartDefinition Screen(PartDefinition terminal, IReadOnlyList<Document> documents, float thickness)
     {
         var face = terminal.Center - new Vector3(0, 0, (terminal.Size.Z + thickness) / 2);
-        var screen = new PartSign(text, face, SignFacing.Fore) { Width = terminal.Size.X, NeedsPower = true };
-        return terminal with { Signs = [screen] };
+        var words = Words(documents);
+        var screen = new PartSign(words, face, SignFacing.Fore) { Width = terminal.Size.X, NeedsPower = true };
+        return terminal with
+        {
+            Signs = [screen],
+            Evidence = [.. documents.Select(document => document.Shown)],
+            Papers = [.. documents.Select(document => document.Fragment).OfType<string>()],
+        };
     }
 
     // A data core keeps the same records, which nothing draws: the station reads them off it.
-    private static PartDefinition Stored(PartDefinition core, string text) =>
-        core with { Signs = [new PartSign(text, core.Center, SignFacing.Stored)] };
+    private static PartDefinition Stored(PartDefinition core, IReadOnlyList<Document> documents) =>
+        core with { Signs = [new PartSign(Words(documents), core.Center, SignFacing.Stored)] };
+
+    private static string Words(IReadOnlyList<Document> documents) =>
+        string.Join("\n\n", documents.Select(document => document.Shown));
 }

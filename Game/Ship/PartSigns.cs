@@ -29,7 +29,7 @@ public static class PartSigns
         foreach (var sign in part.Signs.Where(sign => sign.Facing != SignFacing.Stored))
         {
             var label = Create(sign, screen);
-            label.Visible = part.Shows(sign);
+            label.Visible = sign.ShownOn(part);
             mesh.AddChild(label);
         }
     }
@@ -44,7 +44,7 @@ public static class PartSigns
         var labels = mesh.GetChildren().OfType<Label3D>().ToList();
         for (var at = 0; at < labels.Count && at < shown.Count; at++)
         {
-            labels[at].Visible = part.Shows(shown[at]);
+            labels[at].Visible = shown[at].ShownOn(part);
         }
     }
 

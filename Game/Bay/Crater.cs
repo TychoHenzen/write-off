@@ -7,7 +7,8 @@ namespace WriteOff.Game.Bay;
 
 /// <summary>
 /// The asteroid the bay is dug into, built as one solid: the asteroid's rock, minus the crater bitten out of it above
-/// the bay's floor, minus the chamber dug into the crater's back wall. The suit and loose pieces bump into the rock.
+/// the bay's floor, minus the chamber dug into the crater's back wall, plus the outcrop behind the workshop bench that
+/// the evidence board hangs on. The suit and loose pieces bump into the rock.
 /// </summary>
 public partial class Crater : CsgCombiner3D
 {
@@ -33,6 +34,9 @@ public partial class Crater : CsgCombiner3D
         bite.AddChild(Shape(layout.AboveFloor(floor), FloorMaterial, OperationEnum.Intersection));
         AddChild(bite);
         AddChild(Shape(layout.Chamber, ChamberMaterial, OperationEnum.Subtraction));
+
+        // Added last, so the bite and the chamber, which are dug out of everything before them, never cut it.
+        AddChild(Rock("Outcrop", layout.Outcrop));
         ChamberLight.Position = layout.ChamberCenter.ToGodot();
     }
 

@@ -30,7 +30,8 @@ public static class Computers
     /// The story fragments <paramref name="part"/> shows now: those of a screen that waits for a power cell are not
     /// shown, so a player cannot read them until one is plugged in.
     /// </summary>
-    public static IReadOnlyList<string> PapersShown(Part part) => part.Signs.Any(part.Shows) ? part.Papers : [];
+    public static IReadOnlyList<string> PapersShown(Part part) =>
+        part.Signs.Any(sign => sign.ShownOn(part)) ? part.Papers : [];
 
     /// <summary>The records stored on <paramref name="core"/>, or nothing when it stores none.</summary>
     public static string RecordsOf(Part core) => core.Signs.Count == 0 ? string.Empty : core.Signs[0].Text;

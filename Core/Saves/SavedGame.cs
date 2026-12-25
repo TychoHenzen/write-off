@@ -29,4 +29,7 @@ public sealed record SavedGame
 
     /// <summary>The ids of the story fragments the player has read, which put places on the ring map.</summary>
     public IReadOnlyList<string> Read { get; init; } = [];
+
+    /// <summary>The evidence board. A save from before the board holds an empty one.</summary>
+    public SavedBoard Board { get; init; } = new();
 }
