@@ -42,7 +42,7 @@ internal static class Remained
     {
         foreach (var seed in Enumerable.Range(1, SeedRange))
         {
-            if (wanted(Hauled.Ship(seed)))
+            if (Hauled.Ship(seed) is { Stats.Role: ShipRole.Hauler } ship && wanted(ship))
             {
                 return seed;
             }

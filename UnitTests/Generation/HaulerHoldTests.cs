@@ -8,7 +8,7 @@ namespace WriteOff.UnitTests.Generation;
 /// <summary>A longer hauler carries more cargo holds.</summary>
 public sealed class HaulerHoldTests
 {
-    private static readonly IReadOnlyList<int> Seeds = [.. Enumerable.Range(1, 200)];
+    private static readonly IReadOnlyList<int> Seeds = [.. Hauled.Haulers(200).Select(ship => ship.Seed)];
 
     [Fact]
     [Trait("Example", "E6")]

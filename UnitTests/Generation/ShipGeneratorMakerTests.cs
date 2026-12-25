@@ -9,9 +9,10 @@ public sealed class ShipGeneratorMakerTests
 {
     [Fact]
     [Trait("Example", "E3")]
-    public static void Generate_SeedsOneTo200_HalvorsenBuildsInSteelAndMeridianInAluminium()
+    public static void Generate_SeedsOneTo200_EachMakerBuildsInItsOwnMetal()
     {
         var (steel, aluminium) = (new Material("ferrous"), new Material("light_alloy"));
+        var polymer = new Material("polymer");
 
         var looks = Enumerable.Range(1, 200)
             .Select(seed => Hauled.Ship(seed).Stats)
@@ -21,7 +22,12 @@ public sealed class ShipGeneratorMakerTests
             .ToArray();
 
         Assert.Equal(
-            [(ShipMaker.HalvorsenYards, steel, steel), (ShipMaker.MeridianKinetic, aluminium, aluminium)],
+            [
+                (ShipMaker.HalvorsenYards, steel, steel),
+                (ShipMaker.MeridianKinetic, aluminium, aluminium),
+                (ShipMaker.CorvaneHaulage, steel, steel),
+                (ShipMaker.SatoBrandt, polymer, polymer),
+            ],
             looks);
     }
 
@@ -29,8 +35,7 @@ public sealed class ShipGeneratorMakerTests
     [Trait("Example", "E3")]
     public static void Generate_HalvorsenSeedsOneTo200_FuelMainRunsUnderTheCargoDeck()
     {
-        var halvorsens = Enumerable.Range(1, 200)
-            .Select(Hauled.Ship)
+        var halvorsens = Hauled.Haulers(200)
             .Where(ship => ship.Stats.Maker == ShipMaker.HalvorsenYards);
 
         Assert.All(halvorsens, ship =>
@@ -50,8 +55,7 @@ public sealed class ShipGeneratorMakerTests
     [Trait("Example", "E3")]
     public static void Generate_MeridianSeedsOneTo200_EveryBreakerAndValveSitsWhereTwoModulesJoin()
     {
-        var meridians = Enumerable.Range(1, 200)
-            .Select(Hauled.Ship)
+        var meridians = Hauled.Haulers(200)
             .Where(ship => ship.Stats.Maker == ShipMaker.MeridianKinetic);
 
         Assert.All(meridians, ship =>

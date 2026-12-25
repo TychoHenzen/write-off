@@ -29,9 +29,10 @@ public sealed class HaulerLayoutTests
     [Trait("Example", "E5")]
     [InlineData(ShipMaker.HalvorsenYards)]
     [InlineData(ShipMaker.MeridianKinetic)]
-    public static void Generate_ClassTwoHaulersOfOneMakerAmongSeedsOneToTwelve_ComeInThreeLengthsOrMore(ShipMaker maker)
+    public static void Generate_ClassTwoHaulersOfOneMakerAmongSeedsOneToTwentyFour_ComeInThreeLengthsOrMore(
+        ShipMaker maker)
     {
-        var lengths = Batch.Where(seed => Hauled.Ship(seed).Stats.Maker == maker)
+        var lengths = Hauled.HaulerSeeds(maker, 24)
             .Where(seed => Hauled.Ship(seed).Stats.Class == ShipClass.Two)
             .Select(BuiltLength)
             .ToList();

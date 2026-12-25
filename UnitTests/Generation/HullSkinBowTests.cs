@@ -8,8 +8,7 @@ namespace WriteOff.UnitTests.Generation;
 /// <summary>A Halvorsen bow is one taper from the bridge's aft wall to a blunt tip with a raked chin.</summary>
 public sealed class HullSkinBowTests
 {
-    // An odd seed gives a Halvorsen hauler.
-    private static readonly IReadOnlyList<int> Halvorsen = [1, 3, 5, 7, 9, 11];
+    private static readonly IReadOnlyList<int> Halvorsen = Hauled.HaulerSeeds(ShipMaker.HalvorsenYards, 12);
 
     [Fact]
     [Trait("Example", "E9")]

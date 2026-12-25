@@ -79,8 +79,12 @@ public sealed class ShipConditionTests
             ShipGenerator.Draft(seed, Odds(sealedChance: 1)).Condition.Rooms,
             air => Assert.Equal(RoomAir.Pressurised, air)));
 
-    private static SpanTunables Span(GeneratedShip ship) =>
-        ship.Stats.Era == ShipEra.Early ? Shipped.EarlyAge : Shipped.MiddleAge;
+    private static SpanTunables Span(GeneratedShip ship) => ship.Stats.Era switch
+    {
+        ShipEra.Early => Shipped.EarlyAge,
+        ShipEra.Middle => Shipped.MiddleAge,
+        _ => Shipped.LateAge,
+    };
 
     // The chance a room seals, with every room that seals still holding its air.
     private static GeneratorTunables Odds(float sealedChance, float pressurisedChance = 1)

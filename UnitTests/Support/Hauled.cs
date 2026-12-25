@@ -16,9 +16,7 @@ internal static class Hauled
     private static readonly Lazy<int> BurntSeed = Searched("Burnt", ship => ship.History.Count > 0);
     private static readonly Lazy<int> UnburntSeed = Searched("Unburnt", ship => ship.History.Count == 0);
 
-    private static readonly Lazy<int> BareSeed = Searched(
-        "Bare",
-        ship => ship.History.Count == 0 && ship.Notes.Count == 0);
+    private static readonly Lazy<int> BareSeed = Searched("Bare", ship => ship.History.Count + ship.Notes.Count == 0);
 
     private static readonly Lazy<int> SwappedSeed = Searched(
         "Swapped",
@@ -45,10 +43,18 @@ internal static class Hauled
     /// <summary>The first seed whose hauler wears its own serial, which the registry lists as written off.</summary>
     public static int Honest => HonestSeed.Value;
 
-    /// <summary>The hauler of <paramref name="seed"/>, with the past the shipped data file makes likely.</summary>
+    /// <summary>The ship of <paramref name="seed"/>, with the past the shipped data file makes likely.</summary>
     public static GeneratedShip Ship(int seed) => ShipGenerator.Draft(seed, Tunables);
 
-    /// <summary>An odd seed gives a Halvorsen hauler and an even one a Meridian hauler.</summary>
+    /// <summary>The ships of the seeds from 1 to <paramref name="last"/> that are haulers, in seed order.</summary>
+    public static IEnumerable<GeneratedShip> Haulers(int last) =>
+        Enumerable.Range(1, last).Select(Ship).Where(ship => ship.Stats.Role == ShipRole.Hauler);
+
+    /// <summary>The seeds from 1 to <paramref name="last"/> whose ship is a <paramref name="maker"/> hauler.</summary>
+    public static IReadOnlyList<int> HaulerSeeds(ShipMaker maker, int last) =>
+        [.. Haulers(last).Where(ship => ship.Stats.Maker == maker).Select(ship => ship.Seed)];
+
+    /// <summary>The ship file the generator builds for the seed.</summary>
     public static ShipDefinition Definition(int seed) => GeneratedShipAssembly.Define(Ship(seed), Tunables);
 
     public static StructureGraph Graph(int seed) => ShipAssembly.Assemble(
@@ -80,7 +86,7 @@ internal static class Hauled
     {
         foreach (var seed in Enumerable.Range(1, SeedRange))
         {
-            if (wanted(Ship(seed)))
+            if (Ship(seed) is { Stats.Role: ShipRole.Hauler } ship && wanted(ship))
             {
                 return seed;
             }

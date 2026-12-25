@@ -8,6 +8,10 @@ namespace WriteOff.UnitTests.Generation;
 /// <summary>Rooms are furnished from kits chosen by maker, size class and crew, each room from more than one.</summary>
 public sealed class GeneratedShipKitsTests
 {
+    // A room of a rare maker, class and role turns up only a few times in 200 seeds, so only a room met this often is
+    // held to two arrangements. ModuleKitCountTests holds the data to two kits for every room.
+    private const int RoomsMet = 12;
+
     private static readonly IReadOnlyList<int> Seeds = [.. Enumerable.Range(1, 200)];
 
     [Theory]
@@ -61,7 +65,7 @@ public sealed class GeneratedShipKitsTests
 
         var rooms = Seeds.SelectMany(seed => Arrangements(seed, tunables))
             .GroupBy(room => room.Key, room => room.Arrangement, StringComparer.Ordinal)
-            .Where(room => room.Distinct(StringComparer.Ordinal).Count() < 2)
+            .Where(room => room.Count() >= RoomsMet && room.Distinct(StringComparer.Ordinal).Count() < 2)
             .Select(room => room.Key);
 
         Assert.Empty(rooms);

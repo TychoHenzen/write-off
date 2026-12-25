@@ -4,8 +4,8 @@ using Xunit;
 namespace WriteOff.UnitTests.Support;
 
 /// <summary>
-/// The haulers the bay's data files must fit: the hand-built one, and every generated ship of a batch (seeds 1 to 12,
-/// odd seeds Halvorsen and even seeds Meridian), so a change to a hull's width or length fails here, not in the bay.
+/// The ships the bay's data files must fit: the hand-built hauler, and every generated ship of a batch (seeds 1 to
+/// 12, whatever their maker and role), so a change to a hull's width or length fails here, not in the bay.
 /// </summary>
 internal static class Haulers
 {
@@ -28,8 +28,8 @@ internal static class Haulers
         };
         foreach (var seed in Enumerable.Range(1, BatchSize))
         {
-            var maker = seed % 2 == 1 ? "Halvorsen" : "Meridian";
-            built[$"{maker}, seed {seed}"] = () => Hauled.Graph(seed);
+            var stats = Hauled.Ship(seed).Stats;
+            built[$"{stats.Maker} {stats.Role}, seed {seed}"] = () => Hauled.Graph(seed);
         }
 
         return built;

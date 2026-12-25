@@ -7,7 +7,8 @@ namespace WriteOff.UnitTests.Generation;
 /// <summary>How long the generator goes on rebuilding, and which seed it stops at.</summary>
 public sealed class ShipGeneratorRebuildTests
 {
-    // Seed 2's Meridian hauler is worth about 43,500 credits, so a top of 30,000 rejects every even seed.
+    // Seed 2's Meridian hauler is worth about 43,500 credits, so a top of 30,000 rejects it, and seed 4's Corvane
+    // hauler is worth less and stays.
     private static readonly GeneratorTunables HalvorsenOnly =
         Hauled.Tunables with { Value = Hauled.Tunables.Value with { MaxValue = 30000 } };
 
@@ -41,6 +42,6 @@ public sealed class ShipGeneratorRebuildTests
 
         var next = ShipGenerator.Generate(docked.Seed + 1, HalvorsenOnly);
 
-        Assert.Equal((3, 5), (docked.Seed, next.Seed));
+        Assert.Equal((3, 4), (docked.Seed, next.Seed));
     }
 }

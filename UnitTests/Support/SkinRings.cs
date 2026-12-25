@@ -21,18 +21,16 @@ internal static class SkinRings
     /// <summary>The same tunables with no collar at any joint, so the hull's own slope shows bare.</summary>
     public static GeneratorTunables NoCollars(GeneratorTunables tunables) => tunables with
     {
-        Makers = tunables.Makers with
+        Makers = new MakerSetTunables
         {
-            HalvorsenYards = tunables.Makers.HalvorsenYards with
-            {
-                Skin = tunables.Makers.HalvorsenYards.Skin with { JointScale = 1 },
-            },
-            MeridianKinetic = tunables.Makers.MeridianKinetic with
-            {
-                Skin = tunables.Makers.MeridianKinetic.Skin with { JointScale = 1 },
-            },
+            HalvorsenYards = Bare(tunables.Makers.HalvorsenYards),
+            MeridianKinetic = Bare(tunables.Makers.MeridianKinetic),
+            CorvaneHaulage = Bare(tunables.Makers.CorvaneHaulage),
+            SatoBrandt = Bare(tunables.Makers.SatoBrandt),
         },
     };
+
+    private static MakerTunables Bare(MakerTunables maker) => maker with { Skin = maker.Skin with { JointScale = 1 } };
 
     /// <summary>The envelope that the skin of each run of the hauler of <paramref name="seed"/> is cut to.</summary>
     public static IReadOnlyList<(SkinRun Run, SkinEnvelope Envelope)> Envelopes(int seed)

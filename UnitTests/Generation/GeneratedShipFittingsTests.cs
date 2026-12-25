@@ -10,7 +10,7 @@ public sealed class GeneratedShipFittingsTests
     [Theory]
     [Trait("Example", "E3")]
     [InlineData(2)]
-    [InlineData(4)]
+    [InlineData(8)]
     public static void Define_MeridianSeed_PutsALabelledBreakerAndValveAtEveryModuleJoint(int seed)
     {
         var ship = Hauled.Definition(seed);

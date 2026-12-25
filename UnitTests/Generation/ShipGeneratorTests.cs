@@ -46,7 +46,7 @@ public sealed class ShipGeneratorTests
     [Fact]
     [Trait("Example", "E2")]
     public static void Generate_SeedsOneTo200_BridgeAndQuartersForwardCargoMidshipsReactorAndDriveAft() =>
-        Assert.All(Enumerable.Range(1, 200), seed =>
+        Assert.All(Hauled.Haulers(200).Select(ship => ship.Seed), seed =>
         {
             var kinds = Hauled.Ship(seed).Modules.Select(module => module.Kind).ToArray();
 

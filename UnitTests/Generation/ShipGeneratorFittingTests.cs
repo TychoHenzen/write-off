@@ -52,5 +52,5 @@ public sealed class ShipGeneratorFittingTests
         });
 
     private static IEnumerable<GeneratedShip> Built(ShipMaker maker) =>
-        Enumerable.Range(1, 200).Select(Hauled.Ship).Where(ship => ship.Stats.Maker == maker);
+        Hauled.Haulers(200).Where(ship => ship.Stats.Maker == maker);
 }

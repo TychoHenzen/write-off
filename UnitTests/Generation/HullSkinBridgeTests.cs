@@ -9,8 +9,7 @@ namespace WriteOff.UnitTests.Generation;
 /// <summary>A canopy with a dark window band stands on a Halvorsen bridge, in the skin and above its roof.</summary>
 public sealed class HullSkinBridgeTests
 {
-    // An odd seed gives a Halvorsen hauler.
-    private static readonly IReadOnlyList<int> Halvorsen = [1, 3, 5, 7, 9, 11];
+    private static readonly IReadOnlyList<int> Halvorsen = Hauled.HaulerSeeds(ShipMaker.HalvorsenYards, 12);
 
     private const string Canopy = "skin-hull-canopy-";
 
@@ -74,7 +73,7 @@ public sealed class HullSkinBridgeTests
     [Trait("Example", "E9")]
     public static void Skin_OfAMeridianHauler_HasNoCanopy()
     {
-        foreach (var seed in new[] { 2, 4, 6 })
+        foreach (var seed in Hauled.HaulerSeeds(ShipMaker.MeridianKinetic, 12))
         {
             var parts = Hauled.Definition(seed).Parts;
 
