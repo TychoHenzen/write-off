@@ -15,6 +15,24 @@ public sealed record ModuleSetTunables
 
     public required ModuleTunables Drive { get; init; }
 
+    /// <summary>Fluid tanks, which a tanker carries.</summary>
+    public required ModuleTunables Tank { get; init; }
+
+    /// <summary>Rows of cabins, which a liner and a colony transport carry.</summary>
+    public required ModuleTunables Cabins { get; init; }
+
+    /// <summary>The drills and ore bins of a mining tug.</summary>
+    public required ModuleTunables Rig { get; init; }
+
+    /// <summary>The weapon racks of a patrol ship.</summary>
+    public required ModuleTunables Armoury { get; init; }
+
+    /// <summary>The lounge of a yacht.</summary>
+    public required ModuleTunables Salon { get; init; }
+
+    /// <summary>The laboratory of a survey ship.</summary>
+    public required ModuleTunables Lab { get; init; }
+
     /// <summary>A cargo hold clamped beside the spine.</summary>
     public required ModuleTunables CargoPod { get; init; }
 
@@ -30,6 +48,12 @@ public sealed record ModuleSetTunables
         new("cargo", Cargo),
         new("reactor", Reactor),
         new("drive", Drive),
+        new("tank", Tank),
+        new("cabins", Cabins),
+        new("rig", Rig),
+        new("armoury", Armoury),
+        new("salon", Salon),
+        new("lab", Lab),
     ];
 
     internal IReadOnlyList<KeyValuePair<string, ModuleTunables>> Pods =>
@@ -44,6 +68,12 @@ public sealed record ModuleSetTunables
         ModuleKind.Quarters => Quarters,
         ModuleKind.Cargo => Cargo,
         ModuleKind.Reactor => Reactor,
+        ModuleKind.Tank => Tank,
+        ModuleKind.Cabins => Cabins,
+        ModuleKind.Rig => Rig,
+        ModuleKind.Armoury => Armoury,
+        ModuleKind.Salon => Salon,
+        ModuleKind.Lab => Lab,
         _ => Drive,
     };
 

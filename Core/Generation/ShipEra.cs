@@ -8,4 +8,7 @@ public enum ShipEra
 
     /// <summary>The second of the three eras.</summary>
     Middle,
+
+    /// <summary>The last of the three eras.</summary>
+    Late,
 }

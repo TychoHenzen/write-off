@@ -6,7 +6,7 @@ namespace WriteOff.Core.Generation;
 /// The arrangement a seed gives a hauler: its length, its modules along the spine, front to back, and the pods beside
 /// them.
 /// </summary>
-internal sealed record HaulerLayout
+internal static class HaulerLayout
 {
     // The noise points these rolls read, apart from every other seeded roll: the point (roll number, deal, 0).
     private const int LengthRoll = 0;
@@ -18,15 +18,9 @@ internal sealed record HaulerLayout
     private const int FirstHold = 2;
     private const int MostCargoPods = 2;
 
-    public required float Length { get; init; }
-
-    public required IReadOnlyList<ShipModule> Modules { get; init; }
-
-    public required IReadOnlyList<SideModule> Pods { get; init; }
-
     // ASSUMPTION: every seventh seed gives a Class 1 hauler and every other seed a Class 2 hauler, because nothing yet
     // says how a seed picks its class. A Class 1 hauler carries nothing beside its spine.
-    public static HaulerLayout Of(int seed, LayoutTunables tunables)
+    public static ShipLayout Of(int seed, LayoutTunables tunables)
     {
         var (small, deal) = (seed % 7 == 0, new Deal(seed, tunables.Roll));
         var sizes = small ? tunables.ClassOne : tunables.ClassTwo;
@@ -35,7 +29,7 @@ internal sealed record HaulerLayout
         var modules = Spine(size.Holds - cargoPods.Count);
         var drivePods = small ? [] : Beside(
             ModuleKind.Drive, modules.Length - 1, tunables.DrivePods[deal.Below(tunables.DrivePods.Count, DriveRoll)]);
-        return new HaulerLayout { Length = size.Length, Modules = modules, Pods = [.. cargoPods, .. drivePods] };
+        return new ShipLayout { Length = size.Length, Modules = modules, Pods = [.. cargoPods, .. drivePods] };
     }
 
     // ASSUMPTION: at least one hold stays on the spine, midships, and the seed decides how many of the others move out

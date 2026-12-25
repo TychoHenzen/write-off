@@ -6,9 +6,9 @@ namespace WriteOff.Core.Generation;
 
 /// <summary>
 /// Furnishes each module from one of its room kits, picked by the ship's seed among the kits for its maker and class,
-/// and stands each thing of the kit on its deck or bolts it behind the stern wall. A thing that belongs to a crew
-/// member stands only when the ship carried that many crew. Each thing on a deck moves a seeded way along its room,
-/// one after another, where the hull and the other things leave it room.
+/// or for the maker of a refitted module, and stands each thing of the kit on its deck or bolts it behind the stern
+/// wall. A thing that belongs to a crew member stands only when the ship carried that many crew. Each thing on a
+/// deck moves a seeded way along its room, one after another, where the hull and the other things leave it room.
 /// </summary>
 internal static class Furnishing
 {
@@ -31,7 +31,7 @@ internal static class Furnishing
 
     private static KitTunables Kit(Room room, HullPlan plan)
     {
-        var kits = room.Shape.KitsFor(plan.Stats);
+        var kits = room.Shape.KitsFor(room.Module.Maker ?? plan.Stats.Maker, plan.Stats.Class);
         return kits[SeedRoll.Below(kits.Count, plan.Seed, new Vector3(room.Index, KitRow, 0))];
     }
 

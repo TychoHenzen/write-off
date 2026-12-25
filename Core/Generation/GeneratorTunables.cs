@@ -42,6 +42,12 @@ public sealed record GeneratorTunables : ITunables
     /// <summary>How many seeds the batch preview shows.</summary>
     public required int BatchSize { get; init; }
 
+    /// <summary>
+    /// How many seeds the batch preview looks through, from the first seed up, when it is asked for the ships of one
+    /// role.
+    /// </summary>
+    public required int BatchScan { get; init; }
+
     /// <summary>How many crew each size class of ship carried.</summary>
     public required CrewSetTunables Crew { get; init; }
 
@@ -51,6 +57,9 @@ public sealed record GeneratorTunables : ITunables
     public required MakerSetTunables Makers { get; init; }
 
     public required ModuleSetTunables Modules { get; init; }
+
+    /// <summary>The roles, how common each is and the module list each one builds.</summary>
+    public required RoleSetTunables Roles { get; init; }
 
     /// <summary>The lengths, the cargo holds and the pods of haulers.</summary>
     public required LayoutTunables Layout { get; init; }
@@ -73,27 +82,5 @@ public sealed record GeneratorTunables : ITunables
     /// </summary>
     public required ValueTunables Value { get; init; }
 
-    public IEnumerable<string> Problems() =>
-        TuningChecks.Positive("plate_thickness", PlateThickness)
-            .Concat(TuningChecks.Positive("bolt_inset", BoltInset))
-            .Concat(TuningChecks.Positive("sign_lift", SignLift))
-            .Concat(TuningChecks.Positive("furniture_move", FurnitureMove))
-            .Concat(Keel.Problems())
-            .Concat(Door.Problems())
-            .Concat(Airlock.Problems())
-            .Concat(TuningChecks.Positive("suit_width", SuitWidth))
-            .Concat(TuningChecks.Positive("max_rejects", MaxRejects))
-            .Concat(TuningChecks.Positive("batch_size", BatchSize))
-            .Concat(Crew.Problems())
-            .Concat(Conditioning.Problems(PartCondition))
-            .Concat(Makers.Problems())
-            .Concat(Modules.Problems())
-            .Concat(Layout.Problems())
-            .Concat(Lines.Problems())
-            .Concat(Fittings.Problems())
-            .Concat(History.Problems())
-            .Concat(Remains.Problems(Crew.Most))
-            .Concat(Registry.Problems())
-            .Concat(Value.Problems())
-            .Concat(GeneratorFit.Problems(this));
+    public IEnumerable<string> Problems() => GeneratorChecks.Problems(this);
 }

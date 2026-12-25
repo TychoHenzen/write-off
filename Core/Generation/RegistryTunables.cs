@@ -28,6 +28,12 @@ public sealed record RegistryTunables
     /// <summary>The letters a Meridian Kinetic serial starts with.</summary>
     public required string MeridianPrefix { get; init; }
 
+    /// <summary>The letters a Corvane Haulage serial starts with.</summary>
+    public required string CorvanePrefix { get; init; }
+
+    /// <summary>The letters a Sato-Brandt serial starts with.</summary>
+    public required string SatoBrandtPrefix { get; init; }
+
     /// <summary>The names the registry knows ships by, of which a swapped serial's ship has two.</summary>
     public required IReadOnlyList<string> Names { get; init; }
 
@@ -39,7 +45,13 @@ public sealed record RegistryTunables
 
     public required IReadOnlyList<MaterialMass> PlateMaterials { get; init; }
 
-    internal string PrefixOf(ShipMaker maker) => maker == ShipMaker.HalvorsenYards ? HalvorsenPrefix : MeridianPrefix;
+    internal string PrefixOf(ShipMaker maker) => maker switch
+    {
+        ShipMaker.HalvorsenYards => HalvorsenPrefix,
+        ShipMaker.MeridianKinetic => MeridianPrefix,
+        ShipMaker.CorvaneHaulage => CorvanePrefix,
+        _ => SatoBrandtPrefix,
+    };
 
     internal IEnumerable<string> Problems() =>
         Chance("swapped_chance", SwappedChance)
@@ -47,6 +59,8 @@ public sealed record RegistryTunables
             .Concat(SwappedChance + LostChance > 1 ? ["registry.swapped_chance and lost_chance add up to over 1"] : [])
             .Concat(HalvorsenPrefix.Length == 0 ? ["registry.halvorsen_prefix is empty"] : [])
             .Concat(MeridianPrefix.Length == 0 ? ["registry.meridian_prefix is empty"] : [])
+            .Concat(CorvanePrefix.Length == 0 ? ["registry.corvane_prefix is empty"] : [])
+            .Concat(SatoBrandtPrefix.Length == 0 ? ["registry.sato_brandt_prefix is empty"] : [])
             .Concat(Names.Count < 2 ? ["registry.names needs at least two names"] : [])
             .Concat(TuningChecks.Positive("registry.plate_size", PlateSize))
             .Concat(TuningChecks.Positive("registry.plate_height", PlateHeight))

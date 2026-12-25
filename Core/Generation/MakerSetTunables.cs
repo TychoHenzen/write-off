@@ -7,16 +7,30 @@ public sealed record MakerSetTunables
 
     public required MakerTunables MeridianKinetic { get; init; }
 
-    internal float WidestFrame => MathF.Max(HalvorsenYards.FrameSize, MeridianKinetic.FrameSize);
+    public required MakerTunables CorvaneHaulage { get; init; }
 
-    internal float ThinnestFrame => MathF.Min(HalvorsenYards.FrameSize, MeridianKinetic.FrameSize);
+    public required MakerTunables SatoBrandt { get; init; }
 
-    internal MakerTunables For(ShipMaker maker) =>
-        maker == ShipMaker.HalvorsenYards ? HalvorsenYards : MeridianKinetic;
+    internal float WidestFrame => All.Max(entry => entry.Value.FrameSize);
+
+    internal float ThinnestFrame => All.Min(entry => entry.Value.FrameSize);
+
+    private IReadOnlyList<KeyValuePair<string, MakerTunables>> All =>
+    [
+        new("halvorsen_yards", HalvorsenYards),
+        new("meridian_kinetic", MeridianKinetic),
+        new("corvane_haulage", CorvaneHaulage),
+        new("sato_brandt", SatoBrandt),
+    ];
+
+    internal MakerTunables For(ShipMaker maker) => maker switch
+    {
+        ShipMaker.HalvorsenYards => HalvorsenYards,
+        ShipMaker.MeridianKinetic => MeridianKinetic,
+        ShipMaker.CorvaneHaulage => CorvaneHaulage,
+        _ => SatoBrandt,
+    };
 
     internal IEnumerable<string> Problems() =>
-        HalvorsenYards.Problems("makers.halvorsen_yards")
-            .Concat(MeridianKinetic.Problems("makers.meridian_kinetic"))
-            .Concat(HalvorsenYards.Skin.SlabProblems("makers.halvorsen_yards.skin"))
-            .Concat(MeridianKinetic.Skin.TubeProblems("makers.meridian_kinetic.skin"));
+        All.SelectMany(entry => entry.Value.Problems($"makers.{entry.Key}"));
 }

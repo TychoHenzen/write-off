@@ -34,6 +34,7 @@ public static class GeneratedShipAssembly
         PodMounts.Add(draft, plan);
         FittingMounts.Add(draft, plan, ship.Fittings);
         Furnishing.Add(draft, plan);
+        JunctionBoxes.Add(draft, plan);
         SerialPlates.Add(draft, plan, ship);
         CrewRemains.Add(draft, plan, ship);
 

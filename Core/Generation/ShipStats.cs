@@ -1,5 +1,6 @@
 using System.Globalization;
 using WriteOff.Core.Materials;
+using WriteOff.Core.Readouts;
 
 namespace WriteOff.Core.Generation;
 
@@ -42,10 +43,15 @@ public sealed record ShipStats
     internal static ShipClass ClassOfLength(float length) => length <= 30f ? ShipClass.One : ShipClass.Two;
 
     /// <summary>The company's name as the nameplate and the registry write it.</summary>
-    internal static string NameOf(ShipMaker maker) =>
-        maker == ShipMaker.HalvorsenYards ? "Halvorsen Yards" : "Meridian Kinetic";
+    internal static string NameOf(ShipMaker maker) => maker switch
+    {
+        ShipMaker.HalvorsenYards => "Halvorsen Yards",
+        ShipMaker.MeridianKinetic => "Meridian Kinetic",
+        ShipMaker.CorvaneHaulage => "Corvane Haulage",
+        _ => "Sato-Brandt",
+    };
 
     private string MakerName => NameOf(this.Maker);
 
-    private string EraName => this.Era == ShipEra.Early ? "early" : "middle";
+    private string EraName => Wording.Words(this.Era);
 }

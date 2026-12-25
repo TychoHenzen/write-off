@@ -18,10 +18,10 @@ public sealed record LayoutTunables
     public required int Roll { get; init; }
 
     /// <summary>The sizes a Class 1 hauler can be. It carries nothing beside the spine.</summary>
-    public required IReadOnlyList<HaulerSize> ClassOne { get; init; }
+    public required IReadOnlyList<BulkSize> ClassOne { get; init; }
 
     /// <summary>The sizes a Class 2 hauler can be.</summary>
-    public required IReadOnlyList<HaulerSize> ClassTwo { get; init; }
+    public required IReadOnlyList<BulkSize> ClassTwo { get; init; }
 
     /// <summary>The drive pods a Class 2 hauler may have. A seed takes one entry, each equally likely.</summary>
     public required IReadOnlyList<PodSides> DrivePods { get; init; }
@@ -57,7 +57,7 @@ public sealed record LayoutTunables
             .Concat(DrivePods.Count == 0 ? [$"{Name}.drive_pods is empty"] : [])
             .Concat(Falling());
 
-    private static IEnumerable<string> Listed(string name, IReadOnlyList<HaulerSize> sizes, ShipClass size) =>
+    private static IEnumerable<string> Listed(string name, IReadOnlyList<BulkSize> sizes, ShipClass size) =>
         (sizes.Count == 0 ? [$"{name} is empty"] : Array.Empty<string>())
             .Concat(sizes.SelectMany((each, at) => each.Problems($"{name}[{at}]", size)));
 

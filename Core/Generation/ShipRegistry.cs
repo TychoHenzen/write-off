@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Numerics;
 using WriteOff.Core.Geometry;
+using WriteOff.Core.Readouts;
 
 namespace WriteOff.Core.Generation;
 
@@ -19,31 +20,33 @@ internal static class ShipRegistry
     private const int NumberSpan = 9000;
     private const int FirstNumber = 1000;
 
-    /// <summary>The plate of the ship of <paramref name="seed"/>, made by <paramref name="maker"/>.</summary>
-    public static SerialPlate PlateOf(int seed, ShipMaker maker, RegistryTunables registry)
+    /// <summary>The plate of the ship of <paramref name="seed"/> that <paramref name="stats"/> describes.</summary>
+    public static SerialPlate PlateOf(int seed, ShipStats stats, RegistryTunables registry)
     {
+        var maker = stats.Maker;
         var own = string.Concat(registry.PrefixOf(maker), "-", seed.ToString("0000", CultureInfo.InvariantCulture));
         var roll = (ValueNoise.At(At(KindRow), seed) + 1) / 2;
         if (roll < registry.SwappedChance)
         {
-            return Swapped(seed, maker, registry);
+            return Swapped(seed, stats, registry);
         }
 
         var fate = roll < registry.SwappedChance + registry.LostChance
             ? "lost with all hands, insurance paid out"
             : "written off and dumped in the ring";
-        return new SerialPlate(own, $"{own}, {ShipStats.NameOf(maker)} hauler, {fate}");
+        return new SerialPlate(own, $"{own}, {ShipStats.NameOf(maker)} {Wording.Words(stats.Role)}, {fate}");
     }
 
-    private static SerialPlate Swapped(int seed, ShipMaker maker, RegistryTunables registry)
+    private static SerialPlate Swapped(int seed, ShipStats stats, RegistryTunables registry)
     {
-        var other = maker == ShipMaker.HalvorsenYards ? ShipMaker.MeridianKinetic : ShipMaker.HalvorsenYards;
+        var other = stats.Maker == ShipMaker.HalvorsenYards ? ShipMaker.MeridianKinetic : ShipMaker.HalvorsenYards;
         var number = FirstNumber + SeedRoll.Below(NumberSpan, seed, At(NumberRow));
         var serial = string.Concat(registry.PrefixOf(other), "-", number.ToString(CultureInfo.InvariantCulture));
         var old = SeedRoll.Below(registry.Names.Count, seed, At(NameRow));
         var renamed = (old + 1 + SeedRoll.Below(registry.Names.Count - 1, seed, At(RenameRow))) %
             registry.Names.Count;
-        var entry = $"{serial}, {ShipStats.NameOf(other)} hauler {registry.Names[old]}, " +
+        var role = Wording.Words(stats.Role);
+        var entry = $"{serial}, {ShipStats.NameOf(other)} {role} {registry.Names[old]}, " +
             $"active under a new name, {registry.Names[renamed]}";
         return new SerialPlate(serial, entry);
     }

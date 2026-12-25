@@ -22,6 +22,9 @@ internal static class Plating
     /// <summary>The id of the side plate of a bay on the side <paramref name="side"/> points to.</summary>
     public static string SideId(RoomBay bay, int side) => bay.Id($"hull-{ShipSides.Name(side)}");
 
+    /// <summary>The id of the roof plate of a bay.</summary>
+    public static string RoofId(RoomBay bay) => bay.Id("roof");
+
     private static void Side(ShipDraft draft, HullPlan plan, HullSide side)
     {
         var (bay, sign) = (side.Bay, side.Sign);
@@ -38,7 +41,7 @@ internal static class Plating
     private static void Roof(ShipDraft draft, HullPlan plan, RoomBay bay)
     {
         var room = bay.Room;
-        var id = bay.Id("roof");
+        var id = RoofId(bay);
         var box = bay.Along(new(-room.Outer, room.RoofTop), new(room.Outer, room.RoofTop + plan.Thickness));
         draft.Add(Stock.Plate(plan, id, box));
         foreach (var ring in bay.Rings)

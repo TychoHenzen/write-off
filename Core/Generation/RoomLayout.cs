@@ -52,7 +52,7 @@ internal static class RoomLayout
     // plates are the roof and the side walls, and a plate is as heavy as its face is large.
     private static Room Plated(Room room, MakerTunables maker, GeneratorTunables tunables)
     {
-        if (room.Module.Kind != ModuleKind.Cargo)
+        if (!room.Module.IsBulk)
         {
             return room;
         }

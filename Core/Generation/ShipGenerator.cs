@@ -11,20 +11,22 @@ public static class ShipGenerator
     public static GeneratedShip Draft(int seed, GeneratorTunables tunables)
     {
         var maker = MakerStyles.Of(seed);
-        var layout = HaulerLayout.Of(seed, tunables.Layout);
-        var stats = HaulerBy(maker, layout.Length);
+        var role = tunables.Roles.Of(seed);
+        var layout = LayoutOf(role, seed, tunables);
+        var modules = maker.Refitted(layout.Modules, seed);
+        var stats = StatsOf(maker, role, layout.Length);
         return new GeneratedShip
         {
             Seed = seed,
             Stats = stats,
             Roster = tunables.Remains.RosterOf(seed, tunables.Crew.For(stats.Class).Of(seed)),
-            Modules = layout.Modules,
+            Modules = modules,
             Pods = layout.Pods,
-            Lines = [.. Enum.GetValues<NetworkKind>().Select(network => Main(network, maker, layout.Modules))],
-            Fittings = maker.Fittings(layout.Modules, layout.Pods),
+            Lines = [.. Enum.GetValues<NetworkKind>().Select(network => Main(network, maker, modules))],
+            Fittings = maker.Fittings(modules, layout.Pods),
             History = tunables.History.PastOf(seed),
-            Condition = tunables.History.Condition.Of(seed, maker.Era, layout.Modules.Count + layout.Pods.Count),
-            Plate = ShipRegistry.PlateOf(seed, maker.Maker, tunables.Registry),
+            Condition = tunables.History.Condition.Of(seed, maker.Era, modules.Count + layout.Pods.Count),
+            Plate = ShipRegistry.PlateOf(seed, stats, tunables.Registry),
             Escape = tunables.History.EscapeOf(seed),
         };
     }
@@ -62,10 +64,15 @@ public static class ShipGenerator
     private static IReadOnlyList<ShipRule> BrokenBy(GeneratedShip ship, GeneratorTunables tunables) =>
         ShipValidation.BrokenRules(GeneratedShipAssembly.Define(ship, tunables), tunables);
 
-    private static ShipStats HaulerBy(MakerStyle style, float length) =>
+    private static ShipLayout LayoutOf(ShipRole role, int seed, GeneratorTunables tunables) =>
+        role == ShipRole.Hauler
+            ? HaulerLayout.Of(seed, tunables.Layout)
+            : RoleLayout.Of(tunables.Roles.For(role), seed);
+
+    private static ShipStats StatsOf(MakerStyle style, ShipRole role, float length) =>
         new ShipStats
         {
-            Role = ShipRole.Hauler,
+            Role = role,
             Length = length,
             Maker = style.Maker,
             Era = style.Era,
@@ -73,13 +80,17 @@ public static class ShipGenerator
             PlateMaterial = style.Hull,
         };
 
+    // A refitted module stencils its lines the way its own maker does.
+    private static MakerStyle MakerOf(ShipModule module, MakerStyle ships) =>
+        module.Maker is { } own ? MakerStyles.Named(own) : ships;
+
     // ASSUMPTION: each network has one main through every module, whatever the maker, with the power and data cables
     // along the walls and the fuel and coolant pipes under the deck, because only Halvorsen's fuel route is stated.
     private static ShipLine Main(NetworkKind network, MakerStyle maker, IReadOnlyList<ShipModule> modules)
     {
         var place = network is NetworkKind.Fuel or NetworkKind.Coolant ? RunPlace.UnderDeck : RunPlace.AlongWall;
         var runs = modules.Select((module, at) =>
-            new LineRun(at, place) { Stencil = maker.Stencil(network, module.Kind) });
+            new LineRun(at, place) { Stencil = MakerOf(module, maker).Stencil(network, module.Kind) });
         return new ShipLine(network, [.. runs]);
     }
 }

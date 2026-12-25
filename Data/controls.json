@@ -44,6 +44,7 @@
     { "action": "read_records", "label": "Plug a power cell into the computer you aim at, or read the data core on the workshop bench", "keys": ["5"], "listed": false },
     { "action": "field_strip", "label": "Shuttle: hold to cut the wreck ahead", "keys": ["H"] },
     { "action": "batch_preview", "label": "Batch preview (pauses the game)", "keys": ["B"] },
+    { "action": "batch_next_role", "label": "Batch preview: show only the next role", "keys": ["P"], "listed": false },
     { "action": "ring_map", "label": "Ring map", "keys": ["Tab"] },
     { "action": "save_game", "label": "Save the game (F9: load a save)", "keys": ["F5"] },
     { "action": "load_game", "label": "Load a save", "keys": ["F9"], "listed": false },

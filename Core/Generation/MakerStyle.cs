@@ -9,7 +9,7 @@ namespace WriteOff.Core.Generation;
 internal abstract record MakerStyle(ShipMaker Maker, ShipEra Era, Material Hull)
 {
     /// <summary>
-    /// The breakers and valves of a hauler with these modules along its spine and these pods beside them. A pod's
+    /// The breakers and valves of a ship with these modules along its spine and these pods beside them. A pod's
     /// position among the fittings follows the last module of the spine.
     /// </summary>
     public abstract IReadOnlyList<ShipFitting> Fittings(
@@ -17,4 +17,17 @@ internal abstract record MakerStyle(ShipMaker Maker, ShipEra Era, Material Hull)
 
     /// <summary>What the maker stencils along a line where it runs through such a module, or empty.</summary>
     public abstract string Stencil(NetworkKind network, ModuleKind module);
+
+    /// <summary>Whether the maker hides each room's junction box behind ceiling trim.</summary>
+    public virtual bool HidesJunctions => false;
+
+    /// <summary>The modules as the maker leaves the ship: the same list, unless the maker refits its ships.</summary>
+    public virtual IReadOnlyList<ShipModule> Refitted(IReadOnlyList<ShipModule> modules, int seed) => modules;
+
+    /// <summary>One breaker and one valve inside the reactor room, away from every joint.</summary>
+    protected static ShipFitting[] InReactor(IReadOnlyList<ShipModule> modules)
+    {
+        var reactor = Enumerable.Range(0, modules.Count).Single(at => modules[at].Kind == ModuleKind.Reactor);
+        return [new(FittingKind.Breaker, reactor, reactor), new(FittingKind.Valve, reactor, reactor)];
+    }
 }

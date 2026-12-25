@@ -16,7 +16,9 @@ internal sealed record MeridianStyle()
 
     public override string Stencil(NetworkKind network, ModuleKind module) => "";
 
-    private static ShipFitting[] AtJoint(int fore, int aft) =>
+    /// <summary>The labelled breaker and valve where module <paramref name="fore"/> meets <paramref name="aft"/>.
+    /// </summary>
+    internal static ShipFitting[] AtJoint(int fore, int aft) =>
         [Labelled(FittingKind.Breaker, fore, aft), Labelled(FittingKind.Valve, fore, aft)];
 
     private static ShipFitting Labelled(FittingKind kind, int fore, int aft) =>

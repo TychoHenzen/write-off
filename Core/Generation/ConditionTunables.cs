@@ -20,6 +20,9 @@ public sealed record ConditionTunables
     /// <summary>The ages of the ships of the middle era, in years.</summary>
     public required SpanTunables MiddleAge { get; init; }
 
+    /// <summary>The ages of the ships of the late era, in years.</summary>
+    public required SpanTunables LateAge { get; init; }
+
     /// <summary>The power still flowing aboard, in kilowatts.</summary>
     public required SpanTunables Power { get; init; }
 
@@ -32,6 +35,7 @@ public sealed record ConditionTunables
     internal IEnumerable<string> Problems() =>
         EarlyAge.Problems($"{Name}.early_age")
             .Concat(MiddleAge.Problems($"{Name}.middle_age"))
+            .Concat(LateAge.Problems($"{Name}.late_age"))
             .Concat(Power.Problems($"{Name}.power"))
             .Concat(Chance("sealed_chance", SealedChance))
             .Concat(Chance("pressurised_chance", PressurisedChance));
@@ -47,9 +51,16 @@ public sealed record ConditionTunables
     /// </summary>
     internal ShipCondition Of(int seed, ShipEra era, int rooms) => new()
     {
-        Age = (era == ShipEra.Early ? EarlyAge : MiddleAge).At(Roll(seed, 0)),
+        Age = AgesOf(era).At(Roll(seed, 0)),
         Power = Power.At(Roll(seed, 1)),
         Rooms = Aired(seed, rooms),
+    };
+
+    private SpanTunables AgesOf(ShipEra era) => era switch
+    {
+        ShipEra.Early => EarlyAge,
+        ShipEra.Middle => MiddleAge,
+        _ => LateAge,
     };
 
     private List<RoomAir> Aired(int seed, int rooms)

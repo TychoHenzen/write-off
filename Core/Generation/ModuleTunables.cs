@@ -35,9 +35,9 @@ public sealed record ModuleTunables
             .DefaultIfEmpty(0)
             .Max();
 
-    /// <summary>The kits a ship of <paramref name="stats"/>'s maker and class may take, in the order listed.</summary>
-    internal IReadOnlyList<KitTunables> KitsFor(ShipStats stats) =>
-        [.. Kits.Where(kit => kit.Fits(stats.Maker, stats.Class))];
+    /// <summary>The kits for a module of <paramref name="maker"/> in a <paramref name="size"/> ship.</summary>
+    internal IReadOnlyList<KitTunables> KitsFor(ShipMaker maker, ShipClass size) =>
+        [.. Kits.Where(kit => kit.Fits(maker, size))];
 
     internal IEnumerable<string> Problems(string name) =>
         TuningChecks.Positive($"{name}.bays", Bays)

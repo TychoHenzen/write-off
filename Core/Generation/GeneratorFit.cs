@@ -5,7 +5,7 @@ internal static class GeneratorFit
 {
     public static IEnumerable<string> Problems(GeneratorTunables tunables) =>
         Doors(tunables).Concat(Cables(tunables)).Concat(Trenches(tunables))
-            .Concat(Pods(tunables)).Concat(Holds(tunables));
+            .Concat(Pods(tunables)).Concat(Holds(tunables)).Concat(RoleHolds(tunables));
 
     // A doorway has to clear the posts at its sides and leave a lintel under the roof beam.
     private static IEnumerable<string> Doors(GeneratorTunables tunables)
@@ -62,5 +62,20 @@ internal static class GeneratorFit
                 ? null
                 : $"layout.class_two[{at}].length leaves a cargo hold shorter than layout.shortest_hold")
             .OfType<string>();
+    }
+
+    // The same for the other roles: a Class 2 ship's bulk modules share the length its other modules leave.
+    private static IEnumerable<string> RoleHolds(GeneratorTunables tunables) =>
+        from role in tunables.Roles.Roles.Where(entry => entry.Hold is not null)
+        from size in role.Sizes.Where(size => ShipStats.ClassOfLength(size.Length) == ShipClass.Two)
+        where RoleHold(role, size, tunables) < tunables.Layout.ShortestHold
+        select $"roles.{role.Role}: a {size.Length} m ship leaves a bulk module shorter than layout.shortest_hold";
+
+    private static float RoleHold(RoleTunables role, BulkSize size, GeneratorTunables tunables)
+    {
+        var kinds = role.SpineWith(size.Holds).Select(kind => new ShipModule(kind)).ToList();
+        var kept = kinds.Where(module => !module.IsBulk)
+            .Sum(module => tunables.Modules.For(module.Kind).LengthShare) * tunables.Layout.MetresPerShare;
+        return (size.Length - kept) / kinds.Count(module => module.IsBulk);
     }
 }
