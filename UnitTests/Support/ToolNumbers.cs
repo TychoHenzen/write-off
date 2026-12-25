@@ -27,6 +27,7 @@ internal static class ToolNumbers
         Reach = 3,
         PickRadius = 0.5f,
         Driver = new JointSeconds { Bolt = 1.5f, Clip = 0.5f },
+        Surge = 0.4,
         Cutter = new CutterTunables
         {
             Precision = new JointSeconds { Weld = 6, Bolt = 4, Clip = 3 },

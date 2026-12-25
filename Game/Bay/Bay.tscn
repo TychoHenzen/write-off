@@ -45,6 +45,7 @@
 [ext_resource type="Script" path="res://Game/Bay/StoredShelf.cs" id="30_shelf"]
 [ext_resource type="Script" path="res://Game/Bay/BinDevKeys.cs" id="30_bin_dev"]
 [ext_resource type="Script" path="res://Game/Bay/TearDevKeys.cs" id="31_tear_dev"]
+[ext_resource type="Script" path="res://Game/Bay/SurgeDevKeys.cs" id="32_surge_dev"]
 [ext_resource type="Script" path="res://Game/Saves/SaveDesk.cs" id="40_desk"]
 [ext_resource type="PackedScene" path="res://Game/Saves/SaveList.tscn" id="41_saves"]
 [ext_resource type="Script" path="res://Game/Ring/TugRun.cs" id="42_tug"]
@@ -666,6 +667,10 @@ Drops = NodePath("../DropPoints")
 script = ExtResource("30_bin_dev")
 Ship = NodePath("../Ship")
 Drops = NodePath("../DropPoints")
+
+[node name="SurgeDevKeys" type="Node" parent="." node_paths=PackedStringArray("Ship")]
+script = ExtResource("32_surge_dev")
+Ship = NodePath("../Ship")
 
 [node name="TearDevKeys" type="Node" parent="." node_paths=PackedStringArray("Ship", "Drops")]
 script = ExtResource("31_tear_dev")

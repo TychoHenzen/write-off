@@ -23,9 +23,8 @@ public static class RecordsKeyCheck
     public static async Task ExpectPlugged(BreakingBay bay, PartId terminal, Label3D screen)
     {
         var tree = bay.GetTree();
-        var cell = new PartCutter(bay.Ship).CutFree(Computers.IsPowerCell);
-        SmokeChecks.ExpectEqual(cell is not null, true, "whether a battery bank could be loosened");
-        var body = (RigidBody3D)bay.Ship.Bodies.Of(cell!.Id);
+        var cell = LooseCell(bay);
+        var body = (RigidBody3D)bay.Ship.Bodies.Of(cell.Id);
         var at = screen.GlobalPosition;
         var basis = screen.GlobalBasis;
         // The body's origin is not the middle of the part, so the move is measured from the middle.
@@ -43,4 +42,34 @@ public static class RecordsKeyCheck
         SmokeChecks.ExpectEqual(bay.Ship.Graph.Part(terminal).Powered, true, "whether the key powered the terminal");
         SmokeChecks.ExpectEqual(bay.Ship.Bodies.Find(cell.Id) is null, true, "whether the plugged cell is gone");
     }
+
+    /// <summary>
+    /// Looks down at <paramref name="computer"/> with a loosened bank lying to one side of it and taps the records key
+    /// twice, as a player does on a console that has no screen to stand before: the first tap powers it and the second
+    /// unplugs it. The aim, the pick of the part and the key's own wiring are all under test.
+    /// </summary>
+    public static async Task ExpectPlugThenUnplug(BreakingBay bay, PartId computer)
+    {
+        var cell = LooseCell(bay);
+        var body = (RigidBody3D)bay.Ship.Bodies.Of(cell.Id);
+        await BoardLooks.Over(bay, part => part.Id == computer);
+        var beside = Middle(bay, computer) + (Vector3.Right * CellAside);
+        Teleport.Body(body, new Transform3D(body.GlobalBasis, body.GlobalPosition + beside - Middle(bay, cell.Id)));
+        await SmokeChecks.PhysicsFrames(bay.GetTree(), 2);
+
+        await SmokeChecks.Tap(bay.GetTree(), UiActions.ReadRecords);
+        SmokeChecks.ExpectEqual(bay.Ship.Graph.Part(computer).Powered, true, "whether the first tap powered it");
+        await SmokeChecks.Tap(bay.GetTree(), UiActions.ReadRecords);
+        SmokeChecks.ExpectEqual(bay.Ship.Graph.Part(computer).Powered, false, "whether the second tap unplugged it");
+    }
+
+    private static Part LooseCell(BreakingBay bay)
+    {
+        var cell = new PartCutter(bay.Ship).CutFree(Computers.IsPowerCell);
+        SmokeChecks.ExpectEqual(cell is not null, true, "whether a battery bank could be loosened");
+        return cell!;
+    }
+
+    private static Vector3 Middle(BreakingBay bay, PartId part) =>
+        bay.Ship.Bodies.Of(part).ToGlobal(bay.Ship.Graph.Part(part).Shape.Centroid.ToGodot());
 }

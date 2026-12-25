@@ -1,0 +1,31 @@
+[
+  {
+    "name": "e12-console-panel-powered",
+    "shows": "bridge1-console-0",
+    "examples": ["E12"],
+    "press": ["select_driver", "dev_console_powered"],
+    "ship_frame": true,
+    "eye": [1.5, -1.2, -23.9],
+    "target": [0.45, -2.6, -25.3],
+    "wait": 30
+  },
+  {
+    "name": "e12-console-sparks-at-the-last-bolt",
+    "examples": ["E12"],
+    "press": ["dev_free_console"],
+    "ship_frame": true,
+    "eye": [1.5, -1.2, -23.9],
+    "target": [0.45, -2.6, -25.3],
+    "wait": 6
+  },
+  {
+    "name": "e12-console-panel-after-the-surge",
+    "shows": "bridge1-console-0",
+    "examples": ["E12"],
+    "press": ["select_driver"],
+    "ship_frame": true,
+    "eye": [1.5, -1.2, -23.9],
+    "target": [0.45, -2.6, -25.3],
+    "wait": 90
+  }
+]

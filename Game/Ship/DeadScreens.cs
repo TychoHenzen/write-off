@@ -37,6 +37,17 @@ public static class DeadScreens
         Restore(mesh);
     }
 
+    /// <summary>
+    /// Shows <paramref name="computer"/> as it stands now on <paramref name="ship"/>: its signs lit or dark, and its
+    /// screen dead or not, after a power cell was plugged in or unplugged.
+    /// </summary>
+    public static void Relight(ShipView ship, PartId computer)
+    {
+        var mesh = PartNodes.MeshOf(ship.Bodies.Of(computer), computer);
+        PartSigns.Relight(mesh, ship.Graph.Part(computer));
+        Show(mesh, ship.Graph.Part(computer));
+    }
+
     /// <summary>Whether <paramref name="mesh"/> wears the dead look.</summary>
     public static bool Shows(MeshInstance3D mesh) => mesh.MaterialOverride is { ResourceName: DeadName };
 
