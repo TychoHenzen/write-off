@@ -26,15 +26,6 @@ internal static class Drops
     public static readonly DropPoint Shredder = Point(DropKind.Shredder, 28);
     public static readonly DropPoint Recovery = Point(DropKind.RecoveryBay, 32);
 
-    /// <summary>What the recovery bay pays, in round numbers.</summary>
-    public static RecoveryRule Pay { get; } = new()
-    {
-        FeeCredits = 600,
-        RoughShare = 0.25,
-        BonusCredits = 400,
-        Morale = 3,
-    };
-
     public static SortingRules Rules { get; } = new SortingRules
     {
         Catalog = [Listing("ferrous", "#c8423b"), Listing("light_alloy", "#4fa3e0")],
@@ -49,7 +40,7 @@ internal static class Drops
             ComponentMinSide = 0.25f,
             ComponentGap = 0.1f,
         },
-        RecoveryBay = Pay,
+        RecoveryBay = RecoveryPay.Rule,
         Catch = new CatchField { Pull = 3, LinearDamp = 3, AngularDamp = 3 },
         DropPoints = [FerrousBin, AlloyBin, Rack, Chute, TankFarm, Bench, Workshop, Shredder],
     };

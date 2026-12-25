@@ -9,7 +9,7 @@ public sealed class RecoveryRuleTests
 {
     private const string Name = "Marit Solheim";
 
-    private static readonly RecoveryRule Rule = Drops.Pay;
+    private static readonly RecoveryRule Rule = RecoveryPay.Rule;
 
     [Fact]
     [Trait("Example", "E9")]

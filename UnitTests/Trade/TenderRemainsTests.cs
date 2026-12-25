@@ -11,7 +11,7 @@ public sealed class TenderRemainsTests
     public static void Sell_NamedRemainsReturnedWithCare_PaysTheFeeAndTheBonusAndRaisesMorale()
     {
         var third = Trading.OnDay(Trading.FirstDay(), 3);
-        var lot = Drops.Pay.LotOf(Suits.Alone("suit-1", "Marit Solheim"));
+        var lot = RecoveryPay.Rule.LotOf(Suits.Alone("suit-1", "Marit Solheim"));
 
         var sale = Trading.Tender.Sell(third, [lot], Trading.Relay.Board(3));
 
@@ -28,7 +28,7 @@ public sealed class TenderRemainsTests
     public static void Sell_RemainsTheLanceCut_PayLessAndRaiseNoMorale()
     {
         var third = Trading.OnDay(Trading.FirstDay(), 3);
-        var lot = Drops.Pay.LotOf(Suits.Cut("suit-1", "Marit Solheim"));
+        var lot = RecoveryPay.Rule.LotOf(Suits.Cut("suit-1", "Marit Solheim"));
 
         var sale = Trading.Tender.Sell(third, [lot], Trading.Relay.Board(3));
 
@@ -42,7 +42,7 @@ public sealed class TenderRemainsTests
     public static void Sell_OnADayTheTenderDoesNotCall_KeepsTheMoraleAsItWas()
     {
         var first = Trading.FirstDay();
-        var lot = Drops.Pay.LotOf(Suits.Alone("suit-1", "Marit Solheim"));
+        var lot = RecoveryPay.Rule.LotOf(Suits.Alone("suit-1", "Marit Solheim"));
 
         var sale = Trading.Tender.Sell(first, [lot], Trading.Relay.Board(1));
 
@@ -53,7 +53,7 @@ public sealed class TenderRemainsTests
     [Fact]
     public static void Of_TheTendersCall_NamesTheReserveOfficeAsTheBuyer()
     {
-        var lot = Drops.Pay.LotOf(Suits.Alone("suit-1", "Marit Solheim"));
+        var lot = RecoveryPay.Rule.LotOf(Suits.Alone("suit-1", "Marit Solheim"));
 
         var board = Trading.Relay.Board(3);
 

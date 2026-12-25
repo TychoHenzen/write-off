@@ -15,7 +15,7 @@ public sealed class RemainsHandlingTests
 
     private static readonly Part Suit = Remained.First(Ship);
 
-    private static readonly RecoveryRule Rule = Drops.Pay;
+    private static readonly RecoveryRule Rule = RecoveryPay.Rule;
 
     [Fact]
     [Trait("Example", "E9")]

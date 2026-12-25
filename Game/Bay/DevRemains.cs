@@ -41,8 +41,10 @@ public sealed class DevRemains(BreakingBay bay)
         if (graph.Parts.FirstOrDefault(part => Remains.Is(part) && IsFree(graph, part)) is { } free)
         {
             bench.Place(free.Id, at);
+            return;
         }
-        else if (graph.Parts.FirstOrDefault(part => CanLift(graph, part)) is { } suit)
+
+        if (graph.Parts.FirstOrDefault(part => CanLift(graph, part)) is { } suit)
         {
             bench.Lay(part => part.Id == suit.Id, at);
         }

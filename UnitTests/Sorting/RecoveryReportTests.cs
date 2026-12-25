@@ -60,5 +60,5 @@ public sealed class RecoveryReportTests
     }
 
     private static RecoveryReport Report(params Piece[] inside) =>
-        RecoveryReport.Of(Drops.Recovery, inside, Drops.Pay);
+        RecoveryReport.Of(Drops.Recovery, inside, RecoveryPay.Rule);
 }
