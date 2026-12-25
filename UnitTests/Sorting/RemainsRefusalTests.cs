@@ -77,7 +77,7 @@ public sealed class RemainsRefusalTests
         var survey = new DropSurvey(
             Drops.WithRecovery,
             Pricing.List,
-            new Stations(new TankFarm(), new StripBench(Drops.WithRecovery)));
+            new Stations(new TankFarm(), new StripBench(Drops.WithRecovery)) { Hazmat = Trading.Trade.Hazmat });
         foreach (var entry in loose)
         {
             survey.Note(entry);

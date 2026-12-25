@@ -14,6 +14,7 @@ internal sealed class ReportBuilder
     private readonly StripBench _bench;
     private readonly WorkshopDesk _desk;
     private readonly RecoveryRule _recovery;
+    private readonly HazmatTerms? _hazmat;
 
     /// <param name="rules">The drop points and their rules.</param>
     /// <param name="prices">What the boxes' contents sell for.</param>
@@ -22,6 +23,7 @@ internal sealed class ReportBuilder
     {
         _prices = prices;
         _recovery = rules.RecoveryBay;
+        _hazmat = stations.Hazmat;
         _terms = new BinTerms(rules.Grades, prices);
         _values = new PartValues(rules.PartsRack, prices);
         _tanks = stations.Tanks;
@@ -55,13 +57,14 @@ internal sealed class ReportBuilder
         DropKind.StripBench => BenchReport.Of(point, inside, _bench),
         DropKind.WorkshopBench => WorkshopReport.Of(point, inside, _desk),
         DropKind.Shredder => ShredderReport.Of(point, inside),
+        DropKind.HazmatLocker => HazmatReport.Of(point, inside, _hazmat),
         _ => throw new ArgumentOutOfRangeException(nameof(point), point.Kind, "Unknown kind of drop point."),
     };
 
     /// <summary>
     /// The pieces of <paramref name="inside"/>, the pieces in the box at <paramref name="point"/>, that
     /// <see cref="ReportStock"/> counts as stock to sell: all of a bin's or the chute's, and the parts the rack takes.
-    /// The bench holds work in hand, the workshop holds the data cores the broker buys and no other piece, and the
+    /// The bench holds work in hand, the workshop holds data cores, the hazmat locker holds reactor cores, and the
     /// tank farm takes no pieces. Crew remains are stock of the recovery bay alone.
     /// </summary>
     public IEnumerable<Piece> ForSale(DropPoint point, IReadOnlyList<Piece> inside) =>
@@ -74,6 +77,7 @@ internal sealed class ReportBuilder
         DropKind.Bin or DropKind.MixedChute => inside,
         DropKind.WorkshopBench => inside.Where(piece => _desk.Broker is not null && BrokerDesk.Takes(piece)),
         DropKind.PartsRack => inside.Where(piece => _values.Rack.Refusal(piece) is null),
+        DropKind.HazmatLocker => inside.Where(HazmatReport.Takes),
         _ => [],
     };
 
