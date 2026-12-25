@@ -58,4 +58,13 @@ public sealed class DistressNoticeTests
         Assert.Equal([Tender, NoWreck], empty[..2]);
         Assert.Equal(full[2..], empty[2..]);
     }
+
+    [Fact]
+    [Trait("Example", "E5")]
+    public static void Notice_Rescue_SaysThePlayerWasTreated()
+    {
+        var today = OutOfAir(1) with { Stored = OutOfAir(1).Stored with { Health = 0 } };
+
+        Assert.Contains("Your injuries were treated", Call.Notice(today, JawsState.Full));
+    }
 }

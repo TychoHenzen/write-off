@@ -19,6 +19,8 @@ public partial class StationStores : Node
     private StationRescue _rescue = null!;
     private SuitAir _suitAir = null!;
     private SuppliesPanel _panel = null!;
+    private HealthCare _health = null!;
+    private HealthTunables _healthTunables = null!;
 
     [Export]
     public HudLayer Hud { get; set; } = null!;
@@ -46,10 +48,13 @@ public partial class StationStores : Node
     {
         var tunables = DataFiles.Load<SurvivalTunables>("survival.json");
         var distressTunables = DataFiles.Load<DistressTunables>("distress.json");
+        var healthTunables = DataFiles.Load<HealthTunables>("health.json");
+        _healthTunables = healthTunables;
+        _health = new HealthCare(healthTunables);
         _suitAir = new SuitAir(distressTunables);
         var tender = new Tender(DataFiles.Load<TradeTunables>("trade.json"));
         Catalogue = new Catalogue(DataFiles.Load<ModuleTunables>("modules.json"), tender, tunables);
-        _rescue = new StationRescue(this, distressTunables);
+        _rescue = new StationRescue(this, distressTunables, healthTunables);
         _panel = new SuppliesPanel(Hud, Catalogue.Use, _suitAir);
         if (OS.IsDebugBuild())
         {
@@ -64,9 +69,13 @@ public partial class StationStores : Node
     {
         _suitAir.Breathe(_today.Stored, delta);
         Tired.Tiredness.Wellbeing = Wellbeing.On(_today);
-        if (_suitAir.Gone)
+        if (_suitAir.Gone || _today.Stored.Health <= 0)
         {
             Rescue();
+        }
+        if (Input.IsActionJustPressed("use_medical_treatment"))
+        {
+            Treat();
         }
         // The suit air falls with every frame of play, so the panel's line for it must follow.
         _panel.Show(_today);
@@ -79,6 +88,22 @@ public partial class StationStores : Node
         Bay.Drops.Stored = today.Stock;
         _panel.Show(today);
     }
+
+    /// <summary>Applies <paramref name="damage"/> health points of injury.</summary>
+    public void Injure(double damage) => Track(_today with { Stored = HealthCare.Injured(_today.Stored, damage) });
+
+    /// <summary>Uses a medical treatment when the player is injured and one is in store.</summary>
+    public void Treat() => Track(_today with { Stored = _health.Treated(_today.Stored) });
+
+    /// <summary>Applies the health cost of a loose piece hitting the player.</summary>
+    public void HitByPiece(double massKg, double closingSpeed) =>
+        Track(_today with { Stored = _health.HitByPiece(_today.Stored, massKg, closingSpeed) });
+
+    /// <summary>Health lost when a room's blowout catches the suit.</summary>
+    public void HurtByBlowout() => Injure(_healthTunables.BlowoutDamage);
+
+    /// <summary>Health lost when the player's cut ignites a live line.</summary>
+    public void HurtByFire() => Injure(_healthTunables.FireDamage);
 
     /// <summary>A night passes: the shredder sorts its hopper, and the player eats, drinks and wakes.</summary>
     public void Sleep()

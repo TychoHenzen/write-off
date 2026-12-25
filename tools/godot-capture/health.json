@@ -1,0 +1,8 @@
+[
+  {
+    "name": "health-on-the-supplies-panel",
+    "eye": [0, 0, 35],
+    "target": [0, -6, -10],
+    "wait": 30
+  }
+]

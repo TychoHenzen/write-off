@@ -6,10 +6,10 @@ namespace WriteOff.Game.Bay;
 /// The Tender's rescue of the station's stores. The distress call is counted in what a day uses with the built modules
 /// running, so the rescue's floor of each store is the same runway the night screen shows.
 /// </summary>
-public sealed class StationRescue(StationStores stores, DistressTunables tunables)
+public sealed class StationRescue(StationStores stores, DistressTunables tunables, HealthTunables health)
 {
     /// <summary>The distress call for the day the player is on.</summary>
-    public DistressCall Distress() => new(stores.Catalogue.Use(stores.Today), tunables);
+    public DistressCall Distress() => new(stores.Catalogue.Use(stores.Today), tunables, health);
 
     /// <summary>
     /// The suit air is gone: the notice says why, the jaws let go of the wreck, and the suit air is refilled. Returns

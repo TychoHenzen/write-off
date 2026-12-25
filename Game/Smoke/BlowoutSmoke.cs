@@ -44,6 +44,7 @@ public partial class BlowoutSmoke : Node
 
         await SmokeChecks.Hold(tree, ToolControls.UseTool, LanceBoltFrames);
         SmokeChecks.ExpectEqual(BaySmoke.JointAt(Bay, PlateBolt), null, "the plate's bolt after the lance");
+        SmokeChecks.ExpectEqual(Bay.Stores.Today.Stored.Health, 80.0, "the player's health after the blowout");
         ExpectThrown();
         SmokeChecks.ExpectEqual(Jets().Count(jet => jet.Air.Emitting), 1, "the jets rushing out right after the cut");
 

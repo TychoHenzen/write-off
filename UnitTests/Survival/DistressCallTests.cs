@@ -24,6 +24,25 @@ public sealed class DistressCallTests
     }
 
     [Fact]
+    [Trait("Example", "E5")]
+    public static void Rescue_HealthAtZero_WakesWithFiftyHealth()
+    {
+        var today = OutOfAir(20) with { Stored = OutOfAir(20).Stored with { Health = 0 } };
+
+        var morning = Call.Rescue(today);
+
+        Assert.Equal(Health.RescueHealth, morning.Stored.Health);
+    }
+
+    [Fact]
+    public static void Rescue_HealthAboveZero_LeavesItAlone()
+    {
+        var today = OutOfAir(20) with { Stored = OutOfAir(20).Stored with { Health = 60 } };
+
+        Assert.Equal(60, Call.Rescue(today).Stored.Health);
+    }
+
+    [Fact]
     [Trait("Example", "E14")]
     public static void Rescue_OneDayOfFoodAndWaterAndNoAir_WakesWithTwoDaysOfEachStore()
     {
@@ -41,7 +60,7 @@ public sealed class DistressCallTests
         var use = Trading.Shelf.Use(built);
         var tunables = DataFile.Load<DistressTunables>("distress.json");
 
-        var morning = new DistressCall(use, tunables).Rescue(built);
+        var morning = new DistressCall(use, tunables, Health).Rescue(built);
 
         Assert.True(use.DailyOxygenKg < Tunables.DailyOxygenKg);
         Assert.Equal(tunables.MinimumDays * use.DailyOxygenKg, morning.Stored.OxygenKg, Precision);

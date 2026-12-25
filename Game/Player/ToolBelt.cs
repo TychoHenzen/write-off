@@ -1,6 +1,9 @@
 using System.Linq;
 using Godot;
+using WriteOff.Core.Ships;
 using WriteOff.Core.Tools;
+using WriteOff.Game.Bay;
+using WriteOff.Game.Common;
 using WriteOff.Game.Ship;
 
 namespace WriteOff.Game.Player;
@@ -33,6 +36,8 @@ public partial class ToolBelt : Node
 
     /// <summary>The player's tiredness, which lets go of the tool and drifts the hand off the crosshair.</summary>
     public TirednessDriver Tired { get; set; } = null!;
+
+    public StationStores Stores { get; set; } = null!;
 
     /// <summary>The tool state. Set by <see cref="Configure"/>.</summary>
     public ToolHand Hand => _hand!;
@@ -75,6 +80,7 @@ public partial class ToolBelt : Node
         {
             _ship.Apply(change);
             SuitShove.By(change, _ship, Suit);
+            Injure(change);
         }
     }
 
@@ -84,5 +90,19 @@ public partial class ToolBelt : Node
         var lance = Hand.Selection.Mode == CutterMode.Lance;
         (lance ? PrecisionMark : LanceMark).Hide();
         (lance ? LanceMark : PrecisionMark).Track(Hand, _ship!);
+    }
+
+    private void Injure(ShipChange change)
+    {
+        if (change is Severance { BlewOut: true } blowout
+            && Blowout.Shove(blowout, _ship!.ToLocal(Suit.GlobalPosition).ToNumerics(), _ship.Hazards)
+                != System.Numerics.Vector3.Zero)
+        {
+            Stores.HurtByBlowout();
+        }
+        if (change is Severance { Ignited: true })
+        {
+            Stores.HurtByFire();
+        }
     }
 }

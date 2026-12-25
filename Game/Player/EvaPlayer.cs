@@ -1,5 +1,8 @@
+using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using WriteOff.Core.Eva;
+using WriteOff.Game.Bay;
 using WriteOff.Game.Common;
 
 namespace WriteOff.Game.Player;
@@ -11,6 +14,7 @@ namespace WriteOff.Game.Player;
 public partial class EvaPlayer : CharacterBody3D
 {
     private Thrusters? _thrusters;
+    private readonly HashSet<RigidBody3D> _touchingPieces = [];
 
     /// <summary>The suit's hand tools.</summary>
     [Export]
@@ -19,6 +23,9 @@ public partial class EvaPlayer : CharacterBody3D
     /// <summary>The player's tiredness, which a wave uses to slow the suit's controls and the tools.</summary>
     [Export]
     public TirednessDriver Tired { get; set; } = null!;
+
+    [Export]
+    public StationStores Stores { get; set; } = null!;
 
     /// <summary>Gives the player its suit. The player stays still until this is called.</summary>
     public void Configure(EvaTunables tunables)
@@ -31,10 +38,33 @@ public partial class EvaPlayer : CharacterBody3D
     {
         SetPhysicsProcess(_thrusters is not null);
         Tools.Tired = Tired;
+        Tools.Stores = Stores;
         Input.MouseMode = MouseLook.Held;
     }
 
     public override void _UnhandledInput(InputEvent @event) => _thrusters?.Look(@event);
 
-    public override void _PhysicsProcess(double delta) => _thrusters!.Fly(this, delta, Tired.ControlResponse);
+    public override void _PhysicsProcess(double delta)
+    {
+        _thrusters!.Fly(this, delta, Tired.ControlResponse);
+        HitLoosePiece(delta);
+    }
+
+    private void HitLoosePiece(double delta)
+    {
+        var touching = new HashSet<RigidBody3D>();
+        for (var index = 0; index < GetSlideCollisionCount(); index++)
+        {
+            var collision = GetSlideCollision(index);
+            if (collision.GetCollider() is RigidBody3D piece
+                && Stores.Bay.Ship.Bodies.Free.All.Contains(piece)
+                && touching.Add(piece)
+                && _touchingPieces.Add(piece))
+            {
+                var motion = (collision.GetTravel() + collision.GetRemainder()) / (float)delta;
+                Stores.HitByPiece(piece.Mass, (motion - collision.GetColliderVelocity()).Length());
+            }
+        }
+        _touchingPieces.IntersectWith(touching);
+    }
 }

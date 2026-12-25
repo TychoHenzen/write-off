@@ -52,6 +52,26 @@ public sealed class SavedStateTests
     }
 
     [Fact]
+    [Trait("Example", "E6")]
+    public static void SavedStation_WrittenAndRead_KeepsThePlayersHealth()
+    {
+        var day = new Upkeep(DataFile.Load<SurvivalTunables>("survival.json")).FirstDay() with
+        {
+            Stored = new Upkeep(DataFile.Load<SurvivalTunables>("survival.json")).FirstDay().Stored with { Health = 60 },
+        };
+        var saved = new SavedStation
+        {
+            Day = day,
+            Tired = new TirednessState { TiredSeconds = 0, WaveSeconds = 0 },
+            SuitAirSeconds = 0,
+        };
+
+        var read = SaveJson.Read<SavedStation>(SaveJson.Write(saved), "test");
+
+        Assert.Equal(60, read.Day.Stored.Health);
+    }
+
+    [Fact]
     public static void FieldStripState_GivenToAFreshWreck_LeavesTheSamePartsAndCutInHand()
     {
         var net = new CargoNet(FieldWrecks.Field);

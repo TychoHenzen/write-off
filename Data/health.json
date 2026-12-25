@@ -1,0 +1,10 @@
+{
+  "maximum": 100,
+  "blowout_damage": 20,
+  "fire_damage": 10,
+  "treatment_healing": 25,
+  "rescue_health": 50,
+  "piece_minimum_kg": 100,
+  "joules_per_health": 20,
+  "maximum_piece_damage": 40
+}
