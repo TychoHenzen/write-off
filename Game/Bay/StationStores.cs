@@ -62,6 +62,7 @@ public partial class StationStores : Node
     public override void _PhysicsProcess(double delta)
     {
         _suitAir.Breathe(_today.Stored, delta);
+        Tired.Tiredness.Wellbeing = Wellbeing.On(_today);
         if (_suitAir.Gone)
         {
             Rescue();
