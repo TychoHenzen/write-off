@@ -2,7 +2,6 @@ using System;
 using System.Linq;
 using System.Threading.Tasks;
 using Godot;
-using WriteOff.Core.Power;
 using WriteOff.Core.Ships;
 using WriteOff.Core.Tools;
 using WriteOff.Game.Bay;
@@ -46,22 +45,10 @@ public partial class SurgeSmoke : Node
         SmokeChecks.Pass(this);
     }
 
-    // Pulls a cell loose, sets it beside the console, and presses the records key's plug twice: it plugs, then unplugs.
+    // Taps the records key twice at the console, as a player does: it plugs a cell, then unplugs it.
     private async Task Unplugged()
     {
-        var ship = Bay.Ship;
-        var cell = new PartCutter(ship).CutFree(Computers.IsPowerCell);
-        SmokeChecks.ExpectEqual(cell is not null, true, "whether a battery bank could be loosened");
-        var body = (RigidBody3D)ship.Bodies.Of(cell!.Id);
-        var near = Middle(Console) + Vector3.Up;
-        Teleport.Body(body, new Transform3D(body.GlobalBasis, body.GlobalPosition + near - Middle(cell.Id)));
-        await SmokeChecks.PhysicsFrames(GetTree(), 2);
-        var plugs = new ComputerPlugs(Bay, new ShipComputers(DataFiles.Load<PowerTunables>("power.json"), "key"));
-
-        plugs.Press(Console);
-        SmokeChecks.ExpectEqual(Powered(), true, "whether the cell powered the console");
-        plugs.Press(Console);
-        SmokeChecks.ExpectEqual(Powered(), false, "whether the second press unplugged it");
+        await RecordsKeyCheck.ExpectPlugThenUnplug(Bay, Console);
         Free(Console);
     }
 
@@ -83,12 +70,7 @@ public partial class SurgeSmoke : Node
         }
     }
 
-    private bool Powered() => Bay.Ship.Graph.Part(Console).Powered;
-
     private double Condition(PartId part) => Math.Round(Bay.Ship.Graph.Part(part).Condition, 6);
 
     private int Sparks() => CutEffects.Of(Bay.Ship).GetChildren().OfType<SurgeSparks>().Count();
-
-    private Vector3 Middle(PartId part) =>
-        Bay.Ship.Bodies.Of(part).ToGlobal(Bay.Ship.Graph.Part(part).Shape.Centroid.ToGodot());
 }
