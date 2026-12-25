@@ -6,6 +6,7 @@ internal static class SpineMeasures
     // Rooms are numbered by kind, so a room's id stays the same however many holds a ship has: the bridge is 1, the
     // quarters 2, the first hold 3, the reactor 4 and the drive 5, and each module after those takes the next number.
     private const int Kinds = 5;
+    private const int FirstHold = 3;
 
     /// <summary>
     /// The length of each module, front to back. A Class 2 ship's modules other than its bulk modules keep their own
@@ -29,23 +30,23 @@ internal static class SpineMeasures
 
     public static IReadOnlyList<int> Numbers(IReadOnlyList<ShipModule> modules)
     {
-        var (seen, next, numbers) = (new HashSet<ModuleKind>(), Kinds, new List<int>());
+        var (next, holds, numbers) = (Kinds, 0, new List<int>());
         foreach (var module in modules)
         {
-            numbers.Add(FixedNumber(module.Kind, seen.Add(module.Kind)) ?? ++next);
+            var firstHold = module.Kind == ModuleKind.Cargo && holds++ == 0;
+            numbers.Add(firstHold ? FirstHold : FixedNumber(module.Kind) ?? ++next);
         }
 
         return numbers;
     }
 
     // The number a kind always takes, or null for a module that takes the next free one.
-    private static int? FixedNumber(ModuleKind kind, bool first) => kind switch
+    private static int? FixedNumber(ModuleKind kind) => kind switch
     {
         ModuleKind.Bridge => 1,
         ModuleKind.Quarters => 2,
         ModuleKind.Reactor => 4,
         ModuleKind.Drive => Kinds,
-        ModuleKind.Cargo when first => 3,
         _ => null,
     };
 }
