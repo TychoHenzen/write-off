@@ -683,7 +683,7 @@
     "ceiling_trim_width": 1.4
   },
   "outfit": {
-    "tank": { "radius": 1.3, "length_share": 0.7, "sink": 0.2, "materials": [{ "material": "ferrous", "mass": 400 }], "fluids": [{ "fluid": "fuel", "mass": 1800 }] },
+    "tank": { "radius": 2.4, "length_share": 0.88, "sink": 0.2, "materials": [{ "material": "ferrous", "mass": 400 }], "fluids": [{ "fluid": "fuel", "mass": 1800 }] },
     "porthole": { "radius": 0.45, "count": 8, "span_share": 0.8, "lift": 0.4 },
     "cabin_door": { "size": { "x": 0.08, "y": 1.9, "z": 0.9 }, "materials": [{ "material": "polymer", "mass": 6 }, { "material": "ferrous", "mass": 4 }] }
   },

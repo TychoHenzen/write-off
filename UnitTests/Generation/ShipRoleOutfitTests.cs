@@ -55,4 +55,21 @@ public sealed class ShipRoleOutfitTests
             Assert.Equal(2 * tanks, parts.Count(part => part.Look == "outer-tank"));
             Assert.Equal(2 * decks * Outfit.Porthole.Count, parts.Count(part => part.Look == SkinParts.PortholeLook));
         });
+
+    [Fact]
+    [Trait("Example", "E3")]
+    public static void Define_ATanksTank_IsABigCylinderWithCapsAndStrapsBoltedToIt() =>
+        Assert.All(OfRole(ShipRole.Tanker), ship =>
+        {
+            var parts = Hauled.Definition(ship.Seed).Parts;
+            var (top, bottom) = (parts.Max(part => part.Center.Y + (part.Size.Y / 2)), parts.Min(part => part.Center.Y - (part.Size.Y / 2)));
+            foreach (var tank in parts.Where(part => part.Look == "outer-tank"))
+            {
+                var held = Hauled.Definition(ship.Seed).Joints.SelectMany(joint => new[] { (joint.A, joint.B), (joint.B, joint.A) });
+
+                Assert.True(tank.Size.Y >= 0.3 * (top - bottom), $"{tank.Id} is {tank.Size.Y} m tall in a hull {top - bottom} m tall");
+                Assert.Equal(4, parts.Count(part => part.Look == "outer-tank-cap" && part.Id.StartsWith(tank.Id, StringComparison.Ordinal)));
+                Assert.Equal(3, held.Count(pair => pair.Item1 == tank.Id && pair.Item2.Contains("-strap-", StringComparison.Ordinal)));
+            }
+        });
 }
