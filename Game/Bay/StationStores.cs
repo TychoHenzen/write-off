@@ -56,6 +56,7 @@ public partial class StationStores : Node
             StoresDevKeys.AddTo(this, _suitAir, _rescue);
             ShredderDevKeys.AddTo(this);
             RemainsDevKeys.AddTo(this);
+            MakersDevKeys.AddTo(this);
         }
         Track(tender.Opening(new Upkeep(tunables).FirstDay()));
     }
