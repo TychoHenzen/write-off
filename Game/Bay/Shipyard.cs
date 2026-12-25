@@ -47,8 +47,9 @@ public sealed class Shipyard
 
     private PriceList Prices { get; } = DataFiles.Load<PriceList>("prices.json");
 
-    /// <summary>The batch of seeds the preview shows.</summary>
-    public IReadOnlyList<BatchEntry> Batch() => ShipBatch.Of(Generator);
+    /// <summary>The batch of seeds the preview shows, or the ships of <paramref name="role"/> when given.</summary>
+    public IReadOnlyList<BatchEntry> Batch(ShipRole? role) =>
+        role is { } only ? ShipBatch.Of(Generator, only) : ShipBatch.Of(Generator);
 
     /// <summary>The graph of <paramref name="ship"/>, which <paramref name="source"/> asked for.</summary>
     public StructureGraph Assemble(ShipDefinition ship, string source)

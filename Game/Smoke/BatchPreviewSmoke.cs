@@ -10,7 +10,8 @@ namespace WriteOff.Game.Smoke;
 /// <summary>
 /// A scripted check of the batch preview, opened over the day's price board: a mouse click on the second card docks
 /// seed 2's hauler. Opened again, the
-/// preview holds the first card in focus, every card shows its seed's words and ship, the arrow keys move the focus,
+/// preview holds the first card in focus, every card shows its seed's words and ship, the next-role key shows one role
+/// at a time and then every seed again, the arrow keys move the focus,
 /// and Enter on the fifth card closes the preview on the bay with seed 5's hauler in the jaws.
 /// </summary>
 public partial class BatchPreviewSmoke : Node
@@ -59,7 +60,10 @@ public partial class BatchPreviewSmoke : Node
     {
         await SmokeChecks.Tap(GetTree(), UiActions.BatchPreview);
         ExpectFocus(1, "the preview opens");
-        BatchCards.Expect(Bay.Batch, DataFiles.Load<GeneratorTunables>(Shipyard.GeneratorFile));
+        var tunables = DataFiles.Load<GeneratorTunables>(Shipyard.GeneratorFile);
+        BatchCards.Expect(Bay.Batch, tunables);
+        await BatchCards.CycleRoles(GetTree(), Bay.Batch, tunables);
+        ExpectFocus(1, "the roles come round");
     }
 
     private async Task AcceptDocksSeed5()
@@ -72,7 +76,7 @@ public partial class BatchPreviewSmoke : Node
 
         // Every odd seed gives the same parts, so the hauler after this one shows which seed the berth built from.
         await SmokeChecks.Tap(GetTree(), UiActions.NextHauler);
-        ExpectTitle("Seed 6: Meridian Kinetic, middle, 62 m");
+        ExpectTitle("Seed 6: Sato-Brandt, late, 62 m");
     }
 
     private async Task ExpectDocked(string title)

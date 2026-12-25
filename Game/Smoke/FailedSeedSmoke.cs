@@ -8,12 +8,14 @@ using WriteOff.Game.Common;
 namespace WriteOff.Game.Smoke;
 
 /// <summary>
-/// A scripted check of the batch preview on data that fails every even seed: those cards show no ship, wear a box of
-/// their own and cannot be picked, so that a click on one leaves the preview open.
+/// A scripted check of the batch preview on data that fails every even seed but the fourth: those cards show no ship,
+/// wear a box of their own and cannot be picked, so that a click on one leaves the preview open. Seed 4 is a Corvane
+/// ship, built in the Halvorsen way, so it stays under the top.
 /// </summary>
 public partial class FailedSeedSmoke : Node
 {
-    // A top of 30,000 credits turns every Meridian hauler down, and with no rebuild allowed its seed gives no ship.
+    // A top of 30,000 credits turns every Meridian and Sato-Brandt ship down, and with no rebuild allowed its seed
+    // gives no ship.
     private const int MeridianTooDear = 30000;
 
     [Export]
@@ -40,7 +42,7 @@ public partial class FailedSeedSmoke : Node
     {
         var failed = Bay.Batch.Ships.Select((card, at) => (card, Seed: at + 1)).Where(entry => entry.card.Disabled);
         var seeds = string.Join(' ', failed.Select(entry => entry.Seed));
-        SmokeChecks.ExpectEqual(seeds, "2 4 6 8 10 12", "the failed seeds");
+        SmokeChecks.ExpectEqual(seeds, "2 6 8 10 12", "the failed seeds");
 
         var card = Bay.Batch.Ships[1];
         var sameBox = card.GetThemeStylebox("disabled") == card.GetThemeStylebox("normal");

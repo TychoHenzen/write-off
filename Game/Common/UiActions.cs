@@ -14,6 +14,7 @@ public static class UiActions
     public static readonly StringName NextHauler = "next_hauler";
     public static readonly StringName ClearBerth = "clear_berth";
     public static readonly StringName BatchPreview = "batch_preview";
+    public static readonly StringName BatchNextRole = "batch_next_role";
     public static readonly StringName BoardShuttle = "board_shuttle";
     public static readonly StringName LaunchShuttle = "launch_shuttle";
     public static readonly StringName LongRangeScan = "long_range_scan";
@@ -42,8 +43,8 @@ public static class UiActions
     public static IReadOnlyList<string> All { get; } =
     [
         ReleaseMouse, ToggleHelp, ToggleStructureOverlay, ToggleMaterialOverlay, SendFeedback, NextHauler,
-        ClearBerth, BatchPreview, BoardShuttle, LaunchShuttle, LongRangeScan, ClosePass, TowLock, TowPulse, TowRelease,
-        EndDay, PriceBoard, OpenTender, TenderSell, OpenSupplies, SupplyUp, SupplyDown, SupplyLeft, SupplyRight,
-        BuySupply, OpenCatalogue, FieldStrip, RingMap, SaveGame, LoadGame, ReadRecords,
+        ClearBerth, BatchPreview, BatchNextRole, BoardShuttle, LaunchShuttle, LongRangeScan, ClosePass, TowLock,
+        TowPulse, TowRelease, EndDay, PriceBoard, OpenTender, TenderSell, OpenSupplies, SupplyUp, SupplyDown,
+        SupplyLeft, SupplyRight, BuySupply, OpenCatalogue, FieldStrip, RingMap, SaveGame, LoadGame, ReadRecords,
     ];
 }

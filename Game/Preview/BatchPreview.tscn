@@ -59,12 +59,13 @@ Button/styles/hover_pressed = SubResource("StyleBoxFlat_hover")
 Button/styles/normal = SubResource("StyleBoxFlat_card")
 Button/styles/pressed = SubResource("StyleBoxFlat_hover")
 
-[node name="BatchPreview" type="CanvasLayer" node_paths=PackedStringArray("Grid")]
+[node name="BatchPreview" type="CanvasLayer" node_paths=PackedStringArray("Grid", "Hint")]
 process_mode = 3
 layer = 3
 visible = false
 script = ExtResource("1_batch")
 Grid = NodePath("Screen/Centre/Rows/Grid")
+Hint = NodePath("Screen/Centre/Rows/Hint")
 Card = ExtResource("2_card")
 
 [node name="Screen" type="PanelContainer" parent="."]

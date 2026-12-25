@@ -58,7 +58,7 @@ public partial class NextHaulerSmoke : Node
         await Dock("Seed 3: Halvorsen Yards, early, 48 m");
         ReportedShip.Expect(Bay, "- Docked ship: Halvorsen Yards, early, 48 m, seed 3");
         seen.Add(Arranged());
-        await Dock("Seed 4: Meridian Kinetic, middle, 69 m");
+        await Dock("Seed 4: Corvane Haulage, middle, 69 m");
         seen.Add(Arranged());
     }
 

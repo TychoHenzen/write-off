@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using WriteOff.Core.Generation;
 using WriteOff.Game.Bay;
 using WriteOff.Game.Common;
 
@@ -8,14 +9,20 @@ namespace WriteOff.Game.Preview;
 
 /// <summary>
 /// The batch preview: the ships of a batch's seeds side by side, each on a card that docks its hauler, picked with the
-/// mouse or with the arrow keys and Enter. It pauses play and frees the mouse while open, so a click works no tool.
+/// mouse or with the arrow keys and Enter. The next-role key narrows it to the ships of one role at a time. It pauses
+/// play and frees the mouse while open, so a click works no tool.
 /// </summary>
 public partial class BatchPreview : CanvasLayer
 {
     private Berth _berth = null!;
+    private ShipRole? _role;
 
     [Export]
     public GridContainer Grid { get; set; } = null!;
+
+    /// <summary>The line that tells which role the cards show.</summary>
+    [Export]
+    public Label Hint { get; set; } = null!;
 
     /// <summary>The scene of one seed's card.</summary>
     [Export]
@@ -29,6 +36,14 @@ public partial class BatchPreview : CanvasLayer
 
     public override void _UnhandledInput(InputEvent @event)
     {
+        if (Visible && @event.IsActionPressed(UiActions.BatchNextRole))
+        {
+            GetViewport().SetInputAsHandled();
+            _role = ShipBatch.RoleAfter(_role);
+            Fill();
+            Grid.GetChildOrNull<Control>(0)?.GrabFocus();
+            return;
+        }
         if (!@event.IsActionPressed(UiActions.BatchPreview))
         {
             return;
@@ -36,7 +51,6 @@ public partial class BatchPreview : CanvasLayer
 
         GetViewport().SetInputAsHandled();
 
-        // The batch builds every ship it shows, so it waits until someone looks.
         if (Grid.GetChildCount() == 0)
         {
             Fill();
@@ -47,8 +61,10 @@ public partial class BatchPreview : CanvasLayer
 
     private void Fill()
     {
+        BatchGrid.Clear(Grid);
+        BatchGrid.Describe(Hint, _role);
         var looks = _berth.Yard.Looks();
-        foreach (var entry in _berth.Yard.Batch())
+        foreach (var entry in _berth.Yard.Batch(_role))
         {
             var card = Card.Instantiate<BatchCard>();
             card.Text = entry.Label;
@@ -61,18 +77,7 @@ public partial class BatchPreview : CanvasLayer
             }
         }
 
-        LinkInSeedOrder(Ships);
-    }
-
-    // Godot's own search stops at the end of a row, so left and right are linked from each card to the next seed's.
-    private static void LinkInSeedOrder(IReadOnlyList<Button> ships)
-    {
-        for (var at = 0; at < ships.Count; at++)
-        {
-            var next = ships[(at + 1) % ships.Count];
-            ships[at].FocusNeighborRight = ships[at].GetPathTo(next);
-            next.FocusNeighborLeft = next.GetPathTo(ships[at]);
-        }
+        BatchGrid.LinkInSeedOrder(Ships);
     }
 
     private void Pick(int seed)
