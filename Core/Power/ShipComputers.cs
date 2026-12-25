@@ -18,16 +18,29 @@ public sealed class ShipComputers(PowerTunables tunables, string key)
     public PlugResult Plug(StructureGraph graph, PlugAttempt attempt)
     {
         var computer = graph.Part(attempt.Computer);
-        if (!Computers.IsTerminal(computer))
+        if (!Computers.TakesPower(computer))
         {
             return new(null, string.Empty);
         }
 
         var refusal = Refusal(graph, computer, attempt);
         return refusal is null
-            ? new(Computers.Plug(graph, computer.Id), $"Power cell plugged in. {computer.Id} lists its records")
+            ? new(Computers.Plug(graph, computer.Id), Plugged(computer))
             : new(null, refusal);
     }
+
+    /// <summary>
+    /// Pulls the power cell out of <paramref name="computer"/>, so it is dead again, and says so. A part that has no
+    /// power cell in it is left as it is.
+    /// </summary>
+    public static PlugResult Unplug(StructureGraph graph, PartId computer) =>
+        graph.Part(computer) is { Powered: true } part
+            ? new(Computers.Unplug(graph, computer), $"Power cell unplugged. {part.Id} is dead again")
+            : new(null, string.Empty);
+
+    private static string Plugged(Part computer) => Computers.IsTerminal(computer)
+        ? $"Power cell plugged in. {computer.Id} lists its records"
+        : $"Power cell plugged in. {computer.Id} is powered, so freeing it now would surge it";
 
     private string? Refusal(StructureGraph graph, Part computer, PlugAttempt attempt) =>
         computer.Powered ? $"{computer.Id} is powered already" : CellRefusal(graph, attempt);
