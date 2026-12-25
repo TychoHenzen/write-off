@@ -12,7 +12,7 @@ namespace WriteOff.Core.Generation;
 public sealed record RemainsTunables
 {
     // The rows of noise points the rolls read, apart from every other seeded roll: the point (member, row, 0).
-    private const int RosterRow = 9;
+    private const int RosterRow = 12;
     private const int AboardRow = 10;
     private const int TapeRow = 11;
 
