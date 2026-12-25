@@ -6,10 +6,12 @@ using WriteOff.Core.Scanning;
 using WriteOff.Core.Ships;
 using WriteOff.Core.Shuttle;
 using WriteOff.Core.Sorting;
+using WriteOff.Core.Story;
 using WriteOff.Core.Tools;
 using WriteOff.Core.Tuning;
 using WriteOff.Game.Common;
 using WriteOff.Game.Ship;
+using WriteOff.Game.Story;
 
 namespace WriteOff.Game.Bay;
 
@@ -23,14 +25,23 @@ public sealed class Shipyard
 
     private readonly StructureTunables _structure = DataFiles.Load<StructureTunables>("structure.json");
     private readonly ShipArt _art;
+    private System.Lazy<StoryWorld> _world;
 
     public Shipyard(GeneratorTunables generator, ShipArt art)
     {
         Generator = generator;
         _art = art;
+        _world = new System.Lazy<StoryWorld>(() => StoryShelf.WorldOf(generator));
     }
 
     public GeneratorTunables Generator { get; }
+
+    /// <summary>The story of the game's world, which says which wreck holds which fragment.</summary>
+    public StoryWorld World => _world.Value;
+
+    /// <summary>Builds the story again as a new game of <paramref name="worldSeed"/> would, for later ships.</summary>
+    public void Reseed(int worldSeed) =>
+        _world = new System.Lazy<StoryWorld>(() => StoryShelf.WorldOf(Generator, worldSeed));
 
     public SortingRules Sorting { get; } = DataFiles.Load<SortingRules>("sorting.json");
 
@@ -63,7 +74,7 @@ public sealed class Shipyard
     /// </summary>
     public Docking Hauler(int seed, WreckDamage? damage = null)
     {
-        var hauler = ShipGenerator.Generate(seed, Generator);
+        var hauler = ShipGenerator.Generate(seed, Generator) with { Notes = World.NotesOf(seed) };
         // ASSUMPTION: the title names the seed asked for, as the preview's card does, even when the ship was rebuilt
         // from a later seed.
         var ship = GeneratedShipAssembly.Define(hauler, Generator) with { Name = hauler.Stats.TitleOfSeed(seed) };

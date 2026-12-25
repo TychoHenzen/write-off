@@ -44,6 +44,9 @@ public sealed record PartDefinition
     /// <summary>What the relay's public registry says about the part's serial. Left out, it has none.</summary>
     public string Registry { get; init; } = "";
 
+    /// <summary>The ids of the story fragments the part shows, such as a terminal's screen. Left out, none.</summary>
+    public IReadOnlyList<string> Papers { get; init; } = [];
+
     /// <summary>
     /// The items a player finds by looking at the part up close, each as it reads, such as a log on a terminal's
     /// screen or a photo's caption. Left out, there is nothing to find.

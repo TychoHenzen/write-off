@@ -431,6 +431,7 @@
   },
   "history": {
     "fire_chance": 0.5,
+    "escape_cradles": 2,
     "condition": {
       "early_age": { "from": 60, "to": 95 },
       "middle_age": { "from": 25, "to": 60 },

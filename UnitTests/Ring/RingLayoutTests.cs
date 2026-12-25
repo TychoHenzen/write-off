@@ -9,13 +9,13 @@ public sealed class RingLayoutTests
 {
     private static readonly RingLayout Ring = DataFile.Load<RingLayout>("ring.json");
 
-    private static readonly IReadOnlyList<Grain> Grains = Ring.Grains();
+    private static readonly IReadOnlyList<Grain> Grains = Ring.Grains([]);
 
     [Fact]
     public static void RingJson_Loads_FarOutsideTheBay() => Assert.True(Ring.Origin.Length() > 1000);
 
     [Fact]
-    public static void Grains_Twice_TheSameGrains() => Assert.Equal(Grains, Ring.Grains());
+    public static void Grains_Twice_TheSameGrains() => Assert.Equal(Grains, Ring.Grains([]));
 
     [Fact]
     public static void Grains_Shipped_MostOfTheCountSurvivesTheClearSpots() =>
@@ -66,5 +66,17 @@ public sealed class RingLayoutTests
         var broken = Ring with { Wrecks = [] };
 
         Assert.Equal(["wrecks must list at least one wreck"], broken.Problems());
+    }
+
+    [Fact]
+    public static void Grains_BesideTheStorysWrecks_NoneNearOne()
+    {
+        var story = Storied.World(Storied.Story.WorldSeed).Spots;
+
+        var grains = Ring.Grains(story);
+
+        Assert.All(grains, grain => Assert.All(
+            story.Select(wreck => wreck.Position),
+            spot => Assert.True(Vector3.Distance(spot, grain.Position) > Ring.Debris.Clearance)));
     }
 }

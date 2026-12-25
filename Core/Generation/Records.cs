@@ -62,6 +62,7 @@ internal static class Records
         {
             Signs = [screen],
             Evidence = [.. documents.Select(document => document.Shown)],
+            Papers = [.. documents.Select(document => document.Fragment).OfType<string>()],
         };
     }
 
