@@ -1,0 +1,62 @@
+[
+  {
+    "name": "e1-no-food-1200s-blurred", "eye": [0, 0, 35], "target": [0, -6, -10],
+    "press": ["dev_player_rested", "dev_stores_back", "dev_food_gone", "dev_morale_0", "dev_awake_1200"],
+    "wait": 400
+  },
+  {
+    "name": "e1-food-1200s-sharp", "eye": [0, 0, 35], "target": [0, -6, -10],
+    "press": ["dev_player_rested", "dev_stores_back", "dev_morale_0", "dev_awake_1200"],
+    "wait": 60
+  },
+  {
+    "name": "e2-no-water-900s-blurred", "eye": [0, 0, 35], "target": [0, -6, -10],
+    "press": ["dev_player_rested", "dev_stores_back", "dev_water_gone", "dev_morale_0", "dev_awake_900"],
+    "wait": 400
+  },
+  {
+    "name": "e2-no-food-900s-sharp", "eye": [0, 0, 35], "target": [0, -6, -10],
+    "press": ["dev_player_rested", "dev_stores_back", "dev_food_gone", "dev_morale_0", "dev_awake_900"],
+    "wait": 60
+  },
+  {
+    "name": "e3-nothing-720s-blurred", "eye": [0, 0, 35], "target": [0, -6, -10],
+    "press": ["dev_player_rested", "dev_stores_back", "dev_stores_gone", "dev_morale_0", "dev_awake_720"],
+    "wait": 400
+  },
+  {
+    "name": "e3-no-water-720s-sharp", "eye": [0, 0, 35], "target": [0, -6, -10],
+    "press": ["dev_player_rested", "dev_stores_back", "dev_water_gone", "dev_morale_0", "dev_awake_720"],
+    "wait": 60
+  },
+  {
+    "name": "e4-morale-5-1900s-sharp", "eye": [0, 0, 35], "target": [0, -6, -10],
+    "press": ["dev_player_rested", "dev_stores_back", "dev_morale_5", "dev_awake_1900"],
+    "wait": 60
+  },
+  {
+    "name": "e4-morale-0-1900s-blurred", "eye": [0, 0, 35], "target": [0, -6, -10],
+    "press": ["dev_player_rested", "dev_stores_back", "dev_morale_0", "dev_awake_1900"],
+    "wait": 400
+  },
+  {
+    "name": "e5-morale-minus-5-1500s-blurred", "eye": [0, 0, 35], "target": [0, -6, -10],
+    "press": ["dev_player_rested", "dev_stores_back", "dev_morale_minus_5", "dev_awake_1500"],
+    "wait": 400
+  },
+  {
+    "name": "e5-morale-0-1500s-sharp", "eye": [0, 0, 35], "target": [0, -6, -10],
+    "press": ["dev_player_rested", "dev_stores_back", "dev_morale_0", "dev_awake_1500"],
+    "wait": 60
+  },
+  {
+    "name": "e6-morale-20-2300s-sharp", "eye": [0, 0, 35], "target": [0, -6, -10],
+    "press": ["dev_player_rested", "dev_stores_back", "dev_morale_20", "dev_awake_2300"],
+    "wait": 60
+  },
+  {
+    "name": "e6-morale-20-2400s-blurred", "eye": [0, 0, 35], "target": [0, -6, -10],
+    "press": ["dev_player_rested", "dev_stores_back", "dev_morale_20", "dev_awake_2400"],
+    "wait": 400
+  }
+]
