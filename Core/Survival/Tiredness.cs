@@ -56,7 +56,8 @@ public sealed class Tiredness(TirednessTunables tunables)
     /// </summary>
     public Vector2 AimDrift => Level == TirednessLevel.Heavy ? Clock.Drift : Vector2.Zero;
 
-    private WaveClock Clock => new(tunables, _waveSeconds);
+    // A rested player has no wave on, even when morale put mild tiredness off in the middle of one.
+    private WaveClock Clock => new(tunables, Level == TirednessLevel.Rested ? 0 : _waveSeconds);
 
     private TirednessPace Pace => new(tunables, Wellbeing);
 
@@ -78,12 +79,13 @@ public sealed class Tiredness(TirednessTunables tunables)
 
     /// <summary>
     /// Lets the player stay awake for <paramref name="deltaSeconds"/> more seconds of play. The waves keep that pace
-    /// while mild tiredness is on, however hard the player has worked.
+    /// from the moment mild tiredness starts, however hard the player has worked and however long the call.
     /// </summary>
     public void Pass(double deltaSeconds)
     {
-        _tiredSeconds += deltaSeconds * Pace.Rate(_working);
-        _waveSeconds += Math.Clamp(_tiredSeconds - Pace.MildAfterSeconds, 0, deltaSeconds);
+        var rate = _working ? Pace.HardWorkRate : Pace.Rate;
+        _tiredSeconds += deltaSeconds * rate;
+        _waveSeconds += Math.Clamp((_tiredSeconds - Pace.MildAfterSeconds) / rate, 0, deltaSeconds);
         _working = false;
     }
 

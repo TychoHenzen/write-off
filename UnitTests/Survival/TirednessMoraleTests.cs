@@ -33,6 +33,30 @@ public sealed class TirednessMoraleTests
     }
 
     [Fact]
+    [Trait("Example", "E5")]
+    public static void Pass_MoraleFarBelowZero_StartsMildTirednessNoSoonerThanTenMinutesEarly()
+    {
+        Assert.Equal(TirednessLevel.Rested, Awake.LevelAfter(Morale(-20), 1100));
+        Assert.Equal(TirednessLevel.Mild, Awake.LevelAfter(Morale(-20), 1200));
+    }
+
+    [Fact]
+    [Trait("Example", "E6")]
+    public static void Wellbeing_MoraleGainedDuringAWave_LeavesNoWaveOnForARestedPlayer()
+    {
+        var tiredness = new Tiredness(Awake.Tunables);
+        Awake.PassUntil(tiredness, TirednessPhase.Wave);
+        Assert.NotEqual(TirednessLevel.Rested, tiredness.Level);
+
+        tiredness.Wellbeing = Morale(20);
+
+        Assert.Equal(TirednessLevel.Rested, tiredness.Level);
+        Assert.Equal(TirednessPhase.Clear, tiredness.Phase);
+        Assert.Equal(0, tiredness.Haze);
+        Assert.Equal(1, tiredness.ControlResponse);
+    }
+
+    [Fact]
     [Trait("Example", "E4")]
     public static void Pass_GoodMorale_MovesHeavyAndSevereTirednessLaterToo()
     {

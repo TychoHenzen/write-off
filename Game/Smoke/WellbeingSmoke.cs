@@ -19,6 +19,7 @@ public partial class WellbeingSmoke : Node
     public override async void _Ready()
     {
         await SmokeChecks.PhysicsFrames(GetTree(), 2);
+        await CheckTheStationFeedsTheTiredness();
         await Check("E1 without food", TirednessLevel.Mild, "dev_morale_0", "dev_food_gone", "dev_awake_1200");
         await Check("E1 with food", TirednessLevel.Rested, "dev_stores_back", "dev_awake_1200");
         await Check("E2 without water", TirednessLevel.Mild, "dev_water_gone", "dev_awake_900");
@@ -33,6 +34,20 @@ public partial class WellbeingSmoke : Node
         await Check("E6 at 2400 s", TirednessLevel.Mild, "dev_awake_2400");
         await Check("rested again", TirednessLevel.Rested, "dev_player_rested");
         SmokeChecks.Pass(this);
+    }
+
+    // The way play does it: the day changes only through Track, and the next physics frame tells the tiredness of it.
+    // None of the debug inputs is pressed first, so they cannot stand in for the station.
+    private async Task CheckTheStationFeedsTheTiredness()
+    {
+        var stores = Bay.Stores;
+        stores.Track(stores.Today with { Stored = stores.Today.Stored.WithFood(0), Morale = -3 });
+        await SmokeChecks.PhysicsFrames(GetTree(), 1);
+
+        var wellbeing = stores.Tired.Tiredness.Wellbeing;
+        SmokeChecks.ExpectEqual(wellbeing, Wellbeing.On(stores.Today), "the wellbeing of the tracked day");
+        SmokeChecks.ExpectEqual(wellbeing.FoodGone, true, "whether the empty food store reached the tiredness");
+        SmokeChecks.ExpectEqual(wellbeing.Morale, -3.0, "the morale that reached the tiredness");
     }
 
     private async Task Check(string name, TirednessLevel level, params string[] actions)

@@ -11,9 +11,11 @@ internal readonly struct TirednessPace(TirednessTunables tunables, Wellbeing wel
     /// <summary>How many seconds awake the player needs before mild tiredness starts.</summary>
     public double MildAfterSeconds => tunables.MildAfterSeconds + Shift;
 
-    /// <summary>How many seconds of tiredness a second awake adds, with <paramref name="working"/> as hard work.</summary>
-    public double Rate(bool working) =>
-        1 + (working ? tunables.HardWorkExtra : 0) + wellbeing.ExtraRate(tunables.Wellbeing);
+    /// <summary>How many seconds of tiredness a second awake adds while no tool is in use.</summary>
+    public double Rate => 1 + wellbeing.ExtraRate(tunables.Wellbeing);
+
+    /// <summary>How many seconds of tiredness a second awake adds while a tool is in use, which is hard work.</summary>
+    public double HardWorkRate => Rate + tunables.HardWorkExtra;
 
     /// <summary>The level of a player who has <paramref name="tiredSeconds"/> of tiredness.</summary>
     public TirednessLevel LevelOf(double tiredSeconds) =>

@@ -57,6 +57,24 @@ public sealed class TirednessSuppliesTests
 
     [Fact]
     [Trait("Example", "E1")]
+    public static void Pass_NoFoodOverOneLongCall_PutsTheWaveClockWhereASecondAtATimeDoes()
+    {
+        var oneCall = new Tiredness(Awake.Tunables) { Wellbeing = NoFood };
+        var perSecond = new Tiredness(Awake.Tunables) { Wellbeing = NoFood };
+
+        oneCall.Pass(2400);
+        for (var second = 0; second < 2400; second++)
+        {
+            perSecond.Pass(1);
+        }
+
+        var secondsBeforeWaves = Awake.Tunables.MildAfterSeconds / (1 + Awake.Tunables.Wellbeing.NoFoodExtra);
+        Assert.Equal(2400 - secondsBeforeWaves, oneCall.State.WaveSeconds, 1);
+        Assert.Equal(perSecond.State.WaveSeconds, oneCall.State.WaveSeconds, 1);
+    }
+
+    [Fact]
+    [Trait("Example", "E1")]
     public static void On_AStoreAtZero_IsGoneAndAStoreWithSomeLeftIsNot()
     {
         var day = new Upkeep(DataFile.Load<SurvivalTunables>("survival.json")).FirstDay();
