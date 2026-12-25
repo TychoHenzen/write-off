@@ -29,21 +29,23 @@ internal static class SpineMeasures
 
     public static IReadOnlyList<int> Numbers(IReadOnlyList<ShipModule> modules)
     {
-        var (seen, next) = (new HashSet<ModuleKind>(), Kinds);
-        return [.. modules.Select(module => NumberOf(module.Kind, seen, ref next))];
+        var (seen, next, numbers) = (new HashSet<ModuleKind>(), Kinds, new List<int>());
+        foreach (var module in modules)
+        {
+            numbers.Add(FixedNumber(module.Kind, seen.Add(module.Kind)) ?? ++next);
+        }
+
+        return numbers;
     }
 
-    private static int NumberOf(ModuleKind kind, HashSet<ModuleKind> seen, ref int next)
+    // The number a kind always takes, or null for a module that takes the next free one.
+    private static int? FixedNumber(ModuleKind kind, bool first) => kind switch
     {
-        var first = seen.Add(kind);
-        return kind switch
-        {
-            ModuleKind.Bridge => 1,
-            ModuleKind.Quarters => 2,
-            ModuleKind.Reactor => 4,
-            ModuleKind.Drive => Kinds,
-            ModuleKind.Cargo when first => 3,
-            _ => ++next,
-        };
-    }
+        ModuleKind.Bridge => 1,
+        ModuleKind.Quarters => 2,
+        ModuleKind.Reactor => 4,
+        ModuleKind.Drive => Kinds,
+        ModuleKind.Cargo when first => 3,
+        _ => null,
+    };
 }

@@ -57,14 +57,20 @@ public sealed record RegistryTunables
         Chance("swapped_chance", SwappedChance)
             .Concat(Chance("lost_chance", LostChance))
             .Concat(SwappedChance + LostChance > 1 ? ["registry.swapped_chance and lost_chance add up to over 1"] : [])
-            .Concat(HalvorsenPrefix.Length == 0 ? ["registry.halvorsen_prefix is empty"] : [])
-            .Concat(MeridianPrefix.Length == 0 ? ["registry.meridian_prefix is empty"] : [])
-            .Concat(CorvanePrefix.Length == 0 ? ["registry.corvane_prefix is empty"] : [])
-            .Concat(SatoBrandtPrefix.Length == 0 ? ["registry.sato_brandt_prefix is empty"] : [])
+            .Concat(EmptyPrefixes())
             .Concat(Names.Count < 2 ? ["registry.names needs at least two names"] : [])
             .Concat(TuningChecks.Positive("registry.plate_size", PlateSize))
             .Concat(TuningChecks.Positive("registry.plate_height", PlateHeight))
             .Concat(MaterialChecks.Of("registry.plate_materials", PlateMaterials));
+
+    private IEnumerable<string> EmptyPrefixes() =>
+        new (string Name, string Prefix)[]
+        {
+            ("halvorsen_prefix", HalvorsenPrefix),
+            ("meridian_prefix", MeridianPrefix),
+            ("corvane_prefix", CorvanePrefix),
+            ("sato_brandt_prefix", SatoBrandtPrefix),
+        }.Where(entry => entry.Prefix.Length == 0).Select(entry => $"registry.{entry.Name} is empty");
 
     private static IEnumerable<string> Chance(string name, float value) =>
         value is < 0 or > 1 ? [$"registry.{name} must be from 0 to 1"] : [];
