@@ -9,9 +9,10 @@ public readonly record struct StripPart(string Id, double Mass, double Worth, St
 {
     /// <summary>The part <paramref name="part"/> of a wreck, or null when it cannot be cut off in the field.</summary>
     // A frame carries the wreck's load, and a part that holds fluid is live, so it would have to be drained first.
+    // Crew remains are never stock of the parts channel: only the recovery bay takes them, so the strip leaves them.
     internal static StripPart? Of(PartDefinition part, StripPricing pricing)
     {
-        if (part.Kind == PartKind.Frame || part.Fluids.Count > 0)
+        if (part.Kind == PartKind.Frame || part.Fluids.Count > 0 || part.Look == Remains.Look)
         {
             return null;
         }

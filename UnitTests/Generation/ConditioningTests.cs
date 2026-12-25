@@ -86,7 +86,9 @@ public sealed class ConditioningTests
         var ship = GeneratedShipAssembly.Define(Hauled.Ship(seed), tunables);
 
         Assert.Empty(Conditioning.Problems(span));
-        Assert.All(Components(ship), part => Assert.InRange(part.Condition!.Value, 0.01, 0.02));
+        Assert.All(
+            Components(ship).Where(part => part.Look != Remains.Look),
+            part => Assert.InRange(part.Condition!.Value, 0.01, 0.02));
     }
 
     private static IEnumerable<PartDefinition> Components(ShipDefinition ship) =>

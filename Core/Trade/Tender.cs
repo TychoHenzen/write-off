@@ -71,6 +71,7 @@ public sealed class Tender(TradeTunables trade)
         today with
         {
             Credits = today.Credits + earned,
+            Morale = today.Morale + delivery.Remaining.Lots.Sum(lot => lot.Morale),
             Stock = Stockroom.Empty,
             Sales = _market.Recorded(today.Sales, today.Number, delivery.Remaining.Lots),
             FilledOffers = [.. today.FilledOffers, .. delivery.Filled.Select(offer => offer.Day)],
@@ -84,6 +85,12 @@ public sealed class Tender(TradeTunables trade)
     {
         var buyer = board.BuyerNameOf(lot);
         var worth = board.Worth(lot);
+        if (lot.Morale > 0)
+        {
+            var home = Wording.Invariant($"Sent {lot.Part} home with care, and {buyer} paid {worth:#,0.#} cr");
+            return Wording.Invariant($"{home}. Morale rises by {lot.Morale:0.#}");
+        }
+
         return Wording.Invariant($"Sold {lot.Kilograms:#,0.#} kg of {lot.Name} to {buyer} for {worth:#,0.#} cr");
     }
 }

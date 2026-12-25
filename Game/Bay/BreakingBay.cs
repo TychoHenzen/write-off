@@ -11,6 +11,7 @@ using WriteOff.Game.Hud;
 using WriteOff.Game.Player;
 using WriteOff.Game.Preview;
 using WriteOff.Game.Ship;
+using WriteOff.Game.Story;
 
 namespace WriteOff.Game.Bay;
 
@@ -21,6 +22,7 @@ namespace WriteOff.Game.Bay;
 public partial class BreakingBay : Node3D
 {
     public Berth Berth { get; private set; } = null!;
+    public StoryDesk Story { get; private set; } = null!;
 
     /// <summary>What the player has found, which a loaded save replaces.</summary>
     public EvidenceBoard Board { get; set; } = new();
@@ -77,22 +79,12 @@ public partial class BreakingBay : Node3D
         Budget.Configure(new ActiveBodyBudget(DataFiles.Load<PhysicsTunables>("physics.json")));
         Hud.Watch(Player, controls);
         var generator = DataFiles.Load<GeneratorTunables>(Shipyard.GeneratorFile);
-        Berth = new Berth(this, layout, new Shipyard(generator, Ship.Art));
+        var yard = StoryShelf.Begin(this, new Shipyard(generator, Ship.Art));
+        Berth = new Berth(this, layout, yard);
+        BerthKeys.AddTo(this, Berth);
+        Story = StoryDesk.Open(this, yard.World);
         Berth.Dock(ShipFile);
         Batch.Configure(Berth);
         Feedback.Configure(DataFiles.Load<FeedbackTunables>("feedback.json"), this, new GitHubCli());
-    }
-
-    public override void _UnhandledInput(InputEvent @event)
-    {
-        if (@event.IsActionPressed(UiActions.NextHauler))
-        {
-            Berth.DockNext();
-        }
-
-        if (@event.IsActionPressed(UiActions.ClearBerth))
-        {
-            Berth.Clear();
-        }
     }
 }

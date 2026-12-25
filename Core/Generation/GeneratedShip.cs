@@ -24,11 +24,17 @@ public sealed record GeneratedShip
     /// <summary>What happened to the ship during its service life, oldest first.</summary>
     public required IReadOnlyList<ServiceEvent> History { get; init; }
 
+    /// <summary>The names on the ship's crew roster, one for each bunk, in bunk order.</summary>
+    public required IReadOnlyList<string> Roster { get; init; }
+
     /// <summary>The state the ship's years left it in.</summary>
     public required ShipCondition Condition { get; init; }
 
     /// <summary>The serial on the ship's hull plate, and what the relay's public registry says about it.</summary>
     public required SerialPlate Plate { get; init; }
+
+    /// <summary>The escape pods the ship carried, and how many the crew launched.</summary>
+    public EscapePods Escape { get; init; } = new(0, 0);
 
     /// <summary>The hand-written notes the previous owner left in the ship, which the seed alone never gives.</summary>
     public IReadOnlyList<Document> Notes { get; init; } = [];

@@ -21,6 +21,15 @@ public sealed record SavedGame
     /// <summary>Where the player floats, and how they move.</summary>
     public required SavedBody Player { get; init; }
 
+    /// <summary>
+    /// The seed the game's world was built from, which says which wreck holds which fragment. A save made before the
+    /// seed was kept has none, and loads into the world of <c>Data/story.json</c>.
+    /// </summary>
+    public int? WorldSeed { get; init; }
+
+    /// <summary>The ids of the story fragments the player has read, which put places on the ring map.</summary>
+    public IReadOnlyList<string> Read { get; init; } = [];
+
     /// <summary>The evidence board. A save from before the board holds an empty one.</summary>
     public SavedBoard Board { get; init; } = new();
 }

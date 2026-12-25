@@ -5,16 +5,19 @@ public static class ShipGenerator
 {
     /// <summary>
     /// The ship of <paramref name="seed"/> before any rule checks it, with a past the seed draws at the odds its
-    /// history sets, and the previous owner's note when a note asks for this seed.
+    /// history sets. The story's notes are not here: the world places them, so the same seed holds different notes in
+    /// another game.
     /// </summary>
     public static GeneratedShip Draft(int seed, GeneratorTunables tunables)
     {
         var maker = MakerStyles.Of(seed);
         var layout = HaulerLayout.Of(seed, tunables.Layout);
+        var stats = HaulerBy(maker, layout.Length);
         return new GeneratedShip
         {
             Seed = seed,
-            Stats = HaulerBy(maker, layout.Length),
+            Stats = stats,
+            Roster = tunables.Remains.RosterOf(seed, tunables.Crew.For(stats.Class).Of(seed)),
             Modules = layout.Modules,
             Pods = layout.Pods,
             Lines = [.. Enum.GetValues<NetworkKind>().Select(network => Main(network, maker, layout.Modules))],
@@ -22,7 +25,7 @@ public static class ShipGenerator
             History = tunables.History.PastOf(seed),
             Condition = tunables.History.Condition.Of(seed, maker.Era, layout.Modules.Count + layout.Pods.Count),
             Plate = ShipRegistry.PlateOf(seed, maker.Maker, tunables.Registry),
-            Notes = PreviousOwnerNotes.Of(seed),
+            Escape = tunables.History.EscapeOf(seed),
         };
     }
 

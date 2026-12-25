@@ -44,11 +44,17 @@ public sealed record PartDefinition
     /// <summary>What the relay's public registry says about the part's serial. Left out, it has none.</summary>
     public string Registry { get; init; } = "";
 
+    /// <summary>The ids of the story fragments the part shows, such as a terminal's screen. Left out, none.</summary>
+    public IReadOnlyList<string> Papers { get; init; } = [];
+
     /// <summary>
     /// The items a player finds by looking at the part up close, each as it reads, such as a log on a terminal's
     /// screen or a photo's caption. Left out, there is nothing to find.
     /// </summary>
     public IReadOnlyList<string> Evidence { get; init; } = [];
+
+    /// <summary>The names on the ship's crew roster, for a crew member's remains. Left out, it has none.</summary>
+    public IReadOnlyList<string> Roster { get; init; } = [];
 
     /// <summary>
     /// The plate's own shape when it is not a box. <see cref="Center"/> and <see cref="Size"/> then hold its bounds.

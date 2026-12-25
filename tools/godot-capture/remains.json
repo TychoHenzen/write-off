@@ -1,0 +1,29 @@
+[
+  {
+    "name": "e9-remains-refused-at-mixed-chute",
+    "shows": "mixed_chute_sign",
+    "examples": ["E9"],
+    "press": ["dev_dock_remains_hauler", "dev_remains_to_chute"],
+    "eye": [-11, -3.2, 15],
+    "target": [-17, -3.6, 12.2],
+    "wait": 300
+  },
+  {
+    "name": "e10-remains-named-at-recovery-bay",
+    "shows": "recovery_bay_sign",
+    "examples": ["E9", "E10"],
+    "press": ["dev_dock_remains_hauler", "dev_remains_to_recovery_bay"],
+    "eye": [-9, 6, 22],
+    "target": [-9, 8.5, 34],
+    "wait": 300
+  },
+  {
+    "name": "e9-remains-struck-at-recovery-bay",
+    "shows": "recovery_bay_sign",
+    "examples": ["E9"],
+    "press": ["dev_dock_remains_hauler", "dev_remains_to_recovery_bay", "dev_remains_struck"],
+    "eye": [-9, 6, 22],
+    "target": [-9, 8.5, 34],
+    "wait": 300
+  }
+]
