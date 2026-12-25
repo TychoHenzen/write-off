@@ -17,4 +17,10 @@ public enum DocumentKind
 
     /// <summary>The ship's nav history: the places in the ring where it last fixed its position.</summary>
     NavHistory,
+
+    /// <summary>A printed photo of the crew, kept where they lived.</summary>
+    Photo,
+
+    /// <summary>The list of what the ship carried, kept with the freight.</summary>
+    Manifest,
 }

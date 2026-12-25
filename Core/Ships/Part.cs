@@ -70,6 +70,9 @@ public sealed record Part
     /// <summary>What the relay's public registry says about the serial the part carries, or empty if none.</summary>
     public string Registry { get; init; } = "";
 
+    /// <summary>The items a player finds by looking at the part up close. A slice holds none.</summary>
+    public IReadOnlyList<string> Evidence { get; init; } = [];
+
     /// <summary>
     /// The part the strip bench took this one out of, or null for a part of the ship. A bench component is sorted
     /// material, not an intact part.
@@ -81,9 +84,6 @@ public sealed record Part
 
     /// <summary>Whether the records the part stores have been read, which lowers what a buyer offers.</summary>
     public bool Opened { get; init; }
-
-    /// <summary>Whether the part shows <paramref name="sign"/> now: a sign that needs power waits for a cell.</summary>
-    public bool Shows(PartSign sign) => !sign.NeedsPower || Powered;
 
     /// <summary>The part's name on signs: its id, or what a bench component holds now and where it came from.</summary>
     public string Name => StrippedFrom is { } source

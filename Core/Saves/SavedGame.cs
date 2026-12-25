@@ -20,4 +20,7 @@ public sealed record SavedGame
 
     /// <summary>Where the player floats, and how they move.</summary>
     public required SavedBody Player { get; init; }
+
+    /// <summary>The evidence board. A save from before the board holds an empty one.</summary>
+    public SavedBoard Board { get; init; } = new();
 }

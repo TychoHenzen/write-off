@@ -15,13 +15,13 @@ public sealed class ShipComputersTests
 
     [Fact]
     [Trait("Example", "E3")]
-    public static void Shows_ADeadComputerSign_OnlyOnceThePartIsPowered()
+    public static void ShownOn_ADeadComputerSign_OnlyOnceThePartIsPowered()
     {
         var words = new PartSign("records", Vector3.Zero, SignFacing.Fore) { NeedsPower = true };
         var dead = Part(Terminal, "log-terminal") with { Signs = [words] };
 
-        Assert.False(dead.Shows(words));
-        Assert.True((dead with { Powered = true }).Shows(words));
+        Assert.False(words.ShownOn(dead));
+        Assert.True(words.ShownOn(dead with { Powered = true }));
     }
 
     [Fact]

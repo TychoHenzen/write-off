@@ -32,9 +32,15 @@ public static partial class SaveFiles
     public static SavedGame Read(string json, string source)
     {
         var game = SaveJson.Read<SavedGame>(json, source);
-        return game.Version == SavedGame.CurrentVersion
+        if (game.Version != SavedGame.CurrentVersion)
+        {
+            throw new InvalidDataException($"{source}: it was written by another version of the game.");
+        }
+
+        var damaged = game.Board.Problems().ToList();
+        return damaged.Count == 0
             ? game
-            : throw new InvalidDataException($"{source}: it was written by another version of the game.");
+            : throw new InvalidDataException($"{source}: its board is damaged at {string.Join(", ", damaged)}.");
     }
 
     private static IEnumerable<SaveSlot> Slot(string path)

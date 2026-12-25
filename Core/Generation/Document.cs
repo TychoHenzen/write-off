@@ -12,6 +12,8 @@ public sealed record Document(DocumentKind Kind, string Text)
         DocumentKind.Note => "NOTE",
         DocumentKind.MaintenanceRecord => "MAINTENANCE RECORD",
         DocumentKind.NavHistory => "NAV HISTORY",
+        DocumentKind.Photo => "PHOTO",
+        DocumentKind.Manifest => "MANIFEST",
         _ => "CREW MESSAGE",
     };
 }
