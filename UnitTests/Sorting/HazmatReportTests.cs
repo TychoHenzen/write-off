@@ -16,8 +16,9 @@ public sealed class HazmatReportTests
         var report = Report(Drops.At(Core, 36));
 
         Assert.Equal(
-            "Hazmat locker\nreactor-core: reactor core. The licensed handler offers a bounty of " +
-            "600 credits; the broker offers 900 credits, no questions asked",
+            "Hazmat locker\nreactor-core: reactor core\n" +
+            "licensed handler offers a bounty of 600 credits\n" +
+            "broker offers 900 credits\nno questions asked",
             report.Text);
     }
 

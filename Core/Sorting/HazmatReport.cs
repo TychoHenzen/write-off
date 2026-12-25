@@ -37,8 +37,13 @@ public sealed record HazmatReport : DropReport
 
     private IEnumerable<string> Lines() => Cores.Count == 0
         ? ["Reactor cores only"]
-        : Cores.Select(core =>
-            $"{core.Name}: reactor core. The licensed handler offers a bounty of " +
-            $"{Wording.Credits(Terms.HandlerBountyCredits)}; the broker offers " +
-            $"{Wording.Credits(Terms.BrokerOffer)}, no questions asked");
+        : Cores.SelectMany(Lines);
+
+    private IEnumerable<string> Lines(Piece core)
+    {
+        yield return $"{core.Name}: reactor core";
+        yield return $"licensed handler offers a bounty of {Wording.Credits(Terms.HandlerBountyCredits)}";
+        yield return $"broker offers {Wording.Credits(Terms.BrokerOffer)}";
+        yield return "no questions asked";
+    }
 }
