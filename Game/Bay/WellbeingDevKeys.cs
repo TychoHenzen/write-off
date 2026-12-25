@@ -5,14 +5,9 @@ using WriteOff.Game.Common;
 namespace WriteOff.Game.Bay;
 
 /// <summary>
-/// The debug inputs that let one capture or smoke run put two players at the same second awake with different
-/// supplies and morale. They have no key and no line in the controls file. <c>dev_food_gone</c>,
-/// <c>dev_water_gone</c>, <c>dev_stores_gone</c> and <c>dev_stores_back</c> empty the food store, the water store, both,
-/// or fill both again. <c>dev_morale_minus_5</c>, <c>dev_morale_0</c>, <c>dev_morale_5</c> and <c>dev_morale_20</c> set
-/// morale. <c>dev_player_rested</c> makes the player freshly slept. <c>dev_awake_720</c>, <c>dev_awake_900</c>,
-/// <c>dev_awake_1200</c>, <c>dev_awake_1500</c>, <c>dev_awake_1900</c>, <c>dev_awake_2300</c> and
-/// <c>dev_awake_2400</c> keep a freshly slept player awake for that many seconds at the pace the stores and morale
-/// give, and for a player who is then tired, start the next wave's announcement (see <see cref="DevAwake"/>).
+/// The debug inputs, with no key and no line in the controls file, that let one capture or smoke run put two players
+/// at the same second awake with different supplies and morale. <see cref="AddTo"/> names them. The
+/// <c>dev_awake_N</c> ones also start the next wave's announcement of a tired player (see <see cref="DevAwake"/>).
 /// </summary>
 public static class WellbeingDevKeys
 {
@@ -22,7 +17,7 @@ public static class WellbeingDevKeys
 
     private static readonly int[] AwakeSeconds = [720, 900, 1200, 1500, 1900, 2300, 2400];
 
-    /// <summary>Adds the keys above under <paramref name="stores"/>.</summary>
+    /// <summary>Adds every key of this class under <paramref name="stores"/>.</summary>
     public static void AddTo(StationStores stores)
     {
         DevKey.AddTo(stores, "dev_food_gone", () => Change(stores, day => Food(day, 0)));

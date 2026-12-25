@@ -1,9 +1,6 @@
 namespace WriteOff.Core.Survival;
 
-/// <summary>
-/// What the player's supplies and morale do to their tiredness. The default is a player with food and water in store
-/// and no morale gained or lost.
-/// </summary>
+/// <summary>What supplies and morale do to the player's tiredness; the default has food, water and no morale.</summary>
 /// <param name="FoodGone">Whether the station's food store is gone.</param>
 /// <param name="WaterGone">Whether the station's water store is gone.</param>
 /// <param name="Morale">The player's morale, in morale points.</param>
