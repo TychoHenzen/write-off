@@ -12,10 +12,11 @@ internal static class ModuleSurfaces
 {
     public static void Add(ShipDraft draft, HullPlan plan)
     {
+        var ships = new[] { plan.Stats.PlateMaterial.Id, plan.Stats.FrameMaterial.Id };
         foreach (var room in plan.Rooms.Where(room => room.Module.Maker is not null))
         {
             var own = MakerStyles.Named(room.Module.Maker!.Value).Hull;
-            Repaint(draft, plan, room, own);
+            Repaint(draft, new Swap(room, ships, own));
         }
     }
 
@@ -25,16 +26,15 @@ internal static class ModuleSurfaces
         || id.StartsWith($"wall{room.Index}-", StringComparison.Ordinal)
         || id.StartsWith($"wall{room.Index + 1}-", StringComparison.Ordinal);
 
-    private static void Repaint(ShipDraft draft, HullPlan plan, Room room, Material metal)
-    {
-        var ships = new[] { plan.Stats.PlateMaterial.Id, plan.Stats.FrameMaterial.Id };
-        draft.Replace(
-            part => part.Kind is PartKind.Plate or PartKind.Frame && part.Look.Length == 0 && Belongs(room, part.Id),
-            part => part with
-            {
-                Materials = [.. part.Materials.Select(mass => ships.Contains(mass.MaterialId)
-                    ? mass with { MaterialId = metal.Id }
-                    : mass)],
-            });
-    }
+    private static void Repaint(ShipDraft draft, Swap swap) => draft.Replace(
+        part => part.Kind is PartKind.Plate or PartKind.Frame && part.Look.Length == 0 && Belongs(swap.Room, part.Id),
+        part => part with
+        {
+            Materials = [.. part.Materials.Select(mass => swap.From.Contains(mass.MaterialId)
+                ? mass with { MaterialId = swap.To.Id }
+                : mass)],
+        });
+
+    /// <summary>The room to repaint, the ids of the metal it has now and the metal it gets.</summary>
+    private readonly record struct Swap(Room Room, IReadOnlyList<string> From, Material To);
 }

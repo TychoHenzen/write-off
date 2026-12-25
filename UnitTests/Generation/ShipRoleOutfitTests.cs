@@ -6,7 +6,7 @@ using static WriteOff.UnitTests.Support.Roled;
 
 namespace WriteOff.UnitTests.Generation;
 
-/// <summary>A tanker wears its tanks on its hull, and no ship wears a tank or a row of portholes without its module.</summary>
+/// <summary>A tanker wears its tanks on its hull, and no ship wears tanks or portholes without their module.</summary>
 public sealed class ShipRoleOutfitTests
 {
     private static OutfitTunables Outfit => Hauled.Tunables.Outfit;

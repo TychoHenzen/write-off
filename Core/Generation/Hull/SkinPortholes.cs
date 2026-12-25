@@ -38,18 +38,21 @@ internal static class SkinPortholes
         var face = Vector3.Normalize(new Vector3(on.Normal, 0));
         var centre = new Vector3(on.Point, pane.Z) + (face * Proud);
         var up = Vector3.Cross(face, Vector3.UnitZ);
-        var corners = Enumerable.Range(0, Sides).Select(at => Corner(centre, up, at, porthole.Radius)).ToList();
+        var disc = new Disc(centre, up, porthole.Radius);
+        var corners = Enumerable.Range(0, Sides).Select(at => Corner(disc, at)).ToList();
         var id = Id(room, pane.Side, pane.At);
         SkinSlabs.Add(ctx, new SkinSlab(id, corners, SkinParts.PortholeLook));
         ctx.Draft.BoltAt(id, pane.Section.Band.Slabs[on.Edge], new Vector3(on.Point, pane.Z));
     }
 
     // One corner of a disc in the plane of the ship's length and <up>, ordered so that its face looks outward.
-    private static Vector3 Corner(Vector3 middle, Vector3 up, int at, float radius)
+    private static Vector3 Corner(Disc disc, int at)
     {
         var angle = 2 * MathF.PI * at / Sides;
-        return middle + (radius * ((MathF.Cos(angle) * Vector3.UnitZ) + (MathF.Sin(angle) * up)));
+        return disc.Middle + (disc.Radius * ((MathF.Cos(angle) * Vector3.UnitZ) + (MathF.Sin(angle) * disc.Up)));
     }
+
+    private readonly record struct Disc(Vector3 Middle, Vector3 Up, float Radius);
 
     private readonly record struct Pane(int Side, int At, SkinSide.Cut Section, float Z);
 }

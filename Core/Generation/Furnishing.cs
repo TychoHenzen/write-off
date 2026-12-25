@@ -1,5 +1,4 @@
 using System.Numerics;
-using WriteOff.Core.Geometry;
 using WriteOff.Core.Ships;
 
 namespace WriteOff.Core.Generation;
@@ -49,9 +48,7 @@ internal static class Furnishing
             fixture.Id);
         if (prop.Look == CabinDoors.CabinLook)
         {
-            CabinDoors.Add(draft, plan, fixture, box);
+            CabinDoors.Add(draft, plan, thing);
         }
     }
-
-    private readonly record struct Standing(Fixture Fixture, Box Box);
 }

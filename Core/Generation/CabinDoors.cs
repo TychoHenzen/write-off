@@ -19,8 +19,9 @@ internal static class CabinDoors
     /// <summary>The id of the door of the cabin <paramref name="cabin"/>.</summary>
     public static string DoorId(string cabin) => $"{cabin}-door";
 
-    public static void Add(ShipDraft draft, HullPlan plan, Fixture cabin, Box box)
+    public static void Add(ShipDraft draft, HullPlan plan, Standing thing)
     {
+        var (cabin, box) = thing;
         var door = plan.Tunables.Outfit.CabinDoor;
         var toAisle = MathF.Sign(cabin.Room.Across - box.Center.X);
         var x = box.Center.X + (toAisle * ((box.Size.X + door.Size.X) / 2));

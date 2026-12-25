@@ -34,7 +34,7 @@ public sealed class ShipLinerOutfitTests
                 .ToList();
 
             Assert.Equal(Count(ship, ModuleKind.Cabins) * 2, rows.Count);
-            Assert.All(rows, row => Assert.True(row.Max(part => part.Center.Y) - row.Min(part => part.Center.Y) < 0.01f));
+            Assert.All(rows, row => Assert.True(Spread(row) < 0.01f));
         });
 
     [Fact]
@@ -57,4 +57,7 @@ public sealed class ShipLinerOutfitTests
                     joint => joint.Kind == JointKind.Bolt && joint.A == cabin.Id && joint.B == door.Id);
             });
         });
+
+    private static float Spread(IEnumerable<PartDefinition> row) =>
+        row.Max(part => part.Center.Y) - row.Min(part => part.Center.Y);
 }

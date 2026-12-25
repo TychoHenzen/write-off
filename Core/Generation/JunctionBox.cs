@@ -23,9 +23,9 @@ internal static class JunctionBox
     {
         var (room, fittings) = (bay.Room, plan.Tunables.Fittings);
         var (size, depth) = (fittings.JunctionBox.Size, fittings.JunctionLid.Depth);
-        var middle = new Vector3(room.Across, 0, (bay.Rings[0].Z + bay.Rings[1].Z) / 2);
+        var footprint = new Footprint(new Vector3(room.Across, 0, (bay.Rings[0].Z + bay.Rings[1].Z) / 2), size);
         var (top, bottom) = (room.RoofTop, room.RoofTop - size.Y);
-        var body = Slice(middle, size, bottom + depth, top);
+        var body = footprint.Between(bottom + depth, top);
         var id = JunctionBoxes.BoxId(bay);
         draft.Add(Stock.Part(PartKind.Component, id, body) with
         {
@@ -33,43 +33,50 @@ internal static class JunctionBox
             Look = "junction-box",
         });
         draft.Seam(JointKind.Bolt, Plating.RoofId(bay), id);
-        AddLid(draft, plan, bay, Slice(middle, size, bottom, bottom + depth));
+        var mount = new Mount(draft, plan, bay);
+        AddLid(mount, footprint.Between(bottom, bottom + depth));
         foreach (var side in ShipSides.Both)
         {
-            var root = new Vector3(middle.X + (side * size.X / 2), body.Center.Y, middle.Z);
-            AddStub(draft, plan, bay, side, root);
+            var root = new Vector3(footprint.Middle.X + (side * size.X / 2), body.Center.Y, footprint.Middle.Z);
+            AddStub(mount, side, root);
         }
     }
 
-    // The box's footprint between two heights.
-    private static Box Slice(Vector3 middle, Vector3 size, float low, float high) => Box.Around(
-    [
-        middle + new Vector3(-size.X / 2, low, -size.Z / 2),
-        middle + new Vector3(size.X / 2, high, size.Z / 2),
-    ]);
-
     // The stencil reads from below, flat on the lid in small letters, so the trim hides it with the box.
-    private static void AddLid(ShipDraft draft, HullPlan plan, RoomBay bay, Box box)
+    private static void AddLid(Mount mount, Box box)
     {
         var below = new Vector3(box.Center.X, box.Center.Y - (box.Size.Y / 2), box.Center.Z);
-        draft.Add(Stock.Part(PartKind.Component, LidId(bay), box) with
+        mount.Draft.Add(Stock.Part(PartKind.Component, LidId(mount.Bay), box) with
         {
-            Materials = plan.Tunables.Fittings.JunctionLid.Materials,
+            Materials = mount.Plan.Tunables.Fittings.JunctionLid.Materials,
             Look = "junction-lid",
             Signs = [new PartSign(Label, below, SignFacing.Lid)],
         });
-        draft.Seam(JointKind.Bolt, JunctionBoxes.BoxId(bay), LidId(bay));
+        mount.Draft.Seam(JointKind.Bolt, JunctionBoxes.BoxId(mount.Bay), LidId(mount.Bay));
     }
 
-    private static void AddStub(ShipDraft draft, HullPlan plan, RoomBay bay, int side, Vector3 root)
+    private static void AddStub(Mount mount, int side, Vector3 root)
     {
-        var stub = plan.Tunables.Fittings.JunctionStub;
+        var (bay, stub) = (mount.Bay, mount.Plan.Tunables.Fittings.JunctionStub);
         var box = new Box(root + new Vector3(side * stub.Size.X / 2, 0, 0), stub.Size);
-        draft.Add(Stock.Part(PartKind.Component, StubId(bay, side), box) with
+        mount.Draft.Add(Stock.Part(PartKind.Component, StubId(bay, side), box) with
         {
             Materials = stub.Materials,
             Look = "cable-power",
         });
-        draft.Join(JointKind.Clip, JunctionBoxes.BoxId(bay), StubId(bay, side));
+        mount.Draft.Join(JointKind.Clip, JunctionBoxes.BoxId(bay), StubId(bay, side));
+    }
+
+    /// <summary>Where the box is being built: the draft, the plan and the bay it hangs in.</summary>
+    private readonly record struct Mount(ShipDraft Draft, HullPlan Plan, RoomBay Bay);
+
+    /// <summary>The box's middle on the roof line and its size, for cutting slices.</summary>
+    private readonly record struct Footprint(Vector3 Middle, Vector3 Size)
+    {
+        public Box Between(float low, float high) => Box.Around(
+        [
+            Middle + new Vector3(-Size.X / 2, low, -Size.Z / 2),
+            Middle + new Vector3(Size.X / 2, high, Size.Z / 2),
+        ]);
     }
 }

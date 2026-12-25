@@ -31,13 +31,7 @@ public static class GeneratedShipAssembly
             Cables.Add(draft, plan, line);
         }
 
-        // The pods' feeds join the lines of the spine, and their fittings stand on the feeds.
-        PodMounts.Add(draft, plan);
-        FittingMounts.Add(draft, plan, ship.Fittings);
-        Furnishing.Add(draft, plan);
-        JunctionBoxes.Add(draft, plan);
-        SerialPlates.Add(draft, plan, ship);
-        CrewRemains.Add(draft, plan, ship);
+        Fit(draft, plan, ship);
 
         // The skin goes on last, because its slabs' boxes would crowd the furniture out of its rooms.
         HullSkin.Add(draft, plan);
@@ -46,5 +40,16 @@ public static class GeneratedShipAssembly
         var definition = worn with { Pressurised = RoomSpaces.Pressurised(plan, ship.Condition.Rooms) };
         TuningJson.ThrowIfAny(definition.Problems(), definition.Name);
         return definition;
+    }
+
+    // The pods' feeds join the lines of the spine, and their fittings stand on the feeds.
+    private static void Fit(ShipDraft draft, HullPlan plan, GeneratedShip ship)
+    {
+        PodMounts.Add(draft, plan);
+        FittingMounts.Add(draft, plan, ship.Fittings);
+        Furnishing.Add(draft, plan);
+        JunctionBoxes.Add(draft, plan);
+        SerialPlates.Add(draft, plan, ship);
+        CrewRemains.Add(draft, plan, ship);
     }
 }
