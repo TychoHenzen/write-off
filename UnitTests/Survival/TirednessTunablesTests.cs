@@ -34,4 +34,15 @@ public sealed class TirednessTunablesTests
 
         Assert.Contains($"{name} must be above 0", problem, StringComparison.Ordinal);
     }
+
+    [Theory]
+    [InlineData("\"no_food_extra\": 0.5", "\"no_food_extra\": 0", "wellbeing.no_food_extra must be above 0")]
+    [InlineData("\"no_water_extra\": 1", "\"no_water_extra\": 0", "wellbeing.no_water_extra must be above 0")]
+    [InlineData("\"morale_max_seconds\": 600", "\"morale_max_seconds\": 1750", "morale_max_seconds must be below mild")]
+    public static void Parse_WellbeingValueOutOfRange_FailsNamingIt(string find, string replace, string message)
+    {
+        var problem = DataFile.ProblemOf<TirednessTunables>("tiredness.json", new DataFile.Edit(find, replace));
+
+        Assert.Contains(message, problem, StringComparison.Ordinal);
+    }
 }

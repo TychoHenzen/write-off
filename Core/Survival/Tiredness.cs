@@ -3,8 +3,8 @@ using System.Numerics;
 namespace WriteOff.Core.Survival;
 
 /// <summary>
-/// How tired the player is: it builds with every second awake, faster while a tool is in use, and only sleep clears
-/// it. Each wave is announced first.
+/// How tired the player is: it builds with every second awake, faster while a tool is in use or a store of food or
+/// water is gone, and only sleep clears it. Morale moves when each level starts. Each wave is announced first.
 /// </summary>
 public sealed class Tiredness(TirednessTunables tunables)
 {
@@ -14,11 +14,13 @@ public sealed class Tiredness(TirednessTunables tunables)
     private bool _working;
 
     /// <summary>How tired the player is now.</summary>
-    public TirednessLevel Level =>
-        _tiredSeconds >= tunables.SevereAfterSeconds ? TirednessLevel.Severe
-        : _tiredSeconds >= tunables.HeavyAfterSeconds ? TirednessLevel.Heavy
-        : _tiredSeconds >= tunables.MildAfterSeconds ? TirednessLevel.Mild
-        : TirednessLevel.Rested;
+    public TirednessLevel Level => Pace.LevelOf(_tiredSeconds);
+
+    /// <summary>
+    /// What the player's supplies and morale do to their tiredness: an empty food or water store builds it faster,
+    /// and morale moves every level later, or sooner below 0. Whoever tracks the station's day keeps it up to date.
+    /// </summary>
+    public Wellbeing Wellbeing { get; set; }
 
     /// <summary>Where the player is in a wave: nothing coming, a wave announced, or the wave itself.</summary>
     public TirednessPhase Phase => Clock.Phase;
@@ -56,6 +58,8 @@ public sealed class Tiredness(TirednessTunables tunables)
 
     private WaveClock Clock => new(tunables, _waveSeconds);
 
+    private TirednessPace Pace => new(tunables, Wellbeing);
+
     /// <summary>
     /// Takes the state of the use key, and returns whether the tool is in use. A player who dozes off
     /// cannot let go, so the tool stays as it was until the wave ends. A tool in use is hard work, which tires the
@@ -78,8 +82,8 @@ public sealed class Tiredness(TirednessTunables tunables)
     /// </summary>
     public void Pass(double deltaSeconds)
     {
-        _tiredSeconds += deltaSeconds * (_working ? 1 + tunables.HardWorkExtra : 1);
-        _waveSeconds += Math.Clamp(_tiredSeconds - tunables.MildAfterSeconds, 0, deltaSeconds);
+        _tiredSeconds += deltaSeconds * Pace.Rate(_working);
+        _waveSeconds += Math.Clamp(_tiredSeconds - Pace.MildAfterSeconds, 0, deltaSeconds);
         _working = false;
     }
 

@@ -69,6 +69,9 @@ public sealed record TirednessTunables : ITunables
     /// </summary>
     public required double HardWorkExtra { get; init; }
 
+    /// <summary>How the player's food, water and morale change their tiredness.</summary>
+    public required WellbeingTunables Wellbeing { get; init; }
+
     public IEnumerable<string> Problems() =>
         TuningChecks.Positive("mild_after_seconds", MildAfterSeconds)
             .Concat(TuningChecks.Positive("heavy_after_seconds", HeavyAfterSeconds))
@@ -80,7 +83,8 @@ public sealed record TirednessTunables : ITunables
             .Concat(TuningChecks.Positive("mild_wave_response", MildWaveResponse))
             .Concat(TuningChecks.Positive("heavy_drift_radians", HeavyDriftRadians))
             .Concat(TuningChecks.Positive("view_ease_seconds", ViewEaseSeconds))
-            .Concat(TuningChecks.Positive("hard_work_extra", HardWorkExtra));
+            .Concat(TuningChecks.Positive("hard_work_extra", HardWorkExtra))
+            .Concat(Wellbeing.Problems(MildAfterSeconds));
 
     private IEnumerable<string> LevelsOutOfOrder()
     {
