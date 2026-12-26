@@ -50,7 +50,13 @@ public partial class HealthSmoke : Node
         BaySmoke.StripSkin(Bay);
         Bay.Stores.Track(Bay.Stores.Today with
         {
-            Stored = Bay.Stores.Today.Stored with { Health = 10, FoodKcal = 100000, WaterLitres = 1000, OxygenKg = 1000 },
+            Stored = Bay.Stores.Today.Stored with
+            {
+                Health = 10,
+                FoodKcal = 100000,
+                WaterLitres = 1000,
+                OxygenKg = 1000,
+            },
         });
         await SmokeChecks.Tap(tree, ToolControls.SelectCutter);
         await SmokeChecks.Tap(tree, ToolControls.SwitchCutterMode);

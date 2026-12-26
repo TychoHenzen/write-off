@@ -12,8 +12,8 @@ public static class HealthDevKeys
     /// <summary>Adds setup-only health inputs with no player-facing key.</summary>
     public static void AddTo(StationStores stores)
     {
-        Set(stores, "dev_health_workshop", 60, 2);
-        Set(stores, "dev_health_full", 100, 0);
+        DevKey.AddTo(stores, "dev_health_workshop", () => Change(stores, 60, 2));
+        Set(stores, "dev_health_full", 100);
         DevKey.AddTo(stores, "dev_health_rescue", () => stores.Track(stores.Today with
         {
             Stored = stores.Today.Stored with
@@ -25,16 +25,19 @@ public static class HealthDevKeys
                 OxygenKg = 1000,
             },
         }));
-        Set(stores, "dev_health_save", 60, 0);
+        Set(stores, "dev_health_save", 60);
         DevKey.AddTo(stores, "dev_health_fresh_wreck", () => stores.Bay.Berth.DockSeed(1));
         DevKey.AddTo(stores, "dev_health_strip_skin", () => StripSkin(stores.Bay.Ship));
     }
 
-    private static void Set(StationStores stores, string action, double health, double treatments) =>
-        DevKey.AddTo(stores, action, () => stores.Track(stores.Today with
+    private static void Set(StationStores stores, string action, double health) =>
+        DevKey.AddTo(stores, action, () => Change(stores, health, 0));
+
+    private static void Change(StationStores stores, double health, double treatments) =>
+        stores.Track(stores.Today with
         {
             Stored = stores.Today.Stored with { Health = health, MedicalTreatments = treatments },
-        }));
+        });
 
     private static void StripSkin(ShipView ship)
     {

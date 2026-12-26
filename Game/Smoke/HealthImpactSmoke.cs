@@ -13,6 +13,7 @@ public partial class HealthImpactSmoke : Node
     private static readonly Vector3 Eye = new(-7, -1.5f, -3.5f);
     private static readonly Vector3 Bolt = new(-4.95f, -2.4f, -2.608333f);
     private static readonly PartId Plate = new("cargo3-hull-port-1");
+    private readonly record struct Impact(double MassKg, float Speed, float Scale, float Distance);
 
     [Export]
     public BreakingBay Bay { get; set; } = null!;
@@ -30,16 +31,16 @@ public partial class HealthImpactSmoke : Node
 
         var piece = (RigidBody3D)Bay.Ship.Bodies.Of(Plate);
         Bay.Stores.Track(Bay.Stores.Today with { Stored = Bay.Stores.Today.Stored with { Health = 100 } });
-        await Strike(tree, piece, 400, 1, 1);
+        await Strike(tree, piece, new Impact(400, 1, 1, 2.5f));
         await SmokeChecks.PhysicsFrames(tree, 2);
         SmokeChecks.ExpectEqual(Bay.Stores.Today.Stored.Health, 90.0, "health after a 400 kg piece hits at 1 m/s");
-        await Strike(tree, piece, 2.3, 6, 0.08f);
+        await Strike(tree, piece, new Impact(2.3, 6, 0.08f, 0.4f));
         await SmokeChecks.PhysicsFrames(tree, 2);
         SmokeChecks.ExpectEqual(Bay.Stores.Today.Stored.Health, 90.0, "health after a 2.3 kg piece hits at 6 m/s");
         SmokeChecks.Pass(this);
     }
 
-    private async Task Strike(SceneTree tree, RigidBody3D piece, double mass, float speed, float scale)
+    private async Task Strike(SceneTree tree, RigidBody3D piece, Impact impact)
     {
         var player = Bay.Player;
         SmokeChecks.ExpectEqual(Bay.Ship.Bodies.Free.All.Contains(piece), true,
@@ -47,13 +48,13 @@ public partial class HealthImpactSmoke : Node
         player.GlobalPosition = new Vector3(0, 0, 35);
         player.LookAt(player.GlobalPosition + Vector3.Back * 10);
         player.Velocity = Vector3.Zero;
-        piece.Mass = (float)mass;
-        piece.Scale = Vector3.One * scale;
+        piece.Mass = (float)impact.MassKg;
+        piece.Scale = Vector3.One * impact.Scale;
         piece.GravityScale = 0;
-        var distance = mass < 100 ? 0.4f : 2.5f;
+        var distance = impact.Distance;
         var center = player.GlobalPosition - player.GlobalBasis.Z * distance;
         piece.GlobalPosition = center - piece.GlobalBasis * piece.CenterOfMass;
-        piece.LinearVelocity = player.GlobalBasis.Z * speed;
+        piece.LinearVelocity = player.GlobalBasis.Z * impact.Speed;
         piece.Sleeping = false;
         var reachedPlayer = false;
         for (var frame = 0; frame < 150; frame++)

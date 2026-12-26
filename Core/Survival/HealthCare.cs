@@ -8,13 +8,19 @@ public sealed class HealthCare(HealthTunables tunables)
         stored with { Health = Math.Max(0, stored.Health - damage) };
 
     /// <summary>Health after one piece collision, or no change for a piece below the minimum mass.</summary>
-    public Supplies HitByPiece(Supplies stored, double massKg, double closingSpeed) =>
-        massKg < tunables.PieceMinimumKg
-            ? stored
-            : Injured(stored, Math.Min(tunables.MaximumPieceDamage,
-                Math.Floor(massKg * closingSpeed * closingSpeed / 2 / tunables.JoulesPerHealth)));
+    public Supplies HitByPiece(Supplies stored, double massKg, double closingSpeed)
+    {
+        if (massKg < tunables.PieceMinimumKg)
+        {
+            return stored;
+        }
 
-    /// <summary>Uses one treatment and restores health, or leaves the stores unchanged when unavailable or unneeded.</summary>
+        var joules = massKg * closingSpeed * closingSpeed / 2;
+        var damage = Math.Min(tunables.MaximumPieceDamage, Math.Floor(joules / tunables.JoulesPerHealth));
+        return Injured(stored, damage);
+    }
+
+    /// <summary>Uses treatment to restore health when available and needed.</summary>
     public Supplies Treated(Supplies stored) =>
         stored.MedicalTreatments < 1 || stored.Health >= tunables.Maximum
             ? stored

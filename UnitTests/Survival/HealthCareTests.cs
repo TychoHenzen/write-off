@@ -58,5 +58,11 @@ public sealed class HealthCareTests
         Assert.Equal(stored, Care.Treated(stored));
     }
 
-    private static Supplies Stored(double health) => new() { FoodKcal = 0, WaterLitres = 0, OxygenKg = 0, Health = health };
+    private static Supplies Stored(double health) => new()
+    {
+        FoodKcal = 0,
+        WaterLitres = 0,
+        OxygenKg = 0,
+        Health = health,
+    };
 }
