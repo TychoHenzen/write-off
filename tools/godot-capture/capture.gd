@@ -9,7 +9,7 @@ extends Node
 #   godot --path <copy> res://_capture/capture.tscn -- --shots=<json> --out=<dir>
 #
 # A shot is { "name", "eye", "target", "ship_frame", "shuttle", "beside_wreck",
-# "wreck", "rock", "press", "hold", "press_held", "wait" }.
+# "wreck", "rock", "impact", "press", "hold", "press_held", "wait" }.
 # "eye" and "target" place the player and aim the camera, in world
 # coordinates, or in the ship's frame when "ship_frame" is true. "press" taps
 # input actions in order, "hold" keeps actions down while the frame is taken,
@@ -19,6 +19,8 @@ extends Node
 # taps throw_piece, which the grapple reads as an input event, lists the throw in
 # "press_held". The holds go up when the shot ends. The player spawns at (0,0,35)
 # and the ship sits at (0,-6,-10).
+# "impact" sets a loose ship piece's mass, starting distance, speed and optional
+# scale before normal physics carries it into the stationary player.
 # A shot written to show one solid thing also names it in "shows", which is
 # optional: the name of its node in the bay, such as "electronics_bin_sign" or
 # "Ship", or a part's id, such as "reactor4-pump-2". When the frame is saved,
@@ -76,6 +78,9 @@ extends Node
 # (720, 900, 1200, 1500, 1900, 2300, 2400) keeps them awake for N seconds at the
 # pace the stores and morale give, and starts the next wave's announcement when
 # they are then tired. Press dev_awake_<N> last in a shot's list.
+# "press" also takes dev_health_full, dev_health_workshop, dev_health_rescue,
+# dev_health_save, dev_health_fresh_wreck and dev_health_strip_skin for the
+# health examples' starting conditions.
 
 const Sight := preload("sight.gd")
 const OFF_SCREEN := Vector2i(-20000, -20000)
@@ -95,6 +100,7 @@ func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(out_dir)
 	var bay = load("res://Game/Bay/Bay.tscn").instantiate()
 	add_child(bay)
+	bay.get_node("SaveDesk").Folder = out_dir.path_join("saves")
 	_run.call_deferred(bay)
 
 
@@ -167,6 +173,28 @@ func _add_rock(bay, r) -> void:
 	rock.position = _v(r.at)
 
 
+func _impact_piece(bay, impact) -> void:
+	var ship = bay.get_node("Ship")
+	var piece = null
+	for body in ship.find_children("*", "RigidBody3D", true, false):
+		if body.name == "Piece" and (
+			not impact.has("part") or body.has_node(impact.part)
+		):
+			piece = body
+			break
+	if piece == null:
+		print("CAPTURE impact miss: no loose piece for ", impact)
+		return
+	var player = bay.get_node("EvaPlayer")
+	var direction: Vector3 = player.global_basis.z.normalized()
+	piece.mass = impact.mass
+	piece.scale = Vector3.ONE * float(impact.get("scale", 1.0))
+	var center: Vector3 = player.global_position - direction * float(impact.distance)
+	piece.global_position = center - piece.global_basis * piece.center_of_mass
+	piece.linear_velocity = direction * float(impact.speed)
+	piece.sleeping = false
+
+
 func _press(actions) -> void:
 	# The game reads toggles from input events, which Input.action_press does not send.
 	for action in actions:
@@ -192,6 +220,8 @@ func _run(bay) -> void:
 			_set_wreck(bay, s.wreck)
 		if s.has("rock"):
 			_add_rock(bay, s.rock)
+		if s.has("impact"):
+			_impact_piece(bay, s.impact)
 		await _press(s.get("press", []))
 		for action in s.get("hold", []):
 			Input.action_press(action)
@@ -201,9 +231,22 @@ func _run(bay) -> void:
 		var path: String = out_dir.path_join("%02d-%s.png" % [i, s.get("name", "shot")])
 		img.save_png(path)
 		print("CAPTURE saved ", path)
+		var stored = bay.Stores.Today.Stored
+		print("CAPTURE state ", s.get("name", "shot"), ": Health ", stored.Health,
+			", treatments ", stored.MedicalTreatments)
+		if s.has("expect_health") and abs(stored.Health - float(s.expect_health)) > 0.01:
+			print("CAPTURE health miss ", s.get("name", "shot"), ": ", stored.Health,
+				" expected ", s.expect_health)
+		if s.has("expect_treatments") and abs(stored.MedicalTreatments - float(s.expect_treatments)) > 0.01:
+			print("CAPTURE treatment miss ", s.get("name", "shot"), ": ", stored.MedicalTreatments,
+				" expected ", s.expect_treatments)
 		Sight.check(bay, str(s.get("name", "shot")), str(s.get("shows", "")))
 		for action in s.get("hold", []):
 			Input.action_release(action)
+		var replacement = get_node_or_null("Bay")
+		if replacement != null:
+			bay = replacement
+			bay.get_node("SaveDesk").Folder = out_dir.path_join("saves")
 		i += 1
 	get_tree().quit()
 
