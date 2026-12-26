@@ -9,6 +9,8 @@ namespace WriteOff.Game.Bay;
 /// <summary>Starting health and treatment counts for repeatable health captures.</summary>
 public static class HealthDevKeys
 {
+    private readonly record struct ImpactStaging(double MassKg, float Scale, float Speed, float Distance);
+
     /// <summary>Adds setup-only health inputs with no player-facing key.</summary>
     public static void AddTo(StationStores stores)
     {
@@ -28,6 +30,10 @@ public static class HealthDevKeys
         Set(stores, "dev_health_save", 60);
         DevKey.AddTo(stores, "dev_health_fresh_wreck", () => stores.Bay.Berth.DockSeed(1));
         DevKey.AddTo(stores, "dev_health_strip_skin", () => StripSkin(stores.Bay.Ship));
+        DevKey.AddTo(stores, "dev_health_plate_impact", () =>
+            Launch(stores, new PartId("cargo3-hull-port-1"), new ImpactStaging(400, 1, 1, 2.5f)));
+        DevKey.AddTo(stores, "dev_health_cable_impact", () =>
+            Launch(stores, new PartId("data-turn-in-quarters2"), new ImpactStaging(2.3, 0.08f, 6, 0.4f)));
     }
 
     private static void Set(StationStores stores, string action, double health) =>
@@ -38,6 +44,27 @@ public static class HealthDevKeys
         {
             Stored = stores.Today.Stored with { Health = health, MedicalTreatments = treatments },
         });
+
+    private static void Launch(
+        StationStores stores,
+        PartId partId,
+        ImpactStaging staging)
+    {
+        var ship = stores.Bay.Ship;
+        var piece = (RigidBody3D)ship.Bodies.Of(partId);
+        ship.Bodies.Free.Wake(piece);
+        var player = stores.Bay.Player;
+        var direction = player.GlobalBasis.Z.Normalized();
+        piece.Mass = (float)staging.MassKg;
+        piece.Scale = Vector3.One * staging.Scale;
+        piece.GravityScale = 0;
+        piece.AngularVelocity = Vector3.Zero;
+        piece.GlobalPosition = player.GlobalPosition
+            - direction * staging.Distance
+            - piece.GlobalBasis * piece.CenterOfMass;
+        piece.LinearVelocity = direction * staging.Speed;
+        piece.Sleeping = false;
+    }
 
     private static void StripSkin(ShipView ship)
     {
