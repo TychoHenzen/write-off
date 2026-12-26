@@ -1,0 +1,50 @@
+using System.Linq;
+using Godot;
+using WriteOff.Core.Generation;
+using WriteOff.Core.Ships;
+using WriteOff.Game.Ship;
+
+namespace WriteOff.Game.Bay;
+
+/// <summary>Starting health and treatment counts for repeatable health captures.</summary>
+public static class HealthDevKeys
+{
+    /// <summary>Adds setup-only health inputs with no player-facing key.</summary>
+    public static void AddTo(StationStores stores)
+    {
+        Set(stores, "dev_health_workshop", 60, 2);
+        Set(stores, "dev_health_full", 100, 0);
+        DevKey.AddTo(stores, "dev_health_rescue", () => stores.Track(stores.Today with
+        {
+            Stored = stores.Today.Stored with
+            {
+                Health = 10,
+                MedicalTreatments = 0,
+                FoodKcal = 100000,
+                WaterLitres = 1000,
+                OxygenKg = 1000,
+            },
+        }));
+        Set(stores, "dev_health_save", 60, 0);
+        DevKey.AddTo(stores, "dev_health_fresh_wreck", () => stores.Bay.Berth.DockSeed(1));
+        DevKey.AddTo(stores, "dev_health_strip_skin", () => StripSkin(stores.Bay.Ship));
+    }
+
+    private static void Set(StationStores stores, string action, double health, double treatments) =>
+        DevKey.AddTo(stores, action, () => stores.Track(stores.Today with
+        {
+            Stored = stores.Today.Stored with { Health = health, MedicalTreatments = treatments },
+        }));
+
+    private static void StripSkin(ShipView ship)
+    {
+        var skin = ship.Graph.Parts.Where(part => SkinParts.Is(part.Id.Value)).Select(part => part.Id).ToList();
+        var joints = skin.SelectMany(ship.Graph.JointsOf).DistinctBy(joint => joint.Id).ToList();
+        foreach (var joint in joints)
+        {
+            ship.Apply(Severing.Sever(ship.Graph, joint.Id, 0));
+        }
+
+        ship.Discard([.. skin.Select(ship.Bodies.Of).OfType<RigidBody3D>().Distinct()]);
+    }
+}

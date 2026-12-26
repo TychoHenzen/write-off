@@ -27,6 +27,9 @@ public partial class EvaPlayer : CharacterBody3D
     [Export]
     public StationStores Stores { get; set; } = null!;
 
+    [Export]
+    public Area3D ImpactSensor { get; set; } = null!;
+
     /// <summary>Gives the player its suit. The player stays still until this is called.</summary>
     public void Configure(EvaTunables tunables)
     {
@@ -47,24 +50,20 @@ public partial class EvaPlayer : CharacterBody3D
     public override void _PhysicsProcess(double delta)
     {
         _thrusters!.Fly(this, delta, Tired.ControlResponse);
-        HitLoosePiece(delta);
+        HitLoosePieces();
     }
 
-    private void HitLoosePiece(double delta)
+    private void HitLoosePieces()
     {
-        var touching = new HashSet<RigidBody3D>();
-        for (var index = 0; index < GetSlideCollisionCount(); index++)
+        var touching = ImpactSensor.GetOverlappingBodies().OfType<RigidBody3D>()
+            .Where(piece => Stores.Bay.Ship.Bodies.Free.All.Contains(piece)).ToHashSet();
+        foreach (var piece in touching.Except(_touchingPieces))
         {
-            var collision = GetSlideCollision(index);
-            if (collision.GetCollider() is RigidBody3D piece
-                && Stores.Bay.Ship.Bodies.Free.All.Contains(piece)
-                && touching.Add(piece)
-                && _touchingPieces.Add(piece))
-            {
-                var motion = (collision.GetTravel() + collision.GetRemainder()) / (float)delta;
-                Stores.HitByPiece(piece.Mass, (motion - collision.GetColliderVelocity()).Length());
-            }
+            var contactOffset = ImpactSensor.GlobalPosition - piece.GlobalTransform * piece.CenterOfMass;
+            var motion = piece.LinearVelocity + piece.AngularVelocity.Cross(contactOffset);
+            Stores.HitByPiece(piece.Mass, (motion - Velocity).Length());
         }
-        _touchingPieces.IntersectWith(touching);
+        _touchingPieces.Clear();
+        _touchingPieces.UnionWith(touching);
     }
 }
