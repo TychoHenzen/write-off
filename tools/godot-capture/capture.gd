@@ -9,8 +9,9 @@ extends Node
 #   godot --path <copy> res://_capture/capture.tscn -- --shots=<json> --out=<dir>
 #
 # A shot is { "name", "eye", "target", "ship_frame", "shuttle", "beside_wreck",
-# "wreck", "rock", "impact", "press", "hold", "press_held", "wait" }.
-# "eye" and "target" place the player and aim the camera, in world
+# "wreck", "rock", "setup", "impact", "press", "hold", "press_held", "wait" }.
+# "setup" taps inputs before the shot's position and impact are set. "eye"
+# and "target" place the player and aim the camera, in world
 # coordinates, or in the ship's frame when "ship_frame" is true. "press" taps
 # input actions in order, "hold" keeps actions down while the frame is taken,
 # "press_held" taps actions in order once the holds are down, and "wait" is the
@@ -210,6 +211,7 @@ func _run(bay) -> void:
 	await _frames(30)
 	var i := 0
 	for s in shots:
+		await _press(s.get("setup", []))
 		if s.has("eye"):
 			_place(bay, s)
 		if s.has("shuttle"):

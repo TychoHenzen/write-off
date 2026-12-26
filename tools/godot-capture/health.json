@@ -13,18 +13,29 @@
     "ship_frame": true,
     "eye": [-6.651, -1.653, -3.348],
     "target": [-4.95, -2.4, -2.608333],
-    "press": ["dev_health_strip_skin", "select_cutter", "switch_cutter_mode"],
+    "setup": ["dev_health_full", "dev_health_strip_skin"],
+    "press": ["select_cutter", "switch_cutter_mode"],
     "hold": ["use_tool"],
     "expect_health": 80,
-    "wait": 130,
+    "wait": 95,
     "shows": "cargo3-hull-port-1"
+  },
+  {
+    "name": "free-room-plate-for-loose-piece-impact",
+    "ship_frame": true,
+    "eye": [-6.651, -1.653, -3.348],
+    "target": [-4.95, -2.4, -2.608333],
+    "setup": ["dev_health_full", "dev_health_fresh_wreck", "dev_health_strip_skin"],
+    "press": ["select_cutter", "switch_cutter_mode"],
+    "hold": ["use_tool"],
+    "wait": 95
   },
   {
     "name": "heavy-plate-strikes-stationary-player",
     "examples": ["E7"],
     "eye": [0, 0, 35],
     "target": [0, -6, -10],
-    "press": ["dev_health_full"],
+    "setup": ["dev_health_full", "dev_health_strip_skin"],
     "impact": {
       "part": "cargo3-hull-port-1",
       "mass": 400,
@@ -40,16 +51,16 @@
     "examples": ["E7"],
     "eye": [0, 0, 35],
     "target": [0, -6, -10],
+    "setup": ["dev_bin_mixed_piece"],
     "impact": {
-      "part": "cargo3-hull-port-1",
+      "part": "data-turn-in-quarters2",
       "mass": 2.3,
       "speed": 6,
-      "distance": 0.4,
-      "scale": 0.08
+      "distance": 0.4
     },
     "expect_health": 90,
-    "wait": 1,
-    "shows": "cargo3-hull-port-1"
+    "wait": 20,
+    "shows": "data-turn-in-quarters2"
   },
   {
     "name": "fuel-line-ignites-under-cutter",
@@ -57,7 +68,8 @@
     "ship_frame": true,
     "eye": [-0.5, -1.8, -1],
     "target": [1.7, -2.9, -1],
-    "press": ["dev_health_full", "select_cutter", "switch_cutter_mode"],
+    "setup": ["dev_health_full"],
+    "press": ["select_cutter", "switch_cutter_mode"],
     "hold": ["use_tool"],
     "expect_health": 90,
     "wait": 95,
@@ -68,7 +80,8 @@
     "examples": ["E4"],
     "eye": [0, 0, 35],
     "target": [0, -6, -10],
-    "press": ["dev_health_workshop", "use_medical_treatment"],
+    "setup": ["dev_health_workshop"],
+    "press": ["use_medical_treatment"],
     "expect_health": 85,
     "expect_treatments": 1,
     "wait": 30
@@ -79,10 +92,12 @@
     "ship_frame": true,
     "eye": [-6.651, -1.653, -3.348],
     "target": [-4.95, -2.4, -2.608333],
-    "press": [
+    "setup": [
       "dev_health_fresh_wreck",
       "dev_health_strip_skin",
-      "dev_health_rescue",
+      "dev_health_rescue"
+    ],
+    "press": [
       "select_cutter",
       "switch_cutter_mode"
     ],
@@ -96,7 +111,8 @@
     "examples": ["E6"],
     "eye": [0, 0, 35],
     "target": [0, -6, -10],
-    "press": ["dev_health_save", "save_game"],
+    "setup": ["dev_health_save"],
+    "press": ["save_game"],
     "expect_health": 60,
     "wait": 30
   },
