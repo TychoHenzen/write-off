@@ -4,7 +4,8 @@
 // and it removes the copy however it ends, Ctrl+C included.
 // It builds the C# project, imports, then runs the capture scene in a window,
 // because a headless run renders nothing, and saves one PNG per shot, named
-// NN-<shot name>.png. It exits non-zero unless every shot was saved. It also
+// NN-<shot name>.png. It exits non-zero when a shot fails to save or Godot
+// reports an error. It also
 // prints each "CAPTURE miss" line of a shot that no longer looks at what it
 // names, which leaves the exit code as it is.
 //
@@ -32,6 +33,12 @@ const IMPORT = ["--headless", "--path", ".", "--import"];
 function missLines(output) {
   const lines = output.split(/\r?\n/);
   return lines.filter((line) => line.startsWith("CAPTURE miss "));
+}
+
+function stateLines(output) {
+  const lines = output.split(/\r?\n/);
+  return lines.filter((line) => line.startsWith("CAPTURE state ")
+    || line.startsWith("CAPTURE tool "));
 }
 
 function pngsIn(folder) {
@@ -66,10 +73,12 @@ async function main() {
   try {
     const output = await capture(copy, { ...options, stop });
     const saved = pngsIn(options.out).length;
-    for (const line of errorLines(output)) console.error(line);
+    const errors = errorLines(output);
+    for (const line of errors) console.error(line);
+    for (const line of stateLines(output)) console.log(line);
     for (const line of missLines(output)) console.log(line);
     console.log(`Saved ${saved} of ${wanted} shots in ${options.out}.`);
-    process.exitCode = saved === wanted ? 0 : 1;
+    process.exitCode = saved === wanted && errors.length === 0 ? 0 : 1;
   } finally {
     await removeCopy(copy);
   }

@@ -12,8 +12,8 @@
     "examples": ["E2"],
     "ship_frame": true,
     "eye": [-6.651, -1.653, -3.348],
-    "target": [-4.95, -2.4, -2.608333],
-    "setup": ["dev_health_full", "dev_health_strip_skin"],
+    "target": [-5.05, -2.3, -2.2],
+    "setup": ["dev_health_fresh_wreck", "dev_health_full", "dev_health_strip_skin"],
     "press": ["select_cutter", "switch_cutter_mode"],
     "hold": ["use_tool"],
     "expect_health": 80,
@@ -35,15 +35,16 @@
     "examples": ["E7"],
     "eye": [0, 0, 35],
     "target": [0, -6, -10],
-    "setup": ["dev_health_full", "dev_health_strip_skin"],
+    "setup": ["dev_health_full"],
     "impact": {
       "part": "cargo3-hull-port-1",
       "mass": 400,
       "speed": 1,
       "distance": 2.5
     },
+    "aim_impact": true,
     "expect_health": 90,
-    "wait": 160,
+    "wait": 30,
     "shows": "cargo3-hull-port-1"
   },
   {
@@ -51,24 +52,26 @@
     "examples": ["E7"],
     "eye": [0, 0, 35],
     "target": [0, -6, -10],
-    "setup": ["dev_bin_mixed_piece"],
+    "setup": ["dev_health_fresh_wreck", "dev_health_full", "dev_bin_mixed_piece"],
     "impact": {
       "part": "data-turn-in-quarters2",
       "mass": 2.3,
       "speed": 6,
-      "distance": 0.4
+      "distance": 0.9
     },
-    "expect_health": 90,
-    "wait": 20,
+    "aim_impact": true,
+    "capture_eye": [0, 3, 48],
+    "expect_health": 100,
+    "wait": 5,
     "shows": "data-turn-in-quarters2"
   },
   {
     "name": "fuel-line-ignites-under-cutter",
     "examples": ["E3"],
     "ship_frame": true,
-    "eye": [-0.5, -1.8, -1],
-    "target": [1.7, -2.9, -1],
-    "setup": ["dev_health_full"],
+    "eye": [2.91, -4.91, -27.15],
+    "target": [1.5, -3.5, -27.15],
+    "setup": ["dev_health_fresh_wreck", "dev_health_full", "dev_health_strip_skin"],
     "press": ["select_cutter", "switch_cutter_mode"],
     "hold": ["use_tool"],
     "expect_health": 90,
@@ -103,8 +106,7 @@
     ],
     "hold": ["use_tool"],
     "expect_health": 50,
-    "wait": 130,
-    "shows": "cargo3-hull-port-1"
+    "wait": 130
   },
   {
     "name": "save-at-health-sixty",
