@@ -15,7 +15,8 @@ public sealed class HealthCare(HealthTunables tunables)
             return stored;
         }
 
-        var joules = massKg * closingSpeed * closingSpeed / 2;
+        var speed = Math.Round(closingSpeed, 2);
+        var joules = massKg * speed * speed / 2;
         var damage = Math.Min(tunables.MaximumPieceDamage, Math.Floor(joules / tunables.JoulesPerHealth));
         return Injured(stored, damage);
     }

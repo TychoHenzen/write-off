@@ -35,6 +35,7 @@ public sealed class HealthCareTests
 
     [Theory]
     [InlineData(400, 1, 90)]
+    [InlineData(400, 0.998, 90)]
     [InlineData(2.3, 6, 100)]
     [Trait("Example", "E7")]
     public static void HitByPiece_MassAndClosingSpeed_ApplyExpectedHealth(double mass, double speed, double expected)
