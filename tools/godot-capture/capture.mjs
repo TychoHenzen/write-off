@@ -41,6 +41,13 @@ function stateLines(output) {
     || line.startsWith("CAPTURE tool "));
 }
 
+function reportOutput(output) {
+  const errors = errorLines(output);
+  for (const line of errors) console.error(line);
+  for (const line of stateLines(output)) console.log(line);
+  for (const line of missLines(output)) console.log(line);
+  return errors.length === 0;
+}
 function pngsIn(folder) {
   return readdirSync(folder).filter((name) => name.endsWith(".png"));
 }
@@ -73,12 +80,9 @@ async function main() {
   try {
     const output = await capture(copy, { ...options, stop });
     const saved = pngsIn(options.out).length;
-    const errors = errorLines(output);
-    for (const line of errors) console.error(line);
-    for (const line of stateLines(output)) console.log(line);
-    for (const line of missLines(output)) console.log(line);
+    const noErrors = reportOutput(output);
     console.log(`Saved ${saved} of ${wanted} shots in ${options.out}.`);
-    process.exitCode = saved === wanted && errors.length === 0 ? 0 : 1;
+    process.exitCode = saved === wanted && noErrors ? 0 : 1;
   } finally {
     await removeCopy(copy);
   }
