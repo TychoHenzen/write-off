@@ -10,7 +10,7 @@ public sealed record PartSign(string Text, Vector3 At, SignFacing Facing)
     /// </summary>
     public float Width { get; init; }
 
-    /// <summary>Whether the words show only while the part is <see cref="Part.Powered"/>, as a screen's do.</summary>
+    /// <summary>Whether the words show only while the part is <see cref="PartCondition.Powered"/>, as a screen's do.</summary>
     public bool NeedsPower { get; init; }
 
     /// <summary>Whether the words show on <paramref name="part"/> now: words that need power wait for a cell.</summary>

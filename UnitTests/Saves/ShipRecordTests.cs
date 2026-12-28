@@ -21,6 +21,23 @@ public sealed class ShipRecordTests
     }
 
     [Fact]
+    public static void SaveJson_AChangedPart_RoundTripsItsConditionAndInteractionState()
+    {
+        var part = Worked.Made.Parts[0] with
+        {
+            Condition = 0.8,
+            TearDamage = 0.2,
+            Powered = true,
+            Opened = true,
+            StrippedFrom = Worked.Made.Keel,
+        };
+
+        var restored = SaveJson.Read<Part>(SaveJson.Write(part), "test");
+
+        Assert.Equal(SaveJson.Write(part), SaveJson.Write(restored));
+    }
+
+    [Fact]
     public static void Between_AShipAsMade_RecordsNothing()
     {
         var record = ShipRecord.Between(Worked.Made, Worked.Made);
