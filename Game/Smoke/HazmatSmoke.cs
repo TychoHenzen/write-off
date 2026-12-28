@@ -1,7 +1,13 @@
+using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using Godot;
 using WriteOff.Core.Sorting;
+using WriteOff.Core.Survival;
+using WriteOff.Core.Trade;
 using WriteOff.Game.Bay;
+using WriteOff.Game.Common;
+using WriteOff.Game.Hud;
 
 namespace WriteOff.Game.Smoke;
 
@@ -30,6 +36,52 @@ public partial class HazmatSmoke : Node
         SmokeChecks.ExpectEqual(lots.Count > 0, true, "whether the locker has reactor cores for sale");
         SmokeChecks.ExpectEqual(lots.All(lot => lot.Offer == 600 && lot.Buyer == "the licensed handler"), true,
             "whether each core has the licensed handler's bounty");
+
+        var trade = DataFiles.Load<TradeTunables>("trade.json");
+        var saleDay = TenderDay(trade);
+        ExpectConfiguredPayouts(lots, trade, saleDay);
+        await ExpectBrokerSale(tree, trade);
         SmokeChecks.Pass(this);
+    }
+
+    private static void ExpectConfiguredPayouts(IReadOnlyList<StockLot> lots, TradeTunables trade, StationDay saleDay)
+    {
+        var tender = new Tender(trade);
+        var board = new PriceRelay(trade).Board(saleDay.Number);
+        foreach (var buyer in new[] { HazmatBuyer.LicensedHandler, HazmatBuyer.Broker })
+        {
+            var stock = trade.Hazmat.ForBuyer(new Stockroom { Lots = lots }, buyer);
+            var sale = tender.Sell(saleDay, stock.Lots, board);
+            var offer = buyer == HazmatBuyer.Broker ? trade.Hazmat.BrokerOffer : trade.Hazmat.HandlerBountyCredits;
+            var name = buyer == HazmatBuyer.Broker ? "the broker" : "the licensed handler";
+            SmokeChecks.ExpectEqual(sale.Day.Credits - saleDay.Credits, offer * lots.Count,
+                $"whether each core pays {name} exactly once");
+            SmokeChecks.ExpectEqual(sale.Notice.Contains($"to {name}", System.StringComparison.Ordinal), true,
+                $"whether the sale pays {name}");
+        }
+    }
+
+    private StationDay TenderDay(TradeTunables trade) =>
+        Bay.Stores.Today with { Number = trade.TenderFirstDay, Stock = Stockroom.Empty };
+
+    private async Task ExpectBrokerSale(SceneTree tree, TradeTunables trade)
+    {
+        var lots = ReportStock.Of(Bay.Drops.Reports).Where(lot => lot.Channel == HazmatTerms.Channel).ToList();
+        var saleDay = TenderDay(trade);
+        Bay.Stores.Track(saleDay);
+        var page = Bay.Hud.GetNode<PageScreen>("PageLayer/Page");
+        await SmokeChecks.Tap(tree, UiActions.OpenTender);
+        SmokeChecks.ExpectEqual(page.Text.Contains("Selling all of it pays 600 cr", System.StringComparison.Ordinal),
+            true, $"the selected handler offer on the Tender page: {page.Text}");
+        await SmokeChecks.Tap(tree, UiActions.SupplyRight);
+        SmokeChecks.ExpectEqual(page.Text.Contains("Selling all of it pays 900 cr (hazmat buyer: broker)",
+            System.StringComparison.Ordinal), true, $"the selected broker offer on the Tender page: {page.Text}");
+        SmokeChecks.ExpectEqual(page.Text.Contains("hazmat buyer", System.StringComparison.Ordinal), true,
+            "whether the Tender page shows the buyer selection hint");
+        var credits = Bay.Stores.Today.Credits;
+        await SmokeChecks.Tap(tree, UiActions.TenderSell);
+        await SmokeChecks.PhysicsFrames(tree, SettleFrames);
+        SmokeChecks.ExpectEqual(Bay.Stores.Today.Credits - credits, trade.Hazmat.BrokerOffer * lots.Count,
+            "whether the selected broker pays for each reactor core exactly once");
     }
 }

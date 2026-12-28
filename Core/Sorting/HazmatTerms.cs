@@ -25,6 +25,21 @@ public sealed record HazmatTerms
         Buyer = "the licensed handler",
     };
 
+    /// <summary>The offer the selected hazmat buyer makes for <paramref name="lot"/>.</summary>
+    public StockLot ForBuyer(StockLot lot, HazmatBuyer buyer) => lot with
+    {
+        Offer = buyer == HazmatBuyer.Broker ? BrokerOffer : HandlerBountyCredits,
+        Buyer = $"the {BuyerName(buyer)}",
+    };
+
+    /// <summary>The selected buyer's name.</summary>
+    public static string BuyerName(HazmatBuyer buyer) =>
+        buyer == HazmatBuyer.Broker ? "broker" : "licensed handler";
+
+    /// <summary>The lots in <paramref name="stock"/>, with the selected offer for every reactor core.</summary>
+    public Stockroom ForBuyer(Stockroom stock, HazmatBuyer buyer) =>
+        new() { Lots = [.. stock.Lots.Select(lot => lot.Channel == Channel ? ForBuyer(lot, buyer) : lot)] };
+
     internal IEnumerable<string> Problems() =>
         TuningChecks.Positive("hazmat.handler_bounty_credits", HandlerBountyCredits)
             .Concat(BrokerShare > 0 ? [] : [$"hazmat.broker_share must be above 0, was {BrokerShare}"]);

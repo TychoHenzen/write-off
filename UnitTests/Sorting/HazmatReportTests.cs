@@ -22,18 +22,36 @@ public sealed class HazmatReportTests
             report.Text);
     }
 
-    [Fact]
+    [Theory]
+    [InlineData(false, HazmatBuyer.LicensedHandler)]
+    [InlineData(false, HazmatBuyer.Broker)]
+    [InlineData(true, HazmatBuyer.LicensedHandler)]
+    [InlineData(true, HazmatBuyer.Broker)]
     [Trait("Example", "E11")]
-    public static void Lots_ReactorCoreInLocker_IsSoldToHandlerAtItsBounty()
+    public static void Sale_ReactorCoreInLockerOrStore_PaysTheSelectedBuyerOnce(bool stored, HazmatBuyer buyer)
     {
         var lot = Assert.Single(ReportStock.Of([Report(Drops.At(Core, 36))]));
 
         Assert.Equal(HazmatTerms.Channel, lot.Channel);
         Assert.Equal(600, lot.Offer);
         Assert.Equal("the licensed handler", lot.Buyer);
-        var sale = Trading.Tender.Sell(Trading.OnDay(Trading.FirstDay(), 3), [lot], Trading.Relay.Board(3));
-        Assert.Equal(Trading.FirstDay().Credits + 600, sale.Day.Credits);
-        Assert.Contains("to the licensed handler", sale.Notice, StringComparison.Ordinal);
+        var today = Trading.OnDay(Trading.FirstDay(), 3);
+        StockLot[] inBay = stored ? [] : [lot];
+        if (stored)
+        {
+            today = today.Stowed([lot]);
+        }
+
+        var saleStock = Trading.Tender.HazmatForBuyer(today.Stock.Plus(inBay), buyer);
+        var sale = Trading.Tender.Sell(
+            today with { Stock = Stockroom.Empty }, saleStock.Lots, Trading.Relay.Board(3));
+        var offer = buyer == HazmatBuyer.Broker
+            ? Trading.Trade.Hazmat.BrokerOffer
+            : Trading.Trade.Hazmat.HandlerBountyCredits;
+        var name = buyer == HazmatBuyer.Broker ? "the broker" : "the licensed handler";
+
+        Assert.Equal(today.Credits + offer, sale.Day.Credits);
+        Assert.Contains($"to {name} for {offer:0.#} cr", sale.Notice, StringComparison.Ordinal);
     }
 
     private static DropSurvey Survey(params LoosePiece[] loose)
