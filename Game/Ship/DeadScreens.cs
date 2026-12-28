@@ -6,7 +6,7 @@ namespace WriteOff.Game.Ship;
 /// <summary>
 /// Switches the screen of a ship computer off while no power cell is plugged into it. A fitted model draws its screen
 /// from a glowing palette cell of its skin, which shines whether or not it has power, so a dead computer wears a copy
-/// of its skin with the glow off, and takes its own skin back once <see cref="Part.Powered"/>.
+/// of its skin with the glow off, and takes its own skin back once <see cref="PartCondition.Powered"/>.
 /// </summary>
 public static class DeadScreens
 {

@@ -16,10 +16,17 @@ public sealed class TenderDesk(StationStores stores, Tender tender, DayPages pag
     public string Away() => tender.Away(stores.Today);
 
     /// <summary>Sells all the sorted stock for credits, and gives the notice of it.</summary>
-    public string Sell()
+    public string Sell(HazmatBuyer buyer)
     {
         var today = stores.Today;
-        var sale = tender.Sell(today, ReportStock.Of(stores.Bay.Drops.Reports), pages.Board(today));
+        if (!Calls)
+        {
+            return tender.Sell(today, ReportStock.Of(stores.Bay.Drops.Reports), pages.Board(today)).Notice;
+        }
+
+        var stock = today.Stock.Plus(ReportStock.Of(stores.Bay.Drops.Reports));
+        var saleStock = tender.HazmatForBuyer(stock, buyer);
+        var sale = tender.Sell(today with { Stock = Stockroom.Empty }, saleStock.Lots, pages.Board(today));
         if (sale.Day != today)
         {
             stores.Track(sale.Day);

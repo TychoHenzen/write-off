@@ -213,10 +213,12 @@ func _press(actions) -> void:
 
 func _run(bay) -> void:
 	await _frames(30)
+	var bay_name: String = bay.name
 	var i := 0
 	for s in shots:
 		var impact_piece: RigidBody3D = null
 		await _press(s.get("setup", []))
+		var bay_id: int = bay.get_instance_id()
 		if s.has("eye"):
 			_place(bay, s)
 		if s.has("shuttle"):
@@ -242,6 +244,9 @@ func _run(bay) -> void:
 
 				else:
 					bay.get_node("EvaPlayer").look_at(target.global_position)
+		bay = get_node(bay_name)
+		if bay.get_instance_id() != bay_id and s.has("eye"):
+			_place(bay, s)
 		var replacement = get_node_or_null("Bay")
 		if replacement != null:
 			bay = replacement
