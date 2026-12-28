@@ -23,9 +23,17 @@ public sealed class DropWatch
         var bench = new StripBench(rules);
         var stock = new ShredderStock();
         var keys = BayControls.Keys(ToolControls.UseTool);
-        var broker = DataFiles.Load<TradeTunables>("trade.json").Broker;
+        var terms = DataFiles.Load<TradeTunables>("trade.json");
+        var broker = terms.Broker;
         var read = BayControls.Keys(UiActions.ReadRecords);
-        var stations = new Stations(tanks, bench) { UseKey = keys, ReadKey = read, Broker = broker, Shredded = stock };
+        var stations = new Stations(tanks, bench)
+        {
+            UseKey = keys,
+            ReadKey = read,
+            Broker = broker,
+            Hazmat = terms.Hazmat,
+            Shredded = stock,
+        };
         this.Survey = new DropSurvey(rules, DataFiles.Load<PriceList>("prices.json"), stations);
         this.Feed = new SurveyFeed(this.Survey, this.Fields, ship.Bodies.Free);
         this.Work = new BenchWork(bench, this.Survey, this.Feed);

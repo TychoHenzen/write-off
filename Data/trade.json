@@ -8,6 +8,7 @@
   "grade_prices": { "a": 1, "b": 0.6, "c": 0.3 },
   "clean_grade": "a",
   "broker": { "sealed_credits": 400, "opened_share": 0.5 },
+  "hazmat": { "handler_bounty_credits": 600, "broker_share": 0.5 },
   "market": {
     "flood_kilograms": 20000,
     "flood_drop": 0.4,

@@ -12,6 +12,9 @@ public sealed class Tender(TradeTunables trade)
     /// <summary>Whether the Tender calls on <paramref name="day"/>.</summary>
     public bool Calls(int day) => trade.Calls(day);
 
+    /// <summary>The stock priced for <paramref name="buyer"/>, including cores already stored at the station.</summary>
+    public Stockroom HazmatForBuyer(Stockroom stock, HazmatBuyer buyer) => trade.Hazmat.ForBuyer(stock, buyer);
+
     /// <summary><paramref name="first"/>, the first day, with the credits the player starts with.</summary>
     public StationDay Opening(StationDay first) => first with { Credits = trade.StartingCredits };
 

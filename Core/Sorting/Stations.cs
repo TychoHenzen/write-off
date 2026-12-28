@@ -17,6 +17,9 @@ public sealed record Stations(TankFarm Tanks, StripBench Bench)
     /// <summary>The broker who buys the data cores on the workshop bench, or null where it takes none.</summary>
     public BrokerTerms? Broker { get; init; }
 
+    /// <summary>The hazardous salvage buyers, or null where the bay has no hazmat locker.</summary>
+    public HazmatTerms? Hazmat { get; init; }
+
     /// <summary>What the shredder has sent to the bins, which each bin adds to its pieces.</summary>
     public ShredderStock Shredded { get; init; } = new();
 }

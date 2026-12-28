@@ -9,7 +9,7 @@ using WriteOff.Game.Ship;
 namespace WriteOff.Game.Bay;
 
 /// <summary>
-/// The bins, parts rack, mixed chute, tank farm and strip bench, each a translucent box, a field that draws in and
+/// The bins, lockers, parts rack, mixed chute, tank farm and benches, each a translucent box, a field that draws in and
 /// stops a piece that touches it, and a sign that reads what it holds. Each physics frame the fields pull, the survey
 /// hears of pieces that may have moved, the bench works on its part, and a changed report rewrites its sign.
 /// </summary>
