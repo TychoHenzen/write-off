@@ -1,6 +1,6 @@
 using System.Numerics;
+using System.Text.Json.Serialization;
 using WriteOff.Core.Materials;
-using WriteOff.Core.Tuning;
 
 namespace WriteOff.Core.Ships;
 
@@ -11,13 +11,22 @@ public sealed record PartDefinition
 
     public required PartKind Kind { get; init; }
 
-    /// <summary>The box's center, in metres in the ship's frame.</summary>
-    public required Vector3 Center { get; init; }
+    [JsonIgnore]
+    public PartBounds Bounds { get; init; } = new() { Center = Vector3.Zero, Size = Vector3.One };
 
-    /// <summary>
-    /// The box's full size along each axis, in metres. Neighbouring boxes touch; assembly opens the gaps.
-    /// </summary>
-    public required Vector3 Size { get; init; }
+    /// <summary>The box's center, in metres in the ship's frame.</summary>
+    public required Vector3 Center
+    {
+        get => Bounds.Center;
+        init => Bounds = Bounds with { Center = value };
+    }
+
+    /// <summary>The box's full size along each axis, in metres; neighboring boxes touch.</summary>
+    public required Vector3 Size
+    {
+        get => Bounds.Size;
+        init => Bounds = Bounds with { Size = value };
+    }
 
     public required IReadOnlyList<MaterialMass> Materials { get; init; }
 
@@ -56,11 +65,12 @@ public sealed record PartDefinition
     /// <summary>The names on the ship's crew roster, for a crew member's remains. Left out, it has none.</summary>
     public IReadOnlyList<string> Roster { get; init; } = [];
 
-    /// <summary>
-    /// The plate's own shape when it is not a box. <see cref="Center"/> and <see cref="Size"/> then hold its bounds.
-    /// Left out, the part is the box.
-    /// </summary>
-    public SlabShape? Slab { get; init; }
+    /// <summary>The plate's own shape when it is not a box; left out, the part is a box.</summary>
+    public SlabShape? Slab
+    {
+        get => Bounds.Slab;
+        init => Bounds = Bounds with { Slab = value };
+    }
 
     /// <summary>
     /// How much of its worth the part kept, above 0 and up to 1: 0.8 is 80% condition. Left out, the part is as new.
@@ -71,29 +81,5 @@ public sealed record PartDefinition
     // A method, because the loader takes a property's name as a key of the file and drops its value without a word.
     public double Mass() => Materials.Sum(entry => entry.Mass) + Fluids.Sum(entry => entry.Mass);
 
-    internal IEnumerable<string> Problems()
-    {
-        var materials = Materials ?? [];
-        var fluids = Fluids ?? [];
-        var empty = materials.Count == 0 ? [$"{Id} has no materials"] : Array.Empty<string>();
-        var held = fluids.Count > 0 && Kind != PartKind.Component
-            ? [$"{Id} holds fluid, but only a component can"]
-            : Array.Empty<string>();
-        return TuningChecks.Positive($"{Id}.size", Size)
-            .Concat(empty)
-            .Concat(materials.SelectMany(entry => TuningChecks.Positive($"{Id}.{entry.MaterialId}", entry.Mass)))
-            .Concat(TuningChecks.Repeated(Id, materials.Select(entry => entry.MaterialId)))
-            .Concat(Material.Ids.Blank($"{Id}.materials", materials.Select(entry => entry.MaterialId)))
-            .Concat(held)
-            .Concat(fluids.SelectMany(entry => TuningChecks.Positive($"{Id}.{entry.FluidId}", entry.Mass)))
-            .Concat(TuningChecks.Repeated(Id, fluids.Select(entry => entry.FluidId)))
-            .Concat(Fluid.Ids.Blank($"{Id}.fluids", fluids.Select(entry => entry.FluidId)))
-            .Concat(Slab?.Problems(Id) ?? [])
-            .Concat(Kept());
-    }
-
-    private IEnumerable<string> Kept() =>
-        Condition is { } kept && !(kept is > 0 and <= 1)
-            ? [FormattableString.Invariant($"{Id}.condition must be above 0 and at most 1, was {kept}")]
-            : [];
+    internal IEnumerable<string> Problems() => PartDefinitionChecks.Problems(this);
 }

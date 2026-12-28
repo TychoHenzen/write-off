@@ -180,8 +180,10 @@ func _press(actions) -> void:
 
 func _run(bay) -> void:
 	await _frames(30)
+	var bay_name: String = bay.name
 	var i := 0
 	for s in shots:
+		var bay_id: int = bay.get_instance_id()
 		if s.has("eye"):
 			_place(bay, s)
 		if s.has("shuttle"):
@@ -197,6 +199,9 @@ func _run(bay) -> void:
 			Input.action_press(action)
 		await _press(s.get("press_held", []))
 		await _frames(int(s.get("wait", 20)))
+		bay = get_node(bay_name)
+		if bay.get_instance_id() != bay_id and s.has("eye"):
+			_place(bay, s)
 		var img := get_viewport().get_texture().get_image()
 		var path: String = out_dir.path_join("%02d-%s.png" % [i, s.get("name", "shot")])
 		img.save_png(path)
