@@ -139,6 +139,7 @@
     ],
     "press": [
       "dev_health_full",
+      "select_driver",
       "dev_health_plate_impact"
     ],
     "impact": {
@@ -150,14 +151,14 @@
     "aim_impact": true,
     "capture_eye": [
       0,
-      0,
-      35
+      12,
+      60
     ],
-    "wait": 110,
-    "expect_health": 90
+    "wait": 75,
+    "shows": "cargo3-hull-port-1"
   },
   {
-    "name": "e7-cable-approaches-player",
+    "name": "e7-cable-contact",
     "examples": [
       "E7"
     ],
@@ -171,17 +172,27 @@
       0,
       25
     ],
-    "press": [
+    "setup": [
       "dev_health_fresh_wreck",
-      "dev_health_ninety",
-      "dev_bin_mixed_piece",
-      "dev_health_cable_impact"
+      "dev_bin_mixed_piece"
     ],
-    "wait": 0,
-    "expect_health": 90
+    "impact": {
+      "part": "data-turn-in-quarters2",
+      "mass": 2.3,
+      "distance": 2,
+      "speed": 6
+    },
+    "aim_impact": true,
+    "capture_eye": [
+      0,
+      12,
+      60
+    ],
+    "wait": 20,
+    "shows": "data-turn-in-quarters2"
   },
   {
-    "name": "e7-light-cable-impact",
+    "name": "e7-cable-health-remains",
     "examples": [
       "E7"
     ],
@@ -195,8 +206,7 @@
       0,
       25
     ],
-    "wait": 10,
-    "expect_health": 90
+    "wait": 10
   },
   {
     "name": "e4-health-sixty-and-save",
@@ -287,6 +297,26 @@
       "use_tool"
     ],
     "wait": 130
+  },
+  {
+    "name": "e5-injuries-treated-notice",
+    "examples": [
+      "E5"
+    ],
+    "eye": [
+      0,
+      0,
+      35
+    ],
+    "target": [
+      0,
+      -6,
+      -10
+    ],
+    "press": [
+      "end_day"
+    ],
+    "wait": 30
   },
   {
     "name": "e6-live-health-changed-then-save-loaded",

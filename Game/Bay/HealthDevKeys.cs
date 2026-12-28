@@ -15,7 +15,6 @@ public static class HealthDevKeys
     public static void AddTo(StationStores stores)
     {
         DevKey.AddTo(stores, "dev_health_workshop", () => Change(stores, 60, 2));
-        Set(stores, "dev_health_ninety", 90);
         Set(stores, "dev_health_full", 100);
         DevKey.AddTo(stores, "dev_health_rescue", () => stores.Track(stores.Today with
         {
