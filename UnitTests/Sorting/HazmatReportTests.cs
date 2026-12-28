@@ -22,18 +22,20 @@ public sealed class HazmatReportTests
             report.Text);
     }
 
-    [Fact]
+    [Theory]
+    [InlineData(HazmatBuyer.Handler, 600, "the licensed handler")]
+    [InlineData(HazmatBuyer.Broker, 900, "the broker")]
     [Trait("Example", "E11")]
-    public static void Lots_ReactorCoreInLocker_IsSoldToHandlerAtItsBounty()
+    public static void Lots_ReactorCoreInLocker_PaysTheSelectedBuyer(HazmatBuyer buyer, double offer, string name)
     {
-        var lot = Assert.Single(ReportStock.Of([Report(Drops.At(Core, 36))]));
+        var lot = Assert.Single(ReportStock.Of([Report(Drops.At(Core, 36))], buyer));
 
         Assert.Equal(HazmatTerms.Channel, lot.Channel);
-        Assert.Equal(600, lot.Offer);
-        Assert.Equal("the licensed handler", lot.Buyer);
+        Assert.Equal(offer, lot.Offer);
+        Assert.Equal(name, lot.Buyer);
         var sale = Trading.Tender.Sell(Trading.OnDay(Trading.FirstDay(), 3), [lot], Trading.Relay.Board(3));
-        Assert.Equal(Trading.FirstDay().Credits + 600, sale.Day.Credits);
-        Assert.Contains("to the licensed handler", sale.Notice, StringComparison.Ordinal);
+        Assert.Equal(Trading.FirstDay().Credits + offer, sale.Day.Credits);
+        Assert.Contains($"to {name}", sale.Notice, StringComparison.Ordinal);
     }
 
     private static DropSurvey Survey(params LoosePiece[] loose)

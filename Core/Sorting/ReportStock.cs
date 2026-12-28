@@ -10,8 +10,10 @@ public static class ReportStock
     /// <summary>The channel of what pays as mixed scrap: the mixed chute, and any bin graded below C.</summary>
     public const string MixedScrap = "mixed_scrap";
     /// <summary>The lots the <paramref name="reports"/> read, not counting a drop point with nothing to sell.</summary>
-    public static IReadOnlyList<StockLot> Of(IEnumerable<DropReport> reports) =>
-        [.. reports.SelectMany(Lots).Where(lot => lot.Kilograms > 0)];
+    public static IReadOnlyList<StockLot> Of(
+        IEnumerable<DropReport> reports,
+        HazmatBuyer hazmatBuyer = HazmatBuyer.Handler) =>
+        [.. reports.SelectMany(report => Lots(report, hazmatBuyer)).Where(lot => lot.Kilograms > 0)];
     /// <summary>A lot of stream <paramref name="material"/> in <paramref name="grade"/>. Below C it is scrap.</summary>
     public static StockLot Graded(string material, Grade grade, double kilograms) =>
         grade == Grade.MixedScrap ? new(MixedScrap, null, kilograms) : new(material, grade, kilograms);
@@ -29,12 +31,12 @@ public static class ReportStock
             _ => null,
         };
 
-    private static IEnumerable<StockLot> Lots(DropReport report) =>
+    private static IEnumerable<StockLot> Lots(DropReport report, HazmatBuyer hazmatBuyer) =>
         report switch
         {
             WorkshopReport workshop => workshop.Lots,
             RecoveryReport recovery => recovery.Lots,
-            HazmatReport hazmat => hazmat.Lots,
+            HazmatReport hazmat => hazmat.Lots(hazmatBuyer),
             _ => [Lot(report)],
         };
 

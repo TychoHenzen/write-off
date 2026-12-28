@@ -63,7 +63,7 @@ public sealed class DayDesk(StationStores stores, PageScreen screen, DayPages pa
             DayPage.Dawn => pages.Dawn(today),
             DayPage.Supplies => pages.Supplies(today, Cursors.Supplies),
             DayPage.Catalogue => pages.Catalogue(today, Cursors.Module),
-            _ => pages.Tender(today, ReportStock.Of(stores.Bay.Drops.Reports)),
+            _ => pages.Tender(today, ReportStock.Of(stores.Bay.Drops.Reports, Cursors.Hazmat), Cursors.Hazmat),
         });
     }
 

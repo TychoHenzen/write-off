@@ -55,13 +55,15 @@ public sealed class DayPages(TradeTunables trade, Catalogue catalogue, ControlBi
     /// <summary>
     /// The Tender's call on <paramref name="today"/>, with <paramref name="inBay"/> and the store up for sale.
     /// </summary>
-    public PageText Tender(StationDay today, IEnumerable<StockLot> inBay)
+    public PageText Tender(StationDay today, IEnumerable<StockLot> inBay, HazmatBuyer hazmatBuyer)
     {
         var text = TenderReadout.Of(today, today.Stock.Plus(inBay), Board(today));
         var sell = Hint(UiActions.TenderSell, "sell it all");
         var supplies = Hint(UiActions.OpenSupplies, "the supply screen");
         var modules = Hint(UiActions.OpenCatalogue, "the catalogue");
-        return PageText.Plain($"{Joined(text, _contracts.Lines(today))}\n\n{sell}   {supplies}   {modules}");
+        var buyer = $"{Keys(UiActions.SupplyLeft)}, {Keys(UiActions.SupplyRight)}: " +
+            $"hazmat buyer: {Buyer(hazmatBuyer)}";
+        return PageText.Plain($"{Joined(text, _contracts.Lines(today))}\n\n{buyer}   {sell}   {supplies}   {modules}");
     }
 
     /// <summary>The supply screen of <paramref name="today"/>, with <paramref name="cursor"/> on an option.</summary>
@@ -87,6 +89,9 @@ public sealed class DayPages(TradeTunables trade, Catalogue catalogue, ControlBi
     }
 
     private static string Joined(params string[] texts) => string.Join('\n', texts.Where(text => text.Length > 0));
+
+    private static string Buyer(HazmatBuyer buyer) =>
+        buyer == HazmatBuyer.Broker ? "broker" : "licensed handler";
 
     private string Hint(StringName action, string what) => string.Concat(Keys(action), ": ", what);
 

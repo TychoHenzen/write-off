@@ -53,7 +53,7 @@ public sealed class TenderCounter(TenderDesk tender, DayDesk desk, System.Action
             return;
         }
 
-        say(tender.Sell());
+        say(tender.Sell(desk.Cursors.Hazmat));
         desk.Show(DayPage.Tender);
     }
 

@@ -18,11 +18,11 @@ public sealed record HazmatTerms
     /// <summary>What the broker offers for one reactor core, in credits.</summary>
     public double BrokerOffer => HandlerBountyCredits * (1 + BrokerShare);
 
-    /// <summary>The lot the licensed handler buys for its bounty.</summary>
-    public StockLot LotOf(Piece core) => new(Channel, null, core.Mass, core.Name)
+    /// <summary>The lot the selected buyer buys for one reactor core.</summary>
+    public StockLot LotOf(Piece core, HazmatBuyer buyer) => new(Channel, null, core.Mass, core.Name)
     {
-        Offer = HandlerBountyCredits,
-        Buyer = "the licensed handler",
+        Offer = buyer == HazmatBuyer.Broker ? BrokerOffer : HandlerBountyCredits,
+        Buyer = buyer == HazmatBuyer.Broker ? "the broker" : "the licensed handler",
     };
 
     internal IEnumerable<string> Problems() =>
