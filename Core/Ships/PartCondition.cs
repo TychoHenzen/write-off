@@ -27,13 +27,13 @@ public record PartCondition
     /// </summary>
     public PartId? StrippedFrom { get; init; }
 
-    internal PartCondition WithCondition(double value) => this with { Condition = value };
+    internal PartCondition SetCondition(double value) => this with { Condition = value };
 
-    internal PartCondition WithTearDamage(double value) => this with { TearDamage = value };
+    internal PartCondition SetTearDamage(double value) => this with { TearDamage = value };
 
-    internal PartCondition WithStrippedFrom(PartId? value) => this with { StrippedFrom = value };
+    internal PartCondition SetSource(PartId? value) => this with { StrippedFrom = value };
 
-    internal PartCondition WithPowered(bool value) => this with { Powered = value };
+    internal PartCondition WithPowerCell(bool powerCellConnected) => this with { Powered = powerCellConnected };
 
-    internal PartCondition WithOpened(bool value) => this with { Opened = value };
+    internal PartCondition WithRecordStatus(bool recordsOpened) => this with { Opened = recordsOpened };
 }

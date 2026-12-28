@@ -24,9 +24,9 @@ public sealed record Part
     [JsonIgnore]
     public PartCondition ConditionState { get; init; } = new();
 
-    public double Condition { get => ConditionState.Condition; init => ConditionState = ConditionState.WithCondition(value); }
+    public double Condition { get => ConditionState.Condition; init => ConditionState = ConditionState.SetCondition(value); }
 
-    public double TearDamage { get => ConditionState.TearDamage; init => ConditionState = ConditionState.WithTearDamage(value); }
+    public double TearDamage { get => ConditionState.TearDamage; init => ConditionState = ConditionState.SetTearDamage(value); }
 
     /// <summary>The fluids the part holds until the drain kit empties it. Only a component holds any.</summary>
     public IReadOnlyList<FluidMass> Fluids { get; init; } = [];
@@ -70,11 +70,19 @@ public sealed record Part
     /// <summary>The names on the crew roster of the ship the part came from.</summary>
     public IReadOnlyList<string> Roster { get; init; } = [];
 
-    public PartId? StrippedFrom { get => ConditionState.StrippedFrom; init => ConditionState = ConditionState.WithStrippedFrom(value); }
+    public PartId? StrippedFrom { get => ConditionState.StrippedFrom; init => ConditionState = ConditionState.SetSource(value); }
 
-    public bool Powered { get => ConditionState.Powered; init => ConditionState = ConditionState.WithPowered(value); }
+    public bool Powered
+    {
+        get => ConditionState.Powered;
+        init => ConditionState = ConditionState.WithPowerCell(value);
+    }
 
-    public bool Opened { get => ConditionState.Opened; init => ConditionState = ConditionState.WithOpened(value); }
+    public bool Opened
+    {
+        get => ConditionState.Opened;
+        init => ConditionState = ConditionState.WithRecordStatus(value);
+    }
 
     /// <summary>The part's name on signs: its id, or what a bench component holds now and where it came from.</summary>
     public string Name => StrippedFrom is { } source
