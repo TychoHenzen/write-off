@@ -15,6 +15,7 @@ public static class HealthDevKeys
     public static void AddTo(StationStores stores)
     {
         DevKey.AddTo(stores, "dev_health_workshop", () => Change(stores, 60, 2));
+        Set(stores, "dev_health_ninety", 90);
         Set(stores, "dev_health_full", 100);
         DevKey.AddTo(stores, "dev_health_rescue", () => stores.Track(stores.Today with
         {
@@ -33,7 +34,7 @@ public static class HealthDevKeys
         DevKey.AddTo(stores, "dev_health_plate_impact", () =>
             Launch(stores, new PartId("cargo3-hull-port-1"), new ImpactStaging(400, 1, 1, 2.5f)));
         DevKey.AddTo(stores, "dev_health_cable_impact", () =>
-            Launch(stores, new PartId("data-turn-in-quarters2"), new ImpactStaging(2.3, 0.08f, 6, 0.4f)));
+            Launch(stores, new PartId("data-turn-in-quarters2"), new ImpactStaging(2.3, 1, 6, 2)));
     }
 
     private static void Set(StationStores stores, string action, double health) =>

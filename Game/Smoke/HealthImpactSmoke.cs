@@ -13,7 +13,12 @@ public partial class HealthImpactSmoke : Node
     private static readonly Vector3 Eye = new(-7, -1.5f, -3.5f);
     private static readonly Vector3 Bolt = new(-4.95f, -2.4f, -2.608333f);
     private static readonly PartId Plate = new("cargo3-hull-port-1");
-    private readonly record struct Impact(double MassKg, float Speed, float Scale, float Distance);
+    private static readonly PartId Cable = new("data-turn-in-quarters2");
+    private readonly record struct Impact(
+        double MassKg,
+        float Speed,
+        float Scale,
+        float Distance);
 
     [Export]
     public BreakingBay Bay { get; set; } = null!;
@@ -34,7 +39,10 @@ public partial class HealthImpactSmoke : Node
         await Strike(tree, piece, new Impact(400, 1, 1, 2.5f));
         await SmokeChecks.PhysicsFrames(tree, 2);
         SmokeChecks.ExpectEqual(Bay.Stores.Today.Stored.Health, 90.0, "health after a 400 kg piece hits at 1 m/s");
-        await Strike(tree, piece, new Impact(2.3, 6, 0.08f, 0.4f));
+        Bay.Berth.DockSeed(1);
+        await SmokeChecks.Tap(tree, "dev_bin_mixed_piece");
+        piece = (RigidBody3D)Bay.Ship.Bodies.Of(Cable);
+        await Strike(tree, piece, new Impact(2.3, 6, 1, 2));
         await SmokeChecks.PhysicsFrames(tree, 2);
         SmokeChecks.ExpectEqual(Bay.Stores.Today.Stored.Health, 90.0, "health after a 2.3 kg piece hits at 6 m/s");
         SmokeChecks.Pass(this);
