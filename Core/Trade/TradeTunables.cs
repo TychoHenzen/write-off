@@ -37,6 +37,9 @@ public sealed record TradeTunables : ITunables
     /// <summary>What the broker pays for a data core, which the Tender sells for the player.</summary>
     public required BrokerTerms Broker { get; init; }
 
+    /// <summary>What the licensed handler and broker offer for hazardous salvage.</summary>
+    public required HazmatTerms Hazmat { get; init; }
+
     /// <summary>The contracts the Tender offers.</summary>
     public required ContractTunables Contracts { get; init; }
 
@@ -65,6 +68,7 @@ public sealed record TradeTunables : ITunables
             .Concat(Drift < 1 ? [] : [$"drift must be below 1, was {Drift}"])
             .Concat(Market.Problems())
             .Concat(Broker.Problems())
+            .Concat(Hazmat.Problems())
             .Concat(Contracts.Problems(Drift))
             .Concat(Contracts.Offers.Where(offer => Buyers.All(buyer => buyer.Channel != offer.Channel))
                 .Select(offer => $"contracts.offers names {offer.Channel}, which no buyer takes"))
