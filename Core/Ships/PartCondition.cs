@@ -33,7 +33,4 @@ public record PartCondition
 
     internal PartCondition SetSource(PartId? value) => this with { StrippedFrom = value };
 
-    internal PartCondition WithPowerCell(bool powerCellConnected) => this with { Powered = powerCellConnected };
-
-    internal PartCondition WithRecordStatus(bool recordsOpened) => this with { Opened = recordsOpened };
 }

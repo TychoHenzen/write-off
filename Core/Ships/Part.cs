@@ -22,11 +22,11 @@ public sealed record Part
     public double Slag { get; init; }
 
     [JsonIgnore]
-    public PartCondition ConditionState { get; init; } = new();
+    public PartCondition State { get; init; } = new();
 
-    public double Condition { get => ConditionState.Condition; init => ConditionState = ConditionState.SetCondition(value); }
+    public double Condition { get => State.Condition; init => State = State.SetCondition(value); }
 
-    public double TearDamage { get => ConditionState.TearDamage; init => ConditionState = ConditionState.SetTearDamage(value); }
+    public double TearDamage { get => State.TearDamage; init => State = State.SetTearDamage(value); }
 
     /// <summary>The fluids the part holds until the drain kit empties it. Only a component holds any.</summary>
     public IReadOnlyList<FluidMass> Fluids { get; init; } = [];
@@ -38,18 +38,15 @@ public sealed record Part
     public PartFront Front { get; init; }
 
     /// <summary>
-    /// The look a slice of the part wears, or empty when a slice keeps <see cref="Look"/>. A look that draws the part
-    /// as one whole thing, such as a hatch, names the plain look its pieces fall back to.
-    /// </summary>
+    /// <summary>A slice's look; empty keeps <see cref="Look"/>. A whole-part look names its pieces' fallback.</summary>
     public string SliceLook { get; init; } = "";
 
     /// <summary>What the ship's past left on the part. A slice keeps the marks of the plate it came from.</summary>
     public IReadOnlyList<PartMark> Marks { get; init; } = [];
 
     /// <summary>
-    /// The spaces the hull closes in that the part borders, as boxes in the ship's frame. A slice keeps those of the
-    /// plate it came from. <see cref="Weathering"/> tells by them where the part faces space.
-    /// </summary>
+    /// <summary>Hull spaces this part borders in ship frame, as boxes. Slices keep them; <see cref="Weathering"/> uses
+    /// them to find where the part faces space.</summary>
     public IReadOnlyList<Box> Indoors { get; init; } = [];
 
     /// <summary>The spaces the part borders that still hold their air, as boxes in the ship's frame.</summary>
@@ -70,19 +67,11 @@ public sealed record Part
     /// <summary>The names on the crew roster of the ship the part came from.</summary>
     public IReadOnlyList<string> Roster { get; init; } = [];
 
-    public PartId? StrippedFrom { get => ConditionState.StrippedFrom; init => ConditionState = ConditionState.SetSource(value); }
+    public PartId? StrippedFrom { get => State.StrippedFrom; init => State = State.SetSource(value); }
 
-    public bool Powered
-    {
-        get => ConditionState.Powered;
-        init => ConditionState = ConditionState.WithPowerCell(value);
-    }
+    public bool Powered { get => State.Powered; init => State = State with { Powered = value }; }
 
-    public bool Opened
-    {
-        get => ConditionState.Opened;
-        init => ConditionState = ConditionState.WithRecordStatus(value);
-    }
+    public bool Opened { get => State.Opened; init => State = State with { Opened = value }; }
 
     /// <summary>The part's name on signs: its id, or what a bench component holds now and where it came from.</summary>
     public string Name => StrippedFrom is { } source
