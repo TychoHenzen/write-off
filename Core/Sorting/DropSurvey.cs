@@ -69,7 +69,7 @@ public sealed class DropSurvey
     public IReadOnlyList<Piece> InHopper() => [.. Inside(_hopperAt).Where(piece => !Remains.In(piece))];
 
     /// <summary>
-    /// The noted pieces the lots of <see cref="ReportStock.Of"/> are made of, in the sorting file's order: those in a
+    /// The noted pieces represented by <see cref="ReportStock"/> lots, in the sorting file's order: those in a
     /// bin or the chute, and the parts the rack takes. Not the bench's work, nor the parts the rack refuses.
     /// </summary>
     public IReadOnlyList<Piece> ForSale() =>

@@ -1,3 +1,4 @@
+using System.Linq;
 using WriteOff.Core.Sorting;
 using WriteOff.Core.Trade;
 using WriteOff.Game.Hud;
@@ -41,7 +42,7 @@ public sealed class DayDesk(StationStores stores, PageScreen screen, DayPages pa
     }
 
     /// <summary>Puts <paramref name="page"/> up, or away when it is up already.</summary>
-    public void Toggle(DayPage page)
+    public void Toggle(DayPage page, HazmatBuyer hazmatBuyer = HazmatBuyer.LicensedHandler)
     {
         if (Page == page)
         {
@@ -49,11 +50,11 @@ public sealed class DayDesk(StationStores stores, PageScreen screen, DayPages pa
             return;
         }
 
-        Show(page);
+        Show(page, hazmatBuyer);
     }
 
     /// <summary>Puts <paramref name="page"/> up, written from the day and the bay as they are now.</summary>
-    public void Show(DayPage page)
+    public void Show(DayPage page, HazmatBuyer hazmatBuyer = HazmatBuyer.LicensedHandler)
     {
         Page = page;
         var today = stores.Today;
@@ -63,7 +64,8 @@ public sealed class DayDesk(StationStores stores, PageScreen screen, DayPages pa
             DayPage.Dawn => pages.Dawn(today),
             DayPage.Supplies => pages.Supplies(today, Cursors.Supplies),
             DayPage.Catalogue => pages.Catalogue(today, Cursors.Module),
-            _ => pages.Tender(today, ReportStock.Of(stores.Bay.Drops.Reports)),
+            _ => pages.Tender(today, today.Stock.Lots.Concat(
+                ReportStock.Of(stores.Bay.Drops.Reports, hazmatBuyer)), hazmatBuyer),
         });
     }
 

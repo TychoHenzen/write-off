@@ -22,6 +22,9 @@ public sealed record HazmatReport : DropReport
     /// <summary>The lots the licensed handler buys for its bounty, one per core.</summary>
     public IEnumerable<StockLot> Lots => Cores.Select(Terms.LotOf);
 
+    /// <summary>The lots <paramref name="buyer"/> buys, one per core.</summary>
+    public IEnumerable<StockLot> LotsFor(HazmatBuyer buyer) => Cores.Select(core => Terms.LotOf(core, buyer));
+
     /// <summary>Whether <paramref name="piece"/> is a reactor core pulled out on its own.</summary>
     public static bool Takes(Piece piece) => piece.Parts.Count == 1 && piece.Parts[0].Look == "reactor-core";
 

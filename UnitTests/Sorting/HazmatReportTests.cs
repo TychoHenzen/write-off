@@ -24,16 +24,29 @@ public sealed class HazmatReportTests
 
     [Fact]
     [Trait("Example", "E11")]
-    public static void Lots_ReactorCoreInLocker_IsSoldToHandlerAtItsBounty()
+    public static void Lots_ReactorCoreInLocker_AreSoldToChosenBuyer()
     {
-        var lot = Assert.Single(ReportStock.Of([Report(Drops.At(Core, 36))]));
+        var report = Report(Drops.At(Core, 36));
+        var handlerLot = Assert.Single(ReportStock.Of([report], HazmatBuyer.LicensedHandler));
+        var brokerLot = Assert.Single(ReportStock.Of([report], HazmatBuyer.Broker));
 
-        Assert.Equal(HazmatTerms.Channel, lot.Channel);
-        Assert.Equal(600, lot.Offer);
-        Assert.Equal("the licensed handler", lot.Buyer);
-        var sale = Trading.Tender.Sell(Trading.OnDay(Trading.FirstDay(), 3), [lot], Trading.Relay.Board(3));
-        Assert.Equal(Trading.FirstDay().Credits + 600, sale.Day.Credits);
-        Assert.Contains("to the licensed handler", sale.Notice, StringComparison.Ordinal);
+        Assert.Equal(600, handlerLot.Offer);
+        Assert.Equal("the licensed handler", handlerLot.Buyer);
+        Assert.Equal(900, brokerLot.Offer);
+        Assert.Equal("the broker", brokerLot.Buyer);
+
+        var day = Trading.OnDay(Trading.FirstDay(), 3);
+        var handlerSale = Trading.Tender.Sell(day, [handlerLot], Trading.Relay.Board(3));
+        Assert.Equal(day.Credits + 600, handlerSale.Day.Credits);
+        Assert.Contains("to the licensed handler", handlerSale.Notice, StringComparison.Ordinal);
+
+        var brokerSale = Trading.Tender.Sell(day, [brokerLot], Trading.Relay.Board(3));
+        Assert.Equal(day.Credits + 900, brokerSale.Day.Credits);
+        Assert.Contains("to the broker", brokerSale.Notice, StringComparison.Ordinal);
+
+        var sold = Trading.Tender.Sell(handlerSale.Day, [], Trading.Relay.Board(3, handlerSale.Day.Sales));
+        Assert.Equal(handlerSale.Day.Credits, sold.Day.Credits);
+        Assert.Contains("no sorted stock", sold.Notice, StringComparison.OrdinalIgnoreCase);
     }
 
     private static DropSurvey Survey(params LoosePiece[] loose)

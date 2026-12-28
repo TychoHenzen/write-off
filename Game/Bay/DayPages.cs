@@ -55,13 +55,15 @@ public sealed class DayPages(TradeTunables trade, Catalogue catalogue, ControlBi
     /// <summary>
     /// The Tender's call on <paramref name="today"/>, with <paramref name="inBay"/> and the store up for sale.
     /// </summary>
-    public PageText Tender(StationDay today, IEnumerable<StockLot> inBay)
+    public PageText Tender(StationDay today, IEnumerable<StockLot> inBay, HazmatBuyer hazmatBuyer)
     {
         var text = TenderReadout.Of(today, today.Stock.Plus(inBay), Board(today));
         var sell = Hint(UiActions.TenderSell, "sell it all");
+        var buyer = $"{Keys(UiActions.SupplyLeft)}: licensed handler   {Keys(UiActions.SupplyRight)}: broker";
+        var selected = $"Reactor core buyer: {(hazmatBuyer == HazmatBuyer.Broker ? "broker" : "licensed handler")}";
         var supplies = Hint(UiActions.OpenSupplies, "the supply screen");
         var modules = Hint(UiActions.OpenCatalogue, "the catalogue");
-        return PageText.Plain($"{Joined(text, _contracts.Lines(today))}\n\n{sell}   {supplies}   {modules}");
+        return PageText.Plain($"{Joined(text, _contracts.Lines(today), selected)}\n\n{buyer}   {sell}   {supplies}   {modules}");
     }
 
     /// <summary>The supply screen of <paramref name="today"/>, with <paramref name="cursor"/> on an option.</summary>

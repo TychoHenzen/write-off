@@ -12,6 +12,10 @@ public static class ReportStock
     /// <summary>The lots the <paramref name="reports"/> read, not counting a drop point with nothing to sell.</summary>
     public static IReadOnlyList<StockLot> Of(IEnumerable<DropReport> reports) =>
         [.. reports.SelectMany(Lots).Where(lot => lot.Kilograms > 0)];
+    /// <summary>The lots the reports read, with hazmat cores offered to <paramref name="buyer"/>.</summary>
+    public static IReadOnlyList<StockLot> Of(IEnumerable<DropReport> reports, HazmatBuyer buyer) =>
+        [.. reports.SelectMany(report => report is HazmatReport hazmat ? hazmat.LotsFor(buyer) : Lots(report))
+            .Where(lot => lot.Kilograms > 0)];
     /// <summary>A lot of stream <paramref name="material"/> in <paramref name="grade"/>. Below C it is scrap.</summary>
     public static StockLot Graded(string material, Grade grade, double kilograms) =>
         grade == Grade.MixedScrap ? new(MixedScrap, null, kilograms) : new(material, grade, kilograms);

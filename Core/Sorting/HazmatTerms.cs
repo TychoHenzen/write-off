@@ -25,6 +25,18 @@ public sealed record HazmatTerms
         Buyer = "the licensed handler",
     };
 
+    /// <summary>The lot the <paramref name="buyer"/> buys for its offer.</summary>
+    public StockLot LotOf(Piece core, HazmatBuyer buyer) => buyer switch
+    {
+        HazmatBuyer.LicensedHandler => LotOf(core),
+        HazmatBuyer.Broker => new StockLot(Channel, null, core.Mass, core.Name)
+        {
+            Offer = BrokerOffer,
+            Buyer = "the broker",
+        },
+        _ => throw new ArgumentOutOfRangeException(nameof(buyer), buyer, null),
+    };
+
     internal IEnumerable<string> Problems() =>
         TuningChecks.Positive("hazmat.handler_bounty_credits", HandlerBountyCredits)
             .Concat(BrokerShare > 0 ? [] : [$"hazmat.broker_share must be above 0, was {BrokerShare}"]);

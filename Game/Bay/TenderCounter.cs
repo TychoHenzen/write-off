@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Godot;
+using WriteOff.Core.Sorting;
 using WriteOff.Core.Trade;
 using WriteOff.Game.Common;
 
@@ -29,7 +30,7 @@ public sealed class TenderCounter(TenderDesk tender, DayDesk desk, System.Action
         keys[UiActions.BuySupply] = this.Buy;
         foreach (var (action, step) in Steps)
         {
-            keys[action] = () => desk.Move(step);
+            keys[action] = () => this.Move(action, step);
         }
     }
 
@@ -42,7 +43,7 @@ public sealed class TenderCounter(TenderDesk tender, DayDesk desk, System.Action
             return;
         }
 
-        desk.Toggle(page);
+            desk.Toggle(page, tender.HazmatBuyer);
     }
 
     // A deal is struck only across the open page, and the page is written again from what the deal left.
@@ -54,7 +55,7 @@ public sealed class TenderCounter(TenderDesk tender, DayDesk desk, System.Action
         }
 
         say(tender.Sell());
-        desk.Show(DayPage.Tender);
+        desk.Show(DayPage.Tender, tender.HazmatBuyer);
     }
 
     private void Buy()
@@ -68,5 +69,19 @@ public sealed class TenderCounter(TenderDesk tender, DayDesk desk, System.Action
         {
             desk.Report(tender.Build(desk.Cursors.Module));
         }
+    }
+
+    private void Move(StringName action, CursorStep step)
+    {
+        if (desk.Page == DayPage.Tender && tender.HasHazmatCores)
+        {
+            tender.ChooseHazmatBuyer(action == UiActions.SupplyRight
+                ? HazmatBuyer.Broker
+                : HazmatBuyer.LicensedHandler);
+            desk.Show(DayPage.Tender, tender.HazmatBuyer);
+            return;
+        }
+
+        desk.Move(step);
     }
 }
