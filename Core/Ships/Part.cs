@@ -37,14 +37,12 @@ public sealed record Part
     /// <summary>Which way the front of the part's model looks, if it has one. A model with none ignores it.</summary>
     public PartFront Front { get; init; }
 
-    /// <summary>
     /// <summary>A slice's look; empty keeps <see cref="Look"/>. A whole-part look names its pieces' fallback.</summary>
     public string SliceLook { get; init; } = "";
 
     /// <summary>What the ship's past left on the part. A slice keeps the marks of the plate it came from.</summary>
     public IReadOnlyList<PartMark> Marks { get; init; } = [];
 
-    /// <summary>
     /// <summary>Hull spaces this part borders in ship frame, as boxes. Slices keep them; <see cref="Weathering"/> uses
     /// them to find where the part faces space.</summary>
     public IReadOnlyList<Box> Indoors { get; init; } = [];
