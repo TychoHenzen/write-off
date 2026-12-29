@@ -1,93 +1,99 @@
 [
   {
-    "name": "e1-starting-health-and-prepare-wreck",
-    "examples": [
-      "E1"
-    ],
-    "eye": [
-      0,
-      0,
-      35
-    ],
-    "target": [
-      0,
-      -6,
-      -10
-    ],
-    "press": [
-      "open_supplies",
-      "dev_health_fresh_wreck",
-      "dev_health_strip_skin"
-    ],
+    "name": "e1-starting-health",
+    "examples": ["E1"],
+    "eye": [0, 0, 35],
+    "target": [0, -6, -10],
+    "press": ["open_supplies"],
     "wait": 20
   },
   {
-    "name": "e3-live-fuel-line-ignites",
-    "examples": [
-      "E3"
-    ],
+    "name": "e2-two-metre-blowout",
+    "examples": ["E2"],
     "ship_frame": true,
-    "eye": [
-      2.91,
-      -4.91,
-      -27.15
-    ],
-    "target": [
-      1.5,
-      -3.5,
-      -27.15
-    ],
-    "press": [
-      "select_cutter",
-      "switch_cutter_mode"
-    ],
-    "hold": [
-      "use_tool"
-    ],
+    "eye": [-6.651, -1.653, -3.348],
+    "target": [-4.95, -2.4, -2.608333],
+    "setup": ["dev_health_fresh_wreck", "dev_health_strip_skin", "dev_health_full"],
+    "press": ["select_cutter", "switch_cutter_mode"],
+    "hold": ["use_tool"],
+    "wait": 95
+  },
+  {
+    "name": "e3-live-fuel-line-fire",
+    "examples": ["E3"],
+    "ship_frame": true,
+    "eye": [2.91, -4.91, -27.15],
+    "target": [1.5, -3.5, -27.15],
+    "setup": ["dev_health_fresh_wreck", "dev_health_strip_skin", "dev_health_full"],
+    "press": ["select_cutter", "switch_cutter_mode"],
+    "hold": ["use_tool"],
     "wait": 95,
     "shows": "fuel-pipe-bridge1"
   },
   {
-    "name": "e2-two-metre-blowout",
-    "examples": [
-      "E2"
-    ],
+    "name": "e4-before-treatment",
+    "examples": ["E4"],
+    "eye": [0, 0, 35],
+    "target": [0, -6, -10],
+    "press": ["dev_health_workshop", "open_supplies"],
+    "wait": 30
+  },
+  {
+    "name": "e4-one-treatment-used",
+    "examples": ["E4"],
+    "eye": [0, 0, 35],
+    "target": [0, -6, -10],
+    "press": ["use_medical_treatment"],
+    "wait": 30
+  },
+  {
+    "name": "e5-health-zero-blowout-rescue",
+    "examples": ["E5"],
     "ship_frame": true,
-    "eye": [
-      -6.651,
-      -1.653,
-      -3.348
-    ],
-    "target": [
-      -5.05,
-      -2.3,
-      -2.2
-    ],
-    "press": [
-      "dev_health_full",
-      "select_cutter"
-    ],
-    "hold": [
-      "use_tool"
-    ],
-    "wait": 95,
-    "shows": "cargo3-hull-port-1"
+    "eye": [-6.651, -1.653, -3.348],
+    "target": [-4.95, -2.4, -2.608333],
+    "setup": ["dev_health_fresh_wreck", "dev_health_strip_skin", "dev_health_rescue"],
+    "press": ["select_cutter", "switch_cutter_mode"],
+    "hold": ["use_tool"],
+    "wait": 130
+  },
+  {
+    "name": "e5-injuries-treated-notice",
+    "examples": ["E5"],
+    "eye": [0, 0, 35],
+    "target": [0, -6, -10],
+    "press": ["end_day"],
+    "wait": 30
+  },
+  {
+    "name": "e6-health-before-save",
+    "examples": ["E6"],
+    "eye": [0, 0, 35],
+    "target": [0, -6, -10],
+    "press": ["dev_health_save", "open_supplies", "save_game"],
+    "wait": 30
+  },
+  {
+    "name": "e6-load-save-list",
+    "examples": ["E6"],
+    "eye": [0, 0, 35],
+    "target": [0, -6, -10],
+    "press": ["load_game"],
+    "wait": 30
+  },
+  {
+    "name": "e6-saved-health-loads-back",
+    "examples": ["E6"],
+    "eye": [0, 0, 35],
+    "target": [0, -6, -10],
+    "press": ["ui_accept", "open_supplies"],
+    "wait": 60
   },
   {
     "name": "e7-heavy-plate-impact",
-    "examples": [
-      "E7"
-    ],
-    "eye": [
-      0,
-      0,
-      35
-    ],
-    "target": [
-      0.5,
-      5,
-      45
-    ],
+    "examples": ["E7"],
+    "eye": [0, 0, 35],
+    "target": [0, 0, 45],
     "press": [
       "dev_health_full",
       "dev_health_fresh_wreck",
@@ -95,182 +101,15 @@
       "dev_health_plate_impact",
       "open_supplies"
     ],
-    "wait": 80,
-    "shows": "cargo3-hull-port-1"
+    "wait": 100
   },
   {
-    "name": "e7-free-cable-with-mixed-piece-input",
-    "examples": [
-      "E7"
-    ],
-    "eye": [
-      -11,
-      -3.2,
-      -16
-    ],
-    "target": [
-      -17,
-      -3.6,
-      -18.8
-    ],
-    "press": [
-      "dev_health_fresh_wreck",
-      "dev_bin_mixed_piece"
-    ],
-    "wait": 80,
-    "shows": "data-turn-in-quarters2"
-  },
-  {
-    "name": "e7-cable-contact",
-    "examples": [
-      "E7"
-    ],
-    "eye": [
-      -11,
-      1,
-      -16
-    ],
-    "target": [
-      -10,
-      7,
-      -16
-    ],
-    "press": [
-      "dev_health_cable_impact"
-    ],
-    "wait": 10,
-    "shows": "data-turn-in-quarters2"
-  },
-  {
-    "name": "e4-health-sixty-and-save",
-    "examples": [
-      "E4",
-      "E6"
-    ],
-    "eye": [
-      0,
-      0,
-      35
-    ],
-    "target": [
-      0,
-      -6,
-      -10
-    ],
-    "press": [
-      "dev_health_workshop",
-      "save_game"
-    ],
-    "wait": 30
-  },
-  {
-    "name": "e4-one-treatment-used",
-    "examples": [
-      "E4"
-    ],
-    "eye": [
-      0,
-      0,
-      35
-    ],
-    "target": [
-      0,
-      -6,
-      -10
-    ],
-    "press": [
-      "use_medical_treatment"
-    ],
-    "wait": 30
-  },
-  {
-    "name": "e5-prepare-health-ten-blowout",
-    "examples": [
-      "E5"
-    ],
-    "ship_frame": true,
-    "eye": [
-      -6.651,
-      -1.653,
-      -3.348
-    ],
-    "target": [
-      -5.05,
-      -2.3,
-      -2.2
-    ],
-    "press": [
-      "dev_health_fresh_wreck",
-      "dev_health_strip_skin",
-      "dev_health_rescue"
-    ],
-    "wait": 20
-  },
-  {
-    "name": "e5-injury-rescue",
-    "examples": [
-      "E5"
-    ],
-    "ship_frame": true,
-    "eye": [
-      -6.651,
-      -1.653,
-      -3.348
-    ],
-    "target": [
-      -5.05,
-      -2.3,
-      -2.2
-    ],
-    "press": [
-      "select_cutter",
-      "switch_cutter_mode"
-    ],
-    "hold": [
-      "use_tool"
-    ],
-    "wait": 130
-  },
-  {
-    "name": "e5-injuries-treated-notice",
-    "examples": [
-      "E5"
-    ],
-    "eye": [
-      0,
-      0,
-      35
-    ],
-    "target": [
-      0,
-      -6,
-      -10
-    ],
-    "press": [
-      "end_day"
-    ],
-    "wait": 30
-  },
-  {
-    "name": "e6-live-health-changed-then-save-loaded",
-    "examples": [
-      "E6"
-    ],
-    "eye": [
-      0,
-      0,
-      35
-    ],
-    "target": [
-      0,
-      -6,
-      -10
-    ],
-    "press": [
-      "dev_health_full",
-      "load_game",
-      "ui_accept"
-    ],
-    "wait": 60
+    "name": "e7-cable-contact-at-grapple-speed",
+    "examples": ["E7"],
+    "eye": [30, 0, 35],
+    "target": [30, 0, 45],
+    "setup": ["dev_bin_mixed_piece"],
+    "press": ["dev_health_cable_impact"],
+    "wait": 6
   }
 ]

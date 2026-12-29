@@ -13,6 +13,7 @@ namespace WriteOff.Game.Hud;
 /// </summary>
 public partial class HudLayer : CanvasLayer
 {
+    private double _impactSeconds;
     private EvaPlayer? _player;
 
     [Export]
@@ -40,6 +41,9 @@ public partial class HudLayer : CanvasLayer
     [Export]
     public RescueNotice Rescue { get; set; } = null!;
 
+    [Export]
+    public Label Impact { get; set; } = null!;
+
     /// <summary>Starts showing the player's speed and tools, and lists every bound action in the help.</summary>
     public void Watch(EvaPlayer player, ControlBindings controls)
     {
@@ -57,6 +61,14 @@ public partial class HudLayer : CanvasLayer
 
     /// <summary>Shows the supplies panel's text.</summary>
     public void ShowSupplies(string readout) => Supplies.Text = readout;
+
+    /// <summary>Shows the injury caused by a loose-piece contact for a moment.</summary>
+    public void ShowImpact(double damage)
+    {
+        Impact.Text = damage > 0 ? $"Impact: -{damage:0} health" : "Light impact: no injury";
+        Impact.Show();
+        _impactSeconds = 4;
+    }
 
     /// <summary>Shows what the rescue was and cost for <paramref name="seconds"/> of play, then hides it.</summary>
     public void ShowRescue(string notice, double seconds) => Rescue.Announce(notice, seconds);
@@ -81,6 +93,11 @@ public partial class HudLayer : CanvasLayer
     {
         Speed.Text = string.Create(CultureInfo.InvariantCulture, $"{_player!.Velocity.Length():0.0} m/s");
         Tool.Text = _player.Tools.Readout;
+        _impactSeconds -= delta;
+        if (_impactSeconds <= 0)
+        {
+            Impact.Hide();
+        }
     }
 
     // ASSUMPTION: the supplies hide in the cockpit too, because its scan column covers the same right edge.

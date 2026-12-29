@@ -32,7 +32,10 @@ public static class HealthDevKeys
         DevKey.AddTo(stores, "dev_health_strip_skin", () => StripSkin(stores.Bay.Ship));
         DevKey.AddTo(stores, "dev_health_plate_impact", () => LaunchPlateImpact(stores));
         DevKey.AddTo(stores, "dev_health_cable_impact", () =>
-            Launch(stores, new PartId("data-turn-in-quarters2"), new ImpactStaging(2.3, 1, 6, 2)));
+            Callable.From(() => Launch(
+                stores,
+                new PartId("data-turn-in-quarters2"),
+                new ImpactStaging(2.3, 0.1f, 6, 1))).CallDeferred());
     }
 
     private static void Set(StationStores stores, string action, double health) =>
@@ -51,16 +54,16 @@ public static class HealthDevKeys
     {
         var ship = stores.Bay.Ship;
         var piece = (RigidBody3D)ship.Bodies.Of(partId);
-        ship.Bodies.Free.Wake(piece);
         var player = stores.Bay.Player;
+        player.Velocity = Vector3.Zero;
+        ship.Bodies.Free.Wake(piece);
         var direction = player.GlobalBasis.Z.Normalized();
         piece.Mass = (float)staging.MassKg;
         piece.Scale = Vector3.One * staging.Scale;
         piece.GravityScale = 0;
         piece.AngularVelocity = Vector3.Zero;
-        piece.GlobalPosition = player.GlobalPosition
-            - direction * staging.Distance
-            - piece.GlobalBasis * piece.CenterOfMass;
+        var center = player.GlobalPosition - direction * staging.Distance;
+        piece.GlobalPosition = center - piece.GlobalBasis * piece.CenterOfMass;
         piece.LinearVelocity = direction * staging.Speed;
         piece.Sleeping = false;
     }

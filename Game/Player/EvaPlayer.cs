@@ -61,7 +61,9 @@ public partial class EvaPlayer : CharacterBody3D
         {
             var contactOffset = ImpactSensor.GlobalPosition - piece.GlobalTransform * piece.CenterOfMass;
             var motion = piece.LinearVelocity + piece.AngularVelocity.Cross(contactOffset);
+            var healthBefore = Stores.Today.Stored.Health;
             Stores.Health.HitByPiece(piece.Mass, (motion - Velocity).Length());
+            Stores.Hud.ShowImpact(healthBefore - Stores.Today.Stored.Health);
         }
         _touchingPieces.Clear();
         _touchingPieces.UnionWith(touching);
