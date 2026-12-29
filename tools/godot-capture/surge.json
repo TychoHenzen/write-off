@@ -1,9 +1,18 @@
 [
   {
+    "name": "e1-grapple-surge-before",
+    "shows": "bridge1-console-0",
+    "examples": ["E1"],
+    "press": ["dev_console_last_bolt", "dev_console_powered", "select_grapple"],
+    "ship_frame": true,
+    "eye": [1.5, -1.2, -23.9],
+    "target": [0.45, -2.6, -25.3],
+    "wait": 30
+  },
+  {
     "name": "e2-grapple-surge-sparks",
     "shows": "bridge1-console-0",
-    "examples": ["E2"],
-    "press": ["dev_console_last_bolt", "dev_console_powered", "select_grapple"],
+    "examples": ["E1", "E2"],
     "ship_frame": true,
     "eye": [1.5, -1.2, -23.9],
     "target": [0.45, -2.6, -25.3],
