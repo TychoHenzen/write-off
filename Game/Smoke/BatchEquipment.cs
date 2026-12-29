@@ -24,9 +24,11 @@ public static class BatchEquipment
         }
 
         var equipment = card.Picture.GetChildren().OfType<MeshInstance3D>().ToList();
-        SmokeChecks.ExpectEqual(equipment.All(mesh => mesh.Name.ToString().StartsWith(prefix, StringComparison.Ordinal)),
+        var onlyModule = equipment.All(mesh => mesh.Name.ToString().StartsWith(prefix, StringComparison.Ordinal));
+        SmokeChecks.ExpectEqual(onlyModule,
             true, $"whether each {filter} preview isolates the working module");
-        SmokeChecks.ExpectEqual(equipment.Any(HasEquipmentGeometry), true, $"whether the {filter} equipment is modelled");
+        SmokeChecks.ExpectEqual(equipment.Any(HasEquipmentGeometry), true,
+            $"whether the {filter} equipment is modelled");
     }
 
     private static bool HasEquipmentGeometry(MeshInstance3D part) =>

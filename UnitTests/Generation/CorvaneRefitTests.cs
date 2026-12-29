@@ -8,8 +8,6 @@ namespace WriteOff.UnitTests.Generation;
 /// <summary>Corvane ships are refitted again and again, so each carries a module another maker built.</summary>
 public sealed class CorvaneRefitTests
 {
-    private static IEnumerable<GeneratedShip> Ships => Refits.Ships;
-
     private static IEnumerable<GeneratedShip> Corvane => Refits.Corvane;
 
     [Fact]
@@ -31,7 +29,7 @@ public sealed class CorvaneRefitTests
     [Trait("Example", "E1")]
     public static void Draft_ShipsOfOtherMakers_CarryNoModuleOfAnotherMaker() =>
         Assert.All(
-            Ships.Where(ship => ship.Stats.Maker != ShipMaker.CorvaneHaulage),
+            Refits.Ships.Where(ship => ship.Stats.Maker != ShipMaker.CorvaneHaulage),
             ship => Assert.All(ship.Modules, module => Assert.Null(module.Maker)));
 
     [Fact]

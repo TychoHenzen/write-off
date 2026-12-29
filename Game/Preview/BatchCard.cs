@@ -32,7 +32,8 @@ public partial class BatchCard : Button
             })
             .ToList();
         parts.ForEach(part => Picture.AddChild(part));
-        Frame(parts.Select(part => part.GetAabb()).Aggregate((all, one) => all.Merge(one)), detail.Count > 0);
+        var bounds = parts.Select(part => part.GetAabb()).Aggregate((all, one) => all.Merge(one));
+        Frame(bounds, detail.Count > 0 ? DetailWidth(bounds) : bounds.GetLongestAxisSize());
         Picture.RenderTargetUpdateMode = SubViewport.UpdateMode.Once;
         Icon = Picture.GetTexture();
     }
@@ -53,20 +54,18 @@ public partial class BatchCard : Button
     private static PartLook PreviewLook(PartLook look) => look with { Leak = null };
 
     // The camera keeps its width, so a view as wide as the ship's longest side holds it from bow to stern.
-    private void Frame(Aabb ship, bool detail)
+    private void Frame(Aabb ship, float width)
     {
-        if (detail)
-        {
-            var axes = Camera.Basis;
-            var ratio = (float)Picture.Size.X / Picture.Size.Y;
-            var width = axes.X.Abs().Dot(ship.Size);
-            var height = axes.Y.Abs().Dot(ship.Size);
-            Camera.Size = Mathf.Max(width, height * ratio) * 1.12f;
-        }
-        else
-        {
-            Camera.Size = ship.GetLongestAxisSize();
-        }
+        Camera.Size = width;
         Camera.Position = ship.GetCenter() + (Camera.Basis.Z * ship.Size.Length());
+    }
+
+    private float DetailWidth(Aabb ship)
+    {
+        var axes = Camera.Basis;
+        var ratio = (float)Picture.Size.X / Picture.Size.Y;
+        var width = axes.X.Abs().Dot(ship.Size);
+        var height = axes.Y.Abs().Dot(ship.Size);
+        return Mathf.Max(width, height * ratio) * 1.12f;
     }
 }

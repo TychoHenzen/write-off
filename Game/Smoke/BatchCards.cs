@@ -60,15 +60,14 @@ public static class BatchCards
             return;
         }
 
-        ExpectRoleParts(drawn, ship.Parts, role, seed);
+        ExpectRoleParts(drawn, ship.Parts, role);
         BatchEquipment.Expect(card, filter);
     }
 
     private static void ExpectRoleParts(
         IReadOnlyList<string> drawn,
         IReadOnlyList<PartDefinition> parts,
-        ShipRole role,
-        string seed)
+        ShipRole role)
     {
         var modules = role switch
         {
@@ -88,7 +87,7 @@ public static class BatchCards
                     ? part.Look == module
                     : part.Id.StartsWith(module, StringComparison.Ordinal))
                 .Select(part => part.Id);
-            SmokeChecks.ExpectEqual(actual.Any(drawn.Contains), true, $"{module} parts shown on {seed}");
+            SmokeChecks.ExpectEqual(actual.Any(drawn.Contains), true, $"{module} parts shown on {role} card");
         }
     }
 }

@@ -15,7 +15,9 @@
 // another checkout, such as a branch's base, with this one's capture scene.
 // GODOT can hold the Godot path. --fixed-fps steps one physics tick per frame,
 // so the same shots give the same frames. The run plays no sound.
-import { copyFileSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import {
+  copyFileSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync,
+} from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ctrlC, runUntil } from "../godot-smoke/command.mjs";
@@ -51,7 +53,8 @@ async function capture(copy, options) {
   }
   await runUntil("dotnet", BUILD, place);
   const config = readFileSync(join(HERE, "override.cfg"), "utf8");
-  writeFileSync(join(copy, "override.cfg"), config.replace("RUN_ID", basename(copy)));
+  const isolated = config.replace("RUN_ID", basename(copy));
+  writeFileSync(join(copy, "override.cfg"), isolated);
   await runUntil(options.godot, IMPORT, place);
   const scene = [...WINDOW, ...SILENT, "res://_capture/capture.tscn"];
   const user = ["--", `--shots=${options.shots}`, `--out=${options.out}`];
