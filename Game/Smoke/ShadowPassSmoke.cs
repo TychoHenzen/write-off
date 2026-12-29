@@ -30,6 +30,7 @@ public partial class ShadowPassSmoke : Node
         ShadowChecks.ExpectSunlit(Bay);
         await ExpectNightLine(tree, "Power through the shadow: 3 h of 4 h");
 
+        await IgnoreMissingBank(tree);
         await SmokeChecks.Tap(tree, "dev_shadow_starts");
         ShadowChecks.ExpectFloodlit(Bay);
         await SmokeChecks.Tap(tree, "dev_fuel_cells_run_out");
@@ -44,6 +45,37 @@ public partial class ShadowPassSmoke : Node
         await SmokeChecks.Tap(tree, "dev_fuel_cells_run_out");
         ShadowChecks.ExpectFloodlit(Bay);
         SmokeChecks.Pass(this);
+    }
+
+    private async Task IgnoreMissingBank(SceneTree tree)
+    {
+        Bay.Berth.DockSeed(1234);
+        await SmokeChecks.PhysicsFrames(tree, SettleFrames);
+        await SmokeChecks.Tap(tree, "dev_bank_on_bench");
+        await SmokeChecks.PhysicsFrames(tree, SettleFrames);
+        var report = Bay.Drops.Reports.OfType<WorkshopReport>().Single();
+        var ready = report.Ready!;
+        var bank = ready.Parts[0].Id;
+        Bay.Berth.NextSeed = 1;
+        await SmokeChecks.Tap(tree, UiActions.NextHauler);
+        SmokeChecks.ExpectEqual(
+            Bay.Ship.Bodies.Find(bank) is not RigidBody3D,
+            true,
+            "whether the old bank still has a loose body in the ship registry");
+
+        var bench = Bay.GetNode<Node3D>("Workshop").GlobalPosition;
+        Bay.Player.GlobalPosition = bench + new Vector3(0, 0.6f, 2.8f);
+        Bay.Player.LookAt(bench + new Vector3(0, -0.2f, 0));
+        await SmokeChecks.PhysicsFrames(tree, 2);
+        Input.ActionPress(ToolControls.UseTool);
+        await SmokeChecks.PhysicsFrames(tree, 1);
+        Bay.GetNode<Workshop>("Workshop").Use(report);
+        Input.ActionRelease(ToolControls.UseTool);
+        await SmokeChecks.PhysicsFrames(tree, 1);
+        SmokeChecks.ExpectEqual(Bay.Stores.Today.BatteryBanks, 0, "the installed banks after using the stale report");
+        SmokeChecks.ExpectEqual(Bay.Hud.Rescue.Visible, false, "whether using the stale report showed a notice");
+        SmokeChecks.ExpectEqual(Bay.Hud.Rescue.Text, string.Empty, "the notice after using the stale report");
+        await SmokeChecks.PhysicsFrames(tree, 536);
     }
 
     private async Task Install(SceneTree tree)
