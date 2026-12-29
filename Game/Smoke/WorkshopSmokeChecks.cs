@@ -1,6 +1,5 @@
 using System.Threading.Tasks;
 using Godot;
-using WriteOff.Core.Ships;
 using WriteOff.Core.Sorting;
 using WriteOff.Core.Tools;
 using WriteOff.Game.Bay;
@@ -9,8 +8,9 @@ namespace WriteOff.Game.Smoke;
 
 internal static class WorkshopSmokeChecks
 {
-    public static async Task UseStaleReport(SceneTree tree, BreakingBay bay, WorkshopReport report, PartId bank)
+    public static async Task UseStaleReport(SceneTree tree, BreakingBay bay, WorkshopReport report)
     {
+        var bank = report.Ready!.Parts[0].Id;
         SmokeChecks.ExpectEqual(
             bay.Ship.Bodies.Find(bank) is not RigidBody3D,
             true,
