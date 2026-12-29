@@ -14,7 +14,7 @@ internal static class Pulls
     /// </summary>
     public static StructureGraph On(StructureGraph ship, string part, float seconds)
     {
-        var grapple = new Grapple(Tunables);
+        var grapple = new Grapple(Tunables, ToolNumbers.Set.Surge);
         for (var held = 0f; held < seconds; held += 0.25f)
         {
             ship = grapple.Step(ship, Aimed(ship, part), 0.25f)?.Graph ?? ship;

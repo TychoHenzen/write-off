@@ -35,7 +35,7 @@ public sealed class GrappleThrowTests
     [Fact]
     public static void Reel_HoldingNothing_StillHoldsNothing()
     {
-        var grapple = new Grapple(ToolNumbers.Grapple);
+        var grapple = new Grapple(ToolNumbers.Grapple, ToolNumbers.Set.Surge);
 
         grapple.Reel(1);
 
@@ -55,7 +55,7 @@ public sealed class GrappleThrowTests
 
     [Fact]
     public static void Throw_HoldingNothing_NoKick() =>
-        Assert.Equal(Vector3.Zero, new Grapple(ToolNumbers.Grapple).Throw(Vector3.UnitX));
+        Assert.Equal(Vector3.Zero, new Grapple(ToolNumbers.Grapple, ToolNumbers.Set.Surge).Throw(Vector3.UnitX));
 
     [Fact]
     public static void Release_KeyStillDown_DoesNotHookTheSamePieceBack()
@@ -86,5 +86,5 @@ public sealed class GrappleThrowTests
 
     [Fact]
     public static void Pull_HoldingNothing_NoForce() =>
-        Assert.Equal(Vector3.Zero, new Grapple(ToolNumbers.Grapple).Pull(HookAMetreClose));
+        Assert.Equal(Vector3.Zero, new Grapple(ToolNumbers.Grapple, ToolNumbers.Set.Surge).Pull(HookAMetreClose));
 }

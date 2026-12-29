@@ -1,5 +1,16 @@
 [
   {
+    "name": "e2-grapple-surge-sparks",
+    "shows": "bridge1-console-0",
+    "examples": ["E2"],
+    "press": ["dev_console_last_bolt", "dev_console_powered", "select_grapple"],
+    "ship_frame": true,
+    "eye": [1.5, -1.2, -23.9],
+    "target": [0.45, -2.6, -25.3],
+    "hold": ["use_tool"],
+    "wait": 66
+  },
+  {
     "name": "e12-console-panel-powered",
     "shows": "bridge1-console-0",
     "examples": ["E12"],

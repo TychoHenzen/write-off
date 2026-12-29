@@ -18,7 +18,7 @@ public sealed class ToolHand
         Reach = tunables.Reach;
         _picker = new JobPicker(tunables);
         _tanks = tanks;
-        Grapple = new Grapple(grapple);
+        Grapple = new Grapple(grapple, tunables.Surge);
     }
 
     public ToolSelection Selection { get; private set; } = ToolSelection.Start;

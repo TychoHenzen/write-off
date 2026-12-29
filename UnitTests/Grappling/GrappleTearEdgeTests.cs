@@ -18,7 +18,7 @@ public sealed class GrappleTearEdgeTests
     public static void Step_HoldingAFreePiece_TearsNothingWithTheRayOnAComponent()
     {
         var free = Pulls.Driven(Hauler, "console", 2);
-        var grapple = new Grapple(Pulls.Tunables);
+        var grapple = new Grapple(Pulls.Tunables, ToolNumbers.Set.Surge);
         grapple.Step(free, Pulls.Aimed(free, "console"), 0.25f);
 
         var torn = grapple.Step(free, Pulls.Aimed(free, "pump"), 2);
@@ -30,7 +30,7 @@ public sealed class GrappleTearEdgeTests
     [Fact]
     public static void Step_KeyStillDownAfterARelease_TearsNothing()
     {
-        var grapple = new Grapple(Pulls.Tunables);
+        var grapple = new Grapple(Pulls.Tunables, ToolNumbers.Set.Surge);
         grapple.Release();
 
         Assert.Null(grapple.Step(Hauler, Pulls.Aimed(Hauler, "console"), 2));
@@ -50,7 +50,7 @@ public sealed class GrappleTearEdgeTests
     [Fact]
     public static void Readout_ComponentJoinedToTheShip_SaysToHoldAndThenHowFarTheJointHasTorn()
     {
-        var grapple = new Grapple(Pulls.Tunables);
+        var grapple = new Grapple(Pulls.Tunables, ToolNumbers.Set.Surge);
         grapple.Step(Hauler, Pulls.Aimed(Hauler, "console"), 0);
         var idle = GrappleReadout.Of(grapple);
 

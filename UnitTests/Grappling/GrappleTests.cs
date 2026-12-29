@@ -22,7 +22,7 @@ public sealed class GrappleTests
     [Fact]
     public static void Step_HookFurtherThanTheRange_TetherPaidOutToTheRange()
     {
-        var grapple = new Grapple(ToolNumbers.Grapple);
+        var grapple = new Grapple(ToolNumbers.Grapple, ToolNumbers.Set.Surge);
 
         grapple.Step(Yard.Graph, Yard.On("light", 20), 0.1f);
 
@@ -74,7 +74,7 @@ public sealed class GrappleTests
     [Fact]
     public static void Step_RayOnNothing_NoSightAndNothingHooked()
     {
-        var grapple = new Grapple(ToolNumbers.Grapple);
+        var grapple = new Grapple(ToolNumbers.Grapple, ToolNumbers.Set.Surge);
 
         grapple.Step(Yard.Graph, null, 0.1f);
 
@@ -85,7 +85,7 @@ public sealed class GrappleTests
     [Fact]
     public static void RangeAndMaxMass_FromTheTunables()
     {
-        var grapple = new Grapple(ToolNumbers.Grapple);
+        var grapple = new Grapple(ToolNumbers.Grapple, ToolNumbers.Set.Surge);
 
         Assert.Equal(15, grapple.Range);
         Assert.Equal(500, grapple.MaxMass);
