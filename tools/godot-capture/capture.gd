@@ -82,7 +82,8 @@ extends Node
 # they are then tired. Press dev_awake_<N> last in a shot's list.
 # "press" also takes dev_health_full, dev_health_workshop, dev_health_rescue,
 # dev_health_save, dev_health_fresh_wreck and dev_health_strip_skin for the
-# health examples' starting conditions.
+# health examples' starting conditions, and dev_water_four for the water-shortage
+# health example.
 
 const Sight := preload("sight.gd")
 const OFF_SCREEN := Vector2i(-20000, -20000)

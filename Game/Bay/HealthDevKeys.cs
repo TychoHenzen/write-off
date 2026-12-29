@@ -30,6 +30,10 @@ public static class HealthDevKeys
         Set(stores, "dev_health_save", 60);
         DevKey.AddTo(stores, "dev_health_fresh_wreck", () => stores.Bay.Berth.DockSeed(1));
         DevKey.AddTo(stores, "dev_health_strip_skin", () => StripSkin(stores.Bay.Ship));
+        DevKey.AddTo(stores, "dev_water_four", () => stores.Track(stores.Today with
+        {
+            Stored = stores.Today.Stored with { WaterLitres = 4 },
+        }));
         DevKey.AddTo(stores, "dev_health_plate_impact", () => LaunchPlateImpact(stores));
         DevKey.AddTo(stores, "dev_health_cable_impact", () =>
             Callable.From(() => Launch(

@@ -17,9 +17,11 @@ public partial class HealthSmoke : Node
     {
         await SmokeChecks.PhysicsFrames(GetTree(), 2);
         CheckStartingHealth();
+        await ShortageHealthCheck.CheckAwakeHealth(Bay, GetTree());
         await CheckTreatment();
         await CheckUnavailableTreatment();
         await CheckRescue();
+        await ShortageHealthCheck.CheckRescue(Bay, GetTree());
         SmokeChecks.Pass(this);
     }
 

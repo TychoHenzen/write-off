@@ -46,6 +46,69 @@ public sealed class UpkeepEndDayTests
     }
 
     [Fact]
+    [Trait("Example", "E1")]
+    public static void EndDay_SecondNightWithoutWater_LosesTwentyFiveHealth()
+    {
+        var firstDay = StationUpkeep.FirstDay();
+        var firstNight = StationUpkeep.EndDay(firstDay with
+        {
+            Stored = firstDay.Stored with { WaterLitres = Tunables.DailyWaterLitres },
+        });
+
+        var secondNight = StationUpkeep.EndDay(firstNight);
+
+        Assert.Equal(100, firstNight.Stored.Health);
+        Assert.Equal(0, secondNight.Stored.WaterLitres);
+        Assert.Equal(75, secondNight.Stored.Health);
+    }
+
+    [Fact]
+    [Trait("Example", "E2")]
+    public static void EndDay_WithoutFood_LosesTenHealth()
+    {
+        var firstDay = StationUpkeep.FirstDay();
+        var today = firstDay with
+        {
+            Stored = firstDay.Stored with { FoodKcal = 0 },
+        };
+
+        Assert.Equal(90, StationUpkeep.EndDay(today).Stored.Health);
+    }
+
+    [Fact]
+    [Trait("Example", "E3")]
+    public static void EndDay_WithoutFoodOrWater_LosesThirtyFiveHealth()
+    {
+        var firstDay = StationUpkeep.FirstDay();
+        var today = firstDay with
+        {
+            Stored = firstDay.Stored with { FoodKcal = 0, WaterLitres = 0 },
+        };
+
+        Assert.Equal(65, StationUpkeep.EndDay(today).Stored.Health);
+    }
+
+    [Fact]
+    public static void EndDay_WithFoodAndWaterInStore_KeepsHealth()
+    {
+        var today = StationUpkeep.FirstDay();
+
+        Assert.Equal(today.Stored.Health, StationUpkeep.EndDay(today).Stored.Health);
+    }
+
+    [Fact]
+    public static void EndDay_HealthLossCannotTakeHealthBelowZero()
+    {
+        var firstDay = StationUpkeep.FirstDay();
+        var today = firstDay with
+        {
+            Stored = firstDay.Stored with { Health = 20, WaterLitres = 0 },
+        };
+
+        Assert.Equal(0, StationUpkeep.EndDay(today).Stored.Health);
+    }
+
+    [Fact]
     public static void EndDay_SeveralDaysWithNothingBought_TakesNoCredits()
     {
         var day = StationUpkeep.FirstDay() with { Credits = 40 };
