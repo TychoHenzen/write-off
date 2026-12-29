@@ -15,6 +15,7 @@ public partial class StationStores : Node
     private StationRescue _rescue = null!;
     private SuitAir _suitAir = null!;
     private SuppliesPanel _panel = null!;
+    private double _noticeSeconds;
 
     [Export]
     public HudLayer Hud { get; set; } = null!;
@@ -43,7 +44,9 @@ public partial class StationStores : Node
         var healthTunables = DataFiles.Load<HealthTunables>("health.json");
         Health = new StationHealth(this, healthTunables);
         _suitAir = new SuitAir(distressTunables);
-        var tender = new Tender(DataFiles.Load<TradeTunables>("trade.json"));
+        var tradeTunables = DataFiles.Load<TradeTunables>("trade.json");
+        _noticeSeconds = tradeTunables.NoticeSeconds;
+        var tender = new Tender(tradeTunables);
         Catalogue = new Catalogue(DataFiles.Load<ModuleTunables>("modules.json"), tender, tunables);
         _rescue = new StationRescue(this, distressTunables, healthTunables);
         _panel = new SuppliesPanel(Hud, Catalogue.Use, _suitAir);
@@ -68,7 +71,7 @@ public partial class StationStores : Node
         {
             if (_today.Stored.MedicalTreatments < 1)
             {
-                Hud.ShowRescue("No medical treatments available", 4);
+                Hud.ShowRescue("No medical treatments available", _noticeSeconds);
             }
             else
             {
