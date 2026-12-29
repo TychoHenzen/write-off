@@ -58,24 +58,7 @@ public partial class ShadowPassSmoke : Node
         var bank = ready.Parts[0].Id;
         Bay.Berth.NextSeed = 1;
         await SmokeChecks.Tap(tree, UiActions.NextHauler);
-        SmokeChecks.ExpectEqual(
-            Bay.Ship.Bodies.Find(bank) is not RigidBody3D,
-            true,
-            "whether the old bank still has a loose body in the ship registry");
-
-        var bench = Bay.GetNode<Node3D>("Workshop").GlobalPosition;
-        Bay.Player.GlobalPosition = bench + new Vector3(0, 0.6f, 2.8f);
-        Bay.Player.LookAt(bench + new Vector3(0, -0.2f, 0));
-        await SmokeChecks.PhysicsFrames(tree, 2);
-        Input.ActionPress(ToolControls.UseTool);
-        await SmokeChecks.PhysicsFrames(tree, 1);
-        Bay.GetNode<Workshop>("Workshop").Use(report);
-        Input.ActionRelease(ToolControls.UseTool);
-        await SmokeChecks.PhysicsFrames(tree, 1);
-        SmokeChecks.ExpectEqual(Bay.Stores.Today.BatteryBanks, 0, "the installed banks after using the stale report");
-        SmokeChecks.ExpectEqual(Bay.Hud.Rescue.Visible, false, "whether using the stale report showed a notice");
-        SmokeChecks.ExpectEqual(Bay.Hud.Rescue.Text, string.Empty, "the notice after using the stale report");
-        await SmokeChecks.PhysicsFrames(tree, 536);
+        await WorkshopSmokeChecks.UseStaleReport(tree, Bay, report, bank);
     }
 
     private async Task Install(SceneTree tree)
