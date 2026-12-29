@@ -66,7 +66,14 @@ public partial class StationStores : Node
         }
         if (Input.IsActionJustPressed("use_medical_treatment"))
         {
-            Health.Treat();
+            if (_today.Stored.MedicalTreatments < 1)
+            {
+                Hud.ShowRescue("No medical treatments available", 4);
+            }
+            else
+            {
+                Health.Treat();
+            }
         }
         // The suit air falls with every frame of play, so the panel's line for it must follow.
         _panel.Show(_today);

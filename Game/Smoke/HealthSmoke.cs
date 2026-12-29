@@ -34,6 +34,15 @@ public partial class HealthSmoke : Node
         await SmokeChecks.Tap(GetTree(), "use_medical_treatment");
         SmokeChecks.ExpectEqual(Bay.Stores.Today.Stored.MedicalTreatments, 1.0, "the treatment left at full health");
 
+        Bay.Stores.Track(Bay.Stores.Today with
+        {
+            Stored = Bay.Stores.Today.Stored with { Health = 60, MedicalTreatments = 0 },
+        });
+        await SmokeChecks.Tap(GetTree(), "use_medical_treatment");
+        SmokeChecks.ExpectEqual(Bay.Stores.Today.Stored.Health, 60.0, "the health without a treatment in stock");
+        SmokeChecks.ExpectEqual(Bay.Stores.Hud.Rescue.Text, "No medical treatments available",
+            "the notice when no treatment is in stock");
+
         await RescueByBlowout(GetTree());
         SmokeChecks.ExpectEqual(Bay.Stores.Today.Stored.Health, 50.0, "the health after the distress rescue");
         SmokeChecks.ExpectEqual(Bay.Stores.Hud.Rescue.Text.Contains("Your injuries were treated"), true,
