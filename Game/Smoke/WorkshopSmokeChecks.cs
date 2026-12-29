@@ -27,6 +27,5 @@ internal static class WorkshopSmokeChecks
         SmokeChecks.ExpectEqual(bay.Stores.Today.BatteryBanks, 0, "the installed banks after using the stale report");
         SmokeChecks.ExpectEqual(bay.Hud.Rescue.Visible, false, "whether using the stale report showed a notice");
         SmokeChecks.ExpectEqual(bay.Hud.Rescue.Text, string.Empty, "the notice after using the stale report");
-        await SmokeChecks.PhysicsFrames(tree, 536);
     }
 }

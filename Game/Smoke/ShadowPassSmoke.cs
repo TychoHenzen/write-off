@@ -56,7 +56,9 @@ public partial class ShadowPassSmoke : Node
         var report = Bay.Drops.Reports.OfType<WorkshopReport>().Single();
         Bay.Berth.NextSeed = 1;
         await SmokeChecks.Tap(tree, UiActions.NextHauler);
+        var observation = SmokeChecks.PhysicsFrames(tree, 600);
         await WorkshopSmokeChecks.UseStaleReport(tree, Bay, report);
+        await observation;
     }
 
     private async Task Install(SceneTree tree)

@@ -54,11 +54,13 @@ public partial class DockSmoke : Node
         SmokeChecks.ExpectEqual(Hangar.Ring.Bodies.Count, _others, "the wrecks left in the ring once released");
         DockChecks.ExpectSeed2InTheJaws(Bay, await DockChecks.DrawnIn(tree, Bay, wreck));
         DockCrushChecks.ExpectCarried(Bay, Hangar.Ring.Art.Crushed, crushed);
+        var observation = SmokeChecks.PhysicsFrames(tree, 600);
+        await WorkshopSmokeChecks.UseStaleReport(tree, Bay, staleReport);
         await SmokeChecks.Tap(tree, UiActions.LaunchShuttle);
         await SmokeChecks.Tap(tree, UiActions.BoardShuttle);
         SmokeChecks.ExpectEqual(Hangar.State, ShuttleState.Parked, "where the shuttle is once the player leaves it");
-        await WorkshopSmokeChecks.UseStaleReport(tree, Bay, staleReport);
         await DockChecks.ExpectCutHeld(tree, Bay);
+        await observation;
         SmokeChecks.Pass(this);
     }
 
