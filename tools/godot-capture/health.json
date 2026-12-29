@@ -138,7 +138,7 @@
     "press": [
       "dev_health_cable_impact"
     ],
-    "wait": 15,
+    "wait": 10,
     "shows": "data-turn-in-quarters2"
   },
   {
