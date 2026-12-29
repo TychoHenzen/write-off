@@ -61,9 +61,6 @@ public partial class HudLayer : CanvasLayer
     /// <summary>Shows the supplies panel's text.</summary>
     public void ShowSupplies(string readout) => Supplies.Text = readout;
 
-    /// <summary>Shows the injury caused by a loose-piece contact for a moment.</summary>
-    public void ShowImpact(double damage) => Impact.ShowDamage(damage);
-
     /// <summary>Shows what the rescue was and cost for <paramref name="seconds"/> of play, then hides it.</summary>
     public void ShowRescue(string notice, double seconds) => Rescue.Announce(notice, seconds);
 
