@@ -47,6 +47,25 @@ public sealed class GrappleTearSurgeTests
         Assert.Empty(torn.Surged);
     }
 
+    [Fact]
+    public static void Step_TheLastJointOfANonElectronicPart_AppliesOnlyTearDamage()
+    {
+        var pump = new PartId("pump");
+        var graph = Hauler;
+        var parts = graph.Parts.Select(part => part.Id == pump ? part with { Condition = 0.8 } : part);
+        graph = new StructureGraph(graph.Keel, parts, graph.Joints);
+        while (graph.JointsOf(pump).Count > 1)
+        {
+            graph = Severing.Sever(graph, graph.JointsOf(pump)[0].Id, 0).Graph;
+        }
+
+        var grapple = new Grapple(Pulls.Tunables, ToolNumbers.Set.Surge);
+        var torn = grapple.Step(graph, Pulls.Aimed(graph, pump.Value), 1)!;
+
+        Assert.Equal(0.6, torn.Graph.Part(pump).Condition, 12);
+        Assert.Empty(torn.Surged);
+    }
+
     private static StructureGraph ConsoleAt(double condition, int bolts = 2)
     {
         var graph = Hauler;

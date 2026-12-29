@@ -31,7 +31,7 @@ public partial class GrappleTearSmoke : Node
     public override async void _Ready()
     {
         await SmokeChecks.Tap(GetTree(), ToolControls.SelectGrapple);
-        SetPoweredConsoleAtLastBolt();
+        SetConsoleAtLastBolt(powered: true);
         await BaySmoke.LookFrom(Bay, Eye, Face);
         SmokeChecks.ExpectEqual(Bay.Player.Tools.Hand.Grapple.Sight?.Target.Part, Console, "the part in sight");
 
@@ -48,10 +48,29 @@ public partial class GrappleTearSmoke : Node
             CutEffects.Of(Bay.Ship).GetChildren().OfType<SurgeSparks>().Count(),
             1,
             "the sparks of the console freed by the grapple");
+
+        Bay.Berth.Dock("hauler.json");
+        SetConsoleAtLastBolt(powered: false);
+        await SmokeChecks.Tap(GetTree(), ToolControls.SelectGrapple);
+        await BaySmoke.LookFrom(Bay, Eye, Face);
+        SmokeChecks.ExpectEqual(Bay.Player.Tools.Hand.Grapple.Sight?.Target.Part, Console, "the unplugged console in sight");
+
+        Input.ActionPress(ToolControls.UseTool);
+        await SmokeChecks.PhysicsFrames(GetTree(), SecondFrames);
+        Input.ActionRelease(ToolControls.UseTool);
+        SmokeChecks.ExpectEqual(Bolts, 0, "the bolts still holding the unplugged console after a second");
+        SmokeChecks.ExpectBelow(
+            Mathf.Abs(Condition - 0.6f),
+            0.001f,
+            "the unplugged console's condition after tear damage");
+        SmokeChecks.ExpectEqual(
+            CutEffects.Of(Bay.Ship).GetChildren().OfType<SurgeSparks>().Count(),
+            0,
+            "the sparks of the unplugged console freed by the grapple");
         SmokeChecks.Pass(this);
     }
 
-    private void SetPoweredConsoleAtLastBolt()
+    private void SetConsoleAtLastBolt(bool powered)
     {
         var graph = Bay.Ship.Graph;
         var parts = graph.Parts.Select(part => part.Id == Console ? part with { Condition = 0.8 } : part);
@@ -61,6 +80,9 @@ public partial class GrappleTearSmoke : Node
             Bay.Ship.Apply(Severing.Sever(Bay.Ship.Graph, Bay.Ship.Graph.JointsOf(Console)[0].Id, 0));
         }
 
-        Bay.Ship.Apply(Computers.Plug(Bay.Ship.Graph, Console));
+        if (powered)
+        {
+            Bay.Ship.Apply(Computers.Plug(Bay.Ship.Graph, Console));
+        }
     }
 }
