@@ -18,6 +18,12 @@ public sealed record Severance(StructureGraph Graph, Joint Severed)
     /// </summary>
     public required IReadOnlyList<Box> BlownSpaces { get; init; }
 
+    /// <summary>
+    /// The powered parts that hold electronics, which the cut freed and which surged for it. Each lost condition, as
+    /// the cut's surge says.
+    /// </summary>
+    public IReadOnlyList<PartId> Surged { get; init; } = [];
+
     /// <summary>Whether the cut was live: a part the joint held still had fuel in it, so it ignites.</summary>
     public bool Ignited => Burned.Count > 0;
 

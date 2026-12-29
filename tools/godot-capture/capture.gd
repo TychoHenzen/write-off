@@ -28,6 +28,8 @@ extends Node
 # nothing", or "but the bay holds nothing of that name". It still saves every
 # frame and its exit code does not change. Name nothing on a shot of open space,
 # the emptied berth, an overview or an effect alone.
+# A shot with "stencil" resolves a real in-world label after the dock, at
+# "stencil_distance" metres, instead of using a fixed eye and target.
 # The shuttle is parked within boarding reach of the spawn: "board_shuttle"
 # boards it, "launch_shuttle" lifts it off its pad under the thrusters, so
 # "hold" flies it, "long_range_scan" opens the long-range panel and
@@ -69,6 +71,13 @@ extends Node
 # dev_sun_returns in a debug build, which move the day to the shadow pass, and
 # dev_bank_on_bench, which cuts the wreck's battery bank free onto the workshop
 # bench.
+# "press" also takes the inputs of Game/Bay/WellbeingDevKeys.cs in a debug build:
+# dev_food_gone, dev_water_gone, dev_stores_gone and dev_stores_back set the
+# stores, dev_morale_minus_5, dev_morale_0, dev_morale_5 and dev_morale_20 set
+# morale, dev_player_rested makes the player freshly slept, and dev_awake_<N>
+# (720, 900, 1200, 1500, 1900, 2300, 2400) keeps them awake for N seconds at the
+# pace the stores and morale give, and starts the next wave's announcement when
+# they are then tired. Press dev_awake_<N> last in a shot's list.
 
 const Sight := preload("sight.gd")
 const OFF_SCREEN := Vector2i(-20000, -20000)
@@ -78,7 +87,7 @@ var out_dir := "user://capture"
 
 
 func _ready() -> void:
-	if not OS.get_user_data_dir().replace("\\", "/").ends_with("/Write-off-Capture-Tink-94-20261229"):
+	if not OS.get_user_data_dir().replace("\\", "/").get_file().begins_with("Write-off-Capture-"):
 		push_error("Capture-only user data directory not active")
 		get_tree().quit(2)
 		return
@@ -211,8 +220,10 @@ func _press(actions) -> void:
 
 func _run(bay) -> void:
 	await _frames(30)
+	var bay_name: String = bay.name
 	var i := 0
 	for s in shots:
+		var bay_id: int = bay.get_instance_id()
 		if s.has("eye"):
 			_place(bay, s)
 		if s.has("shuttle"):
@@ -228,6 +239,9 @@ func _run(bay) -> void:
 			Input.action_press(action)
 		await _press(s.get("press_held", []))
 		await _frames(int(s.get("wait", 20)))
+		bay = get_node(bay_name)
+		if bay.get_instance_id() != bay_id and s.has("eye"):
+			_place(bay, s)
 		if s.has("stencil"):
 			if not _place_at_stencil(bay, s):
 				get_tree().quit(2)

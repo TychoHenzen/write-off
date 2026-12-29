@@ -46,10 +46,8 @@ public static class ShipChanges
             case CoreRead read:
                 Recarry(ship, [read.Core]);
                 return true;
-            case Plugged plugged:
-                var mesh = PartNodes.MeshOf(ship.Bodies.Of(plugged.Computer), plugged.Computer);
-                PartSigns.Relight(mesh, ship.Graph.Part(plugged.Computer));
-                DeadScreens.Show(mesh, ship.Graph.Part(plugged.Computer));
+            case PowerChange power:
+                DeadScreens.Relight(ship, power.Computer);
                 return true;
             default:
                 return false;
@@ -82,6 +80,7 @@ public static class ShipChanges
     {
         ship.Overlay.Unmark(cut.Severed.Id);
         CutFire.Light(ship, cut);
+        SurgeSparks.Spark(ship, cut);
         return cut.Severed.A;
     }
 

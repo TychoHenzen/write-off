@@ -4,10 +4,7 @@ using WriteOff.Game.Hud;
 
 namespace WriteOff.Game.Bay;
 
-/// <summary>
-/// The page of the day that is up over the screen, and what the end-day key does to it: the first press opens the
-/// night screen, the second sleeps until dawn, and a press on any other page puts it away.
-/// </summary>
+/// <summary>The day page over the screen and how the end-day key closes it or sleeps.</summary>
 public sealed class DayDesk(StationStores stores, PageScreen screen, DayPages pages)
 {
     /// <summary>The page up now.</summary>
@@ -63,14 +60,16 @@ public sealed class DayDesk(StationStores stores, PageScreen screen, DayPages pa
             DayPage.Dawn => pages.Dawn(today),
             DayPage.Supplies => pages.Supplies(today, Cursors.Supplies),
             DayPage.Catalogue => pages.Catalogue(today, Cursors.Module),
-            _ => pages.Tender(today, ReportStock.Of(stores.Bay.Drops.Reports)),
+            _ => pages.Tender(today, ReportStock.Of(stores.Bay.Drops.Reports), Cursors.SelectedHazmatBuyer),
         });
     }
 
     /// <summary>Moves the cursor of the supply screen or of the catalogue, whichever is up.</summary>
     public void Move(CursorStep step)
     {
-        if (Cursors.Move(Page, step, pages.Board(stores.Today)))
+        var stock = stores.Today.Stock.Plus(ReportStock.Of(stores.Bay.Drops.Reports));
+        if (Cursors.MoveHazmatBuyer(Page, step, stock) ||
+            Cursors.Move(Page, step, pages.Board(stores.Today)))
         {
             Show(Page);
         }

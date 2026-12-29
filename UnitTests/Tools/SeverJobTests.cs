@@ -21,15 +21,21 @@ public sealed class SeverJobTests
 
     [Fact]
     public static void For_DriverOnABolt_DriverTimeAndNoSlag() =>
-        Assert.Equal(new SeverJob(new JointId(5), 1.5f, 0), SeverJob.For(Driver, Joint(JointKind.Bolt), Set));
+        Assert.Equal(
+            new SeverJob(new JointId(5), 1.5f, 0, Set.Surge),
+            SeverJob.For(Driver, Joint(JointKind.Bolt), Set));
 
     [Fact]
     public static void For_PrecisionOnAWeld_PrecisionTimeAndNoSlag() =>
-        Assert.Equal(new SeverJob(new JointId(5), 6, 0), SeverJob.For(Precision, Joint(JointKind.Weld), Set));
+        Assert.Equal(
+            new SeverJob(new JointId(5), 6, 0, Set.Surge),
+            SeverJob.For(Precision, Joint(JointKind.Weld), Set));
 
     [Fact]
     public static void For_LanceOnAClip_LanceTimeAndSlag() =>
-        Assert.Equal(new SeverJob(new JointId(5), 1, 4), SeverJob.For(Lance, Joint(JointKind.Clip), Set));
+        Assert.Equal(
+            new SeverJob(new JointId(5), 1, 4, Set.Surge),
+            SeverJob.For(Lance, Joint(JointKind.Clip), Set));
 
     [Fact]
     public static void For_GrappleOnABolt_None() =>

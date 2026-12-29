@@ -6,7 +6,7 @@ namespace WriteOff.Game.Ship;
 /// <summary>
 /// Switches the screen of a ship computer off while no power cell is plugged into it. A fitted model draws its screen
 /// from a glowing palette cell of its skin, which shines whether or not it has power, so a dead computer wears a copy
-/// of its skin with the glow off, and takes its own skin back once <see cref="Part.Powered"/>.
+/// of its skin with the glow off, and takes its own skin back once <see cref="PartCondition.Powered"/>.
 /// </summary>
 public static class DeadScreens
 {
@@ -35,6 +35,17 @@ public static class DeadScreens
         }
 
         Restore(mesh);
+    }
+
+    /// <summary>
+    /// Shows <paramref name="computer"/> as it stands now on <paramref name="ship"/>: its signs lit or dark, and its
+    /// screen dead or not, after a power cell was plugged in or unplugged.
+    /// </summary>
+    public static void Relight(ShipView ship, PartId computer)
+    {
+        var mesh = PartNodes.MeshOf(ship.Bodies.Of(computer), computer);
+        PartSigns.Relight(mesh, ship.Graph.Part(computer));
+        Show(mesh, ship.Graph.Part(computer));
     }
 
     /// <summary>Whether <paramref name="mesh"/> wears the dead look.</summary>

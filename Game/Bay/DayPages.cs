@@ -52,16 +52,19 @@ public sealed class DayPages(TradeTunables trade, Catalogue catalogue, ControlBi
         return Dawn(today) with { Notice = Joined(news, _contracts.Lapsed(today)) };
     }
 
-    /// <summary>
-    /// The Tender's call on <paramref name="today"/>, with <paramref name="inBay"/> and the store up for sale.
-    /// </summary>
-    public PageText Tender(StationDay today, IEnumerable<StockLot> inBay)
+    /// <summary>The Tender's call, with the bay and store stock priced for <paramref name="buyer"/>.</summary>
+    public PageText Tender(StationDay today, IEnumerable<StockLot> inBay, HazmatBuyer buyer)
     {
-        var text = TenderReadout.Of(today, today.Stock.Plus(inBay), Board(today));
+        var stock = today.Stock.Plus(inBay);
+        var hasHazmat = stock.Lots.Any(lot => lot.Channel == HazmatTerms.Channel);
+        var text = TenderReadout.Of(today, trade.Hazmat.ForBuyer(stock, buyer), Board(today));
         var sell = Hint(UiActions.TenderSell, "sell it all");
         var supplies = Hint(UiActions.OpenSupplies, "the supply screen");
         var modules = Hint(UiActions.OpenCatalogue, "the catalogue");
-        return PageText.Plain($"{Joined(text, _contracts.Lines(today))}\n\n{sell}   {supplies}   {modules}");
+        var selector = hasHazmat ? $"   {Keys(UiActions.SupplyLeft)}/{Keys(UiActions.SupplyRight)}: hazmat buyer" : "";
+        var selected = hasHazmat ? $" (hazmat buyer: {HazmatTerms.BuyerName(buyer)})" : "";
+        return PageText.Plain(
+            $"{Joined(text + selected, _contracts.Lines(today))}\n\n{sell}   {supplies}   {modules}{selector}");
     }
 
     /// <summary>The supply screen of <paramref name="today"/>, with <paramref name="cursor"/> on an option.</summary>

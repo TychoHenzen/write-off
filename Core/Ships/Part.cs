@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using WriteOff.Core.Geometry;
 using WriteOff.Core.Materials;
 using WriteOff.Core.Readouts;
@@ -20,18 +21,12 @@ public sealed record Part
     /// <summary>Slag the lance left on the part, in kg. It adds mass and lowers every material's purity.</summary>
     public double Slag { get; init; }
 
-    /// <summary>
-    /// How much of its worth the part kept, from 0 up to 1: 0.8 is 80% condition. It lowers what the parts rack pays
-    /// for the part whole, and never what its materials pay as scrap. A ship starts a part above 0, and hard knocks
-    /// (<see cref="Knocking"/>) wear it down to 0 at the lowest.
-    /// </summary>
-    public double Condition { get; init; } = 1;
+    [JsonIgnore]
+    public PartCondition State { get; init; } = new();
 
-    /// <summary>
-    /// The share of full condition that tearing the part loose cost it, from 0 to 1: 0.2 is 20 condition points. Each
-    /// point also lowers what its materials pay as scrap, so a torn part is worth less in the bins too.
-    /// </summary>
-    public double TearDamage { get; init; }
+    public double Condition { get => State.Condition; init => State = State.SetCondition(value); }
+
+    public double TearDamage { get => State.TearDamage; init => State = State.SetTearDamage(value); }
 
     /// <summary>The fluids the part holds until the drain kit empties it. Only a component holds any.</summary>
     public IReadOnlyList<FluidMass> Fluids { get; init; } = [];
@@ -42,19 +37,14 @@ public sealed record Part
     /// <summary>Which way the front of the part's model looks, if it has one. A model with none ignores it.</summary>
     public PartFront Front { get; init; }
 
-    /// <summary>
-    /// The look a slice of the part wears, or empty when a slice keeps <see cref="Look"/>. A look that draws the part
-    /// as one whole thing, such as a hatch, names the plain look its pieces fall back to.
-    /// </summary>
+    /// <summary>A slice's look; empty keeps <see cref="Look"/>. A whole-part look names its pieces' fallback.</summary>
     public string SliceLook { get; init; } = "";
 
     /// <summary>What the ship's past left on the part. A slice keeps the marks of the plate it came from.</summary>
     public IReadOnlyList<PartMark> Marks { get; init; } = [];
 
-    /// <summary>
-    /// The spaces the hull closes in that the part borders, as boxes in the ship's frame. A slice keeps those of the
-    /// plate it came from. <see cref="Weathering"/> tells by them where the part faces space.
-    /// </summary>
+    /// <summary>Hull spaces this part borders in ship frame, as boxes. Slices keep them; <see cref="Weathering"/> uses
+    /// them to find where the part faces space.</summary>
     public IReadOnlyList<Box> Indoors { get; init; } = [];
 
     /// <summary>The spaces the part borders that still hold their air, as boxes in the ship's frame.</summary>
@@ -75,16 +65,11 @@ public sealed record Part
     /// <summary>The names on the crew roster of the ship the part came from.</summary>
     public IReadOnlyList<string> Roster { get; init; } = [];
 
-    /// <summary>
-    /// The part the strip bench took this out of, or null for a ship part. A bench component is not an intact part.
-    /// </summary>
-    public PartId? StrippedFrom { get; init; }
+    public PartId? StrippedFrom { get => State.StrippedFrom; init => State = State.SetSource(value); }
 
-    /// <summary>Whether a power cell is plugged into the part, so that the signs which need power show.</summary>
-    public bool Powered { get; init; }
+    public bool Powered { get => State.Powered; init => State = State with { Powered = value }; }
 
-    /// <summary>Whether the records the part stores have been read, which lowers what a buyer offers.</summary>
-    public bool Opened { get; init; }
+    public bool Opened { get => State.Opened; init => State = State with { Opened = value }; }
 
     /// <summary>The part's name on signs: its id, or what a bench component holds now and where it came from.</summary>
     public string Name => StrippedFrom is { } source

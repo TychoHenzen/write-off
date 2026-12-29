@@ -1,3 +1,5 @@
+using System.Linq;
+using WriteOff.Core.Sorting;
 using WriteOff.Core.Station;
 using WriteOff.Core.Trade;
 
@@ -11,6 +13,9 @@ public sealed class DayCursors(Catalogue catalogue)
 
     /// <summary>The module the catalogue has marked, counted from 0 in its order.</summary>
     public int Module { get; private set; }
+
+    /// <summary>Whether the Tender sale sends reactor cores to the broker.</summary>
+    public HazmatBuyer SelectedHazmatBuyer { get; private set; }
 
     /// <summary>
     /// Moves the cursor of <paramref name="page"/> by <paramref name="step"/> on <paramref name="board"/>'s options.
@@ -30,6 +35,21 @@ public sealed class DayCursors(Catalogue catalogue)
         }
 
         Supplies = Supplies.Moved(step, board);
+        return true;
+    }
+
+    /// <summary>Moves the selected hazmat buyer when <paramref name="stock"/> has reactor cores to sell.</summary>
+    public bool MoveHazmatBuyer(DayPage page, CursorStep step, Stockroom stock)
+    {
+        if (page != DayPage.Tender || step is not (CursorStep.Left or CursorStep.Right) ||
+            !stock.Lots.Any(lot => lot.Channel == HazmatTerms.Channel))
+        {
+            return false;
+        }
+
+        SelectedHazmatBuyer = SelectedHazmatBuyer == HazmatBuyer.Broker
+            ? HazmatBuyer.LicensedHandler
+            : HazmatBuyer.Broker;
         return true;
     }
 }

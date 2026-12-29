@@ -36,7 +36,7 @@ public sealed class ToolHandTests
         hand.Step(Chain, OnTheBolt, 0);
 
         Assert.Equal(1, hand.Target?.Id.Value);
-        Assert.Equal(new SeverJob(new JointId(1), 1.5f, 0), hand.Job);
+        Assert.Equal(new SeverJob(new JointId(1), 1.5f, 0, ToolNumbers.Set.Surge), hand.Job);
         Assert.Equal(4, hand.Aimed?.Piece.Parts.Count);
     }
 
@@ -81,7 +81,7 @@ public sealed class ToolHandTests
         hand.Press(ToolControls.SwitchCutterMode);
         hand.Step(Chain, OnTheWeld, 0);
 
-        Assert.Equal(new SeverJob(new JointId(0), 2, 4), hand.Job);
+        Assert.Equal(new SeverJob(new JointId(0), 2, 4, ToolNumbers.Set.Surge), hand.Job);
     }
 
     [Fact]
