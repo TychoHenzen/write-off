@@ -30,8 +30,7 @@ public static class HealthDevKeys
         Set(stores, "dev_health_save", 60);
         DevKey.AddTo(stores, "dev_health_fresh_wreck", () => stores.Bay.Berth.DockSeed(1));
         DevKey.AddTo(stores, "dev_health_strip_skin", () => StripSkin(stores.Bay.Ship));
-        DevKey.AddTo(stores, "dev_health_plate_impact", () =>
-            Launch(stores, new PartId("cargo3-hull-port-1"), new ImpactStaging(400, 1, 1, 2.5f)));
+        DevKey.AddTo(stores, "dev_health_plate_impact", () => LaunchPlateImpact(stores));
         DevKey.AddTo(stores, "dev_health_cable_impact", () =>
             Launch(stores, new PartId("data-turn-in-quarters2"), new ImpactStaging(2.3, 1, 6, 2)));
     }
@@ -64,6 +63,21 @@ public static class HealthDevKeys
             - piece.GlobalBasis * piece.CenterOfMass;
         piece.LinearVelocity = direction * staging.Speed;
         piece.Sleeping = false;
+    }
+
+    private static void LaunchPlateImpact(StationStores stores)
+    {
+        var ship = stores.Bay.Ship;
+        var plate = new PartId("cargo3-hull-port-1");
+        var joints = ship.Graph.JointsOf(plate).ToList();
+        while (joints.Count > 0)
+        {
+            var joint = joints[0];
+            ship.Apply(Severing.Sever(ship.Graph, joint.Id, 0));
+            joints = ship.Graph.JointsOf(plate).ToList();
+        }
+
+        Launch(stores, plate, new ImpactStaging(400, 1, 1, 2.5f));
     }
 
     private static void StripSkin(ShipView ship)

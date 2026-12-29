@@ -74,55 +74,6 @@
     "shows": "cargo3-hull-port-1"
   },
   {
-    "name": "e7-prepare-fresh-loose-plate",
-    "examples": [
-      "E7"
-    ],
-    "ship_frame": true,
-    "eye": [
-      -7,
-      -1.5,
-      -3.5
-    ],
-    "target": [
-      -4.95,
-      -2.4,
-      -2.608333
-    ],
-    "press": [
-      "dev_health_full",
-      "dev_health_fresh_wreck",
-      "dev_health_strip_skin"
-    ],
-    "wait": 20
-  },
-  {
-    "name": "e7-free-the-loose-plate",
-    "examples": [
-      "E7"
-    ],
-    "ship_frame": true,
-    "eye": [
-      -7,
-      -1.5,
-      -3.5
-    ],
-    "target": [
-      -4.95,
-      -2.4,
-      -2.608333
-    ],
-    "press": [
-      "select_cutter",
-      "switch_cutter_mode"
-    ],
-    "hold": [
-      "use_tool"
-    ],
-    "wait": 110,
-    "shows": "cargo3-hull-port-1"
-  },
-  {
     "name": "e7-heavy-plate-impact",
     "examples": [
       "E7"
@@ -133,29 +84,41 @@
       35
     ],
     "target": [
-      0,
-      0,
-      25
+      0.5,
+      5,
+      45
     ],
     "press": [
       "dev_health_full",
-      "select_driver",
-      "dev_health_plate_impact"
+      "dev_health_fresh_wreck",
+      "dev_health_strip_skin",
+      "dev_health_plate_impact",
+      "open_supplies"
     ],
-    "impact": {
-      "part": "cargo3-hull-port-1",
-      "mass": 400,
-      "distance": 2.5,
-      "speed": 1
-    },
-    "aim_impact": true,
-    "capture_eye": [
-      0,
-      12,
-      60
-    ],
-    "wait": 75,
+    "wait": 80,
     "shows": "cargo3-hull-port-1"
+  },
+  {
+    "name": "e7-free-cable-with-mixed-piece-input",
+    "examples": [
+      "E7"
+    ],
+    "eye": [
+      -11,
+      -3.2,
+      -16
+    ],
+    "target": [
+      -17,
+      -3.6,
+      -18.8
+    ],
+    "press": [
+      "dev_health_fresh_wreck",
+      "dev_bin_mixed_piece"
+    ],
+    "wait": 80,
+    "shows": "data-turn-in-quarters2"
   },
   {
     "name": "e7-cable-contact",
@@ -163,50 +126,20 @@
       "E7"
     ],
     "eye": [
-      0,
-      0,
-      35
+      -11,
+      -3.2,
+      -16
     ],
     "target": [
-      0,
-      0,
-      25
+      -17,
+      -3.6,
+      -18.8
     ],
-    "setup": [
-      "dev_health_fresh_wreck",
-      "dev_bin_mixed_piece"
+    "press": [
+      "dev_health_cable_impact"
     ],
-    "impact": {
-      "part": "data-turn-in-quarters2",
-      "mass": 2.3,
-      "distance": 2,
-      "speed": 6
-    },
-    "aim_impact": true,
-    "capture_eye": [
-      0,
-      12,
-      60
-    ],
-    "wait": 20,
+    "wait": 15,
     "shows": "data-turn-in-quarters2"
-  },
-  {
-    "name": "e7-cable-health-remains",
-    "examples": [
-      "E7"
-    ],
-    "eye": [
-      0,
-      0,
-      35
-    ],
-    "target": [
-      0,
-      0,
-      25
-    ],
-    "wait": 10
   },
   {
     "name": "e4-health-sixty-and-save",
