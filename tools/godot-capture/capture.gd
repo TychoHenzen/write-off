@@ -186,7 +186,7 @@ func _impact_piece(bay, impact) -> RigidBody3D:
 			piece = body
 			break
 	if piece == null:
-		push_error("CAPTURE impact miss: no loose piece for %s" % impact)
+		push_error("CAPTURE impact miss: no loose piece for %s" % impact.get("part", "any"))
 		return null
 	var player = bay.get_node("EvaPlayer")
 	var direction: Vector3 = player.global_basis.z.normalized()
@@ -218,6 +218,7 @@ func _run(bay) -> void:
 	var i := 0
 	for s in shots:
 		var impact_piece: RigidBody3D = null
+		var impact = s.get("impact", {})
 		await _press(s.get("setup", []))
 		var bay_id: int = bay.get_instance_id()
 		if s.has("eye"):
@@ -231,14 +232,15 @@ func _run(bay) -> void:
 		if s.has("rock"):
 			_add_rock(bay, s.rock)
 		if s.has("impact"):
-			impact_piece = _impact_piece(bay, s.impact)
+			impact = s.impact
+			impact_piece = _impact_piece(bay, impact)
 		await _press(s.get("press", []))
 		for action in s.get("hold", []):
 			Input.action_press(action)
 		await _press(s.get("press_held", []))
 		await _frames(int(s.get("wait", 20)))
 		if impact_piece != null and s.get("aim_impact", false):
-			var target = impact_piece.find_child(str(s.impact.part) + "-mesh", true, false)
+			var target = impact_piece.find_child(str(impact.part) + "-mesh", true, false)
 			if target is Node3D:
 				if s.has("capture_eye"):
 					bay.get_node("EvaPlayer/Camera").look_at_from_position(_v(s.capture_eye), target.global_transform * target.mesh.get_aabb().get_center())
