@@ -6,6 +6,8 @@ namespace WriteOff.UnitTests.Survival;
 
 public sealed class UpkeepHealthTests
 {
+    private readonly record struct NightCase(double FoodKcal, double WaterLitres, double Health, double StartingHealth);
+
     private static readonly SurvivalTunables Tunables = DataFile.Load<SurvivalTunables>("survival.json");
     private static readonly Upkeep StationUpkeep = new(Tunables);
 
@@ -29,33 +31,34 @@ public sealed class UpkeepHealthTests
     [Fact]
     [Trait("Example", "E2")]
     public static void EndDay_WithoutFood_LosesTenHealth() =>
-        AssertHealthAfterNight(foodKcal: 0, waterLitres: Tunables.DailyWaterLitres, health: 90);
+        AssertHealthAfterNight(new NightCase(0, Tunables.DailyWaterLitres, 90, 100));
 
     [Fact]
     [Trait("Example", "E3")]
     public static void EndDay_WithoutFoodOrWater_LosesThirtyFiveHealth() =>
-        AssertHealthAfterNight(foodKcal: 0, waterLitres: 0, health: 65);
+        AssertHealthAfterNight(new NightCase(0, 0, 65, 100));
 
     [Fact]
     public static void EndDay_WithFoodAndWaterInStore_KeepsHealth() =>
-        AssertHealthAfterNight(foodKcal: Tunables.DailyFoodKcal, waterLitres: Tunables.DailyWaterLitres, health: 100);
+        AssertHealthAfterNight(new NightCase(Tunables.DailyFoodKcal, Tunables.DailyWaterLitres, 100, 100));
 
     [Fact]
     public static void EndDay_HealthLossCannotTakeHealthBelowZero() =>
-        AssertHealthAfterNight(foodKcal: Tunables.DailyFoodKcal, waterLitres: 0, health: 0, startingHealth: 20);
+        AssertHealthAfterNight(new NightCase(Tunables.DailyFoodKcal, 0, 0, 20));
 
-    private static void AssertHealthAfterNight(
-        double foodKcal,
-        double waterLitres,
-        double health,
-        double startingHealth = 100)
+    private static void AssertHealthAfterNight(NightCase night)
     {
         var firstDay = StationUpkeep.FirstDay();
         var today = firstDay with
         {
-            Stored = firstDay.Stored with { Health = startingHealth, FoodKcal = foodKcal, WaterLitres = waterLitres },
+            Stored = firstDay.Stored with
+            {
+                Health = night.StartingHealth,
+                FoodKcal = night.FoodKcal,
+                WaterLitres = night.WaterLitres,
+            },
         };
 
-        Assert.Equal(health, StationUpkeep.EndDay(today).Stored.Health);
+        Assert.Equal(night.Health, StationUpkeep.EndDay(today).Stored.Health);
     }
 }
