@@ -39,7 +39,10 @@ public partial class GrappleTearSmoke : Node
         await SmokeChecks.PhysicsFrames(GetTree(), SecondFrames);
         Input.ActionRelease(ToolControls.UseTool);
         SmokeChecks.ExpectEqual(Bolts, 0, "the bolts still holding the console after a second");
-        SmokeChecks.ExpectBelow(Mathf.Abs(Condition - 0.2f), 0.001f, "the powered console's condition after tear and surge");
+        SmokeChecks.ExpectBelow(
+            Mathf.Abs(Condition - 0.2f),
+            0.001f,
+            "the powered console's condition after tear and surge");
         SmokeChecks.ExpectEqual(Bay.Ship.Bodies.Of(Console) is RigidBody3D, true, "whether the console floats free");
         SmokeChecks.ExpectEqual(
             CutEffects.Of(Bay.Ship).GetChildren().OfType<SurgeSparks>().Count(),
