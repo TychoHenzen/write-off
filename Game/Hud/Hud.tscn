@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://Game/Hud/HudLayer.cs" id="1_hud"]
 [ext_resource type="Script" path="res://Game/Hud/RescueNotice.cs" id="2_rescue"]
+[ext_resource type="Script" path="res://Game/Hud/ImpactNotice.cs" id="3_impact"]
 [ext_resource type="Script" path="res://Game/Hud/PageScreen.cs" id="3_page"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_supplies"]
@@ -143,6 +144,7 @@ theme_override_styles/normal = SubResource("StyleBoxFlat_supplies")
 horizontal_alignment = 2
 
 [node name="Impact" type="Label" parent="."]
+script = ExtResource("3_impact")
 visible = false
 anchors_preset = 7
 anchor_left = 0.5

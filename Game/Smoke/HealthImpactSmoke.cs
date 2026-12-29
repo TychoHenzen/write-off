@@ -40,20 +40,24 @@ public partial class HealthImpactSmoke : Node
         await SmokeChecks.PhysicsFrames(tree, 2);
         SmokeChecks.ExpectEqual(Bay.Stores.Today.Stored.Health, 90.0, "health after a 400 kg piece hits at 1 m/s");
         SmokeChecks.ExpectEqual(Bay.Hud.Impact.Text, "Impact: -10 health", "the heavy-piece impact cue");
+        await CheckCableImpact(tree);
+        SmokeChecks.Pass(this);
+    }
+
+    private async Task CheckCableImpact(SceneTree tree)
+    {
         await SmokeChecks.Tap(tree, "dev_bin_mixed_piece");
         await BaySmoke.LookFrom(Bay, new Vector3(30, 6, 45), new Vector3(30, 6, 55));
-        piece = (RigidBody3D)Bay.Ship.Bodies.Of(Cable);
+        var piece = (RigidBody3D)Bay.Ship.Bodies.Of(Cable);
         await SmokeChecks.Tap(tree, "dev_health_cable_impact");
         SmokeChecks.ExpectBelow(Mathf.Abs(piece.LinearVelocity.Length() - 6), 0.1f,
             "the cable's grapple-speed launch");
         var center = piece.GlobalTransform * piece.CenterOfMass;
-        SmokeChecks.ExpectBelow(center.DistanceTo(Bay.Player.GlobalPosition), 3,
-            "the cable's starting distance");
+        SmokeChecks.ExpectBelow(center.DistanceTo(Bay.Player.GlobalPosition), 3, "the cable's starting distance");
         await WaitForContact(tree, piece);
         await SmokeChecks.PhysicsFrames(tree, 2);
         SmokeChecks.ExpectEqual(Bay.Stores.Today.Stored.Health, 90.0, "health after a 2.3 kg piece hits at 6 m/s");
         SmokeChecks.ExpectEqual(Bay.Hud.Impact.Text, "Light impact: no injury", "the light-piece impact cue");
-        SmokeChecks.Pass(this);
     }
 
     private async Task WaitForContact(SceneTree tree, RigidBody3D piece)
