@@ -1,4 +1,5 @@
 using System.Linq;
+using System.Threading.Tasks;
 using Godot;
 using WriteOff.Core.Ships;
 using WriteOff.Core.Tools;
@@ -31,9 +32,16 @@ public partial class GrappleTearSmoke : Node
     public override async void _Ready()
     {
         await SmokeChecks.Tap(GetTree(), ToolControls.SelectGrapple);
-        SetConsoleAtLastBolt(powered: true);
-        await BaySmoke.LookFrom(Bay, Eye, Face);
-        SmokeChecks.ExpectEqual(Bay.Player.Tools.Hand.Grapple.Sight?.Target.Part, Console, "the part in sight");
+        await TearPoweredConsole();
+        await TearUnpluggedConsole();
+        SmokeChecks.Pass(this);
+    }
+
+    private async Task TearPoweredConsole()
+    {
+        SetConsoleAtLastBolt();
+        Bay.Ship.Apply(Computers.Plug(Bay.Ship.Graph, Console));
+        await AimAtConsole();
 
         Input.ActionPress(ToolControls.UseTool);
         await SmokeChecks.PhysicsFrames(GetTree(), SecondFrames);
@@ -48,12 +56,14 @@ public partial class GrappleTearSmoke : Node
             CutEffects.Of(Bay.Ship).GetChildren().OfType<SurgeSparks>().Count(),
             1,
             "the sparks of the console freed by the grapple");
+    }
 
+    private async Task TearUnpluggedConsole()
+    {
         Bay.Berth.Dock("hauler.json");
-        SetConsoleAtLastBolt(powered: false);
+        SetConsoleAtLastBolt();
         await SmokeChecks.Tap(GetTree(), ToolControls.SelectGrapple);
-        await BaySmoke.LookFrom(Bay, Eye, Face);
-        SmokeChecks.ExpectEqual(Bay.Player.Tools.Hand.Grapple.Sight?.Target.Part, Console, "the unplugged console in sight");
+        await AimAtConsole();
 
         Input.ActionPress(ToolControls.UseTool);
         await SmokeChecks.PhysicsFrames(GetTree(), SecondFrames);
@@ -67,10 +77,16 @@ public partial class GrappleTearSmoke : Node
             CutEffects.Of(Bay.Ship).GetChildren().OfType<SurgeSparks>().Count(),
             0,
             "the sparks of the unplugged console freed by the grapple");
-        SmokeChecks.Pass(this);
     }
 
-    private void SetConsoleAtLastBolt(bool powered)
+    private async Task AimAtConsole()
+    {
+        await BaySmoke.LookFrom(Bay, Eye, Face);
+        var target = Bay.Player.Tools.Hand.Grapple.Sight?.Target.Part;
+        SmokeChecks.ExpectEqual(target, Console, "the console in sight");
+    }
+
+    private void SetConsoleAtLastBolt()
     {
         var graph = Bay.Ship.Graph;
         var parts = graph.Parts.Select(part => part.Id == Console ? part with { Condition = 0.8 } : part);
@@ -78,11 +94,6 @@ public partial class GrappleTearSmoke : Node
         while (Bolts > 1)
         {
             Bay.Ship.Apply(Severing.Sever(Bay.Ship.Graph, Bay.Ship.Graph.JointsOf(Console)[0].Id, 0));
-        }
-
-        if (powered)
-        {
-            Bay.Ship.Apply(Computers.Plug(Bay.Ship.Graph, Console));
         }
     }
 }
