@@ -350,6 +350,23 @@ MeshPath = "res://Assets/Models/write-off/galley.obj"
 SkinPath = "res://Assets/Materials/write-off/galley.tres"
 FacesRoom = true
 
+[sub_resource type="Resource" id="Resource_drill_rig"]
+script = ExtResource("art_model")
+MeshPath = "res://Game/Ship/RoleModels/drill-rig.obj"
+BearsMarks = false
+
+[sub_resource type="Resource" id="Resource_weapon_rack"]
+script = ExtResource("art_model")
+MeshPath = "res://Game/Ship/RoleModels/weapon-rack.obj"
+FacesRoom = true
+BearsMarks = false
+
+[sub_resource type="Resource" id="Resource_lab_bench"]
+script = ExtResource("art_model")
+MeshPath = "res://Game/Ship/RoleModels/lab-bench.obj"
+FacesRoom = true
+BearsMarks = false
+
 [sub_resource type="Resource" id="Resource_mess_table"]
 script = ExtResource("art_model")
 MeshPath = "res://Assets/Models/write-off/mess-table.obj"
@@ -482,6 +499,9 @@ Models = Dictionary[String, Resource]({
 "locker": SubResource("Resource_locker"),
 "galley": SubResource("Resource_galley"),
 "mess-table": SubResource("Resource_mess_table"),
+"drill-rig": SubResource("Resource_drill_rig"),
+"weapon-rack": SubResource("Resource_weapon_rack"),
+"lab-bench": SubResource("Resource_lab_bench"),
 "crate": SubResource("Resource_crate"),
 "reactor-core": SubResource("Resource_reactor_core"),
 "chair": SubResource("Resource_crew_chair"),

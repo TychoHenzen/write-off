@@ -1,4 +1,5 @@
 using WriteOff.Core.Generation;
+using WriteOff.Core.Ships;
 using WriteOff.UnitTests.Support;
 using Xunit;
 
@@ -58,6 +59,28 @@ public sealed class CorvaneRefitTests
 
             var labelled = ship.Fittings.Where(fitting => fitting.Fore == at - 1 && fitting.Aft == at);
             Assert.Equal(["BREAKER", "VALVE"], labelled.Select(fitting => fitting.Label));
+        });
+
+    [Fact]
+    [Trait("Example", "E1")]
+    public static void Define_EveryRefittedModule_StencilsItsMakerOverTheEntrance() =>
+        Assert.All(Corvane, ship =>
+        {
+            var donor = ship.Modules.Single(module => module.Maker is not null).Maker!.Value;
+            var room = HullPlan.Of(ship, Hauled.Tunables).Rooms
+                .Single(candidate => candidate.Module.Maker == donor);
+            var entranceRing = room.Index == 0 ? room.Shape.Bays : 0;
+            var entranceFacing = room.Index == 0 ? SignFacing.Fore : SignFacing.Aft;
+            var entrance = Hauled.Definition(ship.Seed).Parts.Single(part =>
+                part.Id == $"{room.Id}-ring{entranceRing}-roof");
+
+            var stencil = donor switch
+            {
+                ShipMaker.HalvorsenYards => "HALVORSEN",
+                ShipMaker.MeridianKinetic => "MERIDIAN",
+                _ => throw new InvalidOperationException($"Unexpected Corvane donor {donor}."),
+            };
+            Assert.Contains(entrance.Signs, sign => sign.Text == stencil && sign.Facing == entranceFacing);
         });
 
     [Fact]

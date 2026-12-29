@@ -1,5 +1,7 @@
+using System.Linq;
 using System.Threading.Tasks;
 using Godot;
+using WriteOff.Core.Generation;
 using WriteOff.Core.Ships;
 using WriteOff.Game.Bay;
 
@@ -18,12 +20,26 @@ public partial class MakersDevKeysSmoke : Node
 
     public override async void _Ready()
     {
+        await SmokeChecks.Tap(GetTree(), "dev_dock_corvane_meridian");
+        ExpectCorvaneHaulerWithMeridian();
+
         await SmokeChecks.Tap(GetTree(), "dev_dock_sato_yacht");
         ExpectTrimHeld();
 
         await SmokeChecks.Tap(GetTree(), "dev_strip_salon_trim");
         await ExpectTrimThrown();
         SmokeChecks.Pass(this);
+    }
+
+    private void ExpectCorvaneHaulerWithMeridian()
+    {
+        var ship = ShipGenerator.Generate(Bay.Berth.NextSeed - 1, Bay.Berth.Yard.Generator);
+        SmokeChecks.ExpectEqual(ship.Stats.Maker, ShipMaker.CorvaneHaulage, "the refitted ship maker");
+        SmokeChecks.ExpectEqual(ship.Stats.Role, ShipRole.Hauler, "the refitted ship role");
+        SmokeChecks.ExpectEqual(
+            ship.Modules.Any(module => module.Maker == ShipMaker.MeridianKinetic),
+            true,
+            "whether the refitted hauler has a Meridian module");
     }
 
     private void ExpectTrimHeld()

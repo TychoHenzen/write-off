@@ -4,40 +4,22 @@
     "examples": [
       "E1"
     ],
-    "eye": [
-      0.5,
-      -1.5,
-      -17.6
-    ],
-    "target": [
-      0,
-      -1.8,
-      -8
-    ],
-    "ship_frame": true,
     "press": [
       "toggle_help",
       "dev_dock_corvane_meridian"
     ],
-    "wait": 60
+    "wait": 60,
+    "stencil": "MERIDIAN",
+    "stencil_distance": 3.5
   },
   {
-    "name": "meridian-module-stencilled-breaker",
+    "name": "meridian-stencil-and-refitted-doorway",
     "examples": [
       "E1"
     ],
-    "eye": [
-      -1.2,
-      -1.2,
-      -12.4
-    ],
-    "target": [
-      -3.3,
-      -1.8,
-      -14.8
-    ],
-    "ship_frame": true,
-    "wait": 20
+    "wait": 20,
+    "stencil": "MERIDIAN",
+    "stencil_distance": 2.1
   },
   {
     "name": "yacht-salon-ceiling-trim-intact",

@@ -78,6 +78,10 @@ var out_dir := "user://capture"
 
 
 func _ready() -> void:
+	if not OS.get_user_data_dir().replace("\\", "/").ends_with("/Write-off-Capture-Tink-94-20261229"):
+		push_error("Capture-only user data directory not active")
+		get_tree().quit(2)
+		return
 	get_window().position = OFF_SCREEN
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--shots="):
@@ -106,6 +110,40 @@ func _place(bay, s) -> void:
 	player.global_position = eye
 	player.velocity = Vector3.ZERO
 	player.look_at(target)
+
+
+# Resolve the real visible stencil after docking; seeds can put the refit in a different room.
+func _place_at_stencil(bay, shot) -> bool:
+	var player: CharacterBody3D = bay.get_node("EvaPlayer")
+	var ship: Node3D = bay.get_node("Ship")
+	for node in ship.find_children("*", "Label3D", true, false):
+		var sign := node as Label3D
+		if sign.text != shot.stencil or not sign.is_visible_in_tree():
+			continue
+		if _frame_stencil(player, sign, float(shot.get("stencil_distance", 3.0))):
+			return true
+	push_error("CAPTURE missing unobstructed stencil: " + str(shot.stencil))
+	return false
+
+
+func _frame_stencil(player: CharacterBody3D, sign: Label3D, distance: float) -> bool:
+	var anchor := sign.global_position
+	var side := sign.global_basis.x.normalized()
+	var forward := sign.global_basis.z.normalized()
+	var space := sign.get_world_3d().direct_space_state
+	for offset in [0.0, -0.75, 0.75]:
+		var aim := anchor + forward * 0.06
+		var eye := aim + forward * distance + side * float(offset) - Vector3.UP * 0.85
+		var ray := PhysicsRayQueryParameters3D.create(eye, aim, 0xFFFFFFFF, [player.get_rid()])
+		ray.hit_from_inside = true
+		if not space.intersect_ray(ray).is_empty():
+			continue
+		player.global_position = eye
+		player.velocity = Vector3.ZERO
+		player.look_at(anchor - Vector3.UP * 0.48 - forward * 0.35)
+		print("CAPTURE stencil ", sign.text, " on ", sign.get_parent().name, " at ", anchor)
+		return true
+	return false
 
 
 func _set_down(bay, s) -> void:
@@ -190,6 +228,11 @@ func _run(bay) -> void:
 			Input.action_press(action)
 		await _press(s.get("press_held", []))
 		await _frames(int(s.get("wait", 20)))
+		if s.has("stencil"):
+			if not _place_at_stencil(bay, s):
+				get_tree().quit(2)
+				return
+			await RenderingServer.frame_post_draw
 		var img := get_viewport().get_texture().get_image()
 		var path: String = out_dir.path_join("%02d-%s.png" % [i, s.get("name", "shot")])
 		img.save_png(path)

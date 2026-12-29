@@ -73,7 +73,7 @@ public partial class BatchPreview : CanvasLayer
             Grid.AddChild(card);
             if (entry.Ship is { } ship)
             {
-                card.Portray(_berth.Yard.Assemble(ship, Shipyard.GeneratorFile), looks);
+                card.Portray(_berth.Yard.Assemble(ship, Shipyard.GeneratorFile), looks, _role);
             }
         }
 

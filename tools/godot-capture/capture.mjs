@@ -50,8 +50,8 @@ async function capture(copy, options) {
     copyFileSync(join(HERE, file), join(copy, "_capture", file));
   }
   await runUntil("dotnet", BUILD, place);
-  await runUntil(options.godot, IMPORT, place);
   copyFileSync(join(HERE, "override.cfg"), join(copy, "override.cfg"));
+  await runUntil(options.godot, IMPORT, place);
   const scene = [...WINDOW, ...SILENT, "res://_capture/capture.tscn"];
   const user = ["--", `--shots=${options.shots}`, `--out=${options.out}`];
   return runUntil(options.godot, ["--path", ".", ...scene, ...user], place);

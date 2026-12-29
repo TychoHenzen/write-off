@@ -1,5 +1,6 @@
 using System.Linq;
 using Godot;
+using WriteOff.Core.Generation;
 using WriteOff.Core.Ships;
 using WriteOff.Game.Ship;
 
@@ -19,21 +20,53 @@ public partial class BatchCard : Button
     public Camera3D Camera { get; set; } = null!;
 
     /// <summary>Shows the ship of <paramref name="graph"/>, each part drawn as <paramref name="looks"/> says.</summary>
-    public void Portray(StructureGraph graph, PartLooks looks)
+    public void Portray(StructureGraph graph, PartLooks looks, ShipRole? role = null)
     {
-        var parts = graph.Parts
-            .Select(part => new MeshInstance3D { Mesh = PartNodes.MeshFor(part, looks.For(part)) })
+        var detail = graph.Parts.Where(part => RoleDetail.Shows(part, role)).ToList();
+        var shown = detail.Count == 0 ? graph.Parts.Where(ShownInCutaway) : detail;
+        var parts = shown
+            .Select(part => new MeshInstance3D
+            {
+                Name = part.Id.Value,
+                Mesh = PartNodes.MeshFor(part, PreviewLook(looks.For(part))),
+            })
             .ToList();
         parts.ForEach(part => Picture.AddChild(part));
-        Frame(parts.Select(part => part.GetAabb()).Aggregate((all, one) => all.Merge(one)));
+        Frame(parts.Select(part => part.GetAabb()).Aggregate((all, one) => all.Merge(one)), detail.Count > 0);
         Picture.RenderTargetUpdateMode = SubViewport.UpdateMode.Once;
         Icon = Picture.GetTexture();
     }
 
-    // The camera keeps its width, so a view as wide as the ship's longest side holds it from bow to stern.
-    private void Frame(Aabb ship)
+    private static bool ShownInCutaway(Part part)
     {
-        Camera.Size = ship.GetLongestAxisSize();
+        var id = part.Id.Value;
+        var outerRoleCue = part.Look is "outer-tank" or SkinParts.PortholeLook;
+        if (SkinParts.Is(id))
+        {
+            return outerRoleCue;
+        }
+
+        return !id.Contains("-roof-", System.StringComparison.Ordinal)
+            && !id.Contains("-hull-starboard-", System.StringComparison.Ordinal);
+    }
+
+    private static PartLook PreviewLook(PartLook look) => look with { Leak = null };
+
+    // The camera keeps its width, so a view as wide as the ship's longest side holds it from bow to stern.
+    private void Frame(Aabb ship, bool detail)
+    {
+        if (detail)
+        {
+            var axes = Camera.Basis;
+            var ratio = (float)Picture.Size.X / Picture.Size.Y;
+            var width = axes.X.Abs().Dot(ship.Size);
+            var height = axes.Y.Abs().Dot(ship.Size);
+            Camera.Size = Mathf.Max(width, height * ratio) * 1.12f;
+        }
+        else
+        {
+            Camera.Size = ship.GetLongestAxisSize();
+        }
         Camera.Position = ship.GetCenter() + (Camera.Basis.Z * ship.Size.Length());
     }
 }

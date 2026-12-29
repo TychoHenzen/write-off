@@ -40,6 +40,7 @@ public static class MakersDevKeys
 
     private static bool CorvaneWithMeridian(GeneratedShip ship) =>
         ship.Stats.Maker == ShipMaker.CorvaneHaulage
+        && ship.Stats.Role == ShipRole.Hauler
         && ship.Modules.Any(module => module.Maker == ShipMaker.MeridianKinetic);
 
     private static bool SatoYacht(GeneratedShip ship) =>

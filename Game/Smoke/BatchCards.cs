@@ -1,8 +1,11 @@
+using System.Collections.Generic;
 using System.Linq;
+using System;
 using System.Threading.Tasks;
 using Godot;
 using WriteOff.Core.Generation;
 using WriteOff.Core.Readouts;
+using WriteOff.Core.Ships;
 using WriteOff.Game.Common;
 using WriteOff.Game.Preview;
 
@@ -21,7 +24,7 @@ public static class BatchCards
         SmokeChecks.ExpectEqual(preview.Ships.Count, entries.Count, "the number of cards");
         foreach (var (card, entry) in preview.Ships.Zip(entries))
         {
-            Expect(card, entry);
+            Expect(card, entry, role);
         }
     }
 
@@ -44,13 +47,48 @@ public static class BatchCards
         Expect(preview, tunables);
     }
 
-    private static void Expect(BatchCard card, BatchEntry entry)
+    private static void Expect(BatchCard card, BatchEntry entry, ShipRole? filter)
     {
         var seed = $"seed {entry.Seed}'s card";
-        var drawn = card.Picture.GetChildren().OfType<MeshInstance3D>().Count();
+        var drawn = card.Picture.GetChildren().OfType<MeshInstance3D>().Select(part => part.Name.ToString()).ToList();
         SmokeChecks.ExpectEqual(card.Text, entry.Label, $"the words on {seed}");
         SmokeChecks.ExpectEqual(card.Disabled, entry.Failed, $"whether {seed} is disabled");
         SmokeChecks.ExpectEqual(card.Icon is null, entry.Failed, $"whether {seed} lacks a picture");
-        SmokeChecks.ExpectEqual(drawn, entry.Ship?.Parts.Count ?? 0, $"the parts drawn on {seed}");
+        if (entry.Ship is not { } ship || entry.Role is not { } role)
+        {
+            SmokeChecks.ExpectEqual(drawn.Count, 0, $"the parts drawn on {seed}");
+            return;
+        }
+
+        ExpectRoleParts(drawn, ship.Parts, role, seed);
+        BatchEquipment.Expect(card, filter);
+    }
+
+    private static void ExpectRoleParts(
+        IReadOnlyList<string> drawn,
+        IReadOnlyList<PartDefinition> parts,
+        ShipRole role,
+        string seed)
+    {
+        var modules = role switch
+        {
+            ShipRole.Hauler => new[] { "cargo" },
+            ShipRole.Tanker => new[] { "tank", "outer-tank" },
+            ShipRole.Liner => new[] { "cabins", "porthole" },
+            ShipRole.MiningTug => new[] { "rig" },
+            ShipRole.Patrol => new[] { "armoury" },
+            ShipRole.Yacht => new[] { "salon" },
+            ShipRole.ColonyTransport => new[] { "cabins", "cargo" },
+            ShipRole.SurveyShip => new[] { "lab" },
+            _ => throw new System.ArgumentOutOfRangeException(nameof(role)),
+        };
+        foreach (var module in modules)
+        {
+            var actual = parts.Where(part => module is "outer-tank" or "porthole"
+                    ? part.Look == module
+                    : part.Id.StartsWith(module, StringComparison.Ordinal))
+                .Select(part => part.Id);
+            SmokeChecks.ExpectEqual(actual.Any(drawn.Contains), true, $"{module} parts shown on {seed}");
+        }
     }
 }

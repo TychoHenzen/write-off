@@ -26,16 +26,32 @@ internal static class RoomSigns
         var room = ring.Room;
         var at = new Vector3(0, DoorSignHeight(plan, room), room.Fore + (plan.Thickness / 2));
         return ring.IsFirst && room.OnSpine && room.Index > 0
-            ? [new PartSign(plan.Rooms[room.Index - 1].Name, at, SignFacing.Aft)]
+            ? [new PartSign(EntranceLabel(plan, room), at, SignFacing.Aft)]
             : [];
     }
+
+    private static string EntranceLabel(HullPlan plan, Room room) =>
+        MakerEntrance(room.Module.Maker) ?? plan.Rooms[room.Index - 1].Name;
+
+    private static string? MakerEntrance(ShipMaker? maker) => maker switch
+    {
+        ShipMaker.HalvorsenYards => "HALVORSEN",
+        ShipMaker.MeridianKinetic => "MERIDIAN",
+        ShipMaker.CorvaneHaulage => "CORVANE",
+        ShipMaker.SatoBrandt => "SATO-BRANDT",
+        _ => null,
+    };
 
     private static IEnumerable<PartSign> RearDoor(HullPlan plan, RingFrame ring)
     {
         var room = ring.Room;
         var at = new Vector3(0, DoorSignHeight(plan, room), room.Aft - (plan.Thickness / 2));
         return ring.IsLast && room.OnSpine && room.Index + 1 < plan.Rooms.Count
-            ? [new PartSign(plan.Rooms[room.Index + 1].Name, at, SignFacing.Fore)]
+            ? [new PartSign(
+                room.Index == 0 ? MakerEntrance(room.Module.Maker) ?? plan.Rooms[room.Index + 1].Name
+                    : plan.Rooms[room.Index + 1].Name,
+                at,
+                SignFacing.Fore)]
             : [];
     }
 
