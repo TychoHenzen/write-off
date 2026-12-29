@@ -15,7 +15,7 @@ public partial class StationStores : Node
     private StationRescue _rescue = null!;
     private SuitAir _suitAir = null!;
     private SuppliesPanel _panel = null!;
-    private double _noticeSeconds;
+    private StationMedicalTreatment _medicalTreatment = null!;
 
     [Export]
     public HudLayer Hud { get; set; } = null!;
@@ -28,9 +28,7 @@ public partial class StationStores : Node
     public BreakingBay Bay { get; set; } = null!;
 
     public StationDay Today => _today;
-
     public Catalogue Catalogue { get; private set; } = null!;
-
     public SuitAir SuitAir => _suitAir;
 
     public StationHealth Health { get; private set; } = null!;
@@ -45,7 +43,7 @@ public partial class StationStores : Node
         Health = new StationHealth(this, healthTunables);
         _suitAir = new SuitAir(distressTunables);
         var tradeTunables = DataFiles.Load<TradeTunables>("trade.json");
-        _noticeSeconds = tradeTunables.NoticeSeconds;
+        _medicalTreatment = new StationMedicalTreatment(Hud, Health, tradeTunables.NoticeSeconds);
         var tender = new Tender(tradeTunables);
         Catalogue = new Catalogue(DataFiles.Load<ModuleTunables>("modules.json"), tender, tunables);
         _rescue = new StationRescue(this, distressTunables, healthTunables);
@@ -69,14 +67,7 @@ public partial class StationStores : Node
         }
         if (Input.IsActionJustPressed("use_medical_treatment"))
         {
-            if (_today.Stored.MedicalTreatments < 1)
-            {
-                Hud.ShowRescue("No medical treatments available", _noticeSeconds);
-            }
-            else
-            {
-                Health.Treat();
-            }
+            _medicalTreatment.Use(_today);
         }
         // The suit air falls with every frame of play, so the panel's line for it must follow.
         _panel.Show(_today);
