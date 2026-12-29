@@ -4,7 +4,7 @@ using WriteOff.Core.Readouts;
 namespace WriteOff.Core.Survival;
 
 /// <summary>The rescue that ends a day on which the station's air and then the suit air have run out.</summary>
-public sealed class DistressCall(SurvivalTunables survival, DistressTunables tunables)
+public sealed class DistressCall(SurvivalTunables survival, DistressTunables tunables, HealthTunables health)
 {
     /// <summary>One store as the rescue found it and left it, and how its amount is written.</summary>
     private readonly record struct Store(string Name, string Format, double Before, double After);
@@ -37,6 +37,7 @@ public sealed class DistressCall(SurvivalTunables survival, DistressTunables tun
             {
                 WaterLitres = Remaining(today.Stored.WaterLitres, survival.DailyWaterLitres),
                 OxygenKg = Remaining(today.Stored.OxygenKg, survival.DailyOxygenKg),
+                Health = today.Stored.Health <= 0 ? health.RescueHealth : today.Stored.Health,
             },
         };
 
@@ -49,14 +50,18 @@ public sealed class DistressCall(SurvivalTunables survival, DistressTunables tun
     {
         var before = today.Stored;
         var after = Rescue(today).Stored;
-        string[] lines =
-        [
+        var lines = new List<string>
+        {
             "Your distress call was answered: the Tender took you in",
             jaws == JawsState.Full ? "The wreck in your jaws is lost" : "Your jaws were empty, so no wreck is lost",
             Line(new Store("Food", "#,0 kcal", before.FoodKcal, after.FoodKcal)),
             Line(new Store("Water", "0.# L", before.WaterLitres, after.WaterLitres)),
             Line(new Store("Oxygen", "0.## kg", before.OxygenKg, after.OxygenKg)),
-        ];
+        };
+        if (before.Health <= 0)
+        {
+            lines.Add("Your injuries were treated");
+        }
         return string.Join('\n', lines);
     }
 

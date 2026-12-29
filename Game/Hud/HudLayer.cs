@@ -40,6 +40,9 @@ public partial class HudLayer : CanvasLayer
     [Export]
     public RescueNotice Rescue { get; set; } = null!;
 
+    [Export]
+    public ImpactNotice Impact { get; set; } = null!;
+
     /// <summary>Starts showing the player's speed and tools, and lists every bound action in the help.</summary>
     public void Watch(EvaPlayer player, ControlBindings controls)
     {

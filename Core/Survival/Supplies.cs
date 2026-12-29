@@ -27,6 +27,9 @@ public sealed record Supplies
     /// <summary>Medical supplies, in treatments.</summary>
     public double MedicalTreatments { get; init; }
 
+    /// <summary>The player's health, in points, from 0 to 100.</summary>
+    public double Health { get; init; } = 100;
+
     /// <summary>The grade of the food eaten next: the best in store, so fresh food is eaten first.</summary>
     public FoodGrade NextMeal
     {

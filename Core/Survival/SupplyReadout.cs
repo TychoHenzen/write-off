@@ -21,6 +21,7 @@ public static class SupplyReadout
             Wording.Invariant($"Power {stored.PowerKwh:0.#} kWh, uses {tunables.DailyPowerKwh:0.#} kWh a day"),
             Wording.Invariant($"Suit stock {stored.SuitKits:0.#} kits, uses {tunables.DailySuitKits:0.#} a day"),
             Wording.Invariant($"Medical treatments {stored.MedicalTreatments:0.#}"),
+            Wording.Invariant($"Health {stored.Health:0.#} of 100"),
             Wording.Invariant($"Morale {today.Morale:0.#}"),
             $"Next meal: {Meal(stored)}",
         ];

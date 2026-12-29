@@ -40,6 +40,7 @@ public partial class LiveTankFireSmoke : Node
 
         await SmokeChecks.Hold(tree, ToolControls.UseTool, LanceBoltFrames);
         SmokeChecks.ExpectEqual(BaySmoke.JointAt(Bay, TankBolt), null, "the tank's bolt after the lance");
+        SmokeChecks.ExpectEqual(Bay.Stores.Today.Stored.Health, 90.0, "the player's health after the fire");
         ExpectFlames(before, "right after the cut");
 
         await SmokeChecks.PhysicsFrames(tree, StillBurningFrames);

@@ -41,6 +41,13 @@ function renderSavesNoShot_ExitsOne(world) {
   assert.match(run.stdout, /Saved 0 of 2 shots in /);
 }
 
+function godotReportsAnError_FailsEvenWhenEveryShotSaved(world) {
+  const run = runCapture(world, { FAKE_ERROR: "scene" });
+  assert.equal(run.status, 1, run.stdout);
+  assert.match(run.stderr, /ERROR: fake scene error/);
+  assert.match(run.stdout, SAVED_ALL);
+}
+
 function failingBuild_ExitsOneAndNamesTheCommand(world) {
   const run = runCapture(world, { FAKE_FAIL: "build" });
   assert.equal(run.status, 1, run.stdout);
@@ -80,6 +87,7 @@ export const CASES = {
   godotFromEnvironment_SavesEveryShot,
   missingGodot_FailsAndNamesTheOption,
   renderSavesNoShot_ExitsOne,
+  godotReportsAnError_FailsEvenWhenEveryShotSaved,
   failingBuild_ExitsOneAndNamesTheCommand,
   optionsOfTheCommandLine_ResolveAgainstTheWorkingFolder,
   missingShots_NamesTheOption,
