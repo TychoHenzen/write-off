@@ -1,6 +1,8 @@
+using System.Linq;
 using System.Threading.Tasks;
 using Godot;
 using WriteOff.Core.Shuttle;
+using WriteOff.Core.Sorting;
 using WriteOff.Game.Bay;
 using WriteOff.Game.Common;
 using WriteOff.Game.Shuttle;
@@ -34,6 +36,7 @@ public partial class DockSmoke : Node
     public override async void _Ready()
     {
         var tree = GetTree();
+        var staleReport = await PlaceBank(tree);
         await SmokeChecks.Tap(tree, UiActions.BoardShuttle);
         await SmokeChecks.Tap(tree, UiActions.LaunchShuttle);
         var wreck = Hangar.Ring.Bodies[0];
@@ -51,11 +54,24 @@ public partial class DockSmoke : Node
         SmokeChecks.ExpectEqual(Hangar.Ring.Bodies.Count, _others, "the wrecks left in the ring once released");
         DockChecks.ExpectSeed2InTheJaws(Bay, await DockChecks.DrawnIn(tree, Bay, wreck));
         DockCrushChecks.ExpectCarried(Bay, Hangar.Ring.Art.Crushed, crushed);
+        var observation = SmokeChecks.PhysicsFrames(tree, 600);
+        await WorkshopSmokeChecks.UseStaleReport(tree, Bay, staleReport);
         await SmokeChecks.Tap(tree, UiActions.LaunchShuttle);
         await SmokeChecks.Tap(tree, UiActions.BoardShuttle);
         SmokeChecks.ExpectEqual(Hangar.State, ShuttleState.Parked, "where the shuttle is once the player leaves it");
         await DockChecks.ExpectCutHeld(tree, Bay);
+        await observation;
         SmokeChecks.Pass(this);
+    }
+
+    private async Task<WorkshopReport> PlaceBank(SceneTree tree)
+    {
+        Bay.Berth.DockSeed(1234);
+        await SmokeChecks.PhysicsFrames(tree, SettleFrames);
+        await SmokeChecks.Tap(tree, "dev_bank_on_bench");
+        await SmokeChecks.PhysicsFrames(tree, SettleFrames);
+        var report = Bay.Drops.Reports.OfType<WorkshopReport>().Single();
+        return report;
     }
 
     // Design decision 6: the bay holds its first hauler, so the jaws refuse a second wreck and the pilot keeps it.

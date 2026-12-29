@@ -38,9 +38,9 @@ public partial class Workshop : Node3D
     public override void _PhysicsProcess(double delta)
     {
         ShowInstalled();
-        if (Input.IsActionJustPressed(ToolControls.UseTool) && Aimed() is { } bank)
+        if (Input.IsActionJustPressed(ToolControls.UseTool))
         {
-            Install(bank);
+            Use(Bay.Drops.Reports.OfType<WorkshopReport>().FirstOrDefault());
         }
     }
 
@@ -53,20 +53,26 @@ public partial class Workshop : Node3D
         }
     }
 
-    // The bank on the bench, when the player presses use on the bench, or on the bank with a tool that does not grip.
-    private RigidBody3D? Aimed()
+    // The report may outlive its bank while the drop points catch up with a wreck change.
+    internal void Use(WorkshopReport? report)
     {
-        var report = Bay.Drops.Reports.OfType<WorkshopReport>().FirstOrDefault();
         if (report?.Ready is not { } piece || !CanPress())
         {
-            return null;
+            return;
         }
 
-        var bank = (RigidBody3D)Bay.Ship.Bodies.Of(piece.Parts[0].Id);
+        if (Bay.Ship.Bodies.Find(piece.Parts[0].Id) is not RigidBody3D bank)
+        {
+            return;
+        }
+
         var player = Bay.Player;
         var camera = player.Tools.Camera;
         var hit = ToolAim.Cast(player.Tired.Aim(camera), player.Tools.Hand.Reach, player.GetRid());
-        return Presses(hit, bank) ? bank : null;
+        if (Presses(hit, bank))
+        {
+            Install(bank);
+        }
     }
 
     private bool CanPress() => Bay.Player.Tools.Camera.Current && Bay.Player.Tired.ControlResponse > 0;
