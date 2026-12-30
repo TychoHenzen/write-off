@@ -8,17 +8,14 @@ using WriteOff.Game.Player;
 
 namespace WriteOff.Game.Bay;
 
-/// <summary>
-/// The station's food, water, oxygen, fuel, credits and stock as the days pass. The HUD's supplies panel shows where
-/// the day stands. A day slept is a night passed, so the player wakes rested. Once the station's oxygen is gone, the
-/// suit air runs down, and when it is gone the Tender's rescue empties the jaws.
-/// </summary>
+/// <summary>Station stores, suit air and rescue state.</summary>
 public partial class StationStores : Node
 {
     private StationDay _today = null!;
     private StationRescue _rescue = null!;
     private SuitAir _suitAir = null!;
     private SuppliesPanel _panel = null!;
+    private StationMedicalTreatment _medicalTreatment = null!;
 
     [Export]
     public HudLayer Hud { get; set; } = null!;
@@ -30,26 +27,26 @@ public partial class StationStores : Node
     [Export]
     public BreakingBay Bay { get; set; } = null!;
 
-    /// <summary>The day the player is on, with what the station holds.</summary>
     public StationDay Today => _today;
-
-    /// <summary>The Tender's catalogue of modules, which says what a day uses with the built ones running.</summary>
     public Catalogue Catalogue { get; private set; } = null!;
-
-    /// <summary>The air in the player's suit tanks, which a save keeps.</summary>
     public SuitAir SuitAir => _suitAir;
 
-    /// <summary>Raised when the player wakes to a new day: after a night's sleep, or after a rescue.</summary>
+    public StationHealth Health { get; private set; } = null!;
+
     public event System.Action<Waking>? Woke;
 
     public override void _Ready()
     {
         var tunables = DataFiles.Load<SurvivalTunables>("survival.json");
         var distressTunables = DataFiles.Load<DistressTunables>("distress.json");
+        var healthTunables = DataFiles.Load<HealthTunables>("health.json");
+        Health = new StationHealth(this, healthTunables);
         _suitAir = new SuitAir(distressTunables);
-        var tender = new Tender(DataFiles.Load<TradeTunables>("trade.json"));
+        var tradeTunables = DataFiles.Load<TradeTunables>("trade.json");
+        _medicalTreatment = new StationMedicalTreatment(Hud, Health, tradeTunables.NoticeSeconds);
+        var tender = new Tender(tradeTunables);
         Catalogue = new Catalogue(DataFiles.Load<ModuleTunables>("modules.json"), tender, tunables);
-        _rescue = new StationRescue(this, distressTunables);
+        _rescue = new StationRescue(this, distressTunables, healthTunables);
         _panel = new SuppliesPanel(Hud, Catalogue.Use, _suitAir);
         if (OS.IsDebugBuild())
         {
@@ -64,9 +61,13 @@ public partial class StationStores : Node
     {
         _suitAir.Breathe(_today.Stored, delta);
         Tired.Tiredness.Wellbeing = Wellbeing.On(_today);
-        if (_suitAir.Gone)
+        if (_suitAir.Gone || _today.Stored.Health <= 0)
         {
             Rescue();
+        }
+        if (Input.IsActionJustPressed("use_medical_treatment"))
+        {
+            _medicalTreatment.Use(_today);
         }
         // The suit air falls with every frame of play, so the panel's line for it must follow.
         _panel.Show(_today);
@@ -80,7 +81,6 @@ public partial class StationStores : Node
         _panel.Show(today);
     }
 
-    /// <summary>A night passes: the shredder sorts its hopper, and the player eats, drinks and wakes.</summary>
     public void Sleep()
     {
         Bay.Ship.Discard(_today.ShredderRuns ? Bay.Drops.Hopper.Shred(Catalogue.Shredder) : []);
@@ -89,7 +89,6 @@ public partial class StationStores : Node
         Woke?.Invoke(Waking.Slept);
     }
 
-    // The suit air is gone: the Tender's rescue empties the jaws, and the next morning starts rested.
     private void Rescue()
     {
         Track(_rescue.Carry());

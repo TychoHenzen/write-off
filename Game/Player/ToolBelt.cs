@@ -1,14 +1,13 @@
 using System.Linq;
 using Godot;
+using WriteOff.Core.Ships;
 using WriteOff.Core.Tools;
+using WriteOff.Game.Bay;
+using WriteOff.Game.Common;
 using WriteOff.Game.Ship;
 
 namespace WriteOff.Game.Player;
 
-/// <summary>
-/// The suit's hand tools. Each physics tick it casts the crosshair ray and hands what it hit, and how long the use key
-/// was down, to <see cref="ToolHand"/>. It marks what the cutter will cut, and shows each finished job on the ship.
-/// </summary>
 public partial class ToolBelt : Node
 {
     private ToolHand? _hand;
@@ -18,7 +17,6 @@ public partial class ToolBelt : Node
     [Export]
     public Camera3D Camera { get; set; } = null!;
 
-    /// <summary>The suit's body, which the crosshair ray passes through, and which a blowout can shove.</summary>
     [Export]
     public CharacterBody3D Suit { get; set; } = null!;
 
@@ -31,19 +29,16 @@ public partial class ToolBelt : Node
     [Export]
     public CutMark LanceMark { get; set; } = null!;
 
-    /// <summary>The player's tiredness, which lets go of the tool and drifts the hand off the crosshair.</summary>
     public TirednessDriver Tired { get; set; } = null!;
 
-    /// <summary>The tool state. Set by <see cref="Configure"/>.</summary>
+    public StationStores Stores { get; set; } = null!;
+
     public ToolHand Hand => _hand!;
 
-    /// <summary>Whether the suit has its tools yet, which it does once a ship is docked.</summary>
     public bool HasTools => _hand is not null;
 
-    /// <summary>The tool panel's text.</summary>
     public string Readout => ToolReadout.Of(Hand, _terms!);
 
-    /// <summary>Gives the suit its tools. They stay idle until this is called.</summary>
     public void Configure(ToolHand hand, PanelTerms terms, ShipView ship)
     {
         _hand = hand;
@@ -75,14 +70,28 @@ public partial class ToolBelt : Node
         {
             _ship.Apply(change);
             SuitShove.By(change, _ship, Suit);
+            Injure(change);
         }
     }
 
-    // Each cutter mode has its own mark, so only the mark of the mode in hand shows.
     private void ShowCut()
     {
         var lance = Hand.Selection.Mode == CutterMode.Lance;
         (lance ? PrecisionMark : LanceMark).Hide();
         (lance ? LanceMark : PrecisionMark).Track(Hand, _ship!);
+    }
+
+    private void Injure(ShipChange change)
+    {
+        if (change is Severance { BlewOut: true } blowout
+            && Blowout.Shove(blowout, _ship!.ToLocal(Suit.GlobalPosition).ToNumerics(), _ship.Hazards)
+                != System.Numerics.Vector3.Zero)
+        {
+            Stores.Health.HurtByBlowout();
+        }
+        if (change is Severance { Ignited: true })
+        {
+            Stores.Health.HurtByFire();
+        }
     }
 }

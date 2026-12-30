@@ -12,6 +12,7 @@
     "oxygen_kg": 4.25,
     "fuel_kg": 200,
     "power_kwh": 60,
-    "suit_kits": 5
+    "suit_kits": 5,
+    "health": 100
   }
 }

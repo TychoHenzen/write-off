@@ -25,6 +25,7 @@ public static class StoresDevKeys
         DevKey.AddTo(stores, "dev_set_off_cuts", new DevCuts(stores.Bay.Ship).SetOff);
         DevKey.AddTo(stores, "dev_hold_use_tool", () => Input.ActionPress(ToolControls.UseTool));
         DevKey.AddTo(stores, "dev_release_use_tool", () => Input.ActionRelease(ToolControls.UseTool));
+        HealthDevKeys.AddTo(stores);
         WellbeingDevKeys.AddTo(stores);
     }
 }

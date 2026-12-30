@@ -9,8 +9,10 @@ extends Node
 #   godot --path <copy> res://_capture/capture.tscn -- --shots=<json> --out=<dir>
 #
 # A shot is { "name", "eye", "target", "ship_frame", "shuttle", "beside_wreck",
-# "wreck", "rock", "press", "hold", "press_held", "wait" }.
-# "eye" and "target" place the player and aim the camera, in world
+# "wreck", "rock", "setup", "impact", "aim_impact", "capture_eye", "press", "hold",
+# "press_held", "wait" }.
+# "setup" taps inputs before the shot's position and impact are set. "eye"
+# and "target" place the player and aim the camera, in world
 # coordinates, or in the ship's frame when "ship_frame" is true. "press" taps
 # input actions in order, "hold" keeps actions down while the frame is taken,
 # "press_held" taps actions in order once the holds are down, and "wait" is the
@@ -19,6 +21,8 @@ extends Node
 # taps throw_piece, which the grapple reads as an input event, lists the throw in
 # "press_held". The holds go up when the shot ends. The player spawns at (0,0,35)
 # and the ship sits at (0,-6,-10).
+# "impact" sets a loose ship piece's mass, starting distance, speed and optional
+# scale before normal physics carries it into the stationary player.
 # A shot written to show one solid thing also names it in "shows", which is
 # optional: the name of its node in the bay, such as "electronics_bin_sign" or
 # "Ship", or a part's id, such as "reactor4-pump-2". When the frame is saved,
@@ -76,6 +80,9 @@ extends Node
 # (720, 900, 1200, 1500, 1900, 2300, 2400) keeps them awake for N seconds at the
 # pace the stores and morale give, and starts the next wave's announcement when
 # they are then tired. Press dev_awake_<N> last in a shot's list.
+# "press" also takes dev_health_full, dev_health_workshop, dev_health_rescue,
+# dev_health_save, dev_health_fresh_wreck and dev_health_strip_skin for the
+# health examples' starting conditions.
 
 const Sight := preload("sight.gd")
 const OFF_SCREEN := Vector2i(-20000, -20000)
@@ -95,6 +102,7 @@ func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(out_dir)
 	var bay = load("res://Game/Bay/Bay.tscn").instantiate()
 	add_child(bay)
+	bay.get_node("SaveDesk").Folder = out_dir.path_join("saves")
 	_run.call_deferred(bay)
 
 
@@ -167,6 +175,43 @@ func _add_rock(bay, r) -> void:
 	rock.position = _v(r.at)
 
 
+func _impact_piece(bay, impact) -> RigidBody3D:
+	var ship = bay.get_node("Ship")
+	var piece = null
+	var part_key = impact.get("part", "")
+	for body in ship.find_children("*", "RigidBody3D", true, false):
+		if body.name == "Piece" and (
+			part_key == null or part_key == "" or (part_key is String and body.has_node(part_key))
+		):
+			piece = body
+			break
+	if piece == null:
+		push_error("CAPTURE impact miss: no loose piece for part %s" % [part_key])
+		return null
+	var player = bay.get_node("EvaPlayer")
+	var direction: Vector3 = player.global_basis.z.normalized()
+	piece.mass = impact.mass
+	piece.scale = Vector3.ONE * float(impact.get("scale", 1.0))
+	var center: Vector3 = player.global_position - direction * float(impact.distance)
+	piece.global_position = center - piece.global_basis * piece.center_of_mass
+	piece.gravity_scale = 0
+	piece.angular_velocity = Vector3.ZERO
+	piece.linear_velocity = direction * float(impact.speed)
+	piece.sleeping = false
+	return piece
+
+
+func _impact_target(piece: RigidBody3D, part_key) -> MeshInstance3D:
+	if not part_key is String or part_key.is_empty():
+		push_error("CAPTURE impact aim miss: expected a part key, got %s" % [part_key])
+		return null
+	var target = piece.find_child(part_key + "-mesh", true, false)
+	if not target is MeshInstance3D or target.mesh == null:
+		push_error("CAPTURE impact aim miss: no mesh for part %s" % part_key)
+		return null
+	return target
+
+
 func _press(actions) -> void:
 	# The game reads toggles from input events, which Input.action_press does not send.
 	for action in actions:
@@ -183,6 +228,8 @@ func _run(bay) -> void:
 	var bay_name: String = bay.name
 	var i := 0
 	for s in shots:
+		var impact_piece: RigidBody3D = null
+		await _press(s.get("setup", []))
 		var bay_id: int = bay.get_instance_id()
 		if s.has("eye"):
 			_place(bay, s)
@@ -194,21 +241,46 @@ func _run(bay) -> void:
 			_set_wreck(bay, s.wreck)
 		if s.has("rock"):
 			_add_rock(bay, s.rock)
+		if s.has("impact"):
+			impact_piece = _impact_piece(bay, s.impact)
 		await _press(s.get("press", []))
 		for action in s.get("hold", []):
 			Input.action_press(action)
 		await _press(s.get("press_held", []))
 		await _frames(int(s.get("wait", 20)))
+		if impact_piece != null and s.get("aim_impact", false):
+			var aim_impact = s.impact
+			var part_key = aim_impact.get("part", "")
+			var target = _impact_target(impact_piece, part_key)
+			if target != null:
+				if s.has("capture_eye"):
+					bay.get_node("EvaPlayer/Camera").look_at_from_position(_v(s.capture_eye), target.global_transform * target.mesh.get_aabb().get_center())
+				else:
+					bay.get_node("EvaPlayer").look_at(target.global_position)
 		bay = get_node(bay_name)
 		if bay.get_instance_id() != bay_id and s.has("eye"):
 			_place(bay, s)
+		var replacement = get_node_or_null("Bay")
+		if replacement != null:
+			bay = replacement
+			bay.get_node("SaveDesk").Folder = out_dir.path_join("saves")
 		var img := get_viewport().get_texture().get_image()
 		var path: String = out_dir.path_join("%02d-%s.png" % [i, s.get("name", "shot")])
 		img.save_png(path)
 		print("CAPTURE saved ", path)
+		var supplies: String = bay.get_node("Hud/Supplies").text
+		var health_line := supplies.get_slice("\n", 7)
+		var treatments_line := supplies.get_slice("\n", 6)
+		print("CAPTURE state ", s.get("name", "shot"), ": ", health_line, "; ", treatments_line)
+		print("CAPTURE tool ", s.get("name", "shot"), ": ", bay.get_node("Hud/Tool").text)
+		if s.has("expect_health") and not supplies.contains("Health %d of 100" % int(s.expect_health)):
+			push_error("CAPTURE health miss %s: expected %s" % [s.get("name", "shot"), s.expect_health])
+		if s.has("expect_treatments") and not supplies.contains("Medical treatments %d" % int(s.expect_treatments)):
+			push_error("CAPTURE treatment miss %s: expected %s" % [s.get("name", "shot"), s.expect_treatments])
 		Sight.check(bay, str(s.get("name", "shot")), str(s.get("shows", "")))
 		for action in s.get("hold", []):
 			Input.action_release(action)
+		bay.get_node("EvaPlayer/Camera").global_transform = bay.get_node("EvaPlayer").global_transform
 		i += 1
 	get_tree().quit()
 

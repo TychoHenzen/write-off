@@ -25,6 +25,7 @@ public sealed class SupplyReadoutTests
             "Power 60 kWh, uses 12 kWh a day",
             "Suit stock 5 kits, uses 1 a day",
             "Medical treatments 0",
+            "Health 100 of 100",
             "Morale 0",
             "Next meal: standard packs",
         ];

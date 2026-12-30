@@ -20,8 +20,7 @@ public partial class BlowoutSmoke : Node
 
     // ASSUMPTION: the check starts the player 2 m beyond the hull, in reach of a cut but outside the room, where the
     // blast reaches him as well as the room does (#146: within 3 m of the cut).
-    private static readonly Vector3 Eye = new(-7, -1.5f, -3.5f);
-    private static readonly Vector3 Wall = new(-5.05f, -2.3f, -2.2f);
+    private static readonly Vector3 Eye = new(-6.651f, -1.653f, -3.348f);
     private static readonly Vector3 PlateBolt = new(-4.95f, -2.4f, -2.608333f);
 
     // The hull plate and the crate nearest it, and a plate of the starboard side of the same room.
@@ -38,12 +37,15 @@ public partial class BlowoutSmoke : Node
         BaySmoke.StripSkin(Bay);
         await SmokeChecks.Tap(tree, ToolControls.SelectCutter);
         await SmokeChecks.Tap(tree, ToolControls.SwitchCutterMode);
-        await BaySmoke.LookFrom(Bay, Eye, Wall);
+        SmokeChecks.ExpectBelow(Mathf.Abs(Eye.DistanceTo(PlateBolt) - 2), 0.01f,
+            "the player's distance from the room bolt");
+        await BaySmoke.LookFrom(Bay, Eye, PlateBolt);
         BaySmoke.ExpectTarget(Bay, PlateBolt);
         SmokeChecks.ExpectBelow(Bay.Player.Velocity.Length(), 0.1f, "the player's speed before the cut");
 
         await SmokeChecks.Hold(tree, ToolControls.UseTool, LanceBoltFrames);
         SmokeChecks.ExpectEqual(BaySmoke.JointAt(Bay, PlateBolt), null, "the plate's bolt after the lance");
+        SmokeChecks.ExpectEqual(Bay.Stores.Today.Stored.Health, 80.0, "the player's health after the blowout");
         ExpectThrown();
         SmokeChecks.ExpectEqual(Jets().Count(jet => jet.Air.Emitting), 1, "the jets rushing out right after the cut");
 
