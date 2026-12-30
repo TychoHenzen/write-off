@@ -179,14 +179,15 @@ func _add_rock(bay, r) -> void:
 func _impact_piece(bay, impact) -> RigidBody3D:
 	var ship = bay.get_node("Ship")
 	var piece = null
+	var part_key = impact.get("part", "")
 	for body in ship.find_children("*", "RigidBody3D", true, false):
 		if body.name == "Piece" and (
-			not impact.has("part") or body.has_node(impact.part)
+			part_key == null or part_key == "" or (part_key is String and body.has_node(part_key))
 		):
 			piece = body
 			break
 	if piece == null:
-		push_error("CAPTURE impact miss: no loose piece for %s" % impact.get("part", "any"))
+		push_error("CAPTURE impact miss: no loose piece for part %s" % [part_key])
 		return null
 	var player = bay.get_node("EvaPlayer")
 	var direction: Vector3 = player.global_basis.z.normalized()
@@ -199,6 +200,17 @@ func _impact_piece(bay, impact) -> RigidBody3D:
 	piece.linear_velocity = direction * float(impact.speed)
 	piece.sleeping = false
 	return piece
+
+
+func _impact_target(piece: RigidBody3D, part_key) -> MeshInstance3D:
+	if not part_key is String or part_key.is_empty():
+		push_error("CAPTURE impact aim miss: expected a part key, got %s" % [part_key])
+		return null
+	var target = piece.find_child(part_key + "-mesh", true, false)
+	if not target is MeshInstance3D or target.mesh == null:
+		push_error("CAPTURE impact aim miss: no mesh for part %s" % part_key)
+		return null
+	return target
 
 
 func _press(actions) -> void:
@@ -240,11 +252,12 @@ func _run(bay) -> void:
 		await _press(s.get("press_held", []))
 		await _frames(int(s.get("wait", 20)))
 		if impact_piece != null and s.get("aim_impact", false):
-			var target = impact_piece.find_child(str(impact.part) + "-mesh", true, false)
-			if target is Node3D:
+			var aim_impact = s.impact
+			var part_key = aim_impact.get("part", "")
+			var target = _impact_target(impact_piece, part_key)
+			if target != null:
 				if s.has("capture_eye"):
 					bay.get_node("EvaPlayer/Camera").look_at_from_position(_v(s.capture_eye), target.global_transform * target.mesh.get_aabb().get_center())
-
 				else:
 					bay.get_node("EvaPlayer").look_at(target.global_position)
 		bay = get_node(bay_name)
