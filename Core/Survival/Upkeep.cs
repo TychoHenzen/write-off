@@ -16,10 +16,12 @@ public sealed class Upkeep(SurvivalTunables tunables)
     public StationDay EndDay(StationDay today)
     {
         var day = PassDay(today.Stored);
+        var healthLoss = (today.Stored.WaterLitres <= 0 ? tunables.WaterHealthLoss : 0)
+            + (today.Stored.FoodKcal <= 0 ? tunables.FoodHealthLoss : 0);
         return today with
         {
             Number = today.Number + 1,
-            Stored = day.Supplies,
+            Stored = day.Supplies with { Health = Math.Max(0, today.Stored.Health - healthLoss) },
             Morale = today.Morale + day.MoraleGain,
         };
     }
