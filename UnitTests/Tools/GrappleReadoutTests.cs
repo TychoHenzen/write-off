@@ -9,7 +9,8 @@ namespace WriteOff.UnitTests.Tools;
 public sealed class GrappleReadoutTests
 {
     [Fact]
-    public static void Of_RayOnNothing_Empty() => Assert.Empty(GrappleReadout.Of(new Grapple(ToolNumbers.Grapple)));
+    public static void Of_RayOnNothing_Empty() =>
+        Assert.Empty(GrappleReadout.Of(new Grapple(ToolNumbers.Grapple, ToolNumbers.Set.Surge)));
 
     [Theory]
     [InlineData("light", "Hold to hook")]
@@ -17,7 +18,7 @@ public sealed class GrappleReadoutTests
     [InlineData("heavy", "Too heavy: the grapple moves up to 500 kg")]
     public static void Of_RayOnAPiece_WhatTheGrappleCanDo(string part, string expected)
     {
-        var grapple = new Grapple(ToolNumbers.Grapple);
+        var grapple = new Grapple(ToolNumbers.Grapple, ToolNumbers.Set.Surge);
 
         grapple.Step(Yard.Graph, Yard.On(part, 4), 0);
 

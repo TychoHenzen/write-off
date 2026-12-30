@@ -8,10 +8,10 @@ namespace WriteOff.Core.Grappling;
 /// on the tether; let go and the piece flies on as it was moving. The interface feeds it one physics tick at a time
 /// and applies the pull it returns.
 /// </summary>
-public sealed class Grapple(GrappleTunables tunables)
+public sealed class Grapple(GrappleTunables tunables, double surge)
 {
     private readonly GrappleTunables _tunables = tunables;
-    private readonly TearWork _tear = new(tunables);
+    private readonly TearWork _tear = new(tunables, surge);
 
     // Set when the piece is thrown or let go while the use key may still be down, so it is not hooked straight back.
     private bool _waitForKeyUp;

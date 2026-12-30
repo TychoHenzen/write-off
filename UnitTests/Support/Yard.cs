@@ -33,7 +33,7 @@ internal static class Yard
     /// <summary>A test grapple that has hooked <paramref name="part"/> if it could, the ray on it from 4 m.</summary>
     public static Grapple Hooking(string part)
     {
-        var grapple = new Grapple(ToolNumbers.Grapple);
+        var grapple = new Grapple(ToolNumbers.Grapple, ToolNumbers.Set.Surge);
         grapple.Step(Graph, On(part, 4), 0.1f);
         return grapple;
     }

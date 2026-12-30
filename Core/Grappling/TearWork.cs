@@ -9,10 +9,15 @@ namespace WriteOff.Core.Grappling;
 internal sealed class TearWork
 {
     private readonly GrappleTunables _tunables;
+    private readonly double _surge;
     private PartId? _part;
     private float _seconds;
 
-    public TearWork(GrappleTunables tunables) => _tunables = tunables;
+    public TearWork(GrappleTunables tunables, double surge)
+    {
+        _tunables = tunables;
+        _surge = surge;
+    }
 
     /// <summary>How far along the joint in hand is, from 0 to 1, or null while the grapple tears nothing.</summary>
     public float? Fraction => _part is null ? null : MathF.Min(1, _seconds / _tunables.TearSeconds);
@@ -39,6 +44,7 @@ internal sealed class TearWork
         }
 
         _seconds -= _tunables.TearSeconds;
-        return Tearing.Tear(graph, part, _tunables.TearCondition);
+        var torn = Tearing.Tear(graph, part, _tunables.TearCondition);
+        return Surging.After(torn, _surge);
     }
 }

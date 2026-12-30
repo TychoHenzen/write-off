@@ -16,7 +16,7 @@ public sealed class GrappleTearTests
     [Fact]
     public static void Step_PullingOnAComponent_TearsOutOneJointForEachSecond()
     {
-        var grapple = new Grapple(Pulls.Tunables);
+        var grapple = new Grapple(Pulls.Tunables, ToolNumbers.Set.Surge);
         var target = Pulls.Aimed(Hauler, "console");
 
         var early = Enumerable.Range(0, 3).Select(_ => grapple.Step(Hauler, target, 0.25f)).ToList();
@@ -29,7 +29,7 @@ public sealed class GrappleTearTests
     [Fact]
     public static void Step_LettingGoBeforeTheJointTears_LosesTheWorkOnIt()
     {
-        var grapple = new Grapple(Pulls.Tunables);
+        var grapple = new Grapple(Pulls.Tunables, ToolNumbers.Set.Surge);
         var target = Pulls.Aimed(Hauler, "console");
 
         grapple.Step(Hauler, target, 0.75f);
@@ -43,7 +43,7 @@ public sealed class GrappleTearTests
     [Fact]
     public static void Step_AimingAtAnotherComponent_LosesTheWorkOnTheFirst()
     {
-        var grapple = new Grapple(Pulls.Tunables);
+        var grapple = new Grapple(Pulls.Tunables, ToolNumbers.Set.Surge);
 
         grapple.Step(Hauler, Pulls.Aimed(Hauler, "console"), 0.75f);
 
@@ -53,7 +53,7 @@ public sealed class GrappleTearTests
     [Fact]
     public static void Step_TheLastJointTears_HooksTheFreedPartAtOnce()
     {
-        var grapple = new Grapple(Pulls.Tunables);
+        var grapple = new Grapple(Pulls.Tunables, ToolNumbers.Set.Surge);
         var driven = Pulls.Driven(Hauler, "console", 1);
 
         var torn = grapple.Step(driven, Pulls.Aimed(driven, "console"), 1);
@@ -62,4 +62,5 @@ public sealed class GrappleTearTests
         Assert.Equal(Console, grapple.Tether?.Part);
         Assert.True(torn?.Severed.Holds(Console));
     }
+
 }

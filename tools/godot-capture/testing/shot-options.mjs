@@ -23,7 +23,7 @@ function missingShots_NamesTheOption() {
 function publishedHealthAndSurgeShots_AreAccepted() {
   const folder = resolve("tools/godot-capture");
   assert.equal(shotCount(resolve(folder, "health.json")), 12);
-  assert.equal(shotCount(resolve(folder, "surge.json")), 3);
+  assert.equal(shotCount(resolve(folder, "surge.json")), 5);
   const shotFiles = readdirSync(folder)
     .filter((name) => name.endsWith(".json"));
   for (const file of shotFiles) {

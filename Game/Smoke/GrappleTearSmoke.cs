@@ -1,18 +1,20 @@
+using System.Linq;
+using System.Threading.Tasks;
 using Godot;
 using WriteOff.Core.Ships;
 using WriteOff.Core.Tools;
 using WriteOff.Game.Bay;
+using WriteOff.Game.Ship;
 
 namespace WriteOff.Game.Smoke;
 
 /// <summary>
-/// A scripted check: with the grapple out and its ray on the hauler's console, which two bolts still hold to the
-/// deck, holding the use key for a second tears one bolt out and costs the console 20 points of condition. Two seconds
-/// tear both out, the console drifts free on a body of its own, and the grapple hooks it.
+/// A scripted check: with the grapple out and its ray on the powered console at 80% condition with one bolt left,
+/// holding use for a second tears the bolt, costs the console 60 points including its surge, frees it and shows sparks.
 /// </summary>
 public partial class GrappleTearSmoke : Node
 {
-    private const int SecondFrames = 60;
+    private const int SecondFrames = 66;
 
     private static readonly PartId Console = new("console");
 
@@ -30,19 +32,68 @@ public partial class GrappleTearSmoke : Node
     public override async void _Ready()
     {
         await SmokeChecks.Tap(GetTree(), ToolControls.SelectGrapple);
-        await BaySmoke.LookFrom(Bay, Eye, Face);
-        SmokeChecks.ExpectEqual(Bay.Player.Tools.Hand.Grapple.Sight?.Target.Part, Console, "the part in sight");
+        await TearPoweredConsole();
+        await TearUnpluggedConsole();
+        SmokeChecks.Pass(this);
+    }
+
+    private async Task TearPoweredConsole()
+    {
+        SetConsoleAtLastBolt();
+        Bay.Ship.Apply(Computers.Plug(Bay.Ship.Graph, Console));
+        await AimAtConsole();
 
         Input.ActionPress(ToolControls.UseTool);
-        await SmokeChecks.PhysicsFrames(GetTree(), SecondFrames + 6);
-        SmokeChecks.ExpectEqual(Bolts, 1, "the bolts still holding the console after a second");
-        SmokeChecks.ExpectBelow(Mathf.Abs(Condition - 0.6f), 0.001f, "the console's condition less 0.6");
-
         await SmokeChecks.PhysicsFrames(GetTree(), SecondFrames);
         Input.ActionRelease(ToolControls.UseTool);
-        SmokeChecks.ExpectEqual(Bolts, 0, "the bolts still holding the console after two seconds");
-        SmokeChecks.ExpectBelow(Mathf.Abs(Condition - 0.4f), 0.001f, "the console's condition less 0.4");
+        SmokeChecks.ExpectEqual(Bolts, 0, "the bolts still holding the console after a second");
+        SmokeChecks.ExpectBelow(
+            Mathf.Abs(Condition - 0.2f),
+            0.001f,
+            "the powered console's condition after tear and surge");
         SmokeChecks.ExpectEqual(Bay.Ship.Bodies.Of(Console) is RigidBody3D, true, "whether the console floats free");
-        SmokeChecks.Pass(this);
+        SmokeChecks.ExpectEqual(
+            CutEffects.Of(Bay.Ship).GetChildren().OfType<SurgeSparks>().Count(),
+            1,
+            "the sparks of the console freed by the grapple");
+    }
+
+    private async Task TearUnpluggedConsole()
+    {
+        Bay.Berth.Dock("hauler.json");
+        SetConsoleAtLastBolt();
+        await SmokeChecks.Tap(GetTree(), ToolControls.SelectGrapple);
+        await AimAtConsole();
+
+        Input.ActionPress(ToolControls.UseTool);
+        await SmokeChecks.PhysicsFrames(GetTree(), SecondFrames);
+        Input.ActionRelease(ToolControls.UseTool);
+        SmokeChecks.ExpectEqual(Bolts, 0, "the bolts still holding the unplugged console after a second");
+        SmokeChecks.ExpectBelow(
+            Mathf.Abs(Condition - 0.6f),
+            0.001f,
+            "the unplugged console's condition after tear damage");
+        SmokeChecks.ExpectEqual(
+            CutEffects.Of(Bay.Ship).GetChildren().OfType<SurgeSparks>().Count(),
+            0,
+            "the sparks of the unplugged console freed by the grapple");
+    }
+
+    private async Task AimAtConsole()
+    {
+        await BaySmoke.LookFrom(Bay, Eye, Face);
+        var target = Bay.Player.Tools.Hand.Grapple.Sight?.Target.Part;
+        SmokeChecks.ExpectEqual(target, Console, "the console in sight");
+    }
+
+    private void SetConsoleAtLastBolt()
+    {
+        var graph = Bay.Ship.Graph;
+        var parts = graph.Parts.Select(part => part.Id == Console ? part with { Condition = 0.8 } : part);
+        Bay.Ship.Apply(new Knocked(new StructureGraph(graph.Keel, parts, graph.Joints), [Console]));
+        while (Bolts > 1)
+        {
+            Bay.Ship.Apply(Severing.Sever(Bay.Ship.Graph, Bay.Ship.Graph.JointsOf(Console)[0].Id, 0));
+        }
     }
 }
