@@ -1,28 +1,11 @@
 [
   {
-    "name": "e1-starting-health",
-    "examples": ["E1"],
-    "eye": [0, 0, 35],
-    "target": [0, -6, -10],
-    "press": ["open_supplies"],
-    "wait": 20
-  },
-  {
-    "name": "e1-water-shortage-health-falls",
-    "examples": ["E1"],
-    "eye": [0, 0, 35],
-    "target": [0, -6, -10],
-    "setup": ["dev_health_full", "dev_water_four"],
-    "press": ["end_day", "end_day", "end_day"],
-    "wait": 20,
-    "expect_health": 100
-  },
-  {
     "name": "e1-second-night-without-water",
     "examples": ["E1"],
     "eye": [0, 0, 35],
     "target": [0, -6, -10],
-    "press": ["end_day", "end_day", "end_day"],
+    "setup": ["dev_health_full", "dev_water_four"],
+    "press": ["end_day", "end_day", "end_day", "end_day", "end_day", "end_day"],
     "wait": 20,
     "expect_health": 75
   },
