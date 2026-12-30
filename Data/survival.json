@@ -1,6 +1,8 @@
 {
   "daily_food_kcal": 2750,
   "daily_water_litres": 4,
+  "water_health_loss": 25,
+  "food_health_loss": 10,
   "daily_oxygen_kg": 0.85,
   "daily_power_kwh": 12,
   "daily_suit_kits": 1,

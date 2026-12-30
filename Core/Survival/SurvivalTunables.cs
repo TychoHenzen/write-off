@@ -11,6 +11,12 @@ public sealed record SurvivalTunables : ITunables
     /// <summary>The water a day uses up: drinking water plus water for cooking and washing.</summary>
     public required double DailyWaterLitres { get; init; }
 
+    /// <summary>The health lost each night that starts without water.</summary>
+    public required double WaterHealthLoss { get; init; }
+
+    /// <summary>The health lost each night that starts without food.</summary>
+    public required double FoodHealthLoss { get; init; }
+
     /// <summary>The oxygen a day uses up.</summary>
     public required double DailyOxygenKg { get; init; }
 
@@ -42,6 +48,8 @@ public sealed record SurvivalTunables : ITunables
     public IEnumerable<string> Problems() =>
         TuningChecks.Positive("daily_food_kcal", DailyFoodKcal)
             .Concat(TuningChecks.Positive("daily_water_litres", DailyWaterLitres))
+            .Concat(TuningChecks.Positive("water_health_loss", WaterHealthLoss))
+            .Concat(TuningChecks.Positive("food_health_loss", FoodHealthLoss))
             .Concat(TuningChecks.Positive("daily_oxygen_kg", DailyOxygenKg))
             .Concat(TuningChecks.Positive("daily_power_kwh", DailyPowerKwh))
             .Concat(TuningChecks.Positive("daily_suit_kits", DailySuitKits))

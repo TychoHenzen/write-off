@@ -82,7 +82,8 @@ extends Node
 # they are then tired. Press dev_awake_<N> last in a shot's list.
 # "press" also takes dev_health_full, dev_health_workshop, dev_health_rescue,
 # dev_health_save, dev_health_fresh_wreck and dev_health_strip_skin for the
-# health examples' starting conditions.
+# health examples' starting conditions. dev_water_four is one of
+# WellbeingDevKeys.cs.
 
 const Sight := preload("sight.gd")
 const OFF_SCREEN := Vector2i(-20000, -20000)
@@ -229,6 +230,7 @@ func _run(bay) -> void:
 	var i := 0
 	for s in shots:
 		var impact_piece: RigidBody3D = null
+		var impact = s.get("impact", {})
 		await _press(s.get("setup", []))
 		var bay_id: int = bay.get_instance_id()
 		if s.has("eye"):
@@ -242,7 +244,8 @@ func _run(bay) -> void:
 		if s.has("rock"):
 			_add_rock(bay, s.rock)
 		if s.has("impact"):
-			impact_piece = _impact_piece(bay, s.impact)
+			impact = s.impact
+			impact_piece = _impact_piece(bay, impact)
 		await _press(s.get("press", []))
 		for action in s.get("hold", []):
 			Input.action_press(action)

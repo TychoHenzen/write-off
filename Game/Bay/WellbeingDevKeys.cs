@@ -22,6 +22,7 @@ public static class WellbeingDevKeys
     {
         DevKey.AddTo(stores, "dev_food_gone", () => Change(stores, day => Food(day, 0)));
         DevKey.AddTo(stores, "dev_water_gone", () => Change(stores, day => Water(day, 0)));
+        DevKey.AddTo(stores, "dev_water_four", () => Change(stores, day => Water(day, 4)));
         DevKey.AddTo(stores, "dev_stores_gone", () => Change(stores, day => Water(Food(day, 0), 0)));
         DevKey.AddTo(stores, "dev_stores_back", () => Change(stores, day => Back(day)));
         DevKey.AddTo(stores, "dev_morale_minus_5", () => Change(stores, day => day with { Morale = -5 }));
