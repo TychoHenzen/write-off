@@ -23,13 +23,13 @@ function missedShot_IsPrintedAndStillExitsZero(world) {
 }
 
 function godotFromEnvironment_SavesEveryShot(world) {
-  const run = runCapture(world, { GODOT: "godot" }, []);
+  const run = runCapture(world, { GODOT: "godot" }, { flags: [] });
   assert.equal(run.status, 0, run.stderr);
   assert.match(run.stdout, SAVED_ALL);
 }
 
 function missingGodot_FailsAndNamesTheOption(world) {
-  const run = runCapture(world, { GODOT: "" }, []);
+  const run = runCapture(world, { GODOT: "" }, { flags: [] });
   assert.equal(run.status, 1, run.stdout);
   assert.match(run.stderr, /Pass --godot=<value>/);
 }

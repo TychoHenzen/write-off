@@ -26,6 +26,12 @@ const SHOT_KEYS = new Set([
   "expect_treatments",
 ]);
 
+const NESTED_SHOT_KEYS = new Map([
+  ["impact", new Set(["mass", "distance", "speed", "part", "scale"])],
+  ["rock", new Set(["at", "radius"])],
+  ["wreck", new Set(["at", "spin", "velocity"])],
+]);
+
 function flagsOf(argv) {
   return new Map(
     argv.map((arg) => {
@@ -64,9 +70,26 @@ function validateShot(shot, number, shotsFile) {
   if (!isShotObject(shot)) {
     throw new Error(`${shotsFile} shot ${number} is not an object.`);
   }
-  for (const key of Object.keys(shot)) {
-    if (!SHOT_KEYS.has(key)) {
-      throw new Error(`${shotsFile} shot ${number} has unknown key '${key}'.`);
+  validateKeys(shot, SHOT_KEYS, `${shotsFile} shot ${number}`);
+  for (const [field, allowedKeys] of NESTED_SHOT_KEYS) {
+    if (shot[field] !== undefined) {
+      validateNested(shot[field], allowedKeys, field);
+    }
+  }
+}
+
+function validateNested(value, allowedKeys, field) {
+  if (!isShotObject(value)) {
+    throw new Error(`${field} is not an object.`);
+  }
+  validateKeys(value, allowedKeys, field);
+}
+
+function validateKeys(value, allowedKeys, description) {
+  for (const key of Object.keys(value)) {
+    if (!allowedKeys.has(key)) {
+      const message = `${description} has unknown key '${key}'.`;
+      throw new Error(message);
     }
   }
 }

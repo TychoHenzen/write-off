@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
-import { readdirSync, writeFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { mkdirSync, readdirSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
 import { readOptions, shotCount } from "../options.mjs";
+import { framesOf, runCapture } from "./call.mjs";
 
 function optionsOfTheCommandLine_ResolveAgainstTheWorkingFolder() {
   const cwd = resolve("work");
@@ -40,9 +41,28 @@ function unknownShotKey_IsRejected(world) {
   );
 }
 
+function unknownNestedKey_IsRejectedBeforeOutputOrBuild(world) {
+  const output = join(world.root, "frames");
+  mkdirSync(output, { recursive: true });
+  writeFileSync(join(output, "sentinel.png"), "keep");
+  const invalidObjects = [
+    { field: "impact", value: { mass: 1, prt: true } },
+    { field: "rock", value: { at: [0, 0, 0], raduis: 1 } },
+    { field: "wreck", value: { at: [0, 0, 0], spins: [0, 0, 0] } },
+  ];
+  for (const invalid of invalidObjects) {
+    const shots = [{ name: "test", [invalid.field]: invalid.value }];
+    const run = runCapture(world, {}, { shots });
+    assert.equal(run.status, 1, run.stdout);
+    assert.match(run.stderr, /has unknown key/);
+    assert.deepEqual(framesOf(world), ["sentinel.png"]);
+  }
+}
+
 export const SHOT_OPTION_CASES = {
   optionsOfTheCommandLine_ResolveAgainstTheWorkingFolder,
   missingShots_NamesTheOption,
   publishedHealthAndSurgeShots_AreAccepted,
   unknownShotKey_IsRejected,
+  unknownNestedKey_IsRejectedBeforeOutputOrBuild,
 };

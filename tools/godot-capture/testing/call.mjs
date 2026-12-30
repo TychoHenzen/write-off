@@ -16,16 +16,20 @@ function outOf(world) {
 
 // flags are the options after the two that every run needs: --shots and --out.
 // A run that does not say where Godot is gets the stand-in's name.
-export function captureCall(world, fake = {}, flags = ["--godot=godot"]) {
-  const shots = join(world.root, "shots.json");
-  writeFileSync(shots, JSON.stringify(SHOTS));
-  const options = { cwd: world.project, env: worldEnv(world, fake) };
-  const needed = [`--shots=${shots}`, `--out=${outOf(world)}`];
-  return { args: ["--import", FAKES, CAPTURE, ...needed, ...flags], options };
+export function captureCall(world, fake = {}, options = {}) {
+  const { flags = ["--godot=godot"], shots = SHOTS } = options;
+  const shotsFile = join(world.root, "shots.json");
+  writeFileSync(shotsFile, JSON.stringify(shots));
+  const callOptions = { cwd: world.project, env: worldEnv(world, fake) };
+  const needed = [`--shots=${shotsFile}`, `--out=${outOf(world)}`];
+  return {
+    args: ["--import", FAKES, CAPTURE, ...needed, ...flags],
+    options: callOptions,
+  };
 }
 
-export function runCapture(world, fake = {}, flags = ["--godot=godot"]) {
-  return runCall(captureCall(world, fake, flags));
+export function runCapture(world, fake = {}, options = {}) {
+  return runCall(captureCall(world, fake, options));
 }
 
 export function framesOf(world) {
