@@ -3,6 +3,29 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
+const SHOT_KEYS = new Set([
+  "name",
+  "examples",
+  "eye",
+  "target",
+  "ship_frame",
+  "shuttle",
+  "beside_wreck",
+  "wreck",
+  "rock",
+  "setup",
+  "impact",
+  "aim_impact",
+  "capture_eye",
+  "press",
+  "hold",
+  "press_held",
+  "wait",
+  "shows",
+  "expect_health",
+  "expect_treatments",
+]);
+
 function flagsOf(argv) {
   return new Map(
     argv.map((arg) => {
@@ -33,5 +56,21 @@ export function shotCount(shotsFile) {
   if (!Array.isArray(shots) || shots.length === 0) {
     throw new Error(`${shotsFile} holds no list of shots.`);
   }
+  shots.forEach((shot, index) => validateShot(shot, index + 1, shotsFile));
   return shots.length;
+}
+
+function validateShot(shot, number, shotsFile) {
+  if (!isShotObject(shot)) {
+    throw new Error(`${shotsFile} shot ${number} is not an object.`);
+  }
+  for (const key of Object.keys(shot)) {
+    if (!SHOT_KEYS.has(key)) {
+      throw new Error(`${shotsFile} shot ${number} has unknown key '${key}'.`);
+    }
+  }
+}
+
+function isShotObject(shot) {
+  return shot !== null && typeof shot === "object" && !Array.isArray(shot);
 }
