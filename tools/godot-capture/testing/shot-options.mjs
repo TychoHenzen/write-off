@@ -42,8 +42,11 @@ function flightProfile_RequiresCompletedRecoveryRoute() {
   assert.ok(steady.minimum_pad_distance > 0);
   const { pad } = JSON.parse(readFileSync("Data/shuttle.json", "utf8"));
   const { origin } = JSON.parse(readFileSync("Data/ring.json", "utf8"));
-  const padToRing = Math.hypot(pad.x - origin.x, pad.y - origin.y, pad.z - origin.z);
-  assert.ok(steady.maximum_ring_distance > 0 && steady.maximum_ring_distance < padToRing);
+  const padToRing = Math.hypot(
+    pad.x - origin.x, pad.y - origin.y, pad.z - origin.z,
+  );
+  assert.ok(steady.maximum_ring_distance > 0 &&
+    steady.maximum_ring_distance < padToRing);
   assert.ok(byName.get("scan-pass").maximum_wreck_distance > 0);
   assert.ok(byName.get("tow-near-debris").maximum_wreck_distance > 0);
   assert.equal(byName.get("bay-clearance").minimum_pad_clearance > 0, true);
