@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Linq;
 using Godot;
 using WriteOff.Core.Controls;
 using WriteOff.Core.Survival;
@@ -23,6 +24,9 @@ public partial class HudLayer : CanvasLayer
 
     [Export]
     public Label Tool { get; set; } = null!;
+
+    [Export]
+    public Control ToolSlot { get; set; } = null!;
 
     [Export]
     public ProgressBar Work { get; set; } = null!;
@@ -100,7 +104,9 @@ public partial class HudLayer : CanvasLayer
     public override void _Process(double delta)
     {
         Speed.Text = string.Create(CultureInfo.InvariantCulture, $"{_player!.Velocity.Length():0.0} m/s");
-        Tool.Text = _player.Tools.Readout;
+        var toolReadout = _player.Tools.Readout;
+        ToolSlot.TooltipText = toolReadout;
+        Tool.Text = string.Join('\n', toolReadout.Split('\n').Take(4));
         var stored = _player.Stores.Today.Stored;
         var oxygen = SuitAir.InUse(stored) ? _player.Stores.SuitAir.Readout : $"{stored.OxygenKg:0} kg";
         Vitals.Text = string.Create(CultureInfo.InvariantCulture, $"O2 {oxygen}  |  Health {stored.Health:0}");

@@ -275,7 +275,7 @@ func _run(bay) -> void:
 		var health_line := supplies.get_slice("\n", 7)
 		var treatments_line := supplies.get_slice("\n", 6)
 		print("CAPTURE state ", s.get("name", "shot"), ": ", health_line, "; ", treatments_line)
-		print("CAPTURE tool ", s.get("name", "shot"), ": ", bay.get_node("Hud/Tool").text)
+		print("CAPTURE tool ", s.get("name", "shot"), ": ", bay.get_node("Hud/ToolSlot/Content/Tool").text)
 		if s.has("expect_health") and not supplies.contains("Health %d of 100" % int(s.expect_health)):
 			push_error("CAPTURE health miss %s: expected %s" % [s.get("name", "shot"), s.expect_health])
 		if s.has("expect_treatments") and not supplies.contains("Medical treatments %d" % int(s.expect_treatments)):
