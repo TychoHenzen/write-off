@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using Godot;
 using WriteOff.Core.Ring;
 using WriteOff.Core.Scanning;
@@ -19,6 +20,8 @@ public partial class RingField : Node3D
     private readonly List<WreckBody> _bodies = [];
     private RingLayout? _layout;
     private Wrecker _wrecker = null!;
+    private Task? _buildTask;
+    private bool _built;
 
     /// <summary>How the wrecks' parts are drawn, the same art as the bay's ship.</summary>
     [Export]
@@ -41,13 +44,15 @@ public partial class RingField : Node3D
     /// <summary>The seed the next wreck the dump tug brings comes from. Set once the ring is built.</summary>
     public int NextSeed { get; set; }
 
-    public bool IsBuilt => _layout is not null;
+    public bool IsBuilt => _built;
 
     /// <summary>Where each wreck's middle is now, in the world, for a wreck drifts and tumbles.</summary>
     public IReadOnlyList<Vector3> Middles => [.. _bodies.Select(body => body.Middle)];
 
     /// <summary>Builds the ring from the data files, unless it is built already.</summary>
-    public void Build()
+    public Task BuildAsync() => _buildTask ??= Build();
+
+    private async Task Build()
     {
         if (_layout is not null)
         {
@@ -60,13 +65,16 @@ public partial class RingField : Node3D
         var grains = _layout.Grains(_wrecker.World.Spots);
         AddChild(GrainScatter.Of([.. grains.Where(grain => grain.Kind == GrainKind.Rock)], Rock));
         AddChild(GrainScatter.Of([.. grains.Where(grain => grain.Kind == GrainKind.Ice)], Ice));
-        AddChild(GrainBodies.Of(grains));
+        await GrainBodies.AddTo(this, grains);
         var spots = _layout.Wrecks.Concat(_wrecker.World.Spots).ToList();
         NextSeed = spots.Max(spot => spot.Seed) + 1;
         foreach (var spot in spots)
         {
             Add(spot);
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         }
+
+        _built = true;
     }
 
     /// <summary>Sets the hauler of <paramref name="seed"/> adrift where the ring file's first wreck lies.</summary>

@@ -1,4 +1,5 @@
 using System.Linq;
+using System.Threading.Tasks;
 using WriteOff.Core.Saves;
 using WriteOff.Game.Ring;
 using WriteOff.Game.Ship;
@@ -13,13 +14,14 @@ public static class RingSaves
         ring.IsBuilt ? new SavedRing { NextSeed = ring.NextSeed, Wrecks = [.. ring.Bodies.Select(Of)] } : null;
 
     /// <summary>Puts the wrecks of <paramref name="saved"/> into the ring, which builds it first.</summary>
-    public static void Apply(RingField ring, SavedRing saved)
+    public static async Task Apply(RingField ring, SavedRing saved)
     {
-        ring.Build();
+        await ring.BuildAsync();
         ring.Clear();
         foreach (var wreck in saved.Wrecks)
         {
             Give(ring.AddFresh(wreck.Seed), wreck);
+            await ring.ToSignal(ring.GetTree(), Godot.SceneTree.SignalName.ProcessFrame);
         }
 
         ring.NextSeed = saved.NextSeed;

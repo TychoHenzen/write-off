@@ -1,3 +1,4 @@
+using System.Threading.Tasks;
 using Godot;
 using WriteOff.Core.Shuttle;
 using WriteOff.Game.Common;
@@ -65,7 +66,7 @@ public partial class ShuttleHangar : Node
         {
             ShuttleState.Boarded when from == ShuttleState.Parked => Seat.Board,
             ShuttleState.Parked => Seat.Leave,
-            ShuttleState.Flying => Launch,
+            ShuttleState.Flying => () => _ = Launch(),
             _ => () => Park(ShuttleState.Boarded),
         };
         move();
@@ -73,10 +74,10 @@ public partial class ShuttleHangar : Node
 
     // The shuttle lifts off where it stands, so the player flies it up out of the bay and on to the ring, which is
     // built by then.
-    private void Launch()
+    private async Task Launch()
     {
-        Ring.Build();
         Park(ShuttleState.Flying);
+        await Ring.BuildAsync();
     }
 
     // The shuttle sits on its pad with its nose toward the far end of the bay, where the ship is and, beyond the rock,

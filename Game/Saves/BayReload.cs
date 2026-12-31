@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Threading.Tasks;
 using Godot;
 using WriteOff.Core.Saves;
 using WriteOff.Game.Bay;
@@ -14,7 +15,7 @@ namespace WriteOff.Game.Saves;
 /// </summary>
 public static class BayReload
 {
-    public static void Replace(SaveDesk desk, SavedGame game)
+    public static async Task Replace(SaveDesk desk, SavedGame game)
     {
         var old = desk.Bay;
         var tree = old.GetTree();
@@ -23,7 +24,7 @@ public static class BayReload
         Swap(old, fresh);
         var opened = fresh.GetNode<SaveDesk>("SaveDesk");
         opened.Folder = desk.Folder;
-        if (Apply(opened, game) is { } failure)
+        if (await Apply(opened, game) is { } failure)
         {
             Swap(fresh, old);
             fresh.QueueFree();
@@ -61,11 +62,11 @@ public static class BayReload
     }
 
     // Why the save could not be put into the bay, or null when it was.
-    private static string? Apply(SaveDesk desk, SavedGame game)
+    private static async Task<string?> Apply(SaveDesk desk, SavedGame game)
     {
         try
         {
-            GameSaves.Apply(desk, game);
+            await GameSaves.Apply(desk, game);
             return null;
         }
         catch (Exception e) when (e is ArgumentException or InvalidOperationException or KeyNotFoundException
