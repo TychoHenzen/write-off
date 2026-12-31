@@ -17,6 +17,7 @@ public static class GrainBodies
     // Three axes, and half of each diameter is a radius.
     private const float AxesAndHalves = 6;
     private const int GrainsPerBody = 64;
+    private const int ShapesPerFrame = 8;
 
     /// <summary>Adds grain collisions in spatial groups without blocking a frame on the full ring.</summary>
     public static async Task AddTo(Node3D ring, IReadOnlyList<Grain> grains)
@@ -45,6 +46,8 @@ public static class GrainBodies
                 CollisionLayer = PhysicsLayers.Grain,
                 CollisionMask = 0,
             };
+            ring.AddChild(body);
+            var shapesAdded = 0;
             foreach (var grain in group)
             {
                 body.AddChild(new CollisionShape3D
@@ -52,10 +55,18 @@ public static class GrainBodies
                     Shape = new SphereShape3D { Radius = Radius(grain) },
                     Position = grain.Position.ToGodot() - origin,
                 });
+                shapesAdded++;
+                if (shapesAdded == ShapesPerFrame)
+                {
+                    shapesAdded = 0;
+                    await ring.ToSignal(ring.GetTree(), SceneTree.SignalName.ProcessFrame);
+                }
             }
 
-            ring.AddChild(body);
-            await ring.ToSignal(ring.GetTree(), SceneTree.SignalName.ProcessFrame);
+            if (shapesAdded > 0)
+            {
+                await ring.ToSignal(ring.GetTree(), SceneTree.SignalName.ProcessFrame);
+            }
         }
     }
 
