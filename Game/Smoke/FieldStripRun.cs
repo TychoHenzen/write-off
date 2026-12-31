@@ -31,6 +31,7 @@ public sealed class FieldStripRun(ShuttleHangar hangar, ShuttleNet net)
         SmokeGui.SizeWindow(tree, Window);
         await Tap(tree, UiActions.BoardShuttle);
         await Tap(tree, UiActions.LaunchShuttle);
+        await hangar.Ring.BuildAsync();
         var towable = hangar.Ring.Bodies[0];
         var big = hangar.Ring.Bodies[1];
         ExpectEqual(towable.Strip is null && big.Strip is not null, true, "which wreck is too big to tow");

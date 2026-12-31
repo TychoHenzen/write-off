@@ -28,6 +28,7 @@ public partial class TowMassSmoke : Node
         var tree = GetTree();
         await SmokeChecks.Tap(tree, UiActions.BoardShuttle);
         await SmokeChecks.Tap(tree, UiActions.LaunchShuttle);
+        await Hangar.Ring.BuildAsync();
 
         var lightSpeedsUp = await VelocityChange(Light, 0);
         var heavySpeedsUp = await VelocityChange(Heavy, 0);

@@ -39,6 +39,7 @@ public partial class DockSmoke : Node
         var staleReport = await PlaceBank(tree);
         await SmokeChecks.Tap(tree, UiActions.BoardShuttle);
         await SmokeChecks.Tap(tree, UiActions.LaunchShuttle);
+        await Hangar.Ring.BuildAsync();
         var wreck = Hangar.Ring.Bodies[0];
         _others = Hangar.Ring.Bodies.Count - 1;
         var crushed = DockCrushChecks.Hit(wreck);

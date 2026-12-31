@@ -36,6 +36,7 @@ public partial class TowSmoke : Node
         var tree = GetTree();
         await SmokeChecks.Tap(tree, UiActions.BoardShuttle);
         await SmokeChecks.Tap(tree, UiActions.LaunchShuttle);
+        await Hangar.Ring.BuildAsync();
         var wreck = Hangar.Ring.Bodies[0];
         SetDownBy(wreck);
         await SmokeChecks.Tap(tree, UiActions.TowPulse);

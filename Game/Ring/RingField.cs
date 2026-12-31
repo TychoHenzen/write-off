@@ -10,10 +10,7 @@ using WriteOff.Game.Ship;
 
 namespace WriteOff.Game.Ring;
 
-/// <summary>
-/// The stretch of the ring's middle band the shuttle flies out to: grains of rock and ice around generated haulers
-/// adrift. It is built the first time the shuttle launches, so a bay that never launches never pays for it.
-/// </summary>
+/// <summary>The shuttle's field of drifting haulers and debris.</summary>
 public partial class RingField : Node3D
 {
     private readonly List<Wreck> _wrecks = [];
@@ -21,34 +18,25 @@ public partial class RingField : Node3D
     private RingLayout? _layout;
     private Wrecker _wrecker = null!;
     private Task? _buildTask;
-    private bool _built;
 
     /// <summary>How the wrecks' parts are drawn, the same art as the bay's ship.</summary>
     [Export]
     public ShipArt Art { get; set; } = null!;
-
     /// <summary>The mesh, with its material, of a grain of rock one metre across.</summary>
     [Export]
     public Mesh Rock { get; set; } = null!;
-
     /// <summary>The mesh, with its material, of a grain of ice one metre across.</summary>
     [Export]
     public Mesh Ice { get; set; } = null!;
-
     /// <summary>The truths of each wreck, in the order of the ring file.</summary>
     public IReadOnlyList<Wreck> Wrecks => _wrecks;
-
     /// <summary>The body of each wreck, in the same order.</summary>
     public IReadOnlyList<WreckBody> Bodies => _bodies;
-
     /// <summary>The seed the next wreck the dump tug brings comes from. Set once the ring is built.</summary>
     public int NextSeed { get; set; }
-
-    public bool IsBuilt => _built;
-
+    public bool IsBuilt => _buildTask?.IsCompletedSuccessfully == true;
     /// <summary>Where each wreck's middle is now, in the world, for a wreck drifts and tumbles.</summary>
     public IReadOnlyList<Vector3> Middles => [.. _bodies.Select(body => body.Middle)];
-
     /// <summary>Builds the ring from the data files, unless it is built already.</summary>
     public Task BuildAsync() => _buildTask ??= Build();
 
@@ -73,8 +61,6 @@ public partial class RingField : Node3D
             Add(spot);
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         }
-
-        _built = true;
     }
 
     /// <summary>Sets the hauler of <paramref name="seed"/> adrift where the ring file's first wreck lies.</summary>

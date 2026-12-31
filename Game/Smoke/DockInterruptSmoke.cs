@@ -30,6 +30,7 @@ public partial class DockInterruptSmoke : Node
         var tree = GetTree();
         await SmokeChecks.Tap(tree, UiActions.BoardShuttle);
         await SmokeChecks.Tap(tree, UiActions.LaunchShuttle);
+        await Hangar.Ring.BuildAsync();
         var wreck = Hangar.Ring.Bodies[0];
         DockStage.SetDown(Bay, Hangar, wreck);
         await SmokeChecks.Tap(tree, UiActions.TowLock);

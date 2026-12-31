@@ -86,13 +86,15 @@ public partial class SaveDesk : Node
         {
             var game = SaveFolder.Read(slot);
             // Deferred, because the list that asked belongs to the bay that goes.
-            Callable.From(() => _ = BayReload.Replace(this, game)).CallDeferred();
+            Callable.From(() => Reload(game)).CallDeferred();
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidDataException)
         {
             Say($"Could not load: {e.Message}");
         }
     }
+
+    private void Reload(SavedGame game) => _ = BayReload.Replace(this, game);
 
     /// <summary>Puts <paramref name="notice"/> on the screen for a while.</summary>
     public void Say(string notice) => Bay.Hud.ShowRescue(notice, _noticeSeconds);

@@ -27,6 +27,7 @@ public partial class TowCrushSmoke : Node
         var tree = GetTree();
         await SmokeChecks.Tap(tree, UiActions.BoardShuttle);
         await SmokeChecks.Tap(tree, UiActions.LaunchShuttle);
+        await Hangar.Ring.BuildAsync();
         var wreck = Hangar.Ring.Bodies[0];
         var middle = wreck.Middle;
         wreck.AngularVelocity = Vector3.Zero;

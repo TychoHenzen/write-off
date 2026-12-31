@@ -24,6 +24,7 @@ public static class DayRun
         var tree = bay.GetTree();
         await SmokeChecks.Tap(tree, UiActions.BoardShuttle);
         await SmokeChecks.Tap(tree, UiActions.LaunchShuttle);
+        await hangar.Ring.BuildAsync();
         var wreck = hangar.Ring.Bodies.First(body => body.Strip is null);
         hangar.Craft.Place(wreck.Middle + new Vector3(0, 20, 170), wreck.Middle, ShuttleState.Flying);
         await SmokeChecks.Tap(tree, UiActions.LongRangeScan);
