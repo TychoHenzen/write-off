@@ -12,6 +12,7 @@ function optionsOfTheCommandLine_ResolveAgainstTheWorkingFolder() {
     shots: resolve(cwd, "s.json"),
     out: resolve(cwd, "o"),
     project: resolve(cwd, "p"),
+    timeoutMs: 600000,
   });
 }
 

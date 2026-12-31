@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { interrupted } from "../../godot-smoke/testing/interrupt.mjs";
 import { captureCall, framesOf, FRAMES, runCapture } from "./call.mjs";
 import { SHOT_OPTION_CASES } from "./shot-options.mjs";
+import { TIMEOUT_CASES } from "./timeouts.mjs";
 
 const SAVED_ALL = /Saved 2 of 2 shots in /;
 
@@ -20,6 +21,18 @@ function missedShot_IsPrintedAndStillExitsZero(world) {
   assert.ok(run.stdout.includes(miss), run.stdout);
   assert.match(run.stdout, SAVED_ALL);
   assert.deepEqual(framesOf(world), FRAMES);
+}
+
+function profilingDiagnostics_AreForwarded(world) {
+  const lines = [
+    "CAPTURE profile dock: frames=20 gpu-p95-ms=2",
+    "CAPTURE input launch: 7 ms",
+  ];
+  const telemetry = [...lines, "unrelated line"].join("\n");
+  const run = runCapture(world, { FAKE_TELEMETRY: telemetry });
+  assert.equal(run.status, 0, run.stderr);
+  for (const line of lines) assert.ok(run.stdout.includes(line), run.stdout);
+  assert.doesNotMatch(run.stdout, /unrelated line/);
 }
 
 function godotFromEnvironment_SavesEveryShot(world) {
@@ -67,12 +80,14 @@ function ctrlCDuring(phase) {
 export const CASES = {
   unchangedRun_SavesEveryShotAndExitsZero,
   missedShot_IsPrintedAndStillExitsZero,
+  profilingDiagnostics_AreForwarded,
   godotFromEnvironment_SavesEveryShot,
   missingGodot_FailsAndNamesTheOption,
   renderSavesNoShot_ExitsOne,
   godotReportsAnError_FailsEvenWhenEveryShotSaved,
   failingBuild_ExitsOneAndNamesTheCommand,
   ...SHOT_OPTION_CASES,
+  ...TIMEOUT_CASES,
   ctrlCDuringBuild_Stops: ctrlCDuring("build"),
   ctrlCDuringImport_Stops: ctrlCDuring("import"),
   ctrlCDuringRender_Stops: ctrlCDuring("scene"),

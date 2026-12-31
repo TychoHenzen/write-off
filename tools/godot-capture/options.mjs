@@ -1,7 +1,6 @@
-// The options of capture.mjs, read from its command line and environment, and
-// the count of shots its shots file holds.
+// The count and validation of shots in capture.mjs's shots file.
 import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
+export { readOptions } from "./command-options.mjs";
 
 const SHOT_KEYS = new Set([
   "name",
@@ -31,31 +30,6 @@ const NESTED_SHOT_KEYS = new Map([
   ["rock", new Set(["at", "radius"])],
   ["wreck", new Set(["at", "spin", "velocity"])],
 ]);
-
-function flagsOf(argv) {
-  return new Map(
-    argv.map((arg) => {
-      const at = arg.indexOf("=");
-      if (at < 0) return [arg.replace(/^--/, ""), ""];
-      return [arg.slice(2, at), arg.slice(at + 1)];
-    }),
-  );
-}
-
-export function readOptions(argv, cwd = process.cwd()) {
-  const flags = flagsOf(argv);
-  const options = {
-    godot: flags.get("godot") || process.env.GODOT,
-    shots: flags.get("shots"),
-    out: flags.get("out"),
-    project: resolve(cwd, flags.get("project") || "."),
-  };
-  for (const name of ["godot", "shots", "out"]) {
-    if (!options[name]) throw new Error(`Pass --${name}=<value>.`);
-  }
-  const shots = resolve(cwd, options.shots);
-  return { ...options, shots, out: resolve(cwd, options.out) };
-}
 
 export function shotCount(shotsFile) {
   const shots = JSON.parse(readFileSync(shotsFile, "utf8"));
