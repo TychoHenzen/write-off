@@ -49,7 +49,8 @@ func _probe() -> void:
 
 	capture.free()
 	ring.free()
-	print("CAPTURE_ROUTE_PROBE PASS: physical wreck count, empty rejection distance, ",`n`t`t"transformed center, invalid viewport")
+	print("CAPTURE_ROUTE_PROBE PASS: physical wreck count, empty rejection distance, ",
+		"transformed center, invalid viewport")
 	quit(0)
 
 
