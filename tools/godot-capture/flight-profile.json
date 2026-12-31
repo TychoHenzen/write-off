@@ -7,19 +7,25 @@
   {
     "name": "bay-clearance",
     "hold": ["thrust_up"],
-    "wait": 300,
-    "minimum_pad_clearance": 50
+    "wait": 600,
+    "minimum_pad_clearance": 200
+  },
+  {
+    "name": "vertical-braking",
+    "hold": ["thrust_down"],
+    "wait": 300
   },
   {
     "name": "steady-flight",
     "wait_for_ring": true,
     "hold": ["thrust_forward"],
     "wait": 4200,
-    "minimum_pad_distance": 1800,
-    "maximum_ring_distance": 800
+    "minimum_pad_distance": 2000,
+    "maximum_ring_distance": 200
   },
   {
     "name": "scan-pass",
+    "face_nearest_wreck": true,
     "press": ["long_range_scan", "close_pass"],
     "expect_scan": true,
     "wait": 600,
@@ -27,6 +33,7 @@
   },
   {
     "name": "tow-near-debris",
+    "face_nearest_wreck": true,
     "press": ["long_range_scan", "tow_lock"],
     "expect_tow": true,
     "hold": ["thrust_back"],

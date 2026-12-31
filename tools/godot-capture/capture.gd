@@ -11,7 +11,8 @@ extends Node
 # A shot is { "name", "eye", "target", "ship_frame", "shuttle", "beside_wreck",
 # "wreck", "rock", "setup", "impact", "aim_impact", "capture_eye", "press", "hold",
 # "press_held", "finish_press", "wait", "wait_for_ring", "expect_scan",
-# "expect_tow" }.
+# "expect_tow", "face_nearest_wreck", "minimum_pad_distance",
+# "maximum_ring_distance" }.
 # "setup" taps inputs before the shot's position and impact are set. "eye"
 # and "target" place the player and aim the camera, in world
 # coordinates, or in the ship's frame when "ship_frame" is true. "press" taps
@@ -177,12 +178,21 @@ func _wreck_body(bay) -> RigidBody3D:
 	return null if bodies.is_empty() else bodies[0]
 
 
-func _nearest_wreck_distance(at: Vector3, bodies: Array[RigidBody3D]) -> float:
-	var nearest := INF
+func _nearest_wreck(at: Vector3, bodies: Array[RigidBody3D]) -> RigidBody3D:
+	var nearest: RigidBody3D = null
+	var distance := INF
 	for body in bodies:
 		var middle := body.to_global(body.center_of_mass)
-		nearest = minf(nearest, at.distance_to(middle))
+		var candidate := at.distance_to(middle)
+		if candidate < distance:
+			nearest = body
+			distance = candidate
 	return nearest
+
+
+func _nearest_wreck_distance(at: Vector3, bodies: Array[RigidBody3D]) -> float:
+	var body := _nearest_wreck(at, bodies)
+	return INF if body == null else at.distance_to(body.to_global(body.center_of_mass))
 
 
 func _set_beside_wreck(bay, offset) -> void:
@@ -410,6 +420,18 @@ func _run(bay) -> void:
 			_set_down(bay, s)
 		if s.has("beside_wreck"):
 			_set_beside_wreck(bay, s.beside_wreck)
+		# Diagnostic fixture alignment only; not a player-controlled steering proof.
+		if s.get("face_nearest_wreck", false):
+			var shuttle = bay.get_node("Shuttle")
+			var ring = bay.get_node("Ring")
+			var body := _nearest_wreck(shuttle.global_position, _wreck_bodies(ring))
+			if body == null:
+				push_error("CAPTURE route miss: no real wreck exists to face")
+				get_tree().quit(1)
+				return
+			var middle := body.to_global(body.center_of_mass)
+			print("CAPTURE fixture alignment: target=", middle)
+			shuttle.look_at(middle, Vector3.UP)
 		if s.has("wreck"):
 			_set_wreck(bay, s.wreck)
 		if s.has("rock"):
@@ -470,6 +492,9 @@ func _run(bay) -> void:
 			" tow-visible=", hud.get_node("Tow").visible,
 			" tow-reading=", hud.get_node("Tow/Box/Wreck").text,
 			" towed-mass=", shuttle.TowedMass,
+			" notice=", hud.get_node("Notice").text,
+			" long-range-visible=", hud.get_node("Scans/LongRangePanel").visible,
+			" close-pass-visible=", hud.get_node("Scans/ClosePassPanel").visible,
 			" pad-distance=", shuttle.global_position.distance_to(pad_position)
 		)
 		if s.get("minimum_pad_distance", 0.0) > 0.0:

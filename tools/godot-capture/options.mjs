@@ -5,6 +5,7 @@ export { readOptions } from "./command-options.mjs";
 const SHOT_KEYS = new Set([
   "name",
   "examples",
+  "face_nearest_wreck",
   "eye",
   "target",
   "ship_frame",

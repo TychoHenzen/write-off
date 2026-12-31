@@ -34,6 +34,12 @@ func _probe() -> void:
 	if bodies != [first, second]:
 		_fail("real immediate rigid bodies must be counted in ring order")
 		return
+	if capture._nearest_wreck(Vector3.ZERO, []) != null:
+		_fail("empty ring must not provide a target for alignment")
+		return
+	if capture._nearest_wreck(Vector3(120, 20, -50), bodies) != second:
+		_fail("closest physical wreck must also be the alignment target")
+		return
 	var distance := capture._nearest_wreck_distance(Vector3(120, 20, -50), bodies)
 	if not is_equal_approx(distance, 7.0):
 		_fail("distance must use the actual closest body's transformed center of mass")
