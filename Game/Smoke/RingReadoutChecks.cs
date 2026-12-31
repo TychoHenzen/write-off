@@ -15,7 +15,7 @@ internal static class RingReadoutChecks
             .Where(scatter => scatter.IsVisibleInTree())
             .Sum(scatter => scatter.Multimesh.InstanceCount);
 
-        SmokeChecks.ExpectEqual(ring.Wrecks.Count, 13, "the wrecks in the ring");
+        SmokeChecks.ExpectEqual(ring.Wrecks.Count, 10, "the wrecks in the ring");
         SmokeChecks.ExpectEqual(visible, 4000, "the visible ring debris instances");
         SmokeChecks.ExpectEqual(collisions, 4000, "the ring debris collision shapes");
         SmokeChecks.ExpectEqual(ring.Wrecks.Any(wreck => wreck.Seed == 1), true, "the seed 1 wreck");

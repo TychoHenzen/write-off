@@ -6,16 +6,14 @@ using WriteOff.Core.Shuttle;
 using WriteOff.Core.Story;
 using WriteOff.Game.Bay;
 using WriteOff.Game.Common;
+using WriteOff.Game.Ring;
 using WriteOff.Game.Shuttle;
 using WriteOff.Game.Story;
 
 namespace WriteOff.Game.Smoke;
 
 /// <summary>
-/// A scripted check of the story as a player meets it. The ring map opens as a panel over the whole viewport with the
-/// station and the wrecks and no place. Aiming at the log terminal of the wreck that holds the crew message about the
-/// pods reads it, and the map then marks the place, where an anchor wreck waits. The shuttle that flies by that wreck
-/// shows on the map, and its status line names the place.
+/// Reads the crew message, follows its marked beacon by shuttle and checks the map after towing a wreck.
 /// </summary>
 public partial class RingMapSmoke : Node
 {
@@ -77,9 +75,10 @@ public partial class RingMapSmoke : Node
     private async Task FlyByBeacon(SceneTree tree)
     {
         var craft = Bay.GetNode<ShuttleCraft>("Shuttle");
-        var ring = Bay.GetNode<Node3D>("Ring");
+        var ring = Bay.GetNode<RingField>("Ring");
         await SmokeChecks.Tap(tree, UiActions.BoardShuttle);
         await SmokeChecks.Tap(tree, UiActions.LaunchShuttle);
+        await ring.BuildAsync();
         var beacon = Bay.Story.World.Story.AnchorOf("beacon").Spot.Position.ToGodot();
         var at = ring.GlobalPosition + beacon;
         craft.Place(at + new Vector3(40, 0, 0), at, ShuttleState.Flying);
