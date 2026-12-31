@@ -26,7 +26,7 @@ import { readOptions, shotCount } from "./options.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SCENE_FILES = ["capture.gd", "capture.tscn", "sight.gd"];
-const WINDOW = ["--resolution", "1280x720", "--windowed", "--fixed-fps", "60"];
+const WINDOW = ["--resolution", "1280x720", "--windowed"];
 const SILENT = ["--audio-driver", "Dummy"];
 const IMPORT = ["--headless", "--path", ".", "--import"];
 
@@ -68,7 +68,8 @@ async function capture(copy, options) {
   await runUntil("dotnet", BUILD, place);
   await runUntil(options.godot, IMPORT, place);
   copyFileSync(join(HERE, "override.cfg"), join(copy, "override.cfg"));
-  const scene = [...WINDOW, ...SILENT, "res://_capture/capture.tscn"];
+  const pacing = options.realtime ? [] : ["--fixed-fps", "60"];
+  const scene = [...WINDOW, ...pacing, ...SILENT, "res://_capture/capture.tscn"];
   const user = ["--", `--shots=${options.shots}`, `--out=${options.out}`];
   return runUntil(options.godot, ["--path", ".", ...scene, ...user], place);
 }

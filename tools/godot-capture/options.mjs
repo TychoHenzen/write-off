@@ -49,6 +49,7 @@ export function readOptions(argv, cwd = process.cwd()) {
     shots: flags.get("shots"),
     out: flags.get("out"),
     project: resolve(cwd, flags.get("project") || "."),
+    realtime: flags.has("realtime"),
   };
   for (const name of ["godot", "shots", "out"]) {
     if (!options[name]) throw new Error(`Pass --${name}=<value>.`);

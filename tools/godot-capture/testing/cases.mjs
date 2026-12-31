@@ -37,6 +37,14 @@ function godotFromEnvironment_SavesEveryShot(world) {
   assert.match(run.stdout, SAVED_ALL);
 }
 
+function realtimePacing_DoesNotSetAFixedFrameRate(world) {
+  const run = runCapture(world, {}, {
+    flags: ["--godot=godot", "--realtime"],
+  });
+  assert.equal(run.status, 0, run.stderr);
+  assert.ok(run.stdout.includes("CAPTURE profile fixed-fps=false"), run.stdout);
+}
+
 function missingGodot_FailsAndNamesTheOption(world) {
   const run = runCapture(world, { GODOT: "" }, { flags: [] });
   assert.equal(run.status, 1, run.stdout);
@@ -78,6 +86,7 @@ export const CASES = {
   missedShot_IsPrintedAndStillExitsZero,
   profileAndInputTimings_ArePrinted,
   godotFromEnvironment_SavesEveryShot,
+  realtimePacing_DoesNotSetAFixedFrameRate,
   missingGodot_FailsAndNamesTheOption,
   renderSavesNoShot_ExitsOne,
   godotReportsAnError_FailsEvenWhenEveryShotSaved,

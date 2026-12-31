@@ -93,6 +93,7 @@ var out_dir := "user://capture"
 var profile_name := ""
 var profile_frames := []
 var profile_tick := 0
+var measured_viewports := []
 
 
 func _ready() -> void:
@@ -107,7 +108,21 @@ func _ready() -> void:
 	var bay = load("res://Game/Bay/Bay.tscn").instantiate()
 	add_child(bay)
 	bay.get_node("SaveDesk").Folder = out_dir.path_join("saves")
+	_measure_viewports()
 	_run.call_deferred(bay)
+
+
+func _measure_viewports() -> void:
+	measured_viewports = [get_viewport()]
+	for viewport in find_children("*", "SubViewport", true, false):
+		if viewport.render_target_update_mode != SubViewport.UPDATE_DISABLED:
+			measured_viewports.append(viewport)
+	for viewport in measured_viewports:
+		RenderingServer.viewport_set_measure_render_time(viewport.get_viewport_rid(), true)
+	print(
+		"CAPTURE gpu probe: renderer=", RenderingServer.get_current_rendering_method(),
+		" active-viewports=", measured_viewports.size()
+	)
 
 
 func _v(a) -> Vector3:
@@ -240,8 +255,21 @@ func _process(_delta: float) -> void:
 		"cpu": Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0,
 		"physics": Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0,
 		"memory": OS.get_static_memory_usage() / 1048576.0,
+		"gpu": _gpu_time(),
 	})
 	profile_tick = now
+
+
+func _gpu_time() -> float:
+	var total := 0.0
+	for viewport in measured_viewports:
+		var milliseconds: float = RenderingServer.viewport_get_measured_render_time_gpu(
+			viewport.get_viewport_rid()
+		)
+		if milliseconds < 0.0 or is_nan(milliseconds) or is_inf(milliseconds):
+			return -1.0
+		total += milliseconds
+	return total
 
 
 func _percentile(samples: Array, metric: String, share: float) -> float:
@@ -265,10 +293,18 @@ func _report_profile(name: String) -> void:
 		" cpu-p99-ms=", _percentile(profile_frames, "cpu", 0.99),
 		" physics-p99-ms=", _percentile(profile_frames, "physics", 0.99),
 		" memory-mb=", _percentile(profile_frames, "memory", 0.95),
+		" gpu-valid-samples=", profile_frames.filter(
+			func(sample): return sample.gpu >= 0.0
+		).size(),
+		" gpu-p95-ms=", _percentile(
+			profile_frames.filter(func(sample): return sample.gpu >= 0.0),
+			"gpu",
+			0.95
+		) if profile_frames.any(func(sample): return sample.gpu >= 0.0) else "unavailable",
 		" spikes-over-100ms=", profile_frames.filter(
 			func(sample): return sample.frame > 100.0
 		).size(),
-		" gpu-ms=unavailable"
+		" active-viewports=", measured_viewports.size()
 	)
 	profile_frames.clear()
 

@@ -1,0 +1,33 @@
+[
+  {
+    "name": "cold-launch",
+    "press": ["board_shuttle", "launch_shuttle"],
+    "wait": 60
+  },
+  {
+    "name": "steady-flight",
+    "hold": ["thrust_forward"],
+    "wait": 4200
+  },
+  {
+    "name": "scan-pass",
+    "press": ["long_range_scan", "close_pass"],
+    "wait": 420
+  },
+  {
+    "name": "tow-near-debris",
+    "press": ["tow_lock"],
+    "hold": ["thrust_back"],
+    "wait": 600
+  },
+  {
+    "name": "return-docking",
+    "hold": ["thrust_back"],
+    "wait": 4200
+  },
+  {
+    "name": "save-on-pad",
+    "press": ["launch_shuttle", "save_game"],
+    "wait": 60
+  }
+]

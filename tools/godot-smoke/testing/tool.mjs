@@ -58,6 +58,7 @@ function saveShots() {
   const out = flag("out").slice(6);
   const file = (shot, at) => `${String(at).padStart(2, "0")}-${shot.name}.png`;
   shots.forEach((shot, at) => writeFileSync(join(out, file(shot, at)), ""));
+  console.log(`CAPTURE profile fixed-fps=${args.includes("--fixed-fps")}`);
   if (process.env.FAKE_MISS) console.log(process.env.FAKE_MISS);
   if (process.env.FAKE_PROFILE) console.log(process.env.FAKE_PROFILE);
 }
