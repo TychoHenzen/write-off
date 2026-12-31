@@ -220,8 +220,12 @@ func _press(actions) -> void:
 			var ev := InputEventAction.new()
 			ev.action = action
 			ev.pressed = pressed
+			var started := Time.get_ticks_usec()
 			Input.parse_input_event(ev)
 			await _frames(3)
+			var elapsed := (Time.get_ticks_usec() - started) / 1000.0
+			if elapsed > 100.0:
+				print("CAPTURE input ", action, ": ", elapsed, " ms")
 
 
 func _run(bay) -> void:
