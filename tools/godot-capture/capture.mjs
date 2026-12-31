@@ -69,7 +69,14 @@ async function capture(copy, options) {
   await runUntil(options.godot, IMPORT, place);
   copyFileSync(join(HERE, "override.cfg"), join(copy, "override.cfg"));
   const pacing = options.realtime ? [] : ["--fixed-fps", "60"];
-  const scene = [...WINDOW, ...pacing, ...SILENT, "res://_capture/capture.tscn"];
+  const scene = [
+    ...WINDOW,
+    ...pacing,
+    ...SILENT,
+    "--log-file",
+    join(options.out, "godot.log"),
+    "res://_capture/capture.tscn",
+  ];
   const user = ["--", `--shots=${options.shots}`, `--out=${options.out}`];
   return runUntil(options.godot, ["--path", ".", ...scene, ...user], place);
 }
