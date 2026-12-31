@@ -92,8 +92,16 @@ public partial class ShuttleScanner : Node
         SetPhysicsProcess(Craft.Passing);
     }
 
-    public ScanAim Aim() => _target.Aim(
-        Hangar.State,
-        new Sight(Craft.GlobalPosition.ToNumerics(), (-Craft.GlobalBasis.Z).ToNumerics()),
-        [.. Ring.Middles.Select(middle => middle.ToNumerics())]);
+    public ScanAim Aim()
+    {
+        if (Hangar.State == ShuttleState.Flying && !Ring.IsBuilt)
+        {
+            return new ScanAim(null, "Ring registry is still being prepared. Try again shortly.");
+        }
+
+        return _target.Aim(
+            Hangar.State,
+            new Sight(Craft.GlobalPosition.ToNumerics(), (-Craft.GlobalBasis.Z).ToNumerics()),
+            [.. Ring.Middles.Select(middle => middle.ToNumerics())]);
+    }
 }

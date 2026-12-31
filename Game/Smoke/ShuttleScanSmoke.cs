@@ -26,6 +26,9 @@ public partial class ShuttleScanSmoke : Node
     [Export]
     public ShuttleHud Cockpit { get; set; } = null!;
 
+    [Export]
+    public ShuttleScanner Scanner { get; set; } = null!;
+
     public override async void _Ready()
     {
         var tree = GetTree();
@@ -48,6 +51,16 @@ public partial class ShuttleScanSmoke : Node
         SmokeChecks.ExpectEqual(craft.IsProcessingUnhandledInput(), true, "whether the shuttle takes the mouse aboard");
         var pad = craft.GlobalPosition;
         await SmokeChecks.Tap(tree, UiActions.LaunchShuttle);
+        SmokeChecks.ExpectEqual(Hangar.Ring.IsBuilt, false, "whether ring construction is still in progress");
+        SmokeChecks.ExpectEqual(
+            Scanner.Aim().Notice,
+            "Ring registry is still being prepared. Try again shortly.",
+            "the scan notice while the registry is being prepared");
+        await SmokeChecks.Tap(tree, UiActions.TowLock);
+        SmokeChecks.ExpectEqual(
+            Cockpit.Notice.Text,
+            "Ring registry is still being prepared. Try again shortly.",
+            "the tow notice while the registry is being prepared");
         await Hangar.Ring.BuildAsync();
         RingReadoutChecks.ExpectReady(Hangar.Ring);
         SmokeChecks.ExpectEqual(Hangar.State, ShuttleState.Flying, "the shuttle after the launch key");

@@ -35,6 +35,10 @@ public partial class RingField : Node3D
     /// <summary>The seed the next wreck the dump tug brings comes from. Set once the ring is built.</summary>
     public int NextSeed { get; set; }
     public bool IsBuilt => _buildTask?.IsCompletedSuccessfully == true;
+    /// <summary>Whether the ring build task has finished successfully.</summary>
+    public bool IsBuildComplete() => IsBuilt;
+    /// <summary>How many wrecks have been registered so far.</summary>
+    public int WreckCount() => _wrecks.Count;
     /// <summary>Where each wreck's middle is now, in the world, for a wreck drifts and tumbles.</summary>
     public IReadOnlyList<Vector3> Middles => [.. _bodies.Select(body => body.Middle)];
     /// <summary>Builds the ring from the data files, unless it is built already.</summary>
