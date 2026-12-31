@@ -10,7 +10,9 @@
 // names, which leaves the exit code as it is.
 //
 //   node tools/godot-capture/capture.mjs --godot=<Godot .NET console exe>
-//     --shots=<shots.json> --out=<folder> [--project=<folder>]
+//     --shots=<shots.json> --out=<folder> [--project=<folder>] [--timeout-seconds=600]
+// Each build, import and render command has its own wall-clock deadline;
+// a timed-out command's children are ended and its final output is reported.
 //
 // capture.gd describes the shots file. --project (default: this folder) renders
 // another checkout, such as a branch's base, with this one's capture scene.
@@ -58,7 +60,7 @@ function clearPngs(folder) {
 }
 
 async function capture(copy, options) {
-  const place = { cwd: copy, stop: options.stop };
+  const place = { cwd: copy, stop: options.stop, timeoutMs: options.timeoutMs };
   mkdirSync(join(copy, "_capture"), { recursive: true });
   for (const file of SCENE_FILES) {
     copyFileSync(join(HERE, file), join(copy, "_capture", file));

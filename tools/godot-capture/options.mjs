@@ -44,11 +44,16 @@ function flagsOf(argv) {
 
 export function readOptions(argv, cwd = process.cwd()) {
   const flags = flagsOf(argv);
+  const seconds = Number(flags.has("timeout-seconds") ? flags.get("timeout-seconds") : 600);
+  if (!Number.isInteger(seconds) || seconds < 1 || seconds > 3600) {
+    throw new Error("--timeout-seconds must be a whole number from 1 to 3600.");
+  }
   const options = {
     godot: flags.get("godot") || process.env.GODOT,
     shots: flags.get("shots"),
     out: flags.get("out"),
     project: resolve(cwd, flags.get("project") || "."),
+    timeoutMs: seconds * 1000,
   };
   for (const name of ["godot", "shots", "out"]) {
     if (!options[name]) throw new Error(`Pass --${name}=<value>.`);

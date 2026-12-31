@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { interrupted } from "../../godot-smoke/testing/interrupt.mjs";
 import { captureCall, framesOf, FRAMES, runCapture } from "./call.mjs";
 import { SHOT_OPTION_CASES } from "./shot-options.mjs";
+import { TIMEOUT_CASES } from "./timeouts.mjs";
 
 const SAVED_ALL = /Saved 2 of 2 shots in /;
 
@@ -73,6 +74,7 @@ export const CASES = {
   godotReportsAnError_FailsEvenWhenEveryShotSaved,
   failingBuild_ExitsOneAndNamesTheCommand,
   ...SHOT_OPTION_CASES,
+  ...TIMEOUT_CASES,
   ctrlCDuringBuild_Stops: ctrlCDuring("build"),
   ctrlCDuringImport_Stops: ctrlCDuring("import"),
   ctrlCDuringRender_Stops: ctrlCDuring("scene"),
