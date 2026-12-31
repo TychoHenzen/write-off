@@ -23,7 +23,7 @@ public static class GrainBodies
     public static async Task AddTo(Node3D ring, IReadOnlyList<Grain> grains)
     {
         var grid = Grid.Of(grains);
-        var groups = grains.GroupBy(grain => grid.Cell(grain.Position));
+        var groups = grains.GroupBy(grain => Cell(grain.Position, grid));
 
         foreach (var group in groups.OrderBy(group => group.Key.X).ThenBy(group => group.Key.Y))
         {
@@ -36,7 +36,7 @@ public static class GrainBodies
         IGrouping<Vector2I, Grain> group,
         Grid grid)
     {
-        var origin = grid.Origin(group.Key);
+        var origin = Origin(group.Key, grid);
         var body = new StaticBody3D
         {
             Name = $"Grains-{group.Key.X}-{group.Key.Y}",
@@ -45,29 +45,38 @@ public static class GrainBodies
             CollisionMask = 0,
         };
         ring.AddChild(body);
-        var shapesAdded = 0;
-        foreach (var grain in group)
-        {
-            body.AddChild(new CollisionShape3D
-            {
-                Shape = new SphereShape3D { Radius = Radius(grain) },
-                Position = grain.Position.ToGodot() - origin,
-            });
-            shapesAdded++;
-            if (shapesAdded == ShapesPerFrame)
-            {
-                shapesAdded = 0;
-                await ring.ToSignal(ring.GetTree(), SceneTree.SignalName.ProcessFrame);
-            }
-        }
-
+        var shapesAdded = await AddShapes(group, new ShapeBatch(ring, body, origin));
         if (shapesAdded > 0)
         {
             await ring.ToSignal(ring.GetTree(), SceneTree.SignalName.ProcessFrame);
         }
     }
 
-    private readonly record struct Grid(float MinX, float MinZ, float Width, float Depth, int Cells)
+    private static async Task<int> AddShapes(
+        IGrouping<Vector2I, Grain> group,
+        ShapeBatch batch)
+    {
+        var shapesAdded = 0;
+        foreach (var grain in group)
+        {
+            batch.Body.AddChild(new CollisionShape3D
+            {
+                Shape = new SphereShape3D { Radius = Radius(grain) },
+                Position = grain.Position.ToGodot() - batch.Origin,
+            });
+            shapesAdded++;
+            if (shapesAdded == ShapesPerFrame)
+            {
+                shapesAdded = 0;
+                await batch.Ring.ToSignal(batch.Ring.GetTree(), SceneTree.SignalName.ProcessFrame);
+            }
+        }
+
+        return shapesAdded;
+    }
+
+    private readonly record struct Axis(float Minimum, float Span, int Cells);
+    private readonly record struct Grid(Axis X, Axis Z)
     {
         public static Grid Of(IReadOnlyList<Grain> grains)
         {
@@ -76,20 +85,22 @@ public static class GrainBodies
             var width = Math.Max(grains.Max(grain => grain.Position.X) - minX, float.Epsilon);
             var depth = Math.Max(grains.Max(grain => grain.Position.Z) - minZ, float.Epsilon);
             var cells = Math.Max(1, (int)Math.Ceiling(Math.Sqrt(grains.Count / (double)GrainsPerBody)));
-            return new Grid(minX, minZ, width, depth, cells);
+            return new Grid(new Axis(minX, width, cells), new Axis(minZ, depth, cells));
         }
-
-        public Vector2I Cell(System.Numerics.Vector3 position) =>
-            new(Cell(position.X, MinX, Width), Cell(position.Z, MinZ, Depth));
-
-        public Vector3 Origin(Vector2I cell) => new(
-            MinX + (cell.X + 0.5f) * Width / Cells,
-            0,
-            MinZ + (cell.Y + 0.5f) * Depth / Cells);
-
-        private int Cell(float value, float minimum, float span) =>
-            Math.Min((int)((value - minimum) / span * Cells), Cells - 1);
     }
+
+    private readonly record struct ShapeBatch(Node3D Ring, StaticBody3D Body, Vector3 Origin);
+
+    private static Vector2I Cell(System.Numerics.Vector3 position, Grid grid) =>
+        new(Cell(position.X, grid.X), Cell(position.Z, grid.Z));
+
+    private static int Cell(float value, Axis axis) =>
+        Math.Min((int)((value - axis.Minimum) / axis.Span * axis.Cells), axis.Cells - 1);
+
+    private static Vector3 Origin(Vector2I cell, Grid grid) => new(
+        grid.X.Minimum + (cell.X + 0.5f) * grid.X.Span / grid.X.Cells,
+        0,
+        grid.Z.Minimum + (cell.Y + 0.5f) * grid.Z.Span / grid.Z.Cells);
 
     private static float Radius(Grain grain) =>
         (grain.Size.X + grain.Size.Y + grain.Size.Z) / AxesAndHalves;

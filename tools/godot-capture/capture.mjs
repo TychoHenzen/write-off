@@ -5,15 +5,13 @@
 // It builds the C# project, imports, then runs the capture scene in a window,
 // because a headless run renders nothing, and saves one PNG per shot, named
 // NN-<shot name>.png. It exits non-zero when a shot fails to save or Godot
-// reports an error. It also
-// prints each "CAPTURE miss" line of a shot that no longer looks at what it
-// names, which leaves the exit code as it is.
+// reports an error. It also prints "CAPTURE miss" lines without changing exit.
 //
 //   node tools/godot-capture/capture.mjs --godot=<Godot .NET console exe>
 //     --shots=<shots.json> --out=<folder> [--project=<folder>]
 //
 // capture.gd describes the shots file. --project (default: this folder) renders
-// another checkout, such as a branch's base, with this one's capture scene.
+// another checkout, such as a branch's base, with this capture scene.
 // GODOT can hold the Godot path. --fixed-fps steps one physics tick per frame,
 // so the same shots give the same frames. The run plays no sound.
 import { copyFileSync, mkdirSync, readdirSync, rmSync } from "node:fs";
@@ -39,7 +37,6 @@ function stateLines(output) {
   return output.split(/\r?\n/).filter((line) =>
     /^CAPTURE (?:state |tool |input |profile |workload:|route )/.test(line));
 }
-
 function reportOutput(output) {
   const errors = errorLines(output);
   for (const line of errors) console.error(line);
@@ -55,7 +52,6 @@ function clearPngs(folder) {
   mkdirSync(folder, { recursive: true });
   for (const name of pngsIn(folder)) rmSync(join(folder, name));
 }
-
 async function capture(copy, options) {
   const place = { cwd: copy, stop: options.stop };
   mkdirSync(join(copy, "_capture"), { recursive: true });

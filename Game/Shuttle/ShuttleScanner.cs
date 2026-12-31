@@ -7,10 +7,7 @@ using WriteOff.Game.Ring;
 
 namespace WriteOff.Game.Shuttle;
 
-/// <summary>
-/// The shuttle's scanner. Its controls run a long-range scan of the wreck ahead and a close pass, for which the shuttle
-/// first flies itself in when the wreck is out of the pass's reach but within its approach.
-/// </summary>
+/// <summary>The scanner reads the wreck ahead and flies in for a close pass when needed.</summary>
 public partial class ShuttleScanner : Node
 {
     private ScanTunables _scanner = null!;

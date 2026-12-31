@@ -1,10 +1,12 @@
 using System.Linq;
 using System.Threading.Tasks;
 using Godot;
+using WriteOff.Core.Saves;
 using WriteOff.Core.Ships;
 using WriteOff.Core.Shuttle;
 using WriteOff.Game.Bay;
 using WriteOff.Game.Common;
+using WriteOff.Game.Ring;
 using WriteOff.Game.Saves;
 using WriteOff.Game.Ship;
 
@@ -33,6 +35,22 @@ public static class SaveRuns
         await SmokeChecks.Tap(tree, UiActions.LaunchShuttle);
         await SmokeChecks.Tap(tree, UiActions.BoardShuttle);
         SmokeChecks.ExpectEqual(desk.Hangar.State, ShuttleState.Parked, "the shuttle once home and left");
+    }
+
+    public static async Task WaitForSavedRing(SceneTree tree, BreakingBay bay, SavedRing? saved)
+    {
+        if (saved is null)
+        {
+            return;
+        }
+
+        var ring = bay.GetNode<RingField>("Ring");
+        while (!RingMatches(ring, saved))
+        {
+            await SmokeChecks.PhysicsFrames(tree, 1);
+        }
+
+        await SmokeChecks.PhysicsFrames(tree, 2);
     }
 
     /// <summary>Cuts five parts off the wreck, moves two plates of one metal into its bin and drains a part.</summary>
@@ -87,6 +105,13 @@ public static class SaveRuns
     private static RigidBody3D Body(BreakingBay bay, Part part) => (RigidBody3D)bay.Ship.Bodies.Of(part.Id);
 
     private static string Metal(Part part) => part.Composition.MaxBy(entry => entry.Mass)!.MaterialId;
+
+    private static bool RingMatches(RingField ring, SavedRing saved) =>
+        ring.IsBuilt
+        && ring.Bodies.Count == saved.Wrecks.Count
+        && ring.Bodies.Zip(saved.Wrecks).All(pair =>
+            pair.First.Seed == pair.Second.Seed
+            && pair.First.Damage.CrushedParts.SequenceEqual(pair.Second.Crushed));
 
     private static void Move(BreakingBay bay, RigidBody3D body, System.Numerics.Vector3 to)
     {

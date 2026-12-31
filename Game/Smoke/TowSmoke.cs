@@ -14,6 +14,7 @@ namespace WriteOff.Game.Smoke;
 /// </summary>
 public partial class TowSmoke : Node
 {
+    private const string RegistryPreparing = "Ring registry is still being prepared. Try again shortly.";
     // At 0.4 rad/s a shot, the ring file's wreck needs three shots, so five are more than enough.
     private const int MostShots = 5;
     private const int HeatFrames = 120;
@@ -58,10 +59,7 @@ public partial class TowSmoke : Node
     }
 
     private void ExpectRegistryPreparing(string context) =>
-        SmokeChecks.ExpectEqual(
-            Cockpit.Notice.Text,
-            "Ring registry is still being prepared. Try again shortly.",
-            context);
+        SmokeChecks.ExpectEqual(Cockpit.Notice.Text, RegistryPreparing, context);
 
     private static async Task StopSpin(SceneTree tree, WreckBody wreck)
     {

@@ -2,11 +2,9 @@ using System;
 using System.Linq;
 using System.Threading.Tasks;
 using Godot;
-using WriteOff.Core.Saves;
 using WriteOff.Core.Ships;
 using WriteOff.Game.Bay;
 using WriteOff.Game.Common;
-using WriteOff.Game.Ring;
 using WriteOff.Game.Saves;
 
 namespace WriteOff.Game.Smoke;
@@ -76,32 +74,11 @@ public sealed class SaveLoads(Node root, string folder, BreakingBay first)
         await SmokeChecks.Tap(tree, "ui_accept");
         await SmokeChecks.PhysicsFrames(tree, 2);
         Bay = root.GetChildren().OfType<BreakingBay>().Single();
-        await WaitForRing(tree, expectedRing);
+        await SaveRuns.WaitForSavedRing(tree, Bay, expectedRing);
 
         SmokeChecks.ExpectEqual(Bay != old, true, "whether the save loaded into a fresh bay");
         SmokeChecks.ExpectEqual(tree.Paused, false, "whether the game is still paused after loading");
         return Bay;
     }
 
-    private async Task WaitForRing(SceneTree tree, SavedRing? expected)
-    {
-        if (expected is null)
-        {
-            return;
-        }
-
-        while (!RingMatches(Bay.GetNode<RingField>("Ring"), expected))
-        {
-            await SmokeChecks.PhysicsFrames(tree, 1);
-        }
-
-        await SmokeChecks.PhysicsFrames(tree, 2);
-    }
-
-    private static bool RingMatches(RingField ring, SavedRing saved) =>
-        ring.IsBuilt
-        && ring.Bodies.Count == saved.Wrecks.Count
-        && ring.Bodies.Zip(saved.Wrecks).All(pair =>
-            pair.First.Seed == pair.Second.Seed
-            && pair.First.Damage.CrushedParts.SequenceEqual(pair.Second.Crushed));
 }
