@@ -8,10 +8,7 @@ using WriteOff.Game.Common;
 
 namespace WriteOff.Game.Ring;
 
-/// <summary>
-/// The grains' bodies: one fixed body that holds a sphere for every grain, as wide as the grain is across on average.
-/// A wreck in tow bumps into them, and nothing else does.
-/// </summary>
+/// <summary>Groups grain collision shapes into fixed bodies that only wrecks in tow can hit.</summary>
 public static class GrainBodies
 {
     // Three axes, and half of each diameter is a radius.
@@ -51,7 +48,6 @@ public static class GrainBodies
             await ring.ToSignal(ring.GetTree(), SceneTree.SignalName.ProcessFrame);
         }
     }
-
     private static async Task<int> AddShapes(
         IGrouping<Vector2I, Grain> group,
         ShapeBatch batch)
@@ -74,7 +70,6 @@ public static class GrainBodies
 
         return shapesAdded;
     }
-
     private readonly record struct Axis(float Minimum, float Span, int Cells);
     private readonly record struct Grid(Axis X, Axis Z)
     {
@@ -88,9 +83,7 @@ public static class GrainBodies
             return new Grid(new Axis(minX, width, cells), new Axis(minZ, depth, cells));
         }
     }
-
     private readonly record struct ShapeBatch(Node3D Ring, StaticBody3D Body, Vector3 Origin);
-
     private static Vector2I Cell(System.Numerics.Vector3 position, Grid grid) =>
         new(Cell(position.X, grid.X), Cell(position.Z, grid.Z));
 
@@ -101,7 +94,6 @@ public static class GrainBodies
         grid.X.Minimum + (cell.X + 0.5f) * grid.X.Span / grid.X.Cells,
         0,
         grid.Z.Minimum + (cell.Y + 0.5f) * grid.Z.Span / grid.Z.Cells);
-
     private static float Radius(Grain grain) =>
         (grain.Size.X + grain.Size.Y + grain.Size.Z) / AxesAndHalves;
 }

@@ -1,5 +1,7 @@
 using System.Linq;
+using System.Threading.Tasks;
 using Godot;
+using WriteOff.Core.Saves;
 using WriteOff.Game.Ring;
 
 namespace WriteOff.Game.Smoke;
@@ -22,4 +24,21 @@ internal static class RingReadoutChecks
         SmokeChecks.ExpectEqual(collisions, VisibleGrains, "the ring debris collision shapes");
         SmokeChecks.ExpectEqual(ring.Wrecks.Any(wreck => wreck.Seed == 1), true, "the seed 1 wreck");
     }
+
+    internal static async Task WaitForSavedRing(SceneTree tree, RingField ring, SavedRing saved)
+    {
+        while (!Matches(ring, saved))
+        {
+            await SmokeChecks.PhysicsFrames(tree, 1);
+        }
+
+        await SmokeChecks.PhysicsFrames(tree, 2);
+    }
+
+    private static bool Matches(RingField ring, SavedRing saved) =>
+        ring.IsBuilt
+        && ring.Bodies.Count == saved.Wrecks.Count
+        && ring.Bodies.Zip(saved.Wrecks).All(pair =>
+            pair.First.Seed == pair.Second.Seed
+            && pair.First.Damage.CrushedParts.SequenceEqual(pair.Second.Crushed));
 }

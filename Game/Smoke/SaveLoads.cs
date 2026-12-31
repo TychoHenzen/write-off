@@ -5,6 +5,7 @@ using Godot;
 using WriteOff.Core.Ships;
 using WriteOff.Game.Bay;
 using WriteOff.Game.Common;
+using WriteOff.Game.Ring;
 using WriteOff.Game.Saves;
 
 namespace WriteOff.Game.Smoke;
@@ -74,7 +75,10 @@ public sealed class SaveLoads(Node root, string folder, BreakingBay first)
         await SmokeChecks.Tap(tree, "ui_accept");
         await SmokeChecks.PhysicsFrames(tree, 2);
         Bay = root.GetChildren().OfType<BreakingBay>().Single();
-        await SaveRuns.WaitForSavedRing(tree, Bay, expectedRing);
+        if (expectedRing is not null)
+        {
+            await RingReadoutChecks.WaitForSavedRing(tree, Bay.GetNode<RingField>("Ring"), expectedRing);
+        }
 
         SmokeChecks.ExpectEqual(Bay != old, true, "whether the save loaded into a fresh bay");
         SmokeChecks.ExpectEqual(tree.Paused, false, "whether the game is still paused after loading");

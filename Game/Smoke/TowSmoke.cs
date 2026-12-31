@@ -7,11 +7,7 @@ using WriteOff.Game.Shuttle;
 
 namespace WriteOff.Game.Smoke;
 
-/// <summary>
-/// A scripted check of the tractor beam: the shuttle in the ring, 170 m off a tumbling wreck, locks the beam on it, and
-/// pulsed shots stop its spin. The heat gauge climbs while the beam holds the wreck. The same flight burns more fuel
-/// with the wreck in tow than without. Releasing the wreck clears the readout and the beam.
-/// </summary>
+/// <summary>Checks ring readiness, towing, spin control, heat and fuel use.</summary>
 public partial class TowSmoke : Node
 {
     private const string RegistryPreparing = "Ring registry is still being prepared. Try again shortly.";
