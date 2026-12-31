@@ -7,37 +7,49 @@
   {
     "name": "bay-clearance",
     "hold": ["thrust_up"],
-    "wait": 300
+    "wait": 300,
+    "minimum_pad_clearance": 50
   },
   {
     "name": "steady-flight",
     "wait_for_ring": true,
     "hold": ["thrust_forward"],
-    "wait": 4200
+    "wait": 4200,
+    "minimum_ring_distance": 1800
   },
   {
     "name": "scan-pass",
     "press": ["long_range_scan", "close_pass"],
     "expect_scan": true,
-    "wait": 420
+    "wait": 600,
+    "maximum_wreck_distance": 200
   },
   {
     "name": "tow-near-debris",
     "press": ["long_range_scan", "tow_lock"],
     "expect_tow": true,
     "hold": ["thrust_back"],
-    "wait": 600
+    "wait": 600,
+    "maximum_wreck_distance": 400
   },
   {
-    "name": "return-docking",
+    "name": "return-flight",
     "press": ["tow_release"],
     "hold": ["thrust_back"],
     "wait": 4200,
-    "finish_press": ["launch_shuttle", "board_shuttle"]
+    "maximum_pad_distance": 250
   },
   {
-    "name": "save-on-pad",
-    "press": ["save_game"],
-    "wait": 60
+    "name": "docking",
+    "press": ["launch_shuttle", "board_shuttle"],
+    "wait": 60,
+    "expect_docked": true
+  },
+  {
+    "name": "exit-save-reload",
+    "press": ["save_game", "load_game", "ui_accept"],
+    "wait": 120,
+    "expect_exit": true,
+    "expect_reload": true
   }
 ]

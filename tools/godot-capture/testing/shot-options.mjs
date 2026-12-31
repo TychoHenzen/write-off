@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdirSync, readdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { readOptions, shotCount } from "../options.mjs";
 import { framesOf, runCapture } from "./call.mjs";
@@ -30,6 +30,19 @@ function publishedHealthAndSurgeShots_AreAccepted() {
   for (const file of shotFiles) {
     shotCount(resolve(folder, file));
   }
+}
+
+function flightProfile_RequiresCompletedRecoveryRoute() {
+  const path = resolve("tools/godot-capture/flight-profile.json");
+  const shots = JSON.parse(readFileSync(path, "utf8"));
+  const byName = new Map(shots.map((shot) => [shot.name, shot]));
+  assert.equal(byName.get("steady-flight").wait_for_ring, true);
+  assert.equal(byName.get("bay-clearance").minimum_pad_clearance > 0, true);
+  assert.equal(byName.get("scan-pass").expect_scan, true);
+  assert.equal(byName.get("tow-near-debris").expect_tow, true);
+  assert.equal(byName.get("return-flight").maximum_pad_distance > 0, true);
+  assert.equal(byName.get("docking").expect_docked, true);
+  assert.equal(byName.get("exit-save-reload").expect_reload, true);
 }
 
 function unknownShotKey_IsRejected(world) {
@@ -64,6 +77,7 @@ export const SHOT_OPTION_CASES = {
   optionsOfTheCommandLine_ResolveAgainstTheWorkingFolder,
   missingShots_NamesTheOption,
   publishedHealthAndSurgeShots_AreAccepted,
+  flightProfile_RequiresCompletedRecoveryRoute,
   unknownShotKey_IsRejected,
   unknownNestedKey_IsRejectedBeforeOutputOrBuild,
 };

@@ -98,6 +98,7 @@ var profile_frames := []
 var profile_tick := 0
 var profile_physics_frame := 0
 var measured_viewports := []
+var pad_position := Vector3.ZERO
 
 
 func _ready() -> void:
@@ -112,6 +113,7 @@ func _ready() -> void:
 	var bay = load("res://Game/Bay/Bay.tscn").instantiate()
 	add_child(bay)
 	bay.get_node("SaveDesk").Folder = out_dir.path_join("saves")
+	pad_position = bay.get_node("Shuttle").global_position
 	var story = JSON.parse_string(FileAccess.get_file_as_string("res://Data/story.json"))
 	print(
 		"CAPTURE workload: seed=", story.world_seed,
@@ -314,6 +316,8 @@ func _report_profile(name: String) -> void:
 			func(total, sample): return total + sample["physics-frames"],
 			0
 		),
+		" physics-delta-p95=", _percentile(profile_frames, "physics-frames", 0.95),
+		" physics-delta-p99=", _percentile(profile_frames, "physics-frames", 0.99),
 		" frame-p95-ms=", _percentile(profile_frames, "frame", 0.95),
 		" frame-p99-ms=", _percentile(profile_frames, "frame", 0.99),
 		" cpu-p95-ms=", _percentile(profile_frames, "cpu", 0.95),
@@ -321,6 +325,7 @@ func _report_profile(name: String) -> void:
 		" cpu-p99-ms=", _percentile(profile_frames, "cpu", 0.99),
 		" physics-p99-ms=", _percentile(profile_frames, "physics", 0.99),
 		" memory-mb=", _percentile(profile_frames, "memory", 0.95),
+		" memory-p99-mb=", _percentile(profile_frames, "memory", 0.99),
 		" objects-p95=", _percentile(profile_frames, "objects", 0.95),
 		" active-physics-p95=", _percentile(
 			profile_frames, "active-physics", 0.95
@@ -330,6 +335,7 @@ func _report_profile(name: String) -> void:
 		),
 		" islands-p95=", _percentile(profile_frames, "islands", 0.95),
 		" draw-calls-p95=", _percentile(profile_frames, "draw-calls", 0.95),
+		" draw-calls-p99=", _percentile(profile_frames, "draw-calls", 0.99),
 		" gpu-valid-samples=", profile_frames.filter(
 			func(sample): return sample.gpu >= 0.0
 		).size(),
@@ -338,22 +344,47 @@ func _report_profile(name: String) -> void:
 			"gpu",
 			0.95
 		) if profile_frames.any(func(sample): return sample.gpu >= 0.0) else "unavailable",
+		" gpu-p99-ms=", _percentile(
+			profile_frames.filter(func(sample): return sample.gpu >= 0.0),
+			"gpu",
+			0.99
+		) if profile_frames.any(func(sample): return sample.gpu >= 0.0) else "unavailable",
 		" spikes-over-100ms=", profile_frames.filter(
 			func(sample): return sample.frame > 100.0
 		).size(),
+		" repeated-spike-runs=", _repeated_spike_runs(profile_frames),
 		" active-viewports=", measured_viewports.size()
 	)
 	profile_frames.clear()
+
+func _repeated_spike_runs(samples: Array) -> int:
+	var runs := 0
+	var current_run := 0
+	for sample in samples:
+		var spiked: bool = sample.frame > 100.0
+		if spiked:
+			current_run += 1
+		elif current_run > 1:
+			runs += 1
+			current_run = 0
+		elif current_run == 1:
+			current_run = 0
+	if current_run > 1:
+		runs += 1
+	return runs
 
 
 func _run(bay) -> void:
 	await _frames(30)
 	var bay_name: String = bay.name
+	var saved_world_seed := -1
 	var i := 0
 	for s in shots:
 		var impact_piece: RigidBody3D = null
 		var impact = s.get("impact", {})
 		await _press(s.get("setup", []))
+		if s.get("expect_reload", false):
+			saved_world_seed = bay.Story.World.Seed
 		var bay_id: int = bay.get_instance_id()
 		if s.has("eye"):
 			_place(bay, s)
@@ -370,7 +401,7 @@ func _run(bay) -> void:
 			impact_piece = _impact_piece(bay, impact)
 		if s.get("wait_for_ring", false):
 			var ring = bay.get_node("Ring")
-			while not ring.IsBuildComplete():
+			while not ring.IsBuilt:
 				await get_tree().process_frame
 		profile_name = str(s.get("name", "shot"))
 		profile_tick = Time.get_ticks_usec()
@@ -379,11 +410,25 @@ func _run(bay) -> void:
 		for action in s.get("hold", []):
 			Input.action_press(action)
 		await _press(s.get("press_held", []))
+		var shuttle = bay.get_node("Shuttle")
 		await _frames(int(s.get("wait", 20)))
+		if s.get("minimum_pad_clearance", 0.0) > 0.0:
+			_expect_above(
+				shuttle.global_position.y - pad_position.y,
+				float(s.minimum_pad_clearance),
+				"vertical pad clearance",
+				s
+			)
+		if s.get("maximum_pad_distance", 0.0) > 0.0:
+			_expect_below(
+				shuttle.global_position.distance_to(pad_position),
+				float(s.maximum_pad_distance),
+				"return distance to pad",
+				s
+			)
 		await _press(s.get("finish_press", []))
 		profile_name = ""
 		_report_profile(str(s.get("name", "shot")))
-		var shuttle = bay.get_node("Shuttle")
 		var ring = bay.get_node("Ring")
 		var hud = bay.get_node("ShuttleHud")
 		print(
@@ -391,22 +436,51 @@ func _run(bay) -> void:
 			": flight-status=", hud.get_node("Status").text,
 			" shuttle-position=", shuttle.global_position,
 			" ring-distance=", shuttle.global_position.distance_to(ring.global_position),
-			" ring-ready=", ring.IsBuildComplete(),
+			" ring-ready=", ring.IsBuilt,
 			" wrecks=", ring.WreckCount(),
 			" tow-visible=", hud.get_node("Tow").visible,
-			" tow-reading=", hud.get_node("Tow/Box/Wreck").text
+			" tow-reading=", hud.get_node("Tow/Box/Wreck").text,
+			" towed-mass=", shuttle.TowedMass,
+			" pad-distance=", shuttle.global_position.distance_to(pad_position)
 		)
+		if s.get("minimum_ring_distance", 0.0) > 0.0:
+			_expect_above(
+				shuttle.global_position.distance_to(ring.global_position),
+				float(s.minimum_ring_distance),
+				"ring distance",
+				s
+			)
+		if s.get("maximum_wreck_distance", 0.0) > 0.0 and ring.Bodies.size() > 0:
+			_expect_below(
+				shuttle.global_position.distance_to(ring.Bodies[0].Middle),
+				float(s.maximum_wreck_distance),
+				"first wreck distance",
+				s
+			)
 		if s.get("expect_scan", false):
+			var long_range = hud.get_node("Scans/LongRangePanel/Box/LongRange")
+			var close_pass = hud.get_node("Scans/ClosePassPanel/ClosePass")
 			if not hud.get_node("Scans/LongRangePanel").visible \
-					or not hud.get_node("Scans/ClosePassPanel").visible:
+					or not hud.get_node("Scans/ClosePassPanel").visible \
+					or bay.get_node("Shuttle").Passing \
+					or long_range.text.count("\n") < 2 \
+					or close_pass.text.count("\n") < 2:
 				push_error(
-					"CAPTURE scan miss %s: scan or close pass is not visible"
+					"CAPTURE scan miss %s: completed long-range and close-pass readings are required"
 					% [s.get("name", "shot")]
 				)
-		if s.get("expect_tow", false) and not hud.get_node("Tow").visible:
-			push_error(
-				"CAPTURE tow miss %s: no wreck is attached" % [s.get("name", "shot")]
-			)
+		if s.get("expect_tow", false):
+			if not hud.get_node("Tow").visible or not bay.get_node("Shuttle/TowBeam").visible \
+					or shuttle.TowedMass <= 0.0 or ring.WreckCount() < 1:
+				push_error(
+					"CAPTURE tow miss %s: no wreck with mass is attached"
+					% [s.get("name", "shot")]
+				)
+		if s.get("expect_docked", false):
+			if not hud.get_node("Status").text.begins_with("Shuttle, on its pad") \
+					or hud.get_node("Status").visible \
+					or shuttle.global_position.distance_to(pad_position) > 1.0:
+				push_error("CAPTURE dock miss %s: shuttle is not parked at its pad" % [s.get("name", "shot")])
 		if impact_piece != null and s.get("aim_impact", false):
 			var aim_impact = s.impact
 			var part_key = aim_impact.get("part", "")
@@ -423,6 +497,15 @@ func _run(bay) -> void:
 		if replacement != null:
 			bay = replacement
 			bay.get_node("SaveDesk").Folder = out_dir.path_join("saves")
+		if s.get("expect_exit", false) and bay.get_node("ShuttleHud/Status").visible:
+			push_error("CAPTURE exit miss %s: player remains aboard the shuttle" % [s.get("name", "shot")])
+		if s.get("expect_reload", false):
+			var notice: String = bay.get_node("Hud/RescueNotice").text
+			var save_files := DirAccess.get_files_at(out_dir.path_join("saves"))
+			if save_files.is_empty() or not notice.begins_with("Loaded day "):
+				push_error("CAPTURE reload miss %s: save or loaded notice is missing" % [s.get("name", "shot")])
+			if bay.Story.World.Seed != saved_world_seed:
+				push_error("CAPTURE state miss %s: world seed changed across save and reload" % [s.get("name", "shot")])
 		var img := get_viewport().get_texture().get_image()
 		var path: String = out_dir.path_join("%02d-%s.png" % [i, s.get("name", "shot")])
 		img.save_png(path)
@@ -447,3 +530,19 @@ func _run(bay) -> void:
 func _frames(n: int) -> void:
 	for k in n:
 		await get_tree().physics_frame
+
+
+func _expect_above(actual: float, limit: float, label: String, shot) -> void:
+	if actual <= limit:
+		push_error(
+			"CAPTURE route miss %s: %s %.1f is not above %.1f"
+			% [shot.get("name", "shot"), label, actual, limit]
+		)
+
+
+func _expect_below(actual: float, limit: float, label: String, shot) -> void:
+	if actual >= limit:
+		push_error(
+			"CAPTURE route miss %s: %s %.1f is not below %.1f"
+			% [shot.get("name", "shot"), label, actual, limit]
+		)
