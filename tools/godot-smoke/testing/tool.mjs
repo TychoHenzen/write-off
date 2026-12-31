@@ -61,6 +61,7 @@ function saveShots() {
   console.log(`CAPTURE profile fixed-fps=${args.includes("--fixed-fps")}`);
   if (process.env.FAKE_MISS) console.log(process.env.FAKE_MISS);
   if (process.env.FAKE_PROFILE) console.log(process.env.FAKE_PROFILE);
+  if (process.env.FAKE_TELEMETRY) console.log(process.env.FAKE_TELEMETRY);
 }
 
 function playScene() {

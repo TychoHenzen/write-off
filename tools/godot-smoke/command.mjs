@@ -48,19 +48,35 @@ async function ended(child) {
 }
 
 // place holds the folder to run in, cwd, and the AbortSignal that ends the
-// command, stop. Once stop has fired, the call throws its reason.
+// command, stop. An optional timeoutMs bounds this command independently.
+// Once stop has fired, the call throws its reason.
 export async function runUntil(command, args, place) {
-  const { cwd, stop } = place;
+  const { cwd, stop, timeoutMs } = place;
   stop.throwIfAborted();
   // A process group of its own lets killTree reach all the command started.
   const spawned = { cwd, windowsHide: true, detached: !WINDOWS };
   const child = spawn(command, args, spawned);
-  const end = () => killTree(child);
+  let timedOut = false;
+  const deadline = timeoutMs === undefined ? undefined : setTimeout(() => {
+    timedOut = true;
+    killTree(child);
+  }, timeoutMs);
+  const end = () => {
+    clearTimeout(deadline);
+    killTree(child);
+  };
   stop.addEventListener("abort", end);
   const result = ended(child).finally(() => {
+    clearTimeout(deadline);
     stop.removeEventListener("abort", end);
   });
   const { status, output } = await result;
   stop.throwIfAborted();
+  if (timedOut) {
+    const tail = output.slice(-4000) || "No command output.";
+    const call = [command, ...args].join(" ");
+    const seconds = timeoutMs / 1000;
+    throw new Error(`${call} timed out after ${seconds}s\n${tail}`);
+  }
   return checked([command, ...args], status, output);
 }

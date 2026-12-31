@@ -13,6 +13,7 @@ function optionsOfTheCommandLine_ResolveAgainstTheWorkingFolder() {
     out: resolve(cwd, "o"),
     project: resolve(cwd, "p"),
     realtime: false,
+    timeoutMs: 600000,
   });
 }
 

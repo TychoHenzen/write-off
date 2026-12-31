@@ -9,7 +9,9 @@
 //
 //   node tools/godot-capture/capture.mjs --godot=<Godot .NET console exe>
 //     --shots=<shots.json> --out=<folder> [--project=<folder>]
-//
+//     [--timeout-seconds=600]
+// Each build, import and render command has its own wall-clock deadline;
+// a timed-out command's children are ended and its final output is reported.
 // capture.gd describes the shots file. --project (default: this folder) renders
 // another checkout, such as a branch's base, with this capture scene.
 // GODOT can hold the Godot path. --fixed-fps steps one physics tick per frame,
@@ -33,14 +35,14 @@ function missLines(output) {
   return lines.filter((line) => line.startsWith("CAPTURE miss "));
 }
 
-function stateLines(output) {
+function diagnosticLines(output) {
   return output.split(/\r?\n/).filter((line) =>
     /^CAPTURE (?:state |tool |input |profile |workload:|route )/.test(line));
 }
 function reportOutput(output) {
   const errors = errorLines(output);
   for (const line of errors) console.error(line);
-  for (const line of stateLines(output)) console.log(line);
+  for (const line of diagnosticLines(output)) console.log(line);
   for (const line of missLines(output)) console.log(line);
   return errors.length === 0;
 }
@@ -53,7 +55,7 @@ function clearPngs(folder) {
   for (const name of pngsIn(folder)) rmSync(join(folder, name));
 }
 async function capture(copy, options) {
-  const place = { cwd: copy, stop: options.stop };
+  const place = { cwd: copy, stop: options.stop, timeoutMs: options.timeoutMs };
   mkdirSync(join(copy, "_capture"), { recursive: true });
   for (const file of SCENE_FILES) {
     copyFileSync(join(HERE, file), join(copy, "_capture", file));

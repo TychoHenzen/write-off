@@ -2,7 +2,9 @@
 import assert from "node:assert/strict";
 import { interrupted } from "../../godot-smoke/testing/interrupt.mjs";
 import { captureCall, framesOf, FRAMES, runCapture } from "./call.mjs";
+import { PROFILE_CASES } from "./profile-cases.mjs";
 import { SHOT_OPTION_CASES } from "./shot-options.mjs";
+import { TIMEOUT_CASES } from "./timeouts.mjs";
 
 const SAVED_ALL = /Saved 2 of 2 shots in /;
 
@@ -22,27 +24,10 @@ function missedShot_IsPrintedAndStillExitsZero(world) {
   assert.deepEqual(framesOf(world), FRAMES);
 }
 
-function profileAndInputTimings_ArePrinted(world) {
-  const profile = "CAPTURE profile flight: frame-p95-ms=18.2";
-  const input = "CAPTURE input launch_shuttle: 120 ms";
-  const run = runCapture(world, { FAKE_PROFILE: `${profile}\n${input}` });
-  assert.equal(run.status, 0, run.stderr);
-  assert.ok(run.stdout.includes(profile), run.stdout);
-  assert.ok(run.stdout.includes(input), run.stdout);
-}
-
 function godotFromEnvironment_SavesEveryShot(world) {
   const run = runCapture(world, { GODOT: "godot" }, { flags: [] });
   assert.equal(run.status, 0, run.stderr);
   assert.match(run.stdout, SAVED_ALL);
-}
-
-function realtimePacing_DoesNotSetAFixedFrameRate(world) {
-  const run = runCapture(world, {}, {
-    flags: ["--godot=godot", "--realtime"],
-  });
-  assert.equal(run.status, 0, run.stderr);
-  assert.ok(run.stdout.includes("CAPTURE profile fixed-fps=false"), run.stdout);
 }
 
 function missingGodot_FailsAndNamesTheOption(world) {
@@ -84,14 +69,14 @@ function ctrlCDuring(phase) {
 export const CASES = {
   unchangedRun_SavesEveryShotAndExitsZero,
   missedShot_IsPrintedAndStillExitsZero,
-  profileAndInputTimings_ArePrinted,
+  ...PROFILE_CASES,
   godotFromEnvironment_SavesEveryShot,
-  realtimePacing_DoesNotSetAFixedFrameRate,
   missingGodot_FailsAndNamesTheOption,
   renderSavesNoShot_ExitsOne,
   godotReportsAnError_FailsEvenWhenEveryShotSaved,
   failingBuild_ExitsOneAndNamesTheCommand,
   ...SHOT_OPTION_CASES,
+  ...TIMEOUT_CASES,
   ctrlCDuringBuild_Stops: ctrlCDuring("build"),
   ctrlCDuringImport_Stops: ctrlCDuring("import"),
   ctrlCDuringRender_Stops: ctrlCDuring("scene"),
