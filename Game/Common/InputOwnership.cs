@@ -7,6 +7,7 @@ namespace WriteOff.Game.Common;
 public partial class InputOwnership : Node
 {
     private readonly HashSet<string> _overlays = [];
+    private bool _restorePointer;
     private static InputOwnership Current =>
         ((SceneTree)Engine.GetMainLoop()).Root.GetNode<InputOwnership>("/root/InputOwnership");
 
@@ -22,6 +23,7 @@ public partial class InputOwnership : Node
             Input.MouseMode = Input.MouseModeEnum.Visible;
         }
 
+        current._restorePointer = false;
         current._overlays.Add(overlay);
     }
 
@@ -32,7 +34,16 @@ public partial class InputOwnership : Node
         current._overlays.Remove(overlay);
         if (current._overlays.Count == 0)
         {
+            current._restorePointer = true;
+        }
+    }
+
+    public override void _Process(double delta)
+    {
+        if (_restorePointer && _overlays.Count == 0)
+        {
             Input.MouseMode = MouseLook.Held;
+            _restorePointer = false;
         }
     }
 
