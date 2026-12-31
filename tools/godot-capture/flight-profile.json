@@ -7,7 +7,7 @@
   {
     "name": "bay-clearance",
     "hold": ["thrust_up"],
-    "wait": 180
+    "wait": 300
   },
   {
     "name": "steady-flight",
@@ -17,14 +17,12 @@
   },
   {
     "name": "scan-pass",
-    "beside_wreck": [0, 0, 115],
     "press": ["long_range_scan", "close_pass"],
     "expect_scan": true,
     "wait": 420
   },
   {
     "name": "tow-near-debris",
-    "beside_wreck": [0, 0, 170],
     "press": ["long_range_scan", "tow_lock"],
     "expect_tow": true,
     "hold": ["thrust_back"],
@@ -32,9 +30,10 @@
   },
   {
     "name": "return-docking",
+    "press": ["tow_release"],
     "hold": ["thrust_back"],
     "wait": 4200,
-    "finish_press": ["launch_shuttle"]
+    "finish_press": ["launch_shuttle", "board_shuttle"]
   },
   {
     "name": "save-on-pad",
