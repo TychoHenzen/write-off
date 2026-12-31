@@ -57,7 +57,8 @@ public partial class ShuttleNet : Node
     // The strip control cuts while the shuttle flies, and a cut half made is dropped when it is let go.
     private void Work(double delta)
     {
-        if (Scanner.Hangar.State == ShuttleState.Flying && Input.IsActionPressed(UiActions.FieldStrip))
+        if (InputOwnership.GameplayEnabled && Scanner.Hangar.State == ShuttleState.Flying
+            && Input.IsActionPressed(UiActions.FieldStrip))
         {
             _work.Hold(delta);
             return;

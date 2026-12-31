@@ -47,7 +47,7 @@ public partial class TirednessDriver : Node
     /// </summary>
     public float Held(double delta)
     {
-        var held = Input.IsActionPressed(ToolControls.UseTool);
+        var held = InputOwnership.GameplayEnabled && Input.IsActionPressed(ToolControls.UseTool);
         var key = held ? UseKeyState.Held : UseKeyState.Released;
         return _tiredness.UseKey(key) ? (float)delta : 0;
     }

@@ -38,7 +38,7 @@ public partial class Workshop : Node3D
     public override void _PhysicsProcess(double delta)
     {
         ShowInstalled();
-        if (Input.IsActionJustPressed(ToolControls.UseTool))
+        if (InputOwnership.GameplayEnabled && Input.IsActionJustPressed(ToolControls.UseTool))
         {
             Use(Bay.Drops.Reports.OfType<WorkshopReport>().FirstOrDefault());
         }

@@ -65,7 +65,7 @@ public partial class StationStores : Node
         {
             Rescue();
         }
-        if (Input.IsActionJustPressed("use_medical_treatment"))
+        if (InputOwnership.GameplayEnabled && Input.IsActionJustPressed("use_medical_treatment"))
         {
             _medicalTreatment.Use(_today);
         }

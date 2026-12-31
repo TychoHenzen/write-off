@@ -20,7 +20,8 @@ public partial class StringHand : Node
 
     public override void _PhysicsProcess(double delta)
     {
-        if (Input.IsActionJustPressed(ToolControls.UseTool) && BoardAim.Pin(Bay, _reach) is { } card)
+        if (InputOwnership.GameplayEnabled && Input.IsActionJustPressed(ToolControls.UseTool)
+            && BoardAim.Pin(Bay, _reach) is { } card)
         {
             Bay.Board.Use(card.Pin);
         }

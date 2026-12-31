@@ -29,7 +29,7 @@ public partial class RecordsKey : Node
 
     public override void _PhysicsProcess(double delta)
     {
-        if (!Input.IsActionJustPressed(UiActions.ReadRecords) || !CanPress())
+        if (!InputOwnership.GameplayEnabled || !Input.IsActionJustPressed(UiActions.ReadRecords) || !CanPress())
         {
             return;
         }

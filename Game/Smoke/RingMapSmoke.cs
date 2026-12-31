@@ -40,6 +40,7 @@ public partial class RingMapSmoke : Node
     {
         await SmokeChecks.Tap(tree, UiActions.RingMap);
         SmokeChecks.ExpectEqual(Bay.Story.Map.Visible, true, "whether the ring map opens on its key");
+        SmokeChecks.ExpectEqual(InputOwnership.GameplayEnabled, false, "whether the map owns gameplay input");
         SmokeChecks.ExpectEqual(Bay.Hud.Help.Visible, false, "whether the help shows over the map");
         var screen = GetViewport().GetVisibleRect().Size;
         SmokeChecks.ExpectEqual(Bay.Story.Map.Size, screen, "the map's size against the screen");
@@ -47,7 +48,8 @@ public partial class RingMapSmoke : Node
         SmokeChecks.ExpectEqual(string.Join(",", kinds), "Station,Wreck", "what the map marks before any reading");
         await SmokeChecks.Tap(tree, UiActions.RingMap);
         SmokeChecks.ExpectEqual(Bay.Story.Map.Visible, false, "whether the ring map closes on its key");
-        SmokeChecks.ExpectEqual(Bay.Hud.Help.Visible, true, "whether the help comes back with the map closed");
+        SmokeChecks.ExpectEqual(InputOwnership.GameplayEnabled, true, "whether gameplay owns input after the map");
+        SmokeChecks.ExpectEqual(Bay.Hud.Help.Visible, false, "whether the controls sheet stays hidden after the map");
     }
 
     // Aiming at the terminal that holds the crew message reads it, and the map then marks the place it names.

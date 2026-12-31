@@ -79,6 +79,13 @@ public partial class StoryDesk : Node
 
     public override void _UnhandledInput(InputEvent @event)
     {
+        if (Map.Visible && @event.IsActionPressed(UiActions.ReleaseMouse))
+        {
+            Map.Close();
+            GetViewport().SetInputAsHandled();
+            return;
+        }
+
         if (!@event.IsActionPressed(UiActions.RingMap))
         {
             return;
@@ -87,10 +94,12 @@ public partial class StoryDesk : Node
         if (Map.Visible)
         {
             Map.Close();
+            GetViewport().SetInputAsHandled();
             return;
         }
 
         var marks = RingMap.Of(_ring, RingMap.Scattered(World, _shuttle.Adrift(_ring, World)), Log);
         Map.Open(RingMap.Band(_ring), _shuttle.Flying ? [.. marks, RingMap.ShuttleAt(_shuttle.InRing)] : marks);
+        GetViewport().SetInputAsHandled();
     }
 }

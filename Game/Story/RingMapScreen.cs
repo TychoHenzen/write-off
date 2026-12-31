@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Godot;
 using WriteOff.Core.Story;
+using WriteOff.Game.Common;
 
 namespace WriteOff.Game.Story;
 
@@ -38,6 +39,7 @@ public partial class RingMapScreen : Control
     {
         (_band, _marks) = (band, marks);
         (_helpShown, Help.Visible) = (Help.Visible, false);
+        InputOwnership.Open(nameof(RingMapScreen));
         Fit();
         Show();
     }
@@ -47,6 +49,7 @@ public partial class RingMapScreen : Control
     {
         Hide();
         Help.Visible = _helpShown;
+        InputOwnership.Close(nameof(RingMapScreen));
     }
 
     public override void _Draw()
