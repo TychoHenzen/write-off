@@ -40,7 +40,9 @@ function stateLines(output) {
   return lines.filter((line) => line.startsWith("CAPTURE state ")
     || line.startsWith("CAPTURE tool ")
     || line.startsWith("CAPTURE input ")
-    || line.startsWith("CAPTURE profile "));
+    || line.startsWith("CAPTURE profile ")
+    || line.startsWith("CAPTURE workload:")
+    || line.startsWith("CAPTURE route "));
 }
 
 function reportOutput(output) {

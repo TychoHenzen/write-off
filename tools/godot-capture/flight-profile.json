@@ -5,29 +5,40 @@
     "wait": 60
   },
   {
+    "name": "bay-clearance",
+    "hold": ["thrust_up"],
+    "wait": 180
+  },
+  {
     "name": "steady-flight",
+    "wait_for_ring": true,
     "hold": ["thrust_forward"],
     "wait": 4200
   },
   {
     "name": "scan-pass",
+    "beside_wreck": [0, 0, 115],
     "press": ["long_range_scan", "close_pass"],
+    "expect_scan": true,
     "wait": 420
   },
   {
     "name": "tow-near-debris",
-    "press": ["tow_lock"],
+    "beside_wreck": [0, 0, 170],
+    "press": ["long_range_scan", "tow_lock"],
+    "expect_tow": true,
     "hold": ["thrust_back"],
     "wait": 600
   },
   {
     "name": "return-docking",
     "hold": ["thrust_back"],
-    "wait": 4200
+    "wait": 4200,
+    "finish_press": ["launch_shuttle"]
   },
   {
     "name": "save-on-pad",
-    "press": ["launch_shuttle", "save_game"],
+    "press": ["save_game"],
     "wait": 60
   }
 ]

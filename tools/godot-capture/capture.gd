@@ -10,7 +10,8 @@ extends Node
 #
 # A shot is { "name", "eye", "target", "ship_frame", "shuttle", "beside_wreck",
 # "wreck", "rock", "setup", "impact", "aim_impact", "capture_eye", "press", "hold",
-# "press_held", "wait" }.
+# "press_held", "finish_press", "wait", "wait_for_ring", "expect_scan",
+# "expect_tow" }.
 # "setup" taps inputs before the shot's position and impact are set. "eye"
 # and "target" place the player and aim the camera, in world
 # coordinates, or in the ship's frame when "ship_frame" is true. "press" taps
@@ -19,7 +20,9 @@ extends Node
 # number of physics frames before the capture (20 when left out). "press" taps
 # before the holds go down, so a shot that holds use_tool on the grapple and then
 # taps throw_piece, which the grapple reads as an input event, lists the throw in
-# "press_held". The holds go up when the shot ends. The player spawns at (0,0,35)
+# "press_held". "finish_press" taps after waiting, and "wait_for_ring" waits
+# for the registry before profiling. The holds go up when the shot ends. The
+# player spawns at (0,0,35)
 # and the ship sits at (0,-6,-10).
 # "impact" sets a loose ship piece's mass, starting distance, speed and optional
 # scale before normal physics carries it into the stationary player.
@@ -93,6 +96,7 @@ var out_dir := "user://capture"
 var profile_name := ""
 var profile_frames := []
 var profile_tick := 0
+var profile_physics_frame := 0
 var measured_viewports := []
 
 
@@ -108,6 +112,13 @@ func _ready() -> void:
 	var bay = load("res://Game/Bay/Bay.tscn").instantiate()
 	add_child(bay)
 	bay.get_node("SaveDesk").Folder = out_dir.path_join("saves")
+	var story = JSON.parse_string(FileAccess.get_file_as_string("res://Data/story.json"))
+	print(
+		"CAPTURE workload: seed=", story.world_seed,
+		" resolution=", get_window().size,
+		" physics-hz=", Engine.physics_ticks_per_second,
+		" renderer=", RenderingServer.get_current_rendering_method()
+	)
 	_measure_viewports()
 	_run.call_deferred(bay)
 
@@ -252,12 +263,25 @@ func _process(_delta: float) -> void:
 	var now := Time.get_ticks_usec()
 	profile_frames.append({
 		"frame": (now - profile_tick) / 1000.0,
+		"physics-frames": Engine.get_physics_frames() - profile_physics_frame,
 		"cpu": Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0,
 		"physics": Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0,
 		"memory": OS.get_static_memory_usage() / 1048576.0,
 		"gpu": _gpu_time(),
+		"objects": Performance.get_monitor(Performance.OBJECT_COUNT),
+		"active-physics": Performance.get_monitor(
+			Performance.PHYSICS_3D_ACTIVE_OBJECTS
+		),
+		"collision-pairs": Performance.get_monitor(
+			Performance.PHYSICS_3D_COLLISION_PAIRS
+		),
+		"islands": Performance.get_monitor(Performance.PHYSICS_3D_ISLAND_COUNT),
+		"draw-calls": Performance.get_monitor(
+			Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME
+		),
 	})
 	profile_tick = now
+	profile_physics_frame = Engine.get_physics_frames()
 
 
 func _gpu_time() -> float:
@@ -286,6 +310,10 @@ func _report_profile(name: String) -> void:
 	print(
 		"CAPTURE profile ", name,
 		": frames=", profile_frames.size(),
+		" physics-frame-deltas=", profile_frames.reduce(
+			func(total, sample): return total + sample["physics-frames"],
+			0
+		),
 		" frame-p95-ms=", _percentile(profile_frames, "frame", 0.95),
 		" frame-p99-ms=", _percentile(profile_frames, "frame", 0.99),
 		" cpu-p95-ms=", _percentile(profile_frames, "cpu", 0.95),
@@ -293,6 +321,15 @@ func _report_profile(name: String) -> void:
 		" cpu-p99-ms=", _percentile(profile_frames, "cpu", 0.99),
 		" physics-p99-ms=", _percentile(profile_frames, "physics", 0.99),
 		" memory-mb=", _percentile(profile_frames, "memory", 0.95),
+		" objects-p95=", _percentile(profile_frames, "objects", 0.95),
+		" active-physics-p95=", _percentile(
+			profile_frames, "active-physics", 0.95
+		),
+		" collision-pairs-p95=", _percentile(
+			profile_frames, "collision-pairs", 0.95
+		),
+		" islands-p95=", _percentile(profile_frames, "islands", 0.95),
+		" draw-calls-p95=", _percentile(profile_frames, "draw-calls", 0.95),
 		" gpu-valid-samples=", profile_frames.filter(
 			func(sample): return sample.gpu >= 0.0
 		).size(),
@@ -314,8 +351,6 @@ func _run(bay) -> void:
 	var bay_name: String = bay.name
 	var i := 0
 	for s in shots:
-		profile_name = str(s.get("name", "shot"))
-		profile_tick = Time.get_ticks_usec()
 		var impact_piece: RigidBody3D = null
 		var impact = s.get("impact", {})
 		await _press(s.get("setup", []))
@@ -333,13 +368,45 @@ func _run(bay) -> void:
 		if s.has("impact"):
 			impact = s.impact
 			impact_piece = _impact_piece(bay, impact)
+		if s.get("wait_for_ring", false):
+			var ring = bay.get_node("Ring")
+			while not ring.IsBuildComplete():
+				await get_tree().process_frame
+		profile_name = str(s.get("name", "shot"))
+		profile_tick = Time.get_ticks_usec()
+		profile_physics_frame = Engine.get_physics_frames()
 		await _press(s.get("press", []))
 		for action in s.get("hold", []):
 			Input.action_press(action)
 		await _press(s.get("press_held", []))
 		await _frames(int(s.get("wait", 20)))
+		await _press(s.get("finish_press", []))
 		profile_name = ""
 		_report_profile(str(s.get("name", "shot")))
+		var shuttle = bay.get_node("Shuttle")
+		var ring = bay.get_node("Ring")
+		var hud = bay.get_node("ShuttleHud")
+		print(
+			"CAPTURE route ", s.get("name", "shot"),
+			": flight-status=", hud.get_node("Status").text,
+			" shuttle-position=", shuttle.global_position,
+			" ring-distance=", shuttle.global_position.distance_to(ring.global_position),
+			" ring-ready=", ring.IsBuildComplete(),
+			" wrecks=", ring.WreckCount(),
+			" tow-visible=", hud.get_node("Tow").visible,
+			" tow-reading=", hud.get_node("Tow/Box/Wreck").text
+		)
+		if s.get("expect_scan", false):
+			if not hud.get_node("Scans/LongRangePanel").visible \
+					or not hud.get_node("Scans/ClosePassPanel").visible:
+				push_error(
+					"CAPTURE scan miss %s: scan or close pass is not visible"
+					% [s.get("name", "shot")]
+				)
+		if s.get("expect_tow", false) and not hud.get_node("Tow").visible:
+			push_error(
+				"CAPTURE tow miss %s: no wreck is attached" % [s.get("name", "shot")]
+			)
 		if impact_piece != null and s.get("aim_impact", false):
 			var aim_impact = s.impact
 			var part_key = aim_impact.get("part", "")
