@@ -31,7 +31,13 @@ public partial class HudLayer : CanvasLayer
     public Label Alert { get; set; } = null!;
 
     [Export]
-    public Label Help { get; set; } = null!;
+    public Control Help { get; set; } = null!;
+
+    [Export]
+    public Label HelpPrimary { get; set; } = null!;
+
+    [Export]
+    public Label HelpSecondary { get; set; } = null!;
 
     /// <summary>Names the ship in the bay: its maker, era and length for a generated one.</summary>
     [Export]
@@ -56,7 +62,8 @@ public partial class HudLayer : CanvasLayer
     public void Watch(EvaPlayer player, ControlBindings controls)
     {
         _player = player;
-        Help.Text = ControlsSheet.Of(controls);
+        HelpPrimary.Text = ControlsSheet.Left(controls);
+        HelpSecondary.Text = ControlsSheet.Right(controls);
         Help.Hide();
         SetProcess(true);
     }

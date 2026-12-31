@@ -25,7 +25,7 @@ public partial class RingMapScreen : Control
     public IReadOnlyList<MapMark> Marks => _marks;
 
     /// <summary>The HUD's help text, hidden while the map is up.</summary>
-    public Label Help { get; set; } = null!;
+    public Control Help { get; set; } = null!;
 
     public override void _Ready()
     {

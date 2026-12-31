@@ -7,20 +7,28 @@ namespace WriteOff.Game.Hud;
 /// <summary>Groups the full control list into the actions a player can look up on demand.</summary>
 public static class ControlsSheet
 {
-    private static readonly (string Heading, string Prefix)[] Sections =
+    private static readonly (string Heading, string Prefix)[] LeftSections =
     [
         ("Suit movement", "thrust_"),
         ("Tools", "select_"),
         ("Tool actions", "use_tool"),
+    ];
+
+    private static readonly (string Heading, string Prefix)[] RightSections =
+    [
         ("Shuttle", "shuttle_"),
         ("Station", "station_"),
         ("Interface", ""),
     ];
 
-    /// <summary>Returns every listed binding under a concise category heading.</summary>
-    public static string Of(ControlBindings controls) => string.Join('\n', Sections
-        .Select(section => Section(controls, section.Heading, section.Prefix))
-        .Where(section => section.Length > 0));
+    /// <summary>Returns movement and EVA tool bindings under category headings.</summary>
+    public static string Left(ControlBindings controls) => Build(controls, LeftSections);
+
+    /// <summary>Returns shuttle, station and interface bindings under category headings.</summary>
+    public static string Right(ControlBindings controls) => Build(controls, RightSections);
+
+    private static string Build(ControlBindings controls, (string Heading, string Prefix)[] sections) =>
+        string.Join('\n', sections.Select(section => Section(controls, section.Heading, section.Prefix)));
 
     private static string Section(ControlBindings controls, string heading, string prefix)
     {

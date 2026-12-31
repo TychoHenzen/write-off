@@ -20,11 +20,13 @@ public partial class HelpPlacementSmoke : Node
         var tree = GetTree();
         SmokeGui.SizeWindow(tree, Window);
         await SmokeChecks.PhysicsFrames(tree, 2);
-        var help = Bay.Hud.Help;
+        var hud = Bay.Hud;
+        var help = hud.Help;
+        var text = $"{hud.HelpPrimary.Text}\n{hud.HelpSecondary.Text}";
         SmokeChecks.ExpectEqual(help.Visible, false, "whether the controls sheet is hidden at spawn");
-        ExpectEveryActionListed(help);
-        SmokeChecks.ExpectEqual(help.Text.Contains("Suit movement"), true, "whether movement has a category");
-        SmokeChecks.ExpectEqual(help.Text.Contains("Tools\n"), true, "whether tools have a category");
+        ExpectEveryActionListed(text);
+        SmokeChecks.ExpectEqual(text.Contains("Suit movement"), true, "whether movement has a category");
+        SmokeChecks.ExpectEqual(text.Contains("Tools\n"), true, "whether tools have a category");
 
         await SmokeChecks.Tap(tree, UiActions.ToggleHelp);
         SmokeChecks.ExpectEqual(help.Visible, true, "whether F1 opens the controls sheet");
@@ -34,13 +36,12 @@ public partial class HelpPlacementSmoke : Node
     }
 
     // Every action the controls file lists, with its keys and its words, which is one line each.
-    private static void ExpectEveryActionListed(Label help)
+    private static void ExpectEveryActionListed(string text)
     {
-        var lines = help.Text.Split('\n');
         foreach (var action in BayControls.Load().Listed)
         {
             var line = $"{InputBindings.Describe(action)}    {action.Label}";
-            SmokeChecks.ExpectEqual(help.Text.Contains(line), true, $"whether the help has the line \"{line}\"");
+            SmokeChecks.ExpectEqual(text.Contains(line), true, $"whether the help has the line \"{line}\"");
         }
     }
 }

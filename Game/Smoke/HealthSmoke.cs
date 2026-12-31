@@ -31,7 +31,8 @@ public partial class HealthSmoke : Node
         SmokeChecks.ExpectEqual(Bay.Stores.Today.Stored.Health, 100.0, "the starting health");
         SmokeChecks.ExpectEqual(Bay.Stores.Hud.Supplies.Text.Contains("Health 100 of 100"), true,
             "whether the supplies panel shows starting health");
-        SmokeChecks.ExpectEqual(Bay.Hud.Help.Text.Contains("6    Use one medical treatment"), true,
+        var controls = $"{Bay.Hud.HelpPrimary.Text}\n{Bay.Hud.HelpSecondary.Text}";
+        SmokeChecks.ExpectEqual(controls.Contains("6    Use one medical treatment"), true,
             "whether the controls help lists the treatment key");
     }
 

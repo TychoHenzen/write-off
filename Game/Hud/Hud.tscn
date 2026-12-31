@@ -48,14 +48,48 @@ content_margin_top = 16.0
 content_margin_right = 24.0
 content_margin_bottom = 16.0
 
-[node name="Hud" type="CanvasLayer" node_paths=PackedStringArray("Speed", "Vitals", "Tool", "Work", "Alert", "Help", "Nameplate", "Inspection", "Supplies", "Rescue", "Impact")]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_help"]
+bg_color = Color(0.025, 0.045, 0.07, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.45, 0.62, 0.9, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+content_margin_left = 24.0
+content_margin_top = 20.0
+content_margin_right = 24.0
+content_margin_bottom = 20.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tool"]
+bg_color = Color(0.02, 0.045, 0.065, 0.82)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.32, 0.76, 0.88, 0.9)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+
+[node name="Hud" type="CanvasLayer" node_paths=PackedStringArray("Speed", "Vitals", "Tool", "Work", "Alert", "Help", "HelpPrimary", "HelpSecondary", "Nameplate", "Inspection", "Supplies", "Rescue", "Impact")]
 script = ExtResource("1_hud")
 Speed = NodePath("Speed")
 Vitals = NodePath("Vitals")
-Tool = NodePath("Tool")
-Work = NodePath("Work")
+Tool = NodePath("ToolSlot/Content/Tool")
+Work = NodePath("ToolSlot/Content/Work")
 Alert = NodePath("Alert")
 Help = NodePath("Help")
+HelpPrimary = NodePath("Help/Panel/Content/Columns/HelpPrimary")
+HelpSecondary = NodePath("Help/Panel/Content/Columns/HelpSecondary")
 Nameplate = NodePath("Nameplate")
 Inspection = NodePath("Inspection")
 Supplies = NodePath("Supplies")
@@ -124,30 +158,32 @@ offset_bottom = 68.0
 theme_override_constants/outline_size = 6
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 
-[node name="Tool" type="Label" parent="."]
+[node name="ToolSlot" type="PanelContainer" parent="."]
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -436.0
+offset_left = -376.0
 offset_top = 12.0
 offset_right = -16.0
 offset_bottom = 96.0
 grow_horizontal = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_tool")
+
+[node name="Content" type="VBoxContainer" parent="ToolSlot"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Tool" type="Label" parent="ToolSlot/Content"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
 theme_override_constants/outline_size = 6
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 horizontal_alignment = 2
 autowrap_mode = 3
 
-[node name="Work" type="ProgressBar" parent="."]
+[node name="Work" type="ProgressBar" parent="ToolSlot/Content"]
 visible = false
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -436.0
-offset_top = 100.0
-offset_right = -16.0
-offset_bottom = 116.0
-grow_horizontal = 0
+layout_mode = 2
 show_percentage = false
 
 [node name="Alert" type="Label" parent="."]
@@ -199,25 +235,67 @@ theme_override_constants/outline_size = 6
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 horizontal_alignment = 1
 
-[node name="Help" type="Label" parent="."]
+[node name="Help" type="Control" parent="."]
 visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Backdrop" type="ColorRect" parent="Help"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0, 0, 0, 0.82)
+
+[node name="Panel" type="PanelContainer" parent="Help"]
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -360.0
-offset_top = -310.0
-offset_right = 360.0
-offset_bottom = 310.0
+offset_left = -540.0
+offset_top = -300.0
+offset_right = 540.0
+offset_bottom = 300.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_font_sizes/font_size = 16
-theme_override_constants/line_spacing = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_help")
+
+[node name="Content" type="VBoxContainer" parent="Help/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Help/Panel/Content"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
 theme_override_constants/outline_size = 4
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+text = "CONTROLS"
 horizontal_alignment = 1
-vertical_alignment = 1
+
+[node name="Columns" type="HBoxContainer" parent="Help/Panel/Content"]
+layout_mode = 2
+theme_override_constants/separation = 32
+
+[node name="HelpPrimary" type="Label" parent="Help/Panel/Content/Columns"]
+custom_minimum_size = Vector2(480, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 16
+theme_override_constants/line_spacing = 2
+theme_override_constants/outline_size = 3
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+autowrap_mode = 3
+
+[node name="HelpSecondary" type="Label" parent="Help/Panel/Content/Columns"]
+custom_minimum_size = Vector2(480, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 16
+theme_override_constants/line_spacing = 2
+theme_override_constants/outline_size = 3
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 autowrap_mode = 3
 
 [node name="RescueNotice" type="Label" parent="." node_paths=PackedStringArray("Page")]

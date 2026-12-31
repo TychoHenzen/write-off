@@ -24,7 +24,7 @@ public partial class SuppliesSmoke : Node
         var tree = GetTree();
         SmokeGui.SizeWindow(tree);
         await SmokeChecks.PhysicsFrames(tree, 2);
-        var help = Bay.Hud.Help.Text;
+        var help = $"{Bay.Hud.HelpPrimary.Text}\n{Bay.Hud.HelpSecondary.Text}";
         SmokeChecks.ExpectEqual(Bay.Hud.Help.Visible, false, "whether controls stay hidden at spawn");
         SmokeChecks.ExpectEqual(help.Contains("Switch diet"), false, "whether the help still lists a diet key");
         SmokeChecks.ExpectEqual(help.Contains("Enter    End the day"), true, "the end of day key in the help");
