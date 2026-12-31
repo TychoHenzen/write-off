@@ -32,6 +32,10 @@ public sealed class ToolReadoutTests
         Assert.Equal("Weld: needs the cutter", Lines(ShipFiles.Chain, OnThePlate, 0)[1]);
 
     [Fact]
+    public static void Of_DriverOnAPlate_ExplainsWhyItCannotAct() =>
+        Assert.Contains("Driver: aim at a joint", Lines(ShipFiles.Assemble(ShipFiles.KeelAndPlate), OnThePlate, 0));
+
+    [Fact]
     public static void Of_CutterOnAPlate_TheTimeTheSliceTakes()
     {
         var hand = ToolNumbers.Hand();
@@ -56,7 +60,7 @@ public sealed class ToolReadoutTests
     [InlineData(95, 5, "200 kg, ferrous 97.5%, grade B")]
     [InlineData(40, 60, "200 kg, ferrous 70%, mixed scrap")]
     public static void Of_MixedPiece_MainMaterialPurityAndGrade(double ferrous, double copper, string expected) =>
-        Assert.Equal(expected, Lines(PlateOf(ferrous, copper), OnThePlate, 0)[2]);
+        Assert.Contains(expected, Lines(PlateOf(ferrous, copper), OnThePlate, 0));
 
     private static string[] Lines(StructureGraph graph, Aim aim, float held)
     {

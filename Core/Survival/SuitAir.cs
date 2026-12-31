@@ -17,6 +17,10 @@ public sealed class SuitAir(DistressTunables tunables)
     /// <summary>Whether the suit tanks are empty, which is when the distress call comes.</summary>
     public bool Gone => _usedSeconds >= tunables.SuitAirSeconds;
 
+    /// <summary>Whether the suit has reached its configured low-air reserve.</summary>
+    public bool Low => _usedSeconds >= tunables.SuitAirSeconds
+        * (1 - (TimeSpan.FromMinutes(tunables.SuitAirLowMinutes).TotalHours / tunables.SuitAirHours));
+
     /// <summary>Whether the player lives on suit air, because <paramref name="station"/> has no oxygen left.</summary>
     public static bool InUse(Supplies station) => station.OxygenKg <= 0;
 

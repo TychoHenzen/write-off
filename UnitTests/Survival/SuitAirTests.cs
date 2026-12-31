@@ -18,4 +18,15 @@ public sealed class SuitAirTests
 
         Assert.Equal("Suit air 3 h 0 min left", line);
     }
+
+    [Fact]
+    public static void Low_FullSuitIsFalse_AndTheConfiguredReserveIsTrue()
+    {
+        var air = new SuitAir(Tunables);
+
+        Assert.Equal(false, air.Low);
+        air.DropToLow(new Supplies { FoodKcal = 0, WaterLitres = 0, OxygenKg = 0 });
+
+        Assert.Equal(true, air.Low);
+    }
 }

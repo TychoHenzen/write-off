@@ -7,8 +7,8 @@ using WriteOff.Game.Common;
 namespace WriteOff.Game.Smoke;
 
 /// <summary>
-/// A scripted check of the supplies panel, which is on the HUD from spawn beside the ship's readout, the speed and the
-/// key help without covering any of them. The help lists the end of day key, and a day ended on fresh food lowers each
+/// A scripted check of the supplies panel, which is on the HUD from spawn beside the ship's readout and speed. The
+/// controls sheet stays hidden until requested. A day ended on fresh food lowers each
 /// store by a day's use, raises morale, charges nothing and moves the panel on to day 2.
 /// </summary>
 public partial class SuppliesSmoke : Node
@@ -25,6 +25,7 @@ public partial class SuppliesSmoke : Node
         SmokeGui.SizeWindow(tree);
         await SmokeChecks.PhysicsFrames(tree, 2);
         var help = Bay.Hud.Help.Text;
+        SmokeChecks.ExpectEqual(Bay.Hud.Help.Visible, false, "whether controls stay hidden at spawn");
         SmokeChecks.ExpectEqual(help.Contains("Switch diet"), false, "whether the help still lists a diet key");
         SmokeChecks.ExpectEqual(help.Contains("Enter    End the day"), true, "the end of day key in the help");
         ExpectClear();
@@ -55,14 +56,15 @@ public partial class SuppliesSmoke : Node
     {
         var hud = Bay.Hud;
         var panel = hud.Supplies.GetGlobalRect();
-        foreach (var other in new Control[] { hud.Help, hud.Nameplate, hud.Inspection, hud.Tool, hud.Speed })
+        foreach (var other in new Control[]
+        {
+            hud.Nameplate, hud.Inspection, hud.Tool, hud.Work, hud.Alert, hud.Vitals, hud.Speed,
+        })
         {
             var overlaps = panel.Intersects(other.GetGlobalRect());
             SmokeChecks.ExpectEqual(overlaps, false, $"whether the supplies panel covers {other.Name}");
         }
 
-        var crowded = hud.Help.GetGlobalRect().Intersects(hud.Speed.GetGlobalRect());
-        SmokeChecks.ExpectEqual(crowded, false, "whether the help covers the speed");
         var screen = Bay.GetViewport().GetVisibleRect();
         SmokeChecks.ExpectEqual(screen.Encloses(panel), true, "whether the supplies panel is on screen");
     }

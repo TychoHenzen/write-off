@@ -20,7 +20,8 @@ public static class ToolReadout
         var part = AimedPart(hand);
         string[] lines =
         [
-            Tool(hand.Selection), Work(hand), Live(hand, piece), Piece(piece, terms.Grades), Holds(piece),
+            Tool(hand.Selection), Work(hand), Invalid(hand), Live(hand, piece),
+            Piece(piece, terms.Grades), Holds(piece),
             PartLine.Of(part, terms), Registered(part), Shown(part),
         ];
         return string.Join('\n', lines.Where(line => line.Length > 0));
@@ -45,6 +46,16 @@ public static class ToolReadout
         : hand.Target is not null ? $"{hand.Target.Kind}: {Effort(hand.Job, hand.Progress)}{Slag(hand.Job)}"
         : hand.Job is not null
             ? $"{(hand.Job is DrainJob ? "Drain" : "Slice")}: {Effort(hand.Job, hand.Progress)}{Slag(hand.Job)}"
+        : string.Empty;
+
+    private static string Invalid(ToolHand hand) => hand is { Aimed: not null, Job: null }
+        ? hand.Selection.Tool switch
+        {
+            ToolKind.Driver => "Driver: aim at a joint",
+            ToolKind.Cutter => "Cutter: no cut at this point",
+            ToolKind.DrainKit => "Drain kit: nothing to drain",
+            _ => string.Empty,
+        }
         : string.Empty;
 
     private static Piece? Aimed(ToolHand hand) =>

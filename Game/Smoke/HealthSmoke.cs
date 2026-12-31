@@ -18,7 +18,7 @@ public partial class HealthSmoke : Node
         await SmokeChecks.PhysicsFrames(GetTree(), 2);
         CheckStartingHealth();
         await ShortageHealthCheck.CheckAwakeHealth(Bay, GetTree());
-        await CheckTreatment();
+        await CheckTreatment(tree);
         await CheckUnavailableTreatment();
         await CheckRescue();
         await ShortageHealthCheck.CheckRescue(Bay, GetTree());
@@ -34,7 +34,7 @@ public partial class HealthSmoke : Node
             "whether the controls help lists the treatment key");
     }
 
-    private async System.Threading.Tasks.Task CheckTreatment()
+    private async System.Threading.Tasks.Task CheckTreatment(SceneTree tree)
     {
         Bay.Stores.Track(Bay.Stores.Today with
         {
@@ -42,11 +42,22 @@ public partial class HealthSmoke : Node
         });
         await SmokeChecks.Tap(GetTree(), "use_medical_treatment");
         SmokeChecks.ExpectEqual(Bay.Stores.Today.Stored.Health, 85.0, "the health after one treatment");
+        SmokeChecks.ExpectEqual(Bay.Hud.Alert.Text, "INJURED", "the distinct damage warning");
+        await WarningFits(tree, new Vector2I(1280, 720));
+        await WarningFits(tree, new Vector2I(1920, 1080));
         SmokeChecks.ExpectEqual(Bay.Stores.Today.Stored.MedicalTreatments, 1.0, "the treatments left after one use");
 
         Bay.Stores.Track(Bay.Stores.Today with { Stored = Bay.Stores.Today.Stored with { Health = 100 } });
         await SmokeChecks.Tap(GetTree(), "use_medical_treatment");
         SmokeChecks.ExpectEqual(Bay.Stores.Today.Stored.MedicalTreatments, 1.0, "the treatment left at full health");
+    }
+
+    private async System.Threading.Tasks.Task WarningFits(SceneTree tree, Vector2I size)
+    {
+        SmokeGui.SizeWindow(tree, size);
+        await SmokeChecks.PhysicsFrames(tree, 2);
+        SmokeChecks.ExpectEqual(GetViewport().GetVisibleRect().Encloses(Bay.Hud.Alert.GetGlobalRect()), true,
+            $"whether the injury alert fits at {size}");
     }
 
     private async System.Threading.Tasks.Task CheckUnavailableTreatment()

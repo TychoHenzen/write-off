@@ -1,7 +1,7 @@
 using System.Globalization;
-using System.Linq;
 using Godot;
 using WriteOff.Core.Controls;
+using WriteOff.Core.Survival;
 using WriteOff.Game.Common;
 using WriteOff.Game.Player;
 
@@ -19,7 +19,16 @@ public partial class HudLayer : CanvasLayer
     public Label Speed { get; set; } = null!;
 
     [Export]
+    public Label Vitals { get; set; } = null!;
+
+    [Export]
     public Label Tool { get; set; } = null!;
+
+    [Export]
+    public ProgressBar Work { get; set; } = null!;
+
+    [Export]
+    public Label Alert { get; set; } = null!;
 
     [Export]
     public Label Help { get; set; } = null!;
@@ -43,11 +52,12 @@ public partial class HudLayer : CanvasLayer
     [Export]
     public ImpactNotice Impact { get; set; } = null!;
 
-    /// <summary>Starts showing the player's speed and tools, and lists every bound action in the help.</summary>
+    /// <summary>Starts showing the player's speed and tool, and prepares the categorized controls sheet.</summary>
     public void Watch(EvaPlayer player, ControlBindings controls)
     {
         _player = player;
-        Help.Text = string.Join('\n', controls.Listed.Select(a => $"{InputBindings.Describe(a)}    {a.Label}"));
+        Help.Text = ControlsSheet.Of(controls);
+        Help.Hide();
         SetProcess(true);
     }
 
@@ -84,16 +94,43 @@ public partial class HudLayer : CanvasLayer
     {
         Speed.Text = string.Create(CultureInfo.InvariantCulture, $"{_player!.Velocity.Length():0.0} m/s");
         Tool.Text = _player.Tools.Readout;
+        var stored = _player.Stores.Today.Stored;
+        var oxygen = SuitAir.InUse(stored) ? _player.Stores.SuitAir.Readout : $"{stored.OxygenKg:0} kg";
+        Vitals.Text = string.Create(CultureInfo.InvariantCulture, $"O2 {oxygen}  |  Health {stored.Health:0}");
+        Alert.Text = _player.Stores.SuitAir.Low ? "LOW SUIT AIR" : stored.Health < 100 ? "INJURED" : string.Empty;
+        Alert.Visible = Alert.Text.Length > 0;
+        Work.Visible = _player.Tools.Hand.Progress is { } progress;
+        if (Work.Visible)
+        {
+            Work.Value = _player.Tools.Hand.Progress!.Fraction * 100;
+        }
     }
 
     // ASSUMPTION: the supplies hide in the cockpit too, because its scan column covers the same right edge.
-    private Label[] SuitReadouts => [Speed, Tool, Nameplate, Inspection, Supplies];
+    private Label[] SuitReadouts => [Speed, Vitals, Tool, Nameplate, Inspection, Supplies];
 
     public override void _UnhandledInput(InputEvent @event)
     {
+        if (Help.Visible && @event.IsActionPressed(UiActions.ReleaseMouse))
+        {
+            Help.Hide();
+            InputOwnership.Close(nameof(Help));
+            GetViewport().SetInputAsHandled();
+            return;
+        }
+
         if (@event.IsActionPressed(UiActions.ToggleHelp))
         {
             Help.Visible = !Help.Visible;
+            if (Help.Visible)
+            {
+                InputOwnership.Open(nameof(Help));
+            }
+            else
+            {
+                InputOwnership.Close(nameof(Help));
+            }
+            GetViewport().SetInputAsHandled();
         }
     }
 }
