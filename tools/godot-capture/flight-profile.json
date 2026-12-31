@@ -7,25 +7,24 @@
   {
     "name": "bay-clearance",
     "hold": ["thrust_up"],
-    "wait": 600,
+    "wait": 500,
     "minimum_pad_clearance": 200
   },
   {
     "name": "vertical-braking",
-    "hold": ["thrust_down"],
-    "wait": 300
+    "hold": ["brake"],
+    "wait": 240
   },
   {
     "name": "steady-flight",
     "wait_for_ring": true,
-    "hold": ["thrust_forward"],
-    "wait": 4200,
+    "flight_waypoints": ["ring-approach"],
+    "wait": 5400,
     "minimum_pad_distance": 2000,
     "maximum_ring_distance": 200
   },
   {
     "name": "scan-pass",
-    "face_nearest_wreck": true,
     "press": ["long_range_scan", "close_pass"],
     "expect_scan": true,
     "wait": 600,
@@ -33,7 +32,6 @@
   },
   {
     "name": "tow-near-debris",
-    "face_nearest_wreck": true,
     "press": ["long_range_scan", "tow_lock"],
     "expect_tow": true,
     "hold": ["thrust_back"],
@@ -43,9 +41,10 @@
   {
     "name": "return-flight",
     "press": ["tow_release"],
-    "hold": ["thrust_back"],
-    "wait": 4200,
-    "maximum_pad_distance": 250
+    "flight_waypoints": ["pad-above", "pad-approach"],
+    "wait": 6600,
+    "maximum_pad_distance": 20,
+    "expect_tow_released": true
   },
   {
     "name": "docking",

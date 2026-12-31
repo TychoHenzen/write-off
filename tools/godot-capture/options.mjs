@@ -5,7 +5,8 @@ export { readOptions } from "./command-options.mjs";
 const SHOT_KEYS = new Set([
   "name",
   "examples",
-  "face_nearest_wreck",
+  "flight_waypoints",
+  "expect_tow_released",
   "eye",
   "target",
   "ship_frame",
@@ -47,10 +48,25 @@ function validateShot(shot, number, shotsFile) {
     throw new Error(`${shotsFile} shot ${number} is not an object.`);
   }
   validateKeys(shot, SHOT_KEYS, `${shotsFile} shot ${number}`);
+  if (shot.flight_waypoints !== undefined) validateFlightWaypoints(shot);
   for (const [field, allowedKeys] of NESTED_SHOT_KEYS) {
     if (shot[field] !== undefined) {
       validateNested(shot[field], allowedKeys, field);
     }
+  }
+}
+
+function validateFlightWaypoints(shot) {
+  const waypoints = shot.flight_waypoints;
+  const allowed = ["ring-approach", "pad-above", "pad-approach"];
+  if (!Array.isArray(waypoints) || waypoints.length === 0 ||
+      !waypoints.every((point) => allowed.includes(point))) {
+    throw new Error("flight_waypoints must name real ring or pad waypoints.");
+  }
+  if (!Number.isInteger(shot.wait) || shot.wait < 6 ||
+      ["hold", "shuttle", "beside_wreck", "eye", "wreck"].some(
+        (key) => key in shot)) {
+    throw new Error("flight_waypoints require a tick budget, not placement.");
   }
 }
 

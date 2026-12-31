@@ -11,8 +11,8 @@ extends Node
 # A shot is { "name", "eye", "target", "ship_frame", "shuttle", "beside_wreck",
 # "wreck", "rock", "setup", "impact", "aim_impact", "capture_eye", "press", "hold",
 # "press_held", "finish_press", "wait", "wait_for_ring", "expect_scan",
-# "expect_tow", "face_nearest_wreck", "minimum_pad_distance",
-# "maximum_ring_distance" }.
+# "expect_tow", "expect_tow_released", "flight_waypoints",
+# "minimum_pad_distance", "maximum_ring_distance" }.
 # "setup" taps inputs before the shot's position and impact are set. "eye"
 # and "target" place the player and aim the camera, in world
 # coordinates, or in the ship's frame when "ship_frame" is true. "press" taps
@@ -420,18 +420,6 @@ func _run(bay) -> void:
 			_set_down(bay, s)
 		if s.has("beside_wreck"):
 			_set_beside_wreck(bay, s.beside_wreck)
-		# Diagnostic fixture alignment only; not a player-controlled steering proof.
-		if s.get("face_nearest_wreck", false):
-			var shuttle = bay.get_node("Shuttle")
-			var ring = bay.get_node("Ring")
-			var body := _nearest_wreck(shuttle.global_position, _wreck_bodies(ring))
-			if body == null:
-				push_error("CAPTURE route miss: no real wreck exists to face")
-				get_tree().quit(1)
-				return
-			var middle := body.to_global(body.center_of_mass)
-			print("CAPTURE fixture alignment: target=", middle)
-			shuttle.look_at(middle, Vector3.UP)
 		if s.has("wreck"):
 			_set_wreck(bay, s.wreck)
 		if s.has("rock"):
@@ -450,7 +438,13 @@ func _run(bay) -> void:
 		for action in s.get("hold", []):
 			Input.action_press(action)
 		await _press(s.get("press_held", []))
-		await _frames(int(s.get("wait", 20)))
+		if s.has("flight_waypoints"):
+			if not await _fly_waypoints(bay, s.flight_waypoints, int(s.wait)):
+				push_error("CAPTURE route miss %s: waypoint not reached" % s.name)
+				get_tree().quit(1)
+				return
+		else:
+			await _frames(int(s.get("wait", 20)))
 		await _press(s.get("finish_press", []))
 		profile_name = ""
 		_report_profile(str(s.get("name", "shot")))
@@ -534,6 +528,10 @@ func _run(bay) -> void:
 					"CAPTURE tow miss %s: no wreck with mass is attached"
 					% [s.get("name", "shot")]
 				)
+		if s.get("expect_tow_released", false):
+			if shuttle.TowedMass != 0.0 or hud.get_node("Tow").visible \
+					or bay.get_node("Shuttle/TowBeam").visible:
+				push_error("CAPTURE tow miss %s: wreck was not released" % s.name)
 		if s.get("expect_docked", false):
 			if not hud.get_node("Status").text.begins_with("Shuttle, on its pad") \
 					or hud.get_node("Status").visible \
@@ -576,6 +574,67 @@ func _run(bay) -> void:
 		bay.get_node("EvaPlayer/Camera").global_transform = bay.get_node("EvaPlayer").global_transform
 		i += 1
 	get_tree().quit()
+
+
+# These waypoint controls send only ordinary player thrust and brake actions.
+# They neither move nor turn the shuttle directly. Scan and close pass use
+# the game's normal input events; the in-game pass pilot handles its own turn.
+func _flight_thrust(offset: Vector3, velocity: Vector3, basis: Basis) -> Vector3:
+	var speed := minf(40.0, sqrt(2.0 * 6.0 * offset.length()))
+	var desired := offset.normalized() * speed
+	var correction := (desired - velocity) / 4.0
+	return (basis.inverse() * correction).limit_length()
+
+
+func _flight_action(negative: String, positive: String, strength: float) -> void:
+	Input.action_release(negative)
+	Input.action_release(positive)
+	if strength < 0:
+		Input.action_press(negative, -strength)
+	elif strength > 0:
+		Input.action_press(positive, strength)
+
+
+func _flight_inputs(thrust: Vector3) -> void:
+	_flight_action("thrust_left", "thrust_right", thrust.x)
+	_flight_action("thrust_down", "thrust_up", thrust.y)
+	_flight_action("thrust_forward", "thrust_back", thrust.z)
+
+
+func _flight_target(bay, name: String) -> Vector3:
+	match name:
+		"ring-approach":
+			return bay.get_node("Ring").global_position + Vector3(0, 0, 140)
+		"pad-above":
+			return pad_position + Vector3(0, 200, 0)
+		"pad-approach":
+			return pad_position + Vector3(0, 12, 0)
+	return Vector3.INF
+
+
+func _fly_waypoints(bay, names, budget: int) -> bool:
+	var craft: CharacterBody3D = bay.get_node("Shuttle")
+	for name in names:
+		var target := _flight_target(bay, name)
+		while budget >= 6 and target.is_finite():
+			var offset := target - craft.global_position
+			if offset.length() <= 5.0 and craft.velocity.length() <= 1.0:
+				break
+			Input.action_release("brake")
+			_flight_inputs(_flight_thrust(offset, craft.velocity, craft.global_basis))
+			if offset.length() <= 4.0:
+				_flight_inputs(Vector3.ZERO)
+				Input.action_press("brake")
+			await _frames(6)
+			budget -= 6
+		_flight_inputs(Vector3.ZERO)
+		Input.action_release("brake")
+		if not target.is_finite() or craft.global_position.distance_to(target) > 5.0 \
+				or craft.velocity.length() > 1.0:
+			return false
+		print("CAPTURE route waypoint ", name, ": position=", craft.global_position,
+			" speed=", craft.velocity.length())
+	return true
 
 
 func _frames(n: int) -> void:

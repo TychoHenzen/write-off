@@ -45,6 +45,17 @@ func _probe() -> void:
 		_fail("distance must use the actual closest body's transformed center of mass")
 		return
 
+	var heading := Basis(Vector3.UP, PI / 2.0)
+	var offset := Vector3(0, 0, 1000)
+	var thrust := capture._flight_thrust(offset, Vector3.ZERO, heading)
+	if not (heading * thrust).is_equal_approx(Vector3.BACK):
+		_fail("return thrust must follow actual local axes after the game turns")
+		return
+	var slowing := capture._flight_thrust(Vector3.BACK, Vector3.BACK * 40, heading)
+	if not (heading * slowing).is_equal_approx(Vector3.FORWARD):
+		_fail("waypoint thrust must counter excessive closing velocity")
+		return
+
 	var viewport := SubViewport.new()
 	root.add_child(viewport)
 	capture.measured_viewports = [viewport]
@@ -56,7 +67,7 @@ func _probe() -> void:
 	capture.free()
 	ring.free()
 	print("CAPTURE_ROUTE_PROBE PASS: physical wreck count, empty rejection distance, ",
-		"transformed center, invalid viewport")
+		"transformed center, local flight axes, stopping thrust, invalid viewport")
 	quit(0)
 
 

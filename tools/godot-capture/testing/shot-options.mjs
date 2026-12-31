@@ -51,14 +51,35 @@ function flightProfile_RequiresCompletedRecoveryRoute() {
   assert.ok(byName.get("scan-pass").maximum_wreck_distance > 0);
   assert.ok(byName.get("tow-near-debris").maximum_wreck_distance > 0);
   assert.equal(byName.get("bay-clearance").minimum_pad_clearance, 200);
-  assert.deepEqual(byName.get("vertical-braking").hold, ["thrust_down"]);
-  assert.equal(byName.get("scan-pass").face_nearest_wreck, true);
-  assert.equal(byName.get("tow-near-debris").face_nearest_wreck, true);
+  assert.deepEqual(byName.get("vertical-braking").hold, ["brake"]);
+  assert.deepEqual(steady.flight_waypoints, ["ring-approach"]);
+  assert.deepEqual(byName.get("scan-pass").press, ["long_range_scan", "close_pass"]);
   assert.equal(byName.get("scan-pass").expect_scan, true);
   assert.equal(byName.get("tow-near-debris").expect_tow, true);
-  assert.equal(byName.get("return-flight").maximum_pad_distance > 0, true);
+  const returning = byName.get("return-flight");
+  assert.deepEqual(returning.flight_waypoints, ["pad-above", "pad-approach"]);
+  assert.equal(returning.maximum_pad_distance, 20);
+  assert.equal(returning.expect_tow_released, true);
+  for (const shot of shots) {
+    for (const key of ["shuttle", "beside_wreck", "eye", "wreck"]) {
+      assert.equal(shot[key], undefined, `route must not set ${key}`);
+    }
+  }
   assert.equal(byName.get("docking").expect_docked, true);
   assert.equal(byName.get("exit-save-reload").expect_reload, true);
+}
+
+function flightWaypoints_RejectPlacementAndMissingBudget(world) {
+  const path = resolve(world.root, "waypoints.json");
+  const shot = { name: "test", flight_waypoints: ["ring-approach"] };
+  for (const invalid of [
+    shot,
+    { ...shot, wait: 60, shuttle: [0, 0, 0] },
+    { ...shot, wait: 60, flight_waypoints: ["nowhere"] },
+  ]) {
+    writeFileSync(path, JSON.stringify([invalid]));
+    assert.throws(() => shotCount(path), /flight_waypoints/);
+  }
 }
 
 function unknownShotKey_IsRejected(world) {
@@ -94,6 +115,7 @@ export const SHOT_OPTION_CASES = {
   missingShots_NamesTheOption,
   publishedHealthAndSurgeShots_AreAccepted,
   flightProfile_RequiresCompletedRecoveryRoute,
+  flightWaypoints_RejectPlacementAndMissingBudget,
   unknownShotKey_IsRejected,
   unknownNestedKey_IsRejectedBeforeOutputOrBuild,
 };
