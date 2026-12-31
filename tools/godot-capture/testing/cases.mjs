@@ -23,6 +23,14 @@ function missedShot_IsPrintedAndStillExitsZero(world) {
   assert.deepEqual(framesOf(world), FRAMES);
 }
 
+function profilingDiagnostics_AreForwarded(world) {
+  const lines = ["CAPTURE profile dock: frames=20 gpu-p95-ms=2", "CAPTURE input launch: 7 ms"];
+  const run = runCapture(world, { FAKE_TELEMETRY: [...lines, "unrelated line"].join("\n") });
+  assert.equal(run.status, 0, run.stderr);
+  for (const line of lines) assert.ok(run.stdout.includes(line), run.stdout);
+  assert.doesNotMatch(run.stdout, /unrelated line/);
+}
+
 function godotFromEnvironment_SavesEveryShot(world) {
   const run = runCapture(world, { GODOT: "godot" }, { flags: [] });
   assert.equal(run.status, 0, run.stderr);
@@ -68,6 +76,7 @@ function ctrlCDuring(phase) {
 export const CASES = {
   unchangedRun_SavesEveryShotAndExitsZero,
   missedShot_IsPrintedAndStillExitsZero,
+  profilingDiagnostics_AreForwarded,
   godotFromEnvironment_SavesEveryShot,
   missingGodot_FailsAndNamesTheOption,
   renderSavesNoShot_ExitsOne,

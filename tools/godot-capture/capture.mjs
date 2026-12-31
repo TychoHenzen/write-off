@@ -37,16 +37,14 @@ function missLines(output) {
   return lines.filter((line) => line.startsWith("CAPTURE miss "));
 }
 
-function stateLines(output) {
-  const lines = output.split(/\r?\n/);
-  return lines.filter((line) => line.startsWith("CAPTURE state ")
-    || line.startsWith("CAPTURE tool "));
+function diagnosticLines(output) {
+  return output.split(/\r?\n/).filter((line) => /^CAPTURE (state|tool|profile|input) /.test(line));
 }
 
 function reportOutput(output) {
   const errors = errorLines(output);
   for (const line of errors) console.error(line);
-  for (const line of stateLines(output)) console.log(line);
+  for (const line of diagnosticLines(output)) console.log(line);
   for (const line of missLines(output)) console.log(line);
   return errors.length === 0;
 }
