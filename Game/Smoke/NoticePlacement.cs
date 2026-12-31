@@ -1,4 +1,3 @@
-using Godot;
 using WriteOff.Game.Bay;
 
 namespace WriteOff.Game.Smoke;

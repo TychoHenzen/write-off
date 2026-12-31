@@ -24,9 +24,9 @@ public sealed class SuitAirTests
     {
         var air = new SuitAir(Tunables);
 
-        Assert.Equal(false, air.Low);
+        Assert.False(air.Low);
         air.DropToLow(new Supplies { FoodKcal = 0, WaterLitres = 0, OxygenKg = 0 });
 
-        Assert.Equal(true, air.Low);
+        Assert.True(air.Low);
     }
 }

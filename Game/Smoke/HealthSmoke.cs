@@ -15,13 +15,14 @@ public partial class HealthSmoke : Node
 
     public override async void _Ready()
     {
-        await SmokeChecks.PhysicsFrames(GetTree(), 2);
+        var tree = GetTree();
+        await SmokeChecks.PhysicsFrames(tree, 2);
         CheckStartingHealth();
-        await ShortageHealthCheck.CheckAwakeHealth(Bay, GetTree());
+        await ShortageHealthCheck.CheckAwakeHealth(Bay, tree);
         await CheckTreatment(tree);
         await CheckUnavailableTreatment();
         await CheckRescue();
-        await ShortageHealthCheck.CheckRescue(Bay, GetTree());
+        await ShortageHealthCheck.CheckRescue(Bay, tree);
         SmokeChecks.Pass(this);
     }
 
