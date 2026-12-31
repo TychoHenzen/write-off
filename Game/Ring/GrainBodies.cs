@@ -17,7 +17,7 @@ public static class GrainBodies
     // Three axes, and half of each diameter is a radius.
     private const float AxesAndHalves = 6;
     private const int GrainsPerBody = 64;
-    private const int ShapesPerFrame = 8;
+    private const int ShapesPerFrame = 64;
 
     /// <summary>Adds grain collisions in spatial groups without blocking a frame on the full ring.</summary>
     public static async Task AddTo(Node3D ring, IReadOnlyList<Grain> grains)
