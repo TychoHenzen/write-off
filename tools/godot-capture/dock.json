@@ -10,7 +10,7 @@
   {
     "name": "launched-from-the-empty-bay",
     "examples": ["E10"],
-    "press": ["board_shuttle", "launch_shuttle"],
+    "press": ["board_shuttle", "launch_shuttle", "long_range_scan"],
     "wait": 10
   },
   {

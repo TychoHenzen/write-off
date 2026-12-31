@@ -59,6 +59,7 @@ function saveShots() {
   const file = (shot, at) => `${String(at).padStart(2, "0")}-${shot.name}.png`;
   shots.forEach((shot, at) => writeFileSync(join(out, file(shot, at)), ""));
   if (process.env.FAKE_MISS) console.log(process.env.FAKE_MISS);
+  if (process.env.FAKE_PROFILE) console.log(process.env.FAKE_PROFILE);
 }
 
 function playScene() {

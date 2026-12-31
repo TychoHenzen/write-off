@@ -90,6 +90,9 @@ const OFF_SCREEN := Vector2i(-20000, -20000)
 
 var shots := []
 var out_dir := "user://capture"
+var profile_name := ""
+var profile_frames := []
+var profile_tick := 0
 
 
 func _ready() -> void:
@@ -228,11 +231,55 @@ func _press(actions) -> void:
 				print("CAPTURE input ", action, ": ", elapsed, " ms")
 
 
+func _process(_delta: float) -> void:
+	if profile_name.is_empty():
+		return
+	var now := Time.get_ticks_usec()
+	profile_frames.append({
+		"frame": (now - profile_tick) / 1000.0,
+		"cpu": Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0,
+		"physics": Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0,
+		"memory": OS.get_static_memory_usage() / 1048576.0,
+	})
+	profile_tick = now
+
+
+func _percentile(samples: Array, metric: String, share: float) -> float:
+	var values := []
+	for sample in samples:
+		values.append(sample[metric])
+	values.sort()
+	return values[ceili(share * values.size()) - 1]
+
+
+func _report_profile(name: String) -> void:
+	if profile_frames.is_empty():
+		return
+	print(
+		"CAPTURE profile ", name,
+		": frames=", profile_frames.size(),
+		" frame-p95-ms=", _percentile(profile_frames, "frame", 0.95),
+		" frame-p99-ms=", _percentile(profile_frames, "frame", 0.99),
+		" cpu-p95-ms=", _percentile(profile_frames, "cpu", 0.95),
+		" physics-p95-ms=", _percentile(profile_frames, "physics", 0.95),
+		" cpu-p99-ms=", _percentile(profile_frames, "cpu", 0.99),
+		" physics-p99-ms=", _percentile(profile_frames, "physics", 0.99),
+		" memory-mb=", _percentile(profile_frames, "memory", 0.95),
+		" spikes-over-100ms=", profile_frames.filter(
+			func(sample): return sample.frame > 100.0
+		).size(),
+		" gpu-ms=unavailable"
+	)
+	profile_frames.clear()
+
+
 func _run(bay) -> void:
 	await _frames(30)
 	var bay_name: String = bay.name
 	var i := 0
 	for s in shots:
+		profile_name = str(s.get("name", "shot"))
+		profile_tick = Time.get_ticks_usec()
 		var impact_piece: RigidBody3D = null
 		var impact = s.get("impact", {})
 		await _press(s.get("setup", []))
@@ -255,6 +302,8 @@ func _run(bay) -> void:
 			Input.action_press(action)
 		await _press(s.get("press_held", []))
 		await _frames(int(s.get("wait", 20)))
+		profile_name = ""
+		_report_profile(str(s.get("name", "shot")))
 		if impact_piece != null and s.get("aim_impact", false):
 			var aim_impact = s.impact
 			var part_key = aim_impact.get("part", "")

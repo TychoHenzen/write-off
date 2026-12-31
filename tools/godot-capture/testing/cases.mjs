@@ -22,6 +22,15 @@ function missedShot_IsPrintedAndStillExitsZero(world) {
   assert.deepEqual(framesOf(world), FRAMES);
 }
 
+function profileAndInputTimings_ArePrinted(world) {
+  const profile = "CAPTURE profile flight: frame-p95-ms=18.2";
+  const input = "CAPTURE input launch_shuttle: 120 ms";
+  const run = runCapture(world, { FAKE_PROFILE: `${profile}\n${input}` });
+  assert.equal(run.status, 0, run.stderr);
+  assert.ok(run.stdout.includes(profile), run.stdout);
+  assert.ok(run.stdout.includes(input), run.stdout);
+}
+
 function godotFromEnvironment_SavesEveryShot(world) {
   const run = runCapture(world, { GODOT: "godot" }, { flags: [] });
   assert.equal(run.status, 0, run.stderr);
@@ -67,6 +76,7 @@ function ctrlCDuring(phase) {
 export const CASES = {
   unchangedRun_SavesEveryShotAndExitsZero,
   missedShot_IsPrintedAndStillExitsZero,
+  profileAndInputTimings_ArePrinted,
   godotFromEnvironment_SavesEveryShot,
   missingGodot_FailsAndNamesTheOption,
   renderSavesNoShot_ExitsOne,
