@@ -162,11 +162,27 @@ func _set_down(bay, s) -> void:
 	bay.get_node("Shuttle").Place(at, ring.global_position, 2)
 
 
-func _wreck_body(bay) -> RigidBody3D:
-	for body in bay.get_node("Ring").get_children():
+# Both the baseline and the candidate register actual WreckBody rigid children
+# directly on Ring; debris is static. The C# registry API differs by revision.
+func _wreck_bodies(ring: Node3D) -> Array[RigidBody3D]:
+	var bodies: Array[RigidBody3D] = []
+	for body in ring.get_children():
 		if body is RigidBody3D:
-			return body
-	return null
+			bodies.append(body)
+	return bodies
+
+
+func _wreck_body(bay) -> RigidBody3D:
+	var bodies := _wreck_bodies(bay.get_node("Ring"))
+	return null if bodies.is_empty() else bodies[0]
+
+
+func _nearest_wreck_distance(at: Vector3, bodies: Array[RigidBody3D]) -> float:
+	var nearest := INF
+	for body in bodies:
+		var middle := body.to_global(body.center_of_mass)
+		nearest = minf(nearest, at.distance_to(middle))
+	return nearest
 
 
 func _set_beside_wreck(bay, offset) -> void:
@@ -289,6 +305,8 @@ func _process(_delta: float) -> void:
 func _gpu_time() -> float:
 	var total := 0.0
 	for viewport in measured_viewports:
+		if not is_instance_valid(viewport) or not viewport.is_inside_tree():
+			return -1.0
 		var milliseconds: float = RenderingServer.viewport_get_measured_render_time_gpu(
 			viewport.get_viewport_rid()
 		)
@@ -410,8 +428,21 @@ func _run(bay) -> void:
 		for action in s.get("hold", []):
 			Input.action_press(action)
 		await _press(s.get("press_held", []))
-		var shuttle = bay.get_node("Shuttle")
 		await _frames(int(s.get("wait", 20)))
+		await _press(s.get("finish_press", []))
+		profile_name = ""
+		_report_profile(str(s.get("name", "shot")))
+		bay = get_node_or_null(bay_name)
+		if bay == null:
+			push_error("CAPTURE route miss %s: bay is missing after input" % [s.get("name", "shot")])
+			get_tree().quit(1)
+			return
+		if bay.get_instance_id() != bay_id:
+			if s.has("eye"):
+				_place(bay, s)
+			_measure_viewports()
+		bay.get_node("SaveDesk").Folder = out_dir.path_join("saves")
+		var shuttle = bay.get_node("Shuttle")
 		if s.get("minimum_pad_clearance", 0.0) > 0.0:
 			_expect_above(
 				shuttle.global_position.y - pad_position.y,
@@ -426,10 +457,8 @@ func _run(bay) -> void:
 				"return distance to pad",
 				s
 			)
-		await _press(s.get("finish_press", []))
-		profile_name = ""
-		_report_profile(str(s.get("name", "shot")))
 		var ring = bay.get_node("Ring")
+		var wrecks := _wreck_bodies(ring)
 		var hud = bay.get_node("ShuttleHud")
 		print(
 			"CAPTURE route ", s.get("name", "shot"),
@@ -437,26 +466,30 @@ func _run(bay) -> void:
 			" shuttle-position=", shuttle.global_position,
 			" ring-distance=", shuttle.global_position.distance_to(ring.global_position),
 			" ring-ready=", ring.IsBuilt,
-			" wrecks=", ring.WreckCount(),
+			" wrecks=", wrecks.size(),
 			" tow-visible=", hud.get_node("Tow").visible,
 			" tow-reading=", hud.get_node("Tow/Box/Wreck").text,
 			" towed-mass=", shuttle.TowedMass,
 			" pad-distance=", shuttle.global_position.distance_to(pad_position)
 		)
-		if s.get("minimum_ring_distance", 0.0) > 0.0:
+		if s.get("minimum_pad_distance", 0.0) > 0.0:
 			_expect_above(
-				shuttle.global_position.distance_to(ring.global_position),
-				float(s.minimum_ring_distance),
-				"ring distance",
-				s
+				shuttle.global_position.distance_to(pad_position),
+				float(s.minimum_pad_distance), "outbound distance from pad", s
 			)
-		if s.get("maximum_wreck_distance", 0.0) > 0.0 and ring.Bodies.size() > 0:
+		if s.get("maximum_ring_distance", 0.0) > 0.0:
 			_expect_below(
-				shuttle.global_position.distance_to(ring.Bodies[0].Middle),
-				float(s.maximum_wreck_distance),
-				"first wreck distance",
-				s
+				shuttle.global_position.distance_to(ring.global_position),
+				float(s.maximum_ring_distance), "distance to ring", s
 			)
+		if s.get("maximum_wreck_distance", 0.0) > 0.0:
+			if wrecks.is_empty():
+				push_error("CAPTURE route miss %s: no real wreck" % [s.get("name", "shot")])
+			else:
+				_expect_below(
+					_nearest_wreck_distance(shuttle.global_position, wrecks),
+					float(s.maximum_wreck_distance), "nearest wreck distance", s
+				)
 		if s.get("expect_scan", false):
 			var long_range = hud.get_node("Scans/LongRangePanel/Box/LongRange")
 			var close_pass = hud.get_node("Scans/ClosePassPanel/ClosePass")
@@ -471,7 +504,7 @@ func _run(bay) -> void:
 				)
 		if s.get("expect_tow", false):
 			if not hud.get_node("Tow").visible or not bay.get_node("Shuttle/TowBeam").visible \
-					or shuttle.TowedMass <= 0.0 or ring.WreckCount() < 1:
+					or shuttle.TowedMass <= 0.0 or wrecks.is_empty():
 				push_error(
 					"CAPTURE tow miss %s: no wreck with mass is attached"
 					% [s.get("name", "shot")]
@@ -481,7 +514,7 @@ func _run(bay) -> void:
 					or hud.get_node("Status").visible \
 					or shuttle.global_position.distance_to(pad_position) > 1.0:
 				push_error("CAPTURE dock miss %s: shuttle is not parked at its pad" % [s.get("name", "shot")])
-		if impact_piece != null and s.get("aim_impact", false):
+		if is_instance_valid(impact_piece) and s.get("aim_impact", false):
 			var aim_impact = s.impact
 			var part_key = aim_impact.get("part", "")
 			var target = _impact_target(impact_piece, part_key)
@@ -490,13 +523,6 @@ func _run(bay) -> void:
 					bay.get_node("EvaPlayer/Camera").look_at_from_position(_v(s.capture_eye), target.global_transform * target.mesh.get_aabb().get_center())
 				else:
 					bay.get_node("EvaPlayer").look_at(target.global_position)
-		bay = get_node(bay_name)
-		if bay.get_instance_id() != bay_id and s.has("eye"):
-			_place(bay, s)
-		var replacement = get_node_or_null("Bay")
-		if replacement != null:
-			bay = replacement
-			bay.get_node("SaveDesk").Folder = out_dir.path_join("saves")
 		if s.get("expect_exit", false) and bay.get_node("ShuttleHud/Status").visible:
 			push_error("CAPTURE exit miss %s: player remains aboard the shuttle" % [s.get("name", "shot")])
 		if s.get("expect_reload", false):

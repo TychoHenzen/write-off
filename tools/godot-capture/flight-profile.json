@@ -15,7 +15,8 @@
     "wait_for_ring": true,
     "hold": ["thrust_forward"],
     "wait": 4200,
-    "minimum_ring_distance": 1800
+    "minimum_pad_distance": 1800,
+    "maximum_ring_distance": 800
   },
   {
     "name": "scan-pass",

@@ -37,7 +37,15 @@ function flightProfile_RequiresCompletedRecoveryRoute() {
   const path = resolve("tools/godot-capture/flight-profile.json");
   const shots = JSON.parse(readFileSync(path, "utf8"));
   const byName = new Map(shots.map((shot) => [shot.name, shot]));
-  assert.equal(byName.get("steady-flight").wait_for_ring, true);
+  const steady = byName.get("steady-flight");
+  assert.equal(steady.wait_for_ring, true);
+  assert.ok(steady.minimum_pad_distance > 0);
+  const { pad } = JSON.parse(readFileSync("Data/shuttle.json", "utf8"));
+  const { origin } = JSON.parse(readFileSync("Data/ring.json", "utf8"));
+  const padToRing = Math.hypot(pad.x - origin.x, pad.y - origin.y, pad.z - origin.z);
+  assert.ok(steady.maximum_ring_distance > 0 && steady.maximum_ring_distance < padToRing);
+  assert.ok(byName.get("scan-pass").maximum_wreck_distance > 0);
+  assert.ok(byName.get("tow-near-debris").maximum_wreck_distance > 0);
   assert.equal(byName.get("bay-clearance").minimum_pad_clearance > 0, true);
   assert.equal(byName.get("scan-pass").expect_scan, true);
   assert.equal(byName.get("tow-near-debris").expect_tow, true);

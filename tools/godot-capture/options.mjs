@@ -19,7 +19,7 @@ const SHOT_KEYS = new Set([
   ...["press", "hold", "press_held", "finish_press"],
   ...["wait", "wait_for_ring", "expect_scan", "expect_tow"],
   ...["expect_docked", "expect_exit", "expect_reload"],
-  ...["minimum_pad_clearance", "minimum_ring_distance"],
+  ...["minimum_pad_clearance", "minimum_pad_distance", "maximum_ring_distance"],
   ...["maximum_wreck_distance", "maximum_pad_distance"],
   "shows",
   "expect_health",
