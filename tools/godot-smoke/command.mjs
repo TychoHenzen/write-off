@@ -74,7 +74,9 @@ export async function runUntil(command, args, place) {
   stop.throwIfAborted();
   if (timedOut) {
     const tail = output.slice(-4000) || "No command output.";
-    throw new Error(`${[command, ...args].join(" ")} timed out after ${timeoutMs / 1000}s\n${tail}`);
+    const call = [command, ...args].join(" ");
+    const seconds = timeoutMs / 1000;
+    throw new Error(`${call} timed out after ${seconds}s\n${tail}`);
   }
   return checked([command, ...args], status, output);
 }

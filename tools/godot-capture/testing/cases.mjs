@@ -24,8 +24,12 @@ function missedShot_IsPrintedAndStillExitsZero(world) {
 }
 
 function profilingDiagnostics_AreForwarded(world) {
-  const lines = ["CAPTURE profile dock: frames=20 gpu-p95-ms=2", "CAPTURE input launch: 7 ms"];
-  const run = runCapture(world, { FAKE_TELEMETRY: [...lines, "unrelated line"].join("\n") });
+  const lines = [
+    "CAPTURE profile dock: frames=20 gpu-p95-ms=2",
+    "CAPTURE input launch: 7 ms",
+  ];
+  const telemetry = [...lines, "unrelated line"].join("\n");
+  const run = runCapture(world, { FAKE_TELEMETRY: telemetry });
   assert.equal(run.status, 0, run.stderr);
   for (const line of lines) assert.ok(run.stdout.includes(line), run.stdout);
   assert.doesNotMatch(run.stdout, /unrelated line/);

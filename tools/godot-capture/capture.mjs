@@ -10,7 +10,8 @@
 // names, which leaves the exit code as it is.
 //
 //   node tools/godot-capture/capture.mjs --godot=<Godot .NET console exe>
-//     --shots=<shots.json> --out=<folder> [--project=<folder>] [--timeout-seconds=600]
+//     --shots=<shots.json> --out=<folder> [--project=<folder>]
+//     [--timeout-seconds=600]
 // Each build, import and render command has its own wall-clock deadline;
 // a timed-out command's children are ended and its final output is reported.
 //
@@ -38,7 +39,8 @@ function missLines(output) {
 }
 
 function diagnosticLines(output) {
-  return output.split(/\r?\n/).filter((line) => /^CAPTURE (state|tool|profile|input) /.test(line));
+  const lines = output.split(/\r?\n/);
+  return lines.filter((line) => /^CAPTURE (state|tool|profile|input) /.test(line));
 }
 
 function reportOutput(output) {
