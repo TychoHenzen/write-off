@@ -34,4 +34,3 @@ export function readOptions(argv, cwd = process.cwd()) {
   const shots = resolve(cwd, options.shots);
   return { ...options, shots, out: resolve(cwd, options.out) };
 }
-
