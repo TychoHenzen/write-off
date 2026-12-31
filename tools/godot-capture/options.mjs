@@ -81,21 +81,18 @@ function validateShot(shot, number, shotsFile) {
 }
 
 function validateNested(value, allowedKeys, field) {
-  if (!isShotObject(value)) {
-    throw new Error(`${field} is not an object.`);
-  }
+  if (!isShotObject(value)) throw new Error(`${field} is not an object.`);
   validateKeys(value, allowedKeys, field);
 }
 
 function validateKeys(value, allowedKeys, description) {
   for (const key of Object.keys(value)) {
     if (!allowedKeys.has(key)) {
-      const message = `${description} has unknown key '${key}'.`;
-      throw new Error(message);
+      throw new Error(`${description} has unknown key '${key}'.`);
     }
   }
 }
 
 function isShotObject(shot) {
-  return shot !== null && typeof shot === "object" && !Array.isArray(shot);
+  return shot != null && typeof shot === "object" && !Array.isArray(shot);
 }
