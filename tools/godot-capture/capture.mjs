@@ -40,7 +40,8 @@ function missLines(output) {
 
 function diagnosticLines(output) {
   const lines = output.split(/\r?\n/);
-  return lines.filter((line) => /^CAPTURE (state|tool|profile|input) /.test(line));
+  return lines.filter((line) =>
+    /^CAPTURE (state|tool|profile|input) /.test(line));
 }
 
 function reportOutput(output) {
