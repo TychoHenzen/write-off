@@ -20,6 +20,7 @@ public static class BayReload
         var old = desk.Bay;
         var tree = old.GetTree();
         var current = tree.CurrentScene == old;
+        var rollback = new RollbackContext(desk, old, tree, current);
         var fresh = NewLike(old);
         Swap(old, fresh);
         fresh.ProcessMode = Node.ProcessModeEnum.Disabled;
@@ -27,7 +28,7 @@ public static class BayReload
         opened.Folder = desk.Folder;
         if (await Apply(opened, game) is { } failure)
         {
-            RestoreAfterFailure(desk, old, fresh, tree, current, failure);
+            RestoreAfterFailure(rollback, fresh, failure);
             return;
         }
 
@@ -41,24 +42,19 @@ public static class BayReload
         opened.Say($"Loaded day {game.Station.Day.Number}");
     }
 
-    private static void RestoreAfterFailure(
-        SaveDesk desk,
-        BreakingBay old,
-        BreakingBay fresh,
-        SceneTree tree,
-        bool current,
-        string failure
-    )
+    private static void RestoreAfterFailure(RollbackContext rollback, BreakingBay fresh, string failure)
     {
-        Swap(fresh, old);
+        Swap(fresh, rollback.Original);
         fresh.QueueFree();
-        if (current)
+        if (rollback.WasCurrentScene)
         {
-            tree.CurrentScene = old;
+            rollback.Tree.CurrentScene = rollback.Original;
         }
 
-        desk.Say($"Could not load: {failure}");
+        rollback.Desk.Say($"Could not load: {failure}");
     }
+
+    private sealed record RollbackContext(SaveDesk Desk, BreakingBay Original, SceneTree Tree, bool WasCurrentScene);
 
     private static BreakingBay NewLike(BreakingBay old)
     {
