@@ -51,7 +51,10 @@ public partial class InputOwnership : Node
             _restorePointer = false;
         }
 
-        _suppressReleaseMouse = false;
+        if (_suppressReleaseMouse && !Input.IsActionPressed(UiActions.ReleaseMouse))
+        {
+            _suppressReleaseMouse = false;
+        }
     }
 
     public override void _Input(InputEvent @event)
