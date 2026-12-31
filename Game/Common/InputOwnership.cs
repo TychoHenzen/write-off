@@ -43,6 +43,8 @@ public partial class InputOwnership : Node
         }
     }
 
+    public override void _Ready() => SetProcess(true);
+
     public override void _Process(double delta)
     {
         if (_restorePointer && _overlays.Count == 0)
