@@ -82,6 +82,8 @@ public sealed class SaveLoads(Node root, string folder, BreakingBay first)
             {
                 await SmokeChecks.PhysicsFrames(tree, 1);
             }
+
+            await SmokeChecks.PhysicsFrames(tree, 2);
         }
 
         SmokeChecks.ExpectEqual(Bay != old, true, "whether the save loaded into a fresh bay");
