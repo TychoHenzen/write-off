@@ -40,6 +40,7 @@ public partial class InputOwnership : Node
         {
             current._restorePointer = true;
             current._suppressReleaseMouse = true;
+            current.CallDeferred(nameof(RestorePointer));
         }
     }
 
@@ -56,6 +57,15 @@ public partial class InputOwnership : Node
         if (_suppressReleaseMouse && !Input.IsActionPressed(UiActions.ReleaseMouse))
         {
             _suppressReleaseMouse = false;
+        }
+    }
+
+    private void RestorePointer()
+    {
+        if (_overlays.Count == 0)
+        {
+            Input.MouseMode = MouseLook.Held;
+            _restorePointer = false;
         }
     }
 
