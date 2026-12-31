@@ -22,6 +22,7 @@ public static class BayReload
         var current = tree.CurrentScene == old;
         var fresh = NewLike(old);
         Swap(old, fresh);
+        fresh.ProcessMode = Node.ProcessModeEnum.Disabled;
         var opened = fresh.GetNode<SaveDesk>("SaveDesk");
         opened.Folder = desk.Folder;
         if (await Apply(opened, game) is { } failure)
@@ -37,6 +38,7 @@ public static class BayReload
             return;
         }
 
+        fresh.ProcessMode = Node.ProcessModeEnum.Inherit;
         old.QueueFree();
         if (current)
         {
