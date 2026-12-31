@@ -11,10 +11,7 @@ using WriteOff.Game.Shuttle;
 
 namespace WriteOff.Game.Saves;
 
-/// <summary>
-/// The save and load keys. A save is a new file, so every earlier one stays, and the player picks any of them from
-/// the list. Loading builds a fresh bay in place of this one and puts the save into it.
-/// </summary>
+/// <summary>Handles save and load keys, preserving earlier saves and replacing the bay when a save is loaded.</summary>
 public partial class SaveDesk : Node
 {
     private double _noticeSeconds;

@@ -36,6 +36,10 @@ public partial class TowSmoke : Node
         var tree = GetTree();
         await SmokeChecks.Tap(tree, UiActions.BoardShuttle);
         await SmokeChecks.Tap(tree, UiActions.LaunchShuttle);
+        await SmokeChecks.Tap(tree, UiActions.LongRangeScan);
+        ExpectRegistryPreparing("the scan notice while the registry is being prepared");
+        await SmokeChecks.Tap(tree, UiActions.TowLock);
+        ExpectRegistryPreparing("the tow notice while the registry is being prepared");
         await Hangar.Ring.BuildAsync();
         var wreck = Hangar.Ring.Bodies[0];
         SetDownBy(wreck);
@@ -52,6 +56,12 @@ public partial class TowSmoke : Node
         SmokeChecks.ExpectEqual(Hangar.Craft.TowedMass, 0.0, "the mass in tow once released");
         SmokeChecks.Pass(this);
     }
+
+    private void ExpectRegistryPreparing(string context) =>
+        SmokeChecks.ExpectEqual(
+            Cockpit.Notice.Text,
+            "Ring registry is still being prepared. Try again shortly.",
+            context);
 
     private static async Task StopSpin(SceneTree tree, WreckBody wreck)
     {

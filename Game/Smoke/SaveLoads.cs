@@ -11,7 +11,7 @@ using WriteOff.Game.Saves;
 
 namespace WriteOff.Game.Smoke;
 
-/// <summary>Keeps the active bay and loads saves from the check's temporary folder.</summary>
+/// <summary>Keeps the active bay and loads saves from a temporary folder.</summary>
 public sealed class SaveLoads(Node root, string folder, BreakingBay first)
 {
     public BreakingBay Bay { get; private set; } = first;
@@ -76,19 +76,26 @@ public sealed class SaveLoads(Node root, string folder, BreakingBay first)
         await SmokeChecks.Tap(tree, "ui_accept");
         await SmokeChecks.PhysicsFrames(tree, 2);
         Bay = root.GetChildren().OfType<BreakingBay>().Single();
-        if (expectedRing is not null)
-        {
-            while (!RingMatches(Bay.GetNode<RingField>("Ring"), expectedRing))
-            {
-                await SmokeChecks.PhysicsFrames(tree, 1);
-            }
-
-            await SmokeChecks.PhysicsFrames(tree, 2);
-        }
+        await WaitForRing(tree, expectedRing);
 
         SmokeChecks.ExpectEqual(Bay != old, true, "whether the save loaded into a fresh bay");
         SmokeChecks.ExpectEqual(tree.Paused, false, "whether the game is still paused after loading");
         return Bay;
+    }
+
+    private async Task WaitForRing(SceneTree tree, SavedRing? expected)
+    {
+        if (expected is null)
+        {
+            return;
+        }
+
+        while (!RingMatches(Bay.GetNode<RingField>("Ring"), expected))
+        {
+            await SmokeChecks.PhysicsFrames(tree, 1);
+        }
+
+        await SmokeChecks.PhysicsFrames(tree, 2);
     }
 
     private static bool RingMatches(RingField ring, SavedRing saved) =>

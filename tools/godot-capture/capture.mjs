@@ -36,13 +36,8 @@ function missLines(output) {
 }
 
 function stateLines(output) {
-  const lines = output.split(/\r?\n/);
-  return lines.filter((line) => line.startsWith("CAPTURE state ")
-    || line.startsWith("CAPTURE tool ")
-    || line.startsWith("CAPTURE input ")
-    || line.startsWith("CAPTURE profile ")
-    || line.startsWith("CAPTURE workload:")
-    || line.startsWith("CAPTURE route "));
+  return output.split(/\r?\n/).filter((line) =>
+    /^CAPTURE (?:state |tool |input |profile |workload:|route )/.test(line));
 }
 
 function reportOutput(output) {

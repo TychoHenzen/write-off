@@ -27,14 +27,7 @@ public static class BayReload
         opened.Folder = desk.Folder;
         if (await Apply(opened, game) is { } failure)
         {
-            Swap(fresh, old);
-            fresh.QueueFree();
-            if (current)
-            {
-                tree.CurrentScene = old;
-            }
-
-            desk.Say($"Could not load: {failure}");
+            RestoreAfterFailure(desk, fresh, failure);
             return;
         }
 
@@ -46,6 +39,21 @@ public static class BayReload
         }
 
         opened.Say($"Loaded day {game.Station.Day.Number}");
+    }
+
+    private static void RestoreAfterFailure(SaveDesk desk, BreakingBay fresh, string failure)
+    {
+        var old = desk.Bay;
+        var tree = old.GetTree();
+        var current = tree.CurrentScene == old || tree.CurrentScene == fresh;
+        Swap(fresh, old);
+        fresh.QueueFree();
+        if (current)
+        {
+            tree.CurrentScene = old;
+        }
+
+        desk.Say($"Could not load: {failure}");
     }
 
     private static BreakingBay NewLike(BreakingBay old)
