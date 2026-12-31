@@ -8,11 +8,15 @@ public partial class InputOwnership : Node
 {
     private readonly HashSet<string> _overlays = [];
     private bool _restorePointer;
+    private bool _suppressReleaseMouse;
     private static InputOwnership Current =>
         ((SceneTree)Engine.GetMainLoop()).Root.GetNode<InputOwnership>("/root/InputOwnership");
 
     /// <summary>Whether gameplay may consume held or unhandled input.</summary>
     public static bool GameplayEnabled => Current._overlays.Count == 0;
+
+    /// <summary>Whether the action that closed an overlay must not reach mouse look.</summary>
+    public static bool SuppressReleaseMouse => Current._suppressReleaseMouse;
 
     /// <summary>Claims input for <paramref name="overlay"/> without pausing simulation.</summary>
     public static void Open(string overlay)
@@ -35,6 +39,7 @@ public partial class InputOwnership : Node
         if (current._overlays.Count == 0)
         {
             current._restorePointer = true;
+            current._suppressReleaseMouse = true;
         }
     }
 
@@ -45,6 +50,8 @@ public partial class InputOwnership : Node
             Input.MouseMode = MouseLook.Held;
             _restorePointer = false;
         }
+
+        _suppressReleaseMouse = false;
     }
 
     public override void _Input(InputEvent @event)
