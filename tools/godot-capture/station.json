@@ -1,28 +1,59 @@
 [
   {
     "name": "night-needs-and-runway",
+    "setup": ["dev_sort_stock"],
     "press": ["end_day"],
     "wait": 20
   },
   {
-    "name": "unavailable-supplies-reason",
-    "press": ["open_supplies"],
+    "name": "review-finds",
+    "press": ["review_finds"],
     "wait": 20
   },
   {
-    "name": "day-two-dawn",
-    "press": ["end_day", "end_day"],
+    "name": "close-find-review",
+    "press": ["release_mouse"],
     "wait": 20
   },
   {
-    "name": "day-three-tender-stock",
-    "press": [
-      "end_day",
-      "end_day",
-      "end_day",
-      "open_tender"
-    ],
+    "name": "open-night-plan",
+    "press": ["end_day"],
     "wait": 20
+  },
+  {
+    "name": "meal-plan",
+    "press": ["cook"],
+    "wait": 20
+  },
+  {
+    "name": "day-two-hab",
+    "press": ["short_sleep"],
+    "wait": 20
+  },
+  {
+    "name": "close-day-two-hab",
+    "press": ["end_day"],
+    "wait": 20
+  },
+  {
+    "name": "open-day-two-night",
+    "press": ["end_day"],
+    "wait": 20
+  },
+  {
+    "name": "day-three-hab",
+    "press": ["short_sleep"],
+    "wait": 20
+  },
+  {
+    "name": "day-three-tender-offers",
+    "press": ["open_tender"],
+    "wait": 30
+  },
+  {
+    "name": "tender-sale-result",
+    "press": ["tender_sell"],
+    "wait": 30
   },
   {
     "name": "supply-options-and-stock",
@@ -37,6 +68,16 @@
   {
     "name": "module-catalogue",
     "press": ["open_supplies", "open_catalogue"],
+    "wait": 20
+  },
+  {
+    "name": "module-build",
+    "press": ["buy_supply"],
+    "wait": 20
+  },
+  {
+    "name": "ring-scan",
+    "press": ["release_mouse", "ring_map"],
     "wait": 20
   }
 ]

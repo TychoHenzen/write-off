@@ -32,13 +32,20 @@ public partial class DaySmoke : Node
         var wreck = Bay.Ship.Bodies.Of(Bay.Ship.Graph.Keel);
         var before = Bay.Stores.Today.Stored.FoodKcal;
         SmokeChecks.ExpectEqual(page.IsOpen, false, "whether a page is up at the start of the day");
+        await SmokeChecks.Tap(tree, "dev_sort_stock");
 
         await NightAndDawn(tree, page);
         SmokeChecks.ExpectEqual(Bay.Stores.Today.Number, 2, "the day after sleeping");
-        var dawn = page.Text;
-        var priced = dawn.StartsWith("Dawn, day 2", StringComparison.Ordinal);
-        SmokeChecks.ExpectEqual(priced, true, $"the dawn's price board {dawn}");
-        PageChecks.ExpectNoHeadline(page, "the dawn's page");
+        var dawn = page.Headline.Text;
+        var hab = dawn.StartsWith("Dawn, day 2", StringComparison.Ordinal);
+        SmokeChecks.ExpectEqual(hab, true, $"the dawn's hab view {dawn}");
+        SmokeChecks.ExpectEqual(page.Cards.GetChildren().OfType<PanelContainer>().Count() >= 7, true,
+            "whether the dawn view shows the station needs and stock");
+        SmokeChecks.ExpectEqual(page.Text.Contains("Tender next calls"), true,
+            $"the dawn's Tender status {page.Text}");
+        SmokeChecks.ExpectEqual(page.Notice.Text.Contains("Used "), true, $"the dawn's sleep consequences {page.Notice.Text}");
+        SmokeChecks.ExpectAbove((float)Bay.Player.Tired.Tiredness.State.TiredSeconds, 0,
+            "the tiredness after choosing a short night");
         var eaten = before - Bay.Stores.Today.Stored.FoodKcal;
         var daily = DataFiles.Load<SurvivalTunables>("survival.json").DailyFoodKcal;
         SmokeChecks.ExpectBelow((float)Math.Abs(eaten - daily), Rounding, "how far the food eaten is from a day's");
@@ -67,13 +74,34 @@ public partial class DaySmoke : Node
         var supplies = page.Actions.GetChildren().OfType<Button>()
             .Single(button => button.Text == "Supplies (Tender away)");
         SmokeChecks.ExpectEqual(supplies.Disabled, true, "whether unavailable supplies are disabled at night");
+        await SmokeGui.Click(tree, page.Actions.GetChildren().OfType<Button>()
+            .Single(button => button.Text == "Cook next meal"));
+        SmokeChecks.ExpectEqual(page.Notice.Text.Contains("Meal planned:"), true,
+            $"the cooked meal result {page.Notice.Text}");
+        await SmokeGui.Click(tree, page.Actions.GetChildren().OfType<Button>()
+            .Single(button => button.Text == "Review finds"));
+        SmokeChecks.ExpectEqual(page.Headline.Text, "Today's finds", "the day-find review page");
+        await SmokeGui.Click(tree, page.Actions.GetChildren().OfType<Button>()
+            .Single(button => button.Text == "Close"));
+        await SmokeChecks.Tap(tree, UiActions.EndDay);
         await SmokeChecks.Tap(tree, UiActions.OpenSupplies);
         SmokeChecks.ExpectEqual(page.IsOpen, true, "whether a disabled supplies action leaves the night page open");
         SmokeChecks.ExpectEqual(page.Cards.GetChildCount(), 8, "whether the night needs remain open after that action");
+        SmokeChecks.ExpectEqual(InputOwnership.GameplayEnabled, false, "whether the night page owns gameplay input");
+        Input.ParseInputEvent(new InputEventAction { Action = "select_cutter", Pressed = true });
+        await SmokeChecks.PhysicsFrames(tree, 1);
+        SmokeChecks.ExpectEqual(Bay.Player.Tools.Hand.Selection.Tool.ToString(), "Driver",
+            "whether a gameplay tool selection leaks behind the night page");
+        Input.ParseInputEvent(new InputEventAction { Action = "select_cutter", Pressed = false });
         await CancelNight(tree, page);
         await SmokeChecks.Tap(tree, UiActions.EndDay);
+        var day = Bay.Stores.Today.Number;
+        await SmokeChecks.Tap(tree, UiActions.ReleaseMouse);
+        SmokeChecks.ExpectEqual(page.IsOpen, false, "whether Escape closes the night view");
+        SmokeChecks.ExpectEqual(Bay.Stores.Today.Number, day, "whether Escape leaves the day unchanged");
+        await SmokeChecks.Tap(tree, UiActions.EndDay);
         await SmokeGui.Click(tree, page.Actions.GetChildren().OfType<Button>()
-            .Single(button => button.Text == "Sleep until dawn"));
+            .Single(button => button.Text == "Sleep 4 hours"));
     }
 
     private async Task CancelNight(SceneTree tree, PageScreen page)
