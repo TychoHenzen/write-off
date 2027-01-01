@@ -79,6 +79,7 @@ public partial class ShredderSmoke : Node
     {
         Bay.Stores.Sleep();
         await SmokeChecks.PhysicsFrames(tree, SettleFrames);
+        await SmokeChecks.Tap(tree, WriteOff.Game.Common.UiActions.EndDay);
     }
 
     private void ExpectSorted()

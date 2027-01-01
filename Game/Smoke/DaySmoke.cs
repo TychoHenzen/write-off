@@ -40,6 +40,12 @@ public partial class DaySmoke : Node
         SmokeChecks.ExpectEqual(page.IsOpen, true, "whether the night screen is up after the end-day key");
         PageChecks.ExpectHeadline(page);
         SmokeChecks.ExpectEqual(Bay.Stores.Today.Number, 1, "the day while the night screen is up");
+        var night = Bay.Stores.Today;
+        await SmokeGui.Click(tree, page.Actions.GetChildren().OfType<Button>()
+            .Single(button => button.Text == "Cancel"));
+        SmokeChecks.ExpectEqual(page.IsOpen, false, "whether cancelling the night view closes it");
+        SmokeChecks.ExpectEqual(Bay.Stores.Today, night, "the day after cancelling sleep");
+        await SmokeChecks.Tap(tree, UiActions.EndDay);
 
         await SmokeChecks.Tap(tree, UiActions.EndDay);
         SmokeChecks.ExpectEqual(Bay.Stores.Today.Number, 2, "the day after sleeping");

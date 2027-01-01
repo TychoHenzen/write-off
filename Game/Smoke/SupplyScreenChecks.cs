@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Threading.Tasks;
 using Godot;
 using WriteOff.Core.Survival;
@@ -37,7 +38,8 @@ public sealed class SupplyScreenChecks(BreakingBay bay, PageScreen page)
     public static void ExpectFits(PageScreen page)
     {
         var window = page.GetViewport().GetVisibleRect();
-        ExpectEqual(window.Encloses(page.GetGlobalRect()), true, $"whether the page is inside the window {page.Text}");
+        ExpectEqual(window.Encloses(page.GetGlobalRect()), true,
+            $"whether page {page.GetGlobalRect()} is inside the window {window}");
         ExpectEqual(page.Body.GetLineCount(), page.Text.Split('\n').Length, $"the lines drawn of {page.Text}");
     }
 
@@ -47,9 +49,21 @@ public sealed class SupplyScreenChecks(BreakingBay bay, PageScreen page)
         var before = bay.Stores.Today;
         await Tap(tree, UiActions.OpenSupplies);
         ExpectSevenNeeds();
-        await Tap(tree, UiActions.OpenSupplies);
+        await CheckLayout(tree, new Vector2I(1280, 720));
+        await CheckLayout(tree, new Vector2I(1920, 1080));
+        await SmokeGui.Click(tree, page.Actions.GetChildren().OfType<Button>()
+            .Single(button => button.Text == "Cancel"));
         ExpectEqual(page.IsOpen, false, "whether the supply screen is put away");
         ExpectEqual(bay.Stores.Today, before, "the day after a skipped call");
+    }
+
+    private async Task CheckLayout(SceneTree tree, Vector2I size)
+    {
+        SmokeGui.SizeWindow(tree, size);
+        await PhysicsFrames(tree, 2);
+        ExpectEqual(size.X >= 1280, true, "whether the station view uses a supported width");
+        ExpectEqual(page.GetGlobalRect().Size.X <= size.X, true, $"whether the page fits at {size}");
+        ExpectEqual(page.Actions.GetChildCount() > 0, true, $"whether controls are visible at {size}");
     }
 
     /// <summary>Tries to buy the marked option with no credits, and checks that the screen says why not.</summary>
