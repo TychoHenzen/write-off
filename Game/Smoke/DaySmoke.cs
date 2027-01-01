@@ -17,9 +17,6 @@ namespace WriteOff.Game.Smoke;
 /// </summary>
 public partial class DaySmoke : Node
 {
-    // Half a second for the fields to draw each piece in and the signs to read it.
-    private const int SettleFrames = 30;
-
     // How far the food eaten may be from the exact figure, in kcal.
     private const float Rounding = 0.01f;
 
@@ -48,7 +45,7 @@ public partial class DaySmoke : Node
 
         await SmokeChecks.Tap(tree, UiActions.EndDay);
         SmokeChecks.ExpectEqual(page.IsOpen, false, "whether the dawn's page is put away by the end-day key");
-        await ExpectCuttingGoesOn(tree, wreck);
+        await DaySmokeChecks.ExpectCuttingGoesOn(Bay, tree, wreck);
         SmokeChecks.Pass(this);
     }
 
@@ -88,13 +85,4 @@ public partial class DaySmoke : Node
         SmokeChecks.ExpectEqual(Bay.Stores.Today, night, "the day after cancelling sleep");
     }
 
-    // The wreck held at bedtime is held at dawn, and a cut of it still lands in the bins and on the rack.
-    private async Task ExpectCuttingGoesOn(SceneTree tree, Node wreck)
-    {
-        SmokeChecks.ExpectEqual(Bay.Berth.Holding, true, "whether the jaws still hold the wreck at dawn");
-        SmokeChecks.ExpectEqual(IsInstanceValid(wreck), true, "whether the wreck's body is still in the bay");
-        await SmokeChecks.Tap(tree, "dev_sort_stock");
-        await SmokeChecks.PhysicsFrames(tree, SettleFrames);
-        SmokeChecks.ExpectAbove(Bay.Drops.Caught().Count(), 0, "the pieces cut from the wreck at dawn");
-    }
 }

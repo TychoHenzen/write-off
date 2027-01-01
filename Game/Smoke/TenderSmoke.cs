@@ -86,8 +86,9 @@ public partial class TenderSmoke : Node
         PageChecks.ExpectFits(page);
         var supplies = new SupplyScreenChecks(Bay, page);
         await supplies.SkipACall(tree);
-        await supplies.BuyBulkWater(tree);
-        await supplies.BuyWithoutCredits(tree);
+        var supplyPurchases = new SupplyPurchaseChecks(Bay, page);
+        await supplyPurchases.BuyBulkWater(tree);
+        await supplyPurchases.BuyWithoutCredits(tree);
         await new CatalogueChecks(Bay, page).BuildTheRecycler(tree);
         await SmokeChecks.Tap(tree, UiActions.PriceBoard);
         PageChecks.ExpectFits(page);

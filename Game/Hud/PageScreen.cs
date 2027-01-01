@@ -51,7 +51,7 @@ public partial class PageScreen : PanelContainer
         Body.Text = page.Body;
         Body.Visible = page.Cards.Count == 0;
         BuildCards(page);
-        BuildActions(page);
+        PageActionButtons.Build(Actions, page, action => ActionPressed?.Invoke(action));
         Show();
     }
 
@@ -67,28 +67,6 @@ public partial class PageScreen : PanelContainer
         foreach (var card in page.Cards)
         {
             Cards.AddChild(PageCardPanel.Of(card));
-        }
-    }
-
-    private void BuildActions(PageText page)
-    {
-        foreach (var child in Actions.GetChildren())
-        {
-            Actions.RemoveChild(child);
-            child.QueueFree();
-        }
-
-        foreach (var action in page.Actions)
-        {
-            var button = new Button
-            {
-                Text = action.Label,
-                Disabled = !action.Enabled,
-                FocusMode = Control.FocusModeEnum.All,
-                MouseFilter = Control.MouseFilterEnum.Stop,
-            };
-            button.Pressed += () => ActionPressed?.Invoke(action.Action);
-            Actions.AddChild(button);
         }
     }
 

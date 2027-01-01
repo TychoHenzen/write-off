@@ -38,7 +38,7 @@ public sealed class DayPages(TradeTunables trade, Catalogue catalogue, ControlBi
             Actions = [new(UiActions.EndDay, "Sleep until dawn"), new(UiActions.PriceBoard, "Price board"),
                 new(UiActions.OpenSupplies, trade.Calls(today.Number) ? "Supplies" : "Supplies (Tender away)",
                     trade.Calls(today.Number)), new(UiActions.ClosePage, "Cancel")],
-            Cards = NightCards.Of(today, Board(today), catalogue, _power, trade),
+            Cards = new NightCards(catalogue, _power, trade).Of(today, Board(today)),
         };
     }
 

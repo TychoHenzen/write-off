@@ -13,23 +13,29 @@ namespace WriteOff.Game.Bay;
 /// <summary>Builds the Tender's stock page and its available actions.</summary>
 internal sealed class TenderPageBuilder(TradeTunables trade, ControlBindings controls, ContractBook contracts)
 {
-    public PageText Of(StationDay today, IEnumerable<StockLot> inBay, HazmatBuyer buyer, PriceBoard board)
+    private readonly PriceRelay _relay = new(trade);
+
+    public PriceBoard Board(StationDay today) => _relay.Board(today.Number, today.Sales);
+
+    public PageText Of(StationDay today, IEnumerable<StockLot> inBay, HazmatBuyer buyer)
     {
+        var board = Board(today);
         var stock = today.Stock.Plus(inBay);
         var hasHazmat = stock.Lots.Any(lot => lot.Channel == HazmatTerms.Channel);
         var text = TenderReadout.Of(today, trade.Hazmat.ForBuyer(stock, buyer), board);
         var selected = hasHazmat ? $" (hazmat buyer: {HazmatTerms.BuyerName(buyer)})" : string.Empty;
         var contractLines = contracts.Lines(today);
-        var body = $"{Joined(text + selected, contractLines)}\n\n{Hints(hasHazmat)}";
+        var body = $"{Joined(text + selected, contractLines)}\n\n{Hints(stock)}";
         return PageText.Plain(body) with
         {
-            Actions = Actions(stock, hasHazmat),
-            Cards = TenderCardBuilder.ForTender(text, contractLines, buyer, hasHazmat),
+            Actions = Actions(stock),
+            Cards = TenderCardBuilder.ForTender(text + selected, contractLines, buyer),
         };
     }
 
-    private static IReadOnlyList<PageAction> Actions(Stockroom stock, bool hasHazmat)
+    private static IReadOnlyList<PageAction> Actions(Stockroom stock)
     {
+        var hasHazmat = stock.Lots.Any(lot => lot.Channel == HazmatTerms.Channel);
         var actions = new List<PageAction>
         {
             new(UiActions.TenderSell, "Sell stock", hasHazmat || !stock.IsEmpty),
@@ -45,10 +51,13 @@ internal sealed class TenderPageBuilder(TradeTunables trade, ControlBindings con
         return actions;
     }
 
-    private string Hints(bool hasHazmat) =>
-        hasHazmat
+    private string Hints(Stockroom stock) =>
+        HasHazmat(stock)
             ? $"{TenderHints()}   {Keys(UiActions.SupplyLeft)}/{Keys(UiActions.SupplyRight)}: hazmat buyer"
             : TenderHints();
+
+    private static bool HasHazmat(Stockroom stock) =>
+        stock.Lots.Any(lot => lot.Channel == HazmatTerms.Channel);
 
     private string TenderHints() =>
         $"{Hint(UiActions.TenderSell, "sell it all")}   {Hint(UiActions.OpenSupplies, "the supply screen")}   " +

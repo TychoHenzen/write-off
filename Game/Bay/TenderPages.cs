@@ -14,13 +14,12 @@ namespace WriteOff.Game.Bay;
 /// <summary>The Tender's stock, supplies, and module views.</summary>
 public sealed class TenderPages(TradeTunables trade, Catalogue catalogue, ControlBindings controls)
 {
-    private readonly PriceRelay _relay = new(trade);
     private readonly TenderPageBuilder _tender = new(trade, controls, new ContractBook(trade));
 
-    public PriceBoard Board(StationDay today) => _relay.Board(today.Number, today.Sales);
+    public PriceBoard Board(StationDay today) => _tender.Board(today);
 
     public PageText Tender(StationDay today, IEnumerable<StockLot> inBay, HazmatBuyer buyer)
-        => _tender.Of(today, inBay, buyer, Board(today));
+        => _tender.Of(today, inBay, buyer);
 
     public PageText Supplies(StationDay today, SupplyCursor cursor)
     {
