@@ -306,6 +306,7 @@ func _process(_delta: float) -> void:
 		"physics": Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0,
 		"memory": OS.get_static_memory_usage() / 1048576.0,
 		"gpu": _gpu_time(),
+		"render-cpu": _render_cpu_time(),
 		"objects": Performance.get_monitor(Performance.OBJECT_COUNT),
 		"active-physics": Performance.get_monitor(
 			Performance.PHYSICS_3D_ACTIVE_OBJECTS
@@ -336,6 +337,14 @@ func _gpu_time() -> float:
 	return total
 
 
+func _render_cpu_time() -> float:
+	var milliseconds := RenderingServer.get_frame_setup_time_cpu()
+	for viewport in measured_viewports:
+		if is_instance_valid(viewport) and viewport.is_inside_tree():
+			milliseconds += RenderingServer.viewport_get_measured_render_time_cpu(viewport.get_viewport_rid())
+	return milliseconds
+
+
 func _percentile(samples: Array, metric: String, share: float) -> float:
 	var values := []
 	for sample in samples:
@@ -359,8 +368,10 @@ func _report_profile(name: String) -> void:
 		" frame-p95-ms=", _percentile(profile_frames, "frame", 0.95),
 		" frame-p99-ms=", _percentile(profile_frames, "frame", 0.99),
 		" cpu-p95-ms=", _percentile(profile_frames, "cpu", 0.95),
+		" render-cpu-p95-ms=", _percentile(profile_frames, "render-cpu", 0.95),
 		" physics-p95-ms=", _percentile(profile_frames, "physics", 0.95),
 		" cpu-p99-ms=", _percentile(profile_frames, "cpu", 0.99),
+		" render-cpu-p99-ms=", _percentile(profile_frames, "render-cpu", 0.99),
 		" physics-p99-ms=", _percentile(profile_frames, "physics", 0.99),
 		" memory-mb=", _percentile(profile_frames, "memory", 0.95),
 		" memory-p99-mb=", _percentile(profile_frames, "memory", 0.99),
@@ -393,6 +404,13 @@ func _report_profile(name: String) -> void:
 		" repeated-spike-runs=", _repeated_spike_runs(profile_frames),
 		" active-viewports=", measured_viewports.size()
 	)
+	# This wall-time-per-tick includes the rest of the tick-bearing rendered frame; it is not pure solver time.
+	var tick_frames := profile_frames.filter(func(sample): return sample["physics-frames"] > 0)
+	if not tick_frames.is_empty():
+		var per_tick := tick_frames.map(func(sample): return {"wall-per-tick": sample.frame / sample["physics-frames"]})
+		print("CAPTURE profile ", name, " actual-tick-bearing-frames=", tick_frames.size(),
+			" wall-per-tick-p95-ms=", _percentile(per_tick, "wall-per-tick", 0.95),
+			" wall-per-tick-p99-ms=", _percentile(per_tick, "wall-per-tick", 0.99))
 	profile_frames.clear()
 
 func _repeated_spike_runs(samples: Array) -> int:
