@@ -21,30 +21,38 @@ internal static class RemappedRearmCheck
         InputMap.ActionAddEvent(Thrust, mapped);
         try
         {
-            KeyEvent(true);
-            await SmokeChecks.PhysicsFrames(tree, 2);
-            SmokeChecks.ExpectEqual(Input.IsActionPressed(Thrust), true, "the remapped key really holds thrust");
-            await SmokeChecks.Tap(tree, UiActions.ToggleHelp);
-            var heldVelocity = bay.Player.Velocity;
-            await SmokeChecks.PhysicsFrames(tree, 4);
-            await SmokeChecks.Tap(tree, UiActions.ReleaseMouse);
-            await SmokeChecks.PhysicsFrames(tree, 4);
-            SmokeChecks.ExpectBelow((bay.Player.Velocity - heldVelocity).Length(), 0.001f, "stale remapped thrust");
-            await SmokeChecks.Tap(tree, ToolControls.SelectCutter);
-            SmokeChecks.ExpectEqual(bay.Player.Tools.Hand.Selection.Tool, ToolKind.Cutter, "fresh unrelated selection");
-            KeyEvent(false);
-            await SmokeChecks.PhysicsFrames(tree, 2);
-            KeyEvent(true);
-            await SmokeChecks.PhysicsFrames(tree, 3);
-            SmokeChecks.ExpectAbove((bay.Player.Velocity - heldVelocity).Length(), 0.001f, "fresh remapped thrust");
+            await Replay(bay, tree);
         }
         finally
         {
-            KeyEvent(false);
+            KeyUp();
             InputMap.ActionEraseEvent(Thrust, mapped);
         }
     }
 
-    private static void KeyEvent(bool pressed) =>
-        Input.ParseInputEvent(new InputEventKey { PhysicalKeycode = Key.K, Pressed = pressed });
+    private static async Task Replay(BreakingBay bay, SceneTree tree)
+    {
+        KeyDown();
+        await SmokeChecks.PhysicsFrames(tree, 2);
+        SmokeChecks.ExpectEqual(Input.IsActionPressed(Thrust), true, "the remapped key really holds thrust");
+        await SmokeChecks.Tap(tree, UiActions.ToggleHelp);
+        var heldVelocity = bay.Player.Velocity;
+        await SmokeChecks.PhysicsFrames(tree, 4);
+        await SmokeChecks.Tap(tree, UiActions.ReleaseMouse);
+        await SmokeChecks.PhysicsFrames(tree, 4);
+        SmokeChecks.ExpectBelow((bay.Player.Velocity - heldVelocity).Length(), 0.001f, "stale remapped thrust");
+        await SmokeChecks.Tap(tree, ToolControls.SelectCutter);
+        SmokeChecks.ExpectEqual(bay.Player.Tools.Hand.Selection.Tool, ToolKind.Cutter, "fresh unrelated selection");
+        KeyUp();
+        await SmokeChecks.PhysicsFrames(tree, 2);
+        KeyDown();
+        await SmokeChecks.PhysicsFrames(tree, 3);
+        SmokeChecks.ExpectAbove((bay.Player.Velocity - heldVelocity).Length(), 0.001f, "fresh remapped thrust");
+    }
+
+    private static void KeyDown() =>
+        Input.ParseInputEvent(new InputEventKey { PhysicalKeycode = Key.K, Pressed = true });
+
+    private static void KeyUp() =>
+        Input.ParseInputEvent(new InputEventKey { PhysicalKeycode = Key.K, Pressed = false });
 }

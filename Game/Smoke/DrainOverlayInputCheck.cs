@@ -20,31 +20,36 @@ internal static class DrainOverlayInputCheck
         await BaySmoke.LookFrom(bay, new Vector3(-2, -1, 2.2f), new Vector3(-2, -2.5f, 1));
         var hand = bay.Player.Tools.Hand;
         SmokeChecks.ExpectEqual((hand.Job as DrainJob)?.Part, Pump, "the actual drainable pump");
-        Mouse(true);
+        MouseDown();
         await SmokeChecks.PhysicsFrames(tree, 2);
         var progress = hand.Progress?.Fraction ?? 0;
         SmokeChecks.ExpectAbove(progress, 0, "the real held drain has started");
         await SmokeChecks.Tap(tree, UiActions.ToggleHelp);
         await SmokeChecks.PhysicsFrames(tree, 12);
-        SmokeChecks.ExpectEqual((hand.Progress?.Fraction ?? 0) > progress, false, "hidden held draining cannot advance");
+        SmokeChecks.ExpectEqual((hand.Progress?.Fraction ?? 0) > progress, false,
+            "hidden held draining cannot advance");
         SmokeChecks.ExpectEqual(Oil(bay), 15.0, "the oil still in the pump behind the overlay");
         await SmokeChecks.Tap(tree, UiActions.ReleaseMouse);
         await SmokeChecks.PhysicsFrames(tree, 4);
-        SmokeChecks.ExpectEqual(hand.Progress?.Fraction ?? 0, 0f, "closing help cannot restart the stale held drain");
-        Mouse(false);
+        SmokeChecks.ExpectEqual(hand.Progress?.Fraction ?? 0, 0f,
+            "closing help cannot restart the stale held drain");
+        MouseUp();
         await SmokeChecks.PhysicsFrames(tree, 2);
         SmokeChecks.ExpectEqual(Input.IsActionPressed(ToolControls.UseTool), false, "physical mouse released");
-        Mouse(true);
+        MouseDown();
         await SmokeChecks.PhysicsFrames(tree, 2);
         SmokeChecks.ExpectEqual(Input.IsActionPressed(ToolControls.UseTool), true, "fresh physical mouse held");
         SmokeChecks.ExpectAbove(hand.Progress?.Fraction ?? 0, 0, "fresh mouse starts the actual drain");
         await SmokeChecks.PhysicsFrames(tree, 95);
-        Mouse(false);
+        MouseUp();
         SmokeChecks.ExpectEqual(Oil(bay), 0.0, "fresh deliberate drain removes the pump oil");
     }
 
-    private static void Mouse(bool pressed) =>
-        Input.ParseInputEvent(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = pressed });
+    private static void MouseDown() =>
+        Input.ParseInputEvent(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = true });
+
+    private static void MouseUp() =>
+        Input.ParseInputEvent(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = false });
 
     private static double Oil(BreakingBay bay) => bay.Ship.Graph.Part(Pump).Fluids.Sum(fluid => fluid.Mass);
 }
