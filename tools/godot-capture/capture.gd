@@ -467,6 +467,7 @@ func _run(bay) -> void:
 		if profile_name == "cold-launch":
 			launch_physics_frame = Engine.get_physics_frames()
 		profile_tick = Time.get_ticks_usec()
+		var reload_requested_at := Time.get_ticks_msec()
 		profile_physics_frame = Engine.get_physics_frames()
 		await _press(s.get("press", []))
 		for action in s.get("hold", []):
@@ -481,7 +482,7 @@ func _run(bay) -> void:
 			await _frames(int(s.get("wait", 20)))
 		await _press(s.get("finish_press", []))
 		if s.get("expect_reload", false):
-			if not await _wait_reload(bay_name, bay_id):
+			if not await _wait_reload(bay_name, bay_id, reload_requested_at):
 				get_tree().quit(1)
 				return
 		profile_name = ""
@@ -630,18 +631,17 @@ func _read_save(expected_count: int) -> Dictionary:
 	return saved
 
 
-func _wait_reload(bay_name: String, old_id: int) -> bool:
+func _wait_reload(bay_name: String, old_id: int, started: int) -> bool:
 	# A deferred restore can build ten large wrecks over many rendered frames.
 	# Bound actual wall time, not the number of frames a fast renderer produces.
-	var started := Time.get_ticks_msec()
-	var next_report := started
+	var next_report := Time.get_ticks_msec()
 	while Time.get_ticks_msec() - started < 120000:
 		var fresh = get_node_or_null(bay_name)
 		if fresh != null and fresh.get_instance_id() != old_id:
 			var notice: String = fresh.get_node("Hud/RescueNotice").text
 			var ring = fresh.get_node("Ring")
 			if notice.begins_with("Loaded day ") and ring.IsBuilt:
-				print("CAPTURE route reload-ready: elapsed-ms=", Time.get_ticks_msec() - started)
+				print("CAPTURE route reload-ready: elapsed-ms-from-load-press=", Time.get_ticks_msec() - started)
 				return true
 			if Time.get_ticks_msec() >= next_report:
 				print("CAPTURE route reload-progress: elapsed-ms=", Time.get_ticks_msec() - started,
