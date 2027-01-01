@@ -1,24 +1,14 @@
-// Renders frames of the real bay, so a person or a reviewer can see what a
-// change looks like in the game. Like the smoke run, it works in a throwaway
-// copy of the project, because the editor may have this folder's .godot/ open,
-// and it removes the copy however it ends, Ctrl+C included.
-// It builds the C# project, imports, then runs the capture scene in a window,
-// because a headless run renders nothing, and saves one PNG per shot, named
-// NN-<shot name>.png. It exits non-zero when a shot fails to save or Godot
-// reports an error. It also
-// prints each "CAPTURE miss" line of a shot that no longer looks at what it
-// names, which leaves the exit code as it is.
+// Renders the real bay in a window and saves one PNG per shot as
+// NN-<shot name>.png. It builds and imports a throwaway project copy so it
+// does not share the editor's .godot/ folder, then removes the copy when done.
+// Godot errors and failed saves exit non-zero. CAPTURE miss lines are printed
+// but do not change the exit code.
 //
 //   node tools/godot-capture/capture.mjs --godot=<Godot .NET console exe>
 //     --shots=<shots.json> --out=<folder> [--project=<folder>]
-//     [--timeout-seconds=600]
-// Each build, import and render command has its own wall-clock deadline;
-// a timed-out command's children are ended and its final output is reported.
-//
-// capture.gd describes the shots file. --project (default: this folder) renders
-// another checkout, such as a branch's base, with this one's capture scene.
-// GODOT can hold the Godot path. --fixed-fps steps one physics tick per frame,
-// so the same shots give the same frames. The run plays no sound.
+//     [--resolution=1280x720] [--timeout-seconds=600]
+// capture.gd describes the shots. GODOT can hold the Godot path.
+// --fixed-fps steps one physics tick per frame. The run plays no sound.
 import { copyFileSync, mkdirSync, readdirSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -29,7 +19,13 @@ import { readOptions, shotCount } from "./options.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SCENE_FILES = ["capture.gd", "capture.tscn", "sight.gd"];
-const WINDOW = ["--resolution", "1280x720", "--windowed", "--fixed-fps", "60"];
+const WINDOW = (resolution) => [
+  "--resolution",
+  resolution,
+  "--windowed",
+  "--fixed-fps",
+  "60",
+];
 const SILENT = ["--audio-driver", "Dummy"];
 const IMPORT = ["--headless", "--path", ".", "--import"];
 
@@ -69,7 +65,11 @@ async function capture(copy, options) {
   await runUntil("dotnet", BUILD, place);
   await runUntil(options.godot, IMPORT, place);
   copyFileSync(join(HERE, "override.cfg"), join(copy, "override.cfg"));
-  const scene = [...WINDOW, ...SILENT, "res://_capture/capture.tscn"];
+  const scene = [
+    ...WINDOW(options.resolution),
+    ...SILENT,
+    "res://_capture/capture.tscn",
+  ];
   const user = ["--", `--shots=${options.shots}`, `--out=${options.out}`];
   return runUntil(options.godot, ["--path", ".", ...scene, ...user], place);
 }

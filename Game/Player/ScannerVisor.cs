@@ -21,17 +21,59 @@ public partial class ScannerVisor : Node
 
     public override void _UnhandledInput(InputEvent @event)
     {
+        if (@event.IsActionPressed(UiActions.ReleaseMouse) && CloseInspection())
+        {
+            GetViewport().SetInputAsHandled();
+            return;
+        }
+
         if (@event.IsActionPressed(UiActions.ToggleStructureOverlay))
         {
-            Flip(RenderLayers.StructureOverlay);
+            FlipOwned(RenderLayers.StructureOverlay, nameof(RenderLayers.StructureOverlay));
         }
 
         if (@event.IsActionPressed(UiActions.ToggleMaterialOverlay))
         {
-            Flip(RenderLayers.MaterialOverlay);
+            FlipOwned(RenderLayers.MaterialOverlay, nameof(RenderLayers.MaterialOverlay));
             Flip(RenderLayers.Hull);
         }
     }
 
+    private bool CloseInspection()
+    {
+        var structure = CloseOwned(RenderLayers.StructureOverlay, nameof(RenderLayers.StructureOverlay));
+        var material = CloseOwned(RenderLayers.MaterialOverlay, nameof(RenderLayers.MaterialOverlay));
+        if (material)
+        {
+            Camera.SetCullMaskValue(RenderLayers.Hull, true);
+        }
+
+        return structure || material;
+    }
+
+    private bool CloseOwned(int layer, string owner)
+    {
+        if (!Camera.GetCullMaskValue(layer))
+        {
+            return false;
+        }
+
+        FlipOwned(layer, owner);
+        return true;
+    }
+
     private void Flip(int layer) => Camera.SetCullMaskValue(layer, !Camera.GetCullMaskValue(layer));
+
+    private void FlipOwned(int layer, string owner)
+    {
+        var visible = !Camera.GetCullMaskValue(layer);
+        Flip(layer);
+        if (visible)
+        {
+            InputOwnership.Open(owner);
+            return;
+        }
+
+        InputOwnership.Close(owner);
+    }
 }

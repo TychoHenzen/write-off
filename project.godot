@@ -36,6 +36,7 @@ export_roots={
 [autoload]
 
 ShutdownFlush="*res://Game/Common/ShutdownFlush.cs"
+InputOwnership="*res://Game/Common/InputOwnership.cs"
 
 [debug]
 

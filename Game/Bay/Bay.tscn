@@ -704,11 +704,12 @@ Hud = NodePath("../Hud")
 Tired = NodePath("../TirednessDriver")
 Bay = NodePath("..")
 
-[node name="DayCycle" type="Node" parent="." node_paths=PackedStringArray("Stores", "Page", "Hud", "Tug")]
+[node name="DayCycle" type="Node" parent="." node_paths=PackedStringArray("Stores", "Page", "Hud", "Hangar", "Tug")]
 script = ExtResource("28_day")
 Stores = NodePath("../StationStores")
 Page = NodePath("../Hud/PageLayer/Page")
 Hud = NodePath("../Hud")
+Hangar = NodePath("../ShuttleHangar")
 Tug = NodePath("../TugRun")
 
 [node name="BatchPreview" parent="." instance=ExtResource("13_batch")]

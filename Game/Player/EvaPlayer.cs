@@ -45,7 +45,15 @@ public partial class EvaPlayer : CharacterBody3D
         Input.MouseMode = MouseLook.Held;
     }
 
-    public override void _UnhandledInput(InputEvent @event) => _thrusters?.Look(@event);
+    public override void _UnhandledInput(InputEvent @event)
+    {
+        if (InputOwnership.SuppressReleaseMouse && @event.IsActionPressed(UiActions.ReleaseMouse))
+        {
+            return;
+        }
+
+        _thrusters?.Look(@event);
+    }
 
     public override void _PhysicsProcess(double delta)
     {

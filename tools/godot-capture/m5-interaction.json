@@ -1,0 +1,23 @@
+[
+  {
+    "name": "m5-valid-live-cut-in-progress",
+    "examples": ["E2"],
+    "ship_frame": true,
+    "eye": [2.91, -4.91, -27.15],
+    "target": [1.5, -3.5, -27.15],
+    "setup": ["dev_health_fresh_wreck", "dev_health_strip_skin", "dev_health_full"],
+    "press": ["select_cutter", "switch_cutter_mode"],
+    "hold": ["use_tool"],
+    "wait": 15,
+    "shows": "fuel-pipe-bridge1"
+  },
+  {
+    "name": "m5-invalid-drain-kit-on-fuel-line",
+    "examples": ["E2"],
+    "ship_frame": true,
+    "eye": [2.91, -4.91, -27.15],
+    "target": [1.7, -3.5, -27.15],
+    "press": ["select_drain_kit"],
+    "wait": 15
+  }
+]

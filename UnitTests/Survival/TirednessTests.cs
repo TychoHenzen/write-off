@@ -68,6 +68,8 @@ public sealed class TirednessTests
         var cutting = tiredness.UseKey(UseKeyState.Released);
 
         Assert.True(cutting, "a player who dozes off holding the cutter should not let go of it");
+        Assert.False(tiredness.UseKey(UseKeyState.Interrupted), "an input overlay interrupts even a dozing cutter");
+        Assert.False(tiredness.UseKey(UseKeyState.Held), "dozing cannot restart an interrupted cut");
         Assert.Equal(0, tiredness.ControlResponse);
     }
 

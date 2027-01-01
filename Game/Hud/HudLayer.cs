@@ -1,8 +1,5 @@
-using System.Globalization;
-using System.Linq;
 using Godot;
 using WriteOff.Core.Controls;
-using WriteOff.Game.Common;
 using WriteOff.Game.Player;
 
 namespace WriteOff.Game.Hud;
@@ -13,16 +10,17 @@ namespace WriteOff.Game.Hud;
 /// </summary>
 public partial class HudLayer : CanvasLayer
 {
-    private EvaPlayer? _player;
+    private HudInstruments? _instruments;
+    private HudOverlays? _overlays;
 
     [Export]
     public Label Speed { get; set; } = null!;
-
     [Export]
     public Label Tool { get; set; } = null!;
-
     [Export]
-    public Label Help { get; set; } = null!;
+    public Control Help { get; set; } = null!;
+    [Export]
+    public HudReadoutNodes Readouts { get; set; } = null!;
 
     /// <summary>Names the ship in the bay: its maker, era and length for a generated one.</summary>
     [Export]
@@ -43,11 +41,15 @@ public partial class HudLayer : CanvasLayer
     [Export]
     public ImpactNotice Impact { get; set; } = null!;
 
-    /// <summary>Starts showing the player's speed and tools, and lists every bound action in the help.</summary>
+    /// <summary>Starts showing the player's speed and tool, and prepares the categorized controls sheet.</summary>
     public void Watch(EvaPlayer player, ControlBindings controls)
     {
-        _player = player;
-        Help.Text = string.Join('\n', controls.Listed.Select(a => $"{InputBindings.Describe(a)}    {a.Label}"));
+        Readouts.HelpPrimary.Text = ControlsSheet.Left(controls);
+        Readouts.HelpSecondary.Text = ControlsSheet.Right(controls);
+        _instruments = new HudInstruments(this, player, controls);
+        _overlays = new HudOverlays(Help, Supplies, Inspection);
+        Help.Hide();
+        Supplies.Hide();
         SetProcess(true);
     }
 
@@ -64,36 +66,34 @@ public partial class HudLayer : CanvasLayer
     /// <summary>Shows what the rescue was and cost for <paramref name="seconds"/> of play, then hides it.</summary>
     public void ShowRescue(string notice, double seconds) => Rescue.Announce(notice, seconds);
 
-    /// <summary>Hides the suit's readouts, the supplies and the bay ship's name while the player is aboard.</summary>
+    /// <summary>Hides the suit's instruments and station status while the player is aboard.</summary>
     public void Board()
     {
-        System.Array.ForEach(SuitReadouts, label => label.Hide());
+        _overlays?.CloseStatus();
+        System.Array.ForEach(SuitReadouts, control => control.Hide());
+        Readouts.HideContext(Tool);
         SetProcess(false);
     }
 
-    /// <summary>Shows the suit's readouts, the supplies and the bay ship's name once the player is out again.</summary>
+    /// <summary>Restores the instruments, not the on-demand station status, outside the shuttle.</summary>
     public void Disembark()
     {
-        System.Array.ForEach(SuitReadouts, label => label.Show());
+        System.Array.ForEach(SuitReadouts, control => control.Show());
         SetProcess(true);
     }
 
-    public override void _Ready() => SetProcess(_player is not null);
+    public override void _Ready() => SetProcess(_instruments is not null);
 
-    public override void _Process(double delta)
-    {
-        Speed.Text = string.Create(CultureInfo.InvariantCulture, $"{_player!.Velocity.Length():0.0} m/s");
-        Tool.Text = _player.Tools.Readout;
-    }
+    public override void _Process(double delta) => _instruments!.Update();
 
-    // ASSUMPTION: the supplies hide in the cockpit too, because its scan column covers the same right edge.
-    private Label[] SuitReadouts => [Speed, Tool, Nameplate, Inspection, Supplies];
+    private Control[] SuitReadouts =>
+        [Speed, Nameplate, .. Readouts.Persistent];
 
     public override void _UnhandledInput(InputEvent @event)
     {
-        if (@event.IsActionPressed(UiActions.ToggleHelp))
+        if (_overlays?.Handle(@event, this) == true)
         {
-            Help.Visible = !Help.Visible;
+            GetViewport().SetInputAsHandled();
         }
     }
 }

@@ -28,6 +28,11 @@ public partial class StationStores : Node
     public BreakingBay Bay { get; set; } = null!;
 
     public StationDay Today => _today;
+
+    /// <summary>Primitive capture diagnostics; StationDay is not a Godot Variant.</summary>
+    public double CaptureHealth() => _today.Stored.Health;
+
+    public double CaptureMedicalTreatments() => _today.Stored.MedicalTreatments;
     public Catalogue Catalogue { get; private set; } = null!;
     public SuitAir SuitAir => _suitAir;
 
@@ -48,12 +53,7 @@ public partial class StationStores : Node
         Catalogue = new Catalogue(DataFiles.Load<ModuleTunables>("modules.json"), tender, tunables);
         _rescue = new StationRescue(this, distressTunables, healthTunables);
         _panel = new SuppliesPanel(Hud, Catalogue.Use, _suitAir);
-        if (OS.IsDebugBuild())
-        {
-            StoresDevKeys.AddTo(this, _suitAir, _rescue);
-            ShredderDevKeys.AddTo(this);
-            RemainsDevKeys.AddTo(this);
-        }
+        StoresDevKeys.Register(this, _suitAir, _rescue);
         Track(tender.Opening(new Upkeep(tunables).FirstDay()));
     }
 
@@ -65,7 +65,7 @@ public partial class StationStores : Node
         {
             Rescue();
         }
-        if (Input.IsActionJustPressed("use_medical_treatment"))
+        if (InputOwnership.CanUse("use_medical_treatment") && Input.IsActionJustPressed("use_medical_treatment"))
         {
             _medicalTreatment.Use(_today);
         }
@@ -84,15 +84,14 @@ public partial class StationStores : Node
     public void Sleep()
     {
         Bay.Ship.Discard(_today.ShredderRuns ? Bay.Drops.Hopper.Shred(Catalogue.Shredder) : []);
-        Track(new Upkeep(Catalogue.Use(_today)).EndDay(_today));
-        Tired.SetAwakeSeconds(0);
-        Woke?.Invoke(Waking.Slept);
+        Wake(new Upkeep(Catalogue.Use(_today)).EndDay(_today), Waking.Slept);
     }
 
-    private void Rescue()
+    private void Rescue() => Wake(_rescue.Carry(), Waking.Rescued);
+    private void Wake(StationDay today, Waking reason)
     {
-        Track(_rescue.Carry());
+        Track(today);
         Tired.SetAwakeSeconds(0);
-        Woke?.Invoke(Waking.Rescued);
+        Woke?.Invoke(reason);
     }
 }

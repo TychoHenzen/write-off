@@ -20,18 +20,16 @@ public static class RingMapAdriftCheck
         var tree = bay.GetTree();
         var ring = bay.GetNode<RingField>("Ring");
         var scattered = ring.Bodies.Where(body => !bay.Story.World.IsAnchor(body.Seed)).ToList();
-        SmokeChecks.ExpectEqual(await WreckMarks(bay), scattered.Count, "the wreck marks in the ring");
+        await SmokeChecks.Tap(tree, UiActions.RingMap);
+        SmokeChecks.ExpectEqual(WreckMarks(bay), scattered.Count, "the wreck marks in the ring");
 
         ring.Take(scattered[0]);
         await SmokeChecks.PhysicsFrames(tree, 2);
-        SmokeChecks.ExpectEqual(await WreckMarks(bay), scattered.Count - 1, "the wreck marks after a tow");
+        SmokeChecks.ExpectEqual(bay.Story.Map.Visible, true, "the map stays open while a wreck leaves");
+        SmokeChecks.ExpectEqual(WreckMarks(bay), scattered.Count - 1, "live wreck marks after a tow");
+        await SmokeChecks.Tap(tree, UiActions.RingMap);
     }
 
-    private static async Task<int> WreckMarks(BreakingBay bay)
-    {
-        await SmokeChecks.Tap(bay.GetTree(), UiActions.RingMap);
-        var marks = bay.Story.Map.Marks.Count(mark => mark.Kind == MapMarkKind.Wreck);
-        await SmokeChecks.Tap(bay.GetTree(), UiActions.RingMap);
-        return marks;
-    }
+    private static int WreckMarks(BreakingBay bay) =>
+        bay.Story.Map.Marks.Count(mark => mark.Kind == MapMarkKind.Wreck);
 }

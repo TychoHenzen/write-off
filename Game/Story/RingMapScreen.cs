@@ -1,6 +1,8 @@
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using WriteOff.Core.Story;
+using WriteOff.Game.Common;
 
 namespace WriteOff.Game.Story;
 
@@ -24,7 +26,7 @@ public partial class RingMapScreen : Control
     public IReadOnlyList<MapMark> Marks => _marks;
 
     /// <summary>The HUD's help text, hidden while the map is up.</summary>
-    public Label Help { get; set; } = null!;
+    public Control Help { get; set; } = null!;
 
     public override void _Ready()
     {
@@ -38,8 +40,19 @@ public partial class RingMapScreen : Control
     {
         (_band, _marks) = (band, marks);
         (_helpShown, Help.Visible) = (Help.Visible, false);
+        InputOwnership.Open(nameof(RingMapScreen));
         Fit();
         Show();
+    }
+
+    /// <summary>Refreshes markers while the simulation runs behind the map.</summary>
+    public void Refresh(IReadOnlyList<MapMark> marks)
+    {
+        if (!_marks.SequenceEqual(marks))
+        {
+            _marks = marks;
+            QueueRedraw();
+        }
     }
 
     /// <summary>Hides the map and puts the help text back as it was.</summary>
@@ -47,6 +60,7 @@ public partial class RingMapScreen : Control
     {
         Hide();
         Help.Visible = _helpShown;
+        InputOwnership.Close(nameof(RingMapScreen));
     }
 
     public override void _Draw()

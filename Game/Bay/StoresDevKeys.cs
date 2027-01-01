@@ -12,6 +12,16 @@ namespace WriteOff.Game.Bay;
 /// </summary>
 public static class StoresDevKeys
 {
+    internal static void Register(StationStores stores, SuitAir air, StationRescue rescue)
+    {
+        if (OS.IsDebugBuild())
+        {
+            AddTo(stores, air, rescue);
+            ShredderDevKeys.AddTo(stores);
+            RemainsDevKeys.AddTo(stores);
+        }
+    }
+
     /// <summary>
     /// Adds the keys <c>dev_suit_air_low</c>, <c>dev_stores_20_days</c>, <c>dev_sort_stock</c>,
     /// <c>dev_dock_worn_hauler</c>, <c>dev_set_off_cuts</c>, <c>dev_hold_use_tool</c> and <c>dev_release_use_tool</c>.

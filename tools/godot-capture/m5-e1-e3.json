@@ -1,0 +1,113 @@
+[
+  {
+    "name": "m5-fresh-start",
+    "eye": [
+      0,
+      0,
+      35
+    ],
+    "target": [
+      0,
+      -6,
+      -10
+    ],
+    "wait": 30
+  },
+  {
+    "name": "m5-controls-open",
+    "press": [
+      "toggle_help"
+    ],
+    "wait": 20
+  },
+  {
+    "name": "m5-escape-return",
+    "press": [
+      "release_mouse"
+    ],
+    "wait": 20
+  },
+  {
+    "name": "injury",
+    "examples": [
+      "E3"
+    ],
+    "press": [
+      "release_mouse",
+      "dev_health_workshop"
+    ],
+    "expect_health": 60,
+    "expect_treatments": 2,
+    "wait": 10,
+    "eye": [
+      0,
+      0,
+      35
+    ],
+    "target": [
+      25,
+      15,
+      -10
+    ]
+  },
+  {
+    "name": "low-air",
+    "examples": [
+      "E3"
+    ],
+    "press": [
+      "dev_health_full",
+      "dev_stores_20_days",
+      "dev_suit_air_low"
+    ],
+    "wait": 10,
+    "eye": [
+      0,
+      0,
+      35
+    ],
+    "target": [
+      25,
+      15,
+      -10
+    ]
+  },
+  {
+    "name": "rescue",
+    "examples": [
+      "E3"
+    ],
+    "press": [
+      "select_cutter",
+      "switch_cutter_mode"
+    ],
+    "ship_frame": true,
+    "eye": [
+      -6.651,
+      -1.653,
+      -3.348
+    ],
+    "target": [
+      -4.95,
+      -2.4,
+      -2.6083333
+    ],
+    "hold": [
+      "use_tool"
+    ],
+    "wait": 100,
+    "setup": [
+      "dev_health_fresh_wreck",
+      "dev_health_strip_skin",
+      "dev_health_rescue"
+    ],
+    "expect_health": 50
+  },
+  {
+    "name": "m5-rescue-notice",
+    "press": [
+      "end_day"
+    ],
+    "wait": 30
+  }
+]
