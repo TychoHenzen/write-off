@@ -47,6 +47,12 @@ public partial class PageScreen : PanelContainer
         Notice.Text = page.Notice;
         Notice.Visible = page.Notice.Length > 0;
         Body.Text = page.Body;
+        BuildActions(page);
+        Show();
+    }
+
+    private void BuildActions(PageText page)
+    {
         foreach (var child in Actions.GetChildren())
         {
             Actions.RemoveChild(child);
@@ -65,8 +71,6 @@ public partial class PageScreen : PanelContainer
             button.Pressed += () => ActionPressed?.Invoke(action.Action);
             Actions.AddChild(button);
         }
-
-        Show();
     }
 
     /// <summary>Takes the page down.</summary>
