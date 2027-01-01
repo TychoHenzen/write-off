@@ -10,6 +10,10 @@ public sealed class RingFrameBudget(Node owner, double millisecondsPerFrame = 4)
 {
     private readonly Stopwatch _work = Stopwatch.StartNew();
 
+    // More work per frame only while a fresh save replacement has input disabled.
+    public static RingFrameBudget ForRestore(Node owner) =>
+        owner.GetParent().ProcessMode == Node.ProcessModeEnum.Disabled ? new(owner, 12) : new(owner);
+
     public async ValueTask Checkpoint()
     {
         if (_work.Elapsed.TotalMilliseconds < millisecondsPerFrame)

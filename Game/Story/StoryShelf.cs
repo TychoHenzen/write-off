@@ -31,8 +31,10 @@ public static class StoryShelf
         if (restoreSeed is { } seed)
         {
             yard.Reseed(seed);
+            return yard;
         }
-        else if (bay.GetTree().CurrentScene == bay)
+
+        if (bay.GetTree().CurrentScene == bay)
         {
             yard.Reseed(Random.Shared.Next(1, int.MaxValue));
         }

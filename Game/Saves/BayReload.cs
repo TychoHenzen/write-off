@@ -23,13 +23,10 @@ public static class BayReload
         var current = tree.CurrentScene == old;
         var rollback = new BayRollback(desk, old, tree, current);
         var fresh = NewLike(old, game.WorldSeed ?? StoryShelf.FileSeed);
-        fresh.ProcessMode = Node.ProcessModeEnum.Disabled;
         Swap(old, fresh);
         // The fresh scene owns the detached rollback bay if the process exits mid-restore.
         fresh.TreeExiting += rollback.ReleaseDetached;
-        var opened = fresh.GetNode<SaveDesk>("SaveDesk");
-        opened.Folder = desk.Folder;
-        opened.Say("Loading saved game…");
+        var opened = LoadingDesk(fresh, desk.Folder);
         var failure = await Apply(opened, game);
         fresh.TreeExiting -= rollback.ReleaseDetached;
         if (failure is not null)
@@ -66,7 +63,16 @@ public static class BayReload
         bay.Name = old.Name;
         bay.ShipFile = old.ShipFile;
         bay.RestoreSeed = worldSeed;
+        bay.ProcessMode = Node.ProcessModeEnum.Disabled;
         return bay;
+    }
+
+    private static SaveDesk LoadingDesk(BreakingBay fresh, string folder)
+    {
+        var opened = fresh.GetNode<SaveDesk>("SaveDesk");
+        opened.Folder = folder;
+        opened.Say("Loading saved game…");
+        return opened;
     }
 
     private static void Swap(Node leaving, Node coming)
