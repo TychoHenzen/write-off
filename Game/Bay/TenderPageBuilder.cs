@@ -22,14 +22,21 @@ internal sealed class TenderPageBuilder(TradeTunables trade, ControlBindings con
         var board = Board(today);
         var stock = today.Stock.Plus(inBay);
         var hasHazmat = stock.Lots.Any(lot => lot.Channel == HazmatTerms.Channel);
-        var text = TenderReadout.Of(today, trade.Hazmat.ForBuyer(stock, buyer), board);
+        var saleStock = trade.Hazmat.ForBuyer(stock, buyer);
+        var text = TenderReadout.Of(today, saleStock, board)
+            .Replace("Selling all of it pays", "Market value before contracts", System.StringComparison.Ordinal);
         var selected = hasHazmat ? $" (hazmat buyer: {HazmatTerms.BuyerName(buyer)})" : string.Empty;
         var contractLines = contracts.Lines(today);
-        var body = $"{Joined(text + selected, contractLines)}\n\n{Hints(stock)}";
+        var delivery = contracts.Deliver(today, saleStock);
+        var contractPayout = delivery.Filled.Sum(offer => offer.Pays);
+        var marketRemainder = delivery.Remaining.Lots.Sum(board.Worth);
+        var quote = $"Contract payout: {contractPayout:#,0} cr; market remainder: {marketRemainder:#,0} cr; " +
+            $"total: {contractPayout + marketRemainder:#,0} cr";
+        var body = $"{Joined(text + selected, contractLines, quote)}\n\n{Hints(stock)}";
         return PageText.Plain(body) with
         {
             Actions = Actions(stock),
-            Cards = TenderCardBuilder.ForTender(text + selected, contractLines, buyer),
+            Cards = TenderCardBuilder.ForTender(text + selected, contractLines, quote, buyer),
         };
     }
 

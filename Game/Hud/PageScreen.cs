@@ -43,7 +43,12 @@ public partial class PageScreen : PanelContainer
     {
         InputOwnership.Open(nameof(PageScreen),
             page.Actions.Where(action => action.Enabled).Select(action => action.Action).Append(UiActions.EndDay)
-                .Where(action => action != UiActions.ClosePage), mouse: true);
+                .Where(action => action != UiActions.ClosePage)
+                .Concat(new StringName[]
+                {
+                    "ui_focus_next", "ui_focus_prev", "ui_accept", "ui_up", "ui_down", "ui_left", "ui_right",
+                }),
+            mouse: true);
         Headline.Text = page.Headline;
         Headline.Visible = page.Headline.Length > 0;
         Notice.Text = page.Notice;

@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using Godot;
 
 namespace WriteOff.Game.Hud;
@@ -26,5 +27,7 @@ internal static class PageActionButtons
             button.Pressed += () => pressed(action.Action);
             actions.AddChild(button);
         }
+
+        actions.GetChildren().OfType<Button>().FirstOrDefault(button => !button.Disabled)?.GrabFocus();
     }
 }

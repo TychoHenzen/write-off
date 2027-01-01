@@ -35,7 +35,7 @@ public partial class DayCycle : Node
             Stores.Catalogue,
             DataFiles.Load<ControlBindings>("controls.json"));
         _desk = new DayDesk(Stores, Page, pages);
-        _input = new DayCycleInput(Page, Hangar, _desk, _keys);
+        _input = new DayCycleInput(Page, Hangar, _desk, _keys, () => Stores.Bay.Story.Map.Visible);
         var tender = new TenderDesk(Stores, new Tender(_trade), pages);
         var counter = new TenderCounter(tender, _desk, notice => Hud.ShowRescue(notice, _trade.NoticeSeconds));
         counter.Bind(_keys);
@@ -51,12 +51,17 @@ public partial class DayCycle : Node
         _keys[UiActions.ShortSleep] = () => _desk.Sleep(4);
         _keys[UiActions.Cook] = _desk.Cook;
         _keys[UiActions.ReviewFinds] = () => _desk.Toggle(DayPage.Finds);
-        _keys[UiActions.RingMap] = () =>
+        _keys[UiActions.RingMap] = () => Stores.Bay.Story.OpenMap();
+        _keys[UiActions.PriceBoard] = () =>
         {
-            _desk.Close();
-            Stores.Bay.Story.OpenMap();
+            if (_desk.Page == DayPage.Prices)
+            {
+                _desk.Show(DayPage.Dawn);
+                return;
+            }
+
+            _desk.Toggle(DayPage.Prices);
         };
-        _keys[UiActions.PriceBoard] = () => _desk.Toggle(DayPage.Prices);
         _keys[UiActions.BoardShuttle] = _desk.Close;
     }
 

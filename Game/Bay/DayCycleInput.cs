@@ -8,11 +8,11 @@ using WriteOff.Game.Shuttle;
 namespace WriteOff.Game.Bay;
 
 internal sealed class DayCycleInput(PageScreen page, ShuttleHangar hangar, DayDesk desk,
-    IReadOnlyDictionary<StringName, System.Action> keys)
+    IReadOnlyDictionary<StringName, System.Action> keys, System.Func<bool> mapOpen)
 {
     public void Handle(InputEvent input, Viewport viewport)
     {
-        if (page.IsOpen && input.IsActionPressed(UiActions.ReleaseMouse))
+        if (page.IsOpen && !mapOpen() && input.IsActionPressed(UiActions.ReleaseMouse))
         {
             desk.Close();
             viewport.SetInputAsHandled();
@@ -27,6 +27,12 @@ internal sealed class DayCycleInput(PageScreen page, ShuttleHangar hangar, DayDe
 
         foreach (var key in keys)
         {
+            if (input is InputEventKey && page.GetViewport().GuiGetFocusOwner() is Button &&
+                key.Key == UiActions.EndDay)
+            {
+                continue;
+            }
+
             if (input.IsActionPressed(key.Key))
             {
                 key.Value();

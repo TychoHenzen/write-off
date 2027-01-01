@@ -8,9 +8,10 @@ namespace WriteOff.Game.Bay;
 /// <summary>Turns Tender and catalogue readouts into grouped cards with selected options marked.</summary>
 internal static class TenderCardBuilder
 {
-    public static IReadOnlyList<PageCard> ForTender(string text, string contracts, HazmatBuyer buyer)
+    public static IReadOnlyList<PageCard> ForTender(string text, string contracts, string quote, HazmatBuyer buyer)
     {
         var cards = Lines(Join(text, contracts).Split('\n').Skip(1)).ToList();
+        cards.Add(new PageCard("Settlement", quote));
         if (text.Contains("(hazmat buyer:", System.StringComparison.Ordinal))
         {
             cards.Add(new PageCard("Hazmat buyer", HazmatTerms.BuyerName(buyer), true));
