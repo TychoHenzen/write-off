@@ -37,6 +37,7 @@ public partial class DaySmoke : Node
         await new DaySmokeNight(Bay).NightAndDawn(tree, page);
         SmokeChecks.ExpectEqual(Bay.Stores.Today.Number, 2, "the day after sleeping");
         ExpectDawn(page, before);
+        await new DaySmokeDawnViews(Bay).Check(tree, page);
         await ContinueDay(tree, page, wreck);
         SmokeChecks.Pass(this);
     }

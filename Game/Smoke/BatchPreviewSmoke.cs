@@ -48,6 +48,7 @@ public partial class BatchPreviewSmoke : Node
         // The preview draws over the day's page, so the page takes no click meant for a card.
         await SmokeChecks.Tap(GetTree(), UiActions.PriceBoard);
         await SmokeChecks.Tap(GetTree(), UiActions.PriceBoard);
+        await SmokeChecks.Tap(GetTree(), UiActions.ReleaseMouse);
         await SmokeChecks.Tap(GetTree(), UiActions.BatchPreview);
         var list = Bay.GetNode<SaveList>("SaveList");
         SmokeChecks.ExpectAbove(list.Layer, Bay.Batch.Layer, "the layer of the list of saves, over the preview's");

@@ -6,43 +6,28 @@
     "wait": 20
   },
   {
-    "name": "review-finds",
+    "name": "review_finds",
     "press": ["review_finds"],
     "wait": 20
   },
   {
-    "name": "close-find-review",
-    "press": ["release_mouse"],
-    "wait": 20
-  },
-  {
-    "name": "open-night-plan",
-    "press": ["end_day"],
-    "wait": 20
-  },
-  {
-    "name": "meal-plan",
-    "press": ["cook"],
-    "wait": 20
-  },
-  {
     "name": "day-two-hab",
-    "press": ["short_sleep"],
+    "press": ["release_mouse", "end_day", "short_sleep"],
     "wait": 20
   },
   {
-    "name": "close-day-two-hab",
-    "press": ["end_day"],
+    "name": "ring_map",
+    "press": ["ring_map"],
     "wait": 20
   },
   {
-    "name": "open-day-two-night",
-    "press": ["end_day"],
+    "name": "price_board",
+    "press": ["release_mouse", "price_board"],
     "wait": 20
   },
   {
     "name": "day-three-hab",
-    "press": ["short_sleep"],
+    "press": ["price_board", "end_day", "end_day", "short_sleep"],
     "wait": 20
   },
   {
@@ -73,11 +58,6 @@
   {
     "name": "module-build",
     "press": ["buy_supply"],
-    "wait": 20
-  },
-  {
-    "name": "ring-scan",
-    "press": ["release_mouse", "ring_map"],
     "wait": 20
   }
 ]

@@ -22,11 +22,12 @@ internal sealed class DaySmokeNight(BreakingBay bay)
     {
         await SmokeChecks.Tap(tree, UiActions.EndDay);
         ExpectNightCards(page);
-        await SmokeGui.Click(tree, FindAction(page, "Cook next meal"));
+        await NightPageChecks.CheckKeyboardNavigation(tree, page);
         SmokeChecks.ExpectEqual(page.Notice.Text.Contains("Meal planned:"), true,
             $"the cooked meal result {page.Notice.Text}");
         await SmokeGui.Click(tree, FindAction(page, "Review finds"));
         SmokeChecks.ExpectEqual(page.Headline.Text, "Today's finds", "the day-find review page");
+        NightPageChecks.ExpectFindCards(Bay, page);
         await SmokeGui.Click(tree, FindAction(page, "Close"));
         await SmokeChecks.Tap(tree, UiActions.EndDay);
         await SmokeChecks.Tap(tree, UiActions.OpenSupplies);
@@ -71,9 +72,11 @@ internal sealed class DaySmokeNight(BreakingBay bay)
         SmokeChecks.ExpectEqual(Bay.Stores.Today, night, "the day after cancelling sleep");
         await SmokeChecks.Tap(tree, UiActions.EndDay);
         var day = Bay.Stores.Today.Number;
-        await SmokeChecks.Tap(tree, UiActions.ReleaseMouse);
+        await NightPageChecks.TapKey(tree, Key.Escape);
         SmokeChecks.ExpectEqual(page.IsOpen, false, "whether Escape closes the night view");
         SmokeChecks.ExpectEqual(Bay.Stores.Today.Number, day, "whether Escape leaves the day unchanged");
+        SmokeChecks.ExpectEqual(InputOwnership.GameplayEnabled, true, "whether Escape restores gameplay input");
+        SmokeChecks.ExpectEqual(Bay.Story.Map.Visible, false, "whether Escape opens the ring scan");
     }
 
     private static async Task ChooseShortSleep(SceneTree tree, PageScreen page)
@@ -84,4 +87,5 @@ internal sealed class DaySmokeNight(BreakingBay bay)
 
     private static Button FindAction(PageScreen page, string label) =>
         page.Actions.GetChildren().OfType<Button>().Single(button => button.Text == label);
+
 }

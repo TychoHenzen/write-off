@@ -53,6 +53,7 @@ public partial class TenderSmoke : Node
     {
         var credits = Bay.Stores.Today.Credits;
         SmokeChecks.ExpectEqual(Bay.Stores.Today.Number, day, "the day");
+        await SmokeChecks.Tap(tree, UiActions.ReleaseMouse);
         await SmokeChecks.Tap(tree, UiActions.OpenSupplies);
         SmokeChecks.ExpectEqual(page.IsOpen, false, $"whether the supply screen is up on day {day}");
         await SmokeChecks.Tap(tree, UiActions.OpenTender);
