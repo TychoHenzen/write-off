@@ -2,7 +2,6 @@ using System.Linq;
 using Godot;
 using WriteOff.Core.Controls;
 using WriteOff.Core.Power;
-using WriteOff.Core.Readouts;
 using WriteOff.Core.Sorting;
 using WriteOff.Core.Station;
 using WriteOff.Core.Survival;
@@ -34,16 +33,12 @@ public sealed class DayPages(TradeTunables trade, Catalogue catalogue, ControlBi
         var runway = new Runway(catalogue.Use(today)).Days(today, Board(today));
         var hints = new[] { Hint(UiActions.EndDay, "sleep until dawn"), Hint(UiActions.PriceBoard, "today's prices") };
         var night = $"{_power.Line(today.BatteryBanks)}\n{NightReadout.Of(today, trade)}";
-        var cards = Board(today).Needs.Select(kind => NeedCard(kind, today)).ToList();
-        cards.Insert(0, new PageCard("Station", string.Join('\n', NightReadout.Of(today, trade).Split('\n').Skip(1))));
-        var powerAt = cards.FindIndex(card => card.Heading == "Power");
-        cards[powerAt] = cards[powerAt] with { Details = $"{cards[powerAt].Details}\n{_power.Line(today.BatteryBanks)}" };
         return new PageText(NightReadout.Headline(runway), $"{night}\n\n{string.Join("   ", hints)}")
         {
             Actions = [new(UiActions.EndDay, "Sleep until dawn"), new(UiActions.PriceBoard, "Price board"),
                 new(UiActions.OpenSupplies, trade.Calls(today.Number) ? "Supplies" : "Supplies (Tender away)",
                     trade.Calls(today.Number)), new(UiActions.ClosePage, "Cancel")],
-            Cards = cards,
+            Cards = NightCards.Of(today, Board(today), catalogue, _power, trade),
         };
     }
 
@@ -84,18 +79,6 @@ public sealed class DayPages(TradeTunables trade, Catalogue catalogue, ControlBi
     }
 
     private static string Joined(params string[] texts) => string.Join('\n', texts.Where(text => text.Length > 0));
-    private PageCard NeedCard(SupplyKind kind, StationDay today)
-    {
-        var need = SupplyNeed.Of(kind);
-        var held = need.InStore(today.Stored);
-        var use = need.DailyUse(catalogue.Use(today));
-        var amount = use > 0
-            ? $"{need.Amount(held)} in store\n{Wording.Invariant($"{held / use:0.#} days")} at {need.Amount(use)} per day"
-            : $"{need.Amount(held)} in store" +
-                (kind == SupplyKind.Medical ? "\nUsed after an injury" : string.Empty);
-        return new PageCard(need.Label, amount);
-    }
-
     private string Hint(StringName action, string what) => string.Concat(Keys(action), ": ", what);
 
     private string Keys(StringName action) =>

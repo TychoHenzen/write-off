@@ -65,9 +65,10 @@ public partial class DaySmoke : Node
             ["Station", "Food", "Water", "Oxygen", "Power", "Shuttle fuel", "Suit and tool stock", "Medical"]),
             true,
             $"the rendered night card headings {headings}");
-        SupplyScreenChecks.ExpectFits(page);
+        PageChecks.ExpectFits(page);
         SmokeChecks.ExpectEqual(Bay.Stores.Today.Number, 1, "the day while the night screen is up");
-        var supplies = page.Actions.GetChildren().OfType<Button>().Single(button => button.Text == "Supplies (Tender away)");
+        var supplies = page.Actions.GetChildren().OfType<Button>()
+            .Single(button => button.Text == "Supplies (Tender away)");
         SmokeChecks.ExpectEqual(supplies.Disabled, true, "whether unavailable supplies are disabled at night");
         await SmokeChecks.Tap(tree, UiActions.OpenSupplies);
         SmokeChecks.ExpectEqual(page.IsOpen, true, "whether a disabled supplies action leaves the night page open");

@@ -83,7 +83,8 @@ public sealed class Catalogue(ModuleTunables modules, Tender tender, SurvivalTun
     {
         var days = module.PaybackDays(daily, board);
         var payback = days is null ? "never pays for itself" : $"pays back in {Wording.Counted(days.Value, "day")}";
-        return Wording.Invariant($"{module.Name}: {module.Price:#,0} cr, {payback}{Affordability(module.Price, credits)}");
+        return Wording.Invariant(
+            $"{module.Name}: {module.Price:#,0} cr, {payback}{Affordability(module.Price, credits)}");
     }
 
     private static string Affordability(double price, double credits) =>

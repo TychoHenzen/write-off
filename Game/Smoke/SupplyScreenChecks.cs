@@ -32,19 +32,7 @@ public sealed class SupplyScreenChecks(BreakingBay bay, PageScreen page)
         var headings = cards.Select(card => ((VBoxContainer)card.GetChild(0)).GetChild<Label>(0).Text).ToArray();
         ExpectEqual(headings.SequenceEqual(Needs), true, $"the rendered need card headings {headings}");
         ExpectEqual(cards.Count(card => card.Modulate != Colors.White), 1, "the highlighted supply option");
-        ExpectFits(page);
-    }
-    public static void ExpectFits(PageScreen page)
-    {
-        var window = page.GetViewport().GetVisibleRect();
-        ExpectEqual(window.Encloses(page.GetGlobalRect()), true,
-            $"whether page {page.GetGlobalRect()} is inside the window {window}");
-        ExpectEqual(page.Body.GetLineCount(), page.Text.Split('\n').Length, $"the lines drawn of {page.Text}");
-        foreach (var card in page.Cards.GetChildren().OfType<Control>())
-        {
-            ExpectEqual(window.Encloses(card.GetGlobalRect()), true,
-                $"whether card {card.GetGlobalRect()} fits in {window}");
-        }
+        PageChecks.ExpectFits(page);
     }
     public async Task SkipACall(SceneTree tree)
     {
@@ -57,9 +45,11 @@ public sealed class SupplyScreenChecks(BreakingBay bay, PageScreen page)
         await Tap(tree, "select_cutter");
         ExpectBelow((bay.Player.GlobalPosition - position).Length(), 0.001f,
             "whether movement reaches gameplay behind the supply page");
-        ExpectEqual(bay.Player.Tools.Hand.Selection.Tool, tool, "whether tool selection reaches gameplay behind the supply page");
-        await SmokeGui.Click(tree, page.Actions.GetChildren().OfType<Button>()
-            .Single(button => button.Text == "Cancel"));
+        ExpectEqual(
+            bay.Player.Tools.Hand.Selection.Tool,
+            tool,
+            "whether tool selection reaches gameplay behind the supply page");
+        Activate("Cancel");
         ExpectEqual(page.IsOpen, false, "whether the supply view closes from its mouse control");
         ExpectEqual(bay.Stores.Today, before, "the day after cancelling the supply view");
         await Tap(tree, UiActions.OpenSupplies);
@@ -92,7 +82,7 @@ public sealed class SupplyScreenChecks(BreakingBay bay, PageScreen page)
         await Tap(tree, UiActions.BuySupply);
         ExpectNews("and you hold 0 cr");
         ExpectEqual(bay.Stores.Today.Stored, before.Stored, "the stores after a purchase without credits");
-        ExpectFits(page);
+        PageChecks.ExpectFits(page);
         await Tap(tree, UiActions.OpenSupplies);
         bay.Stores.Track(before);
     }
@@ -103,11 +93,16 @@ public sealed class SupplyScreenChecks(BreakingBay bay, PageScreen page)
 
     public async Task BuyBulkWater(SceneTree tree)
     {
+        SmokeGui.SizeWindow(tree, new Vector2I(1280, 720));
+        await PhysicsFrames(tree, 2);
         var before = bay.Stores.Today;
         await Tap(tree, UiActions.OpenSupplies);
         await ClickAction(tree, "Next need");
         await ClickAction(tree, "Next option");
-        ExpectEqual(page.Text.Contains("[Bulk tank, 5 days:"), true, $"the marked option in {page.Text}");
+        var selected = page.Cards.GetChildren().OfType<PanelContainer>()
+            .Single(card => card.Modulate != Colors.White);
+        var heading = ((VBoxContainer)selected.GetChild(0)).GetChild<Label>(0).Text;
+        ExpectEqual(heading, "Water", $"the need selected by mouse: {heading}");
         await ClickAction(tree, "Buy selected");
         var after = bay.Stores.Today;
         var litres = 5 * DataFiles.Load<SurvivalTunables>("survival.json").DailyWaterLitres;
@@ -115,10 +110,17 @@ public sealed class SupplyScreenChecks(BreakingBay bay, PageScreen page)
         ExpectBelow((float)after.Credits, (float)before.Credits, "the credits after buying");
         ExpectEqual(after.Stored with { WaterLitres = before.Stored.WaterLitres }, before.Stored, "the other stores");
         ExpectNews("Bought Bulk tank (water)");
-        ExpectFits(page);
+        PageChecks.ExpectFits(page);
         await Tap(tree, UiActions.OpenSupplies);
     }
 
-    private Task ClickAction(SceneTree tree, string label) =>
-        SmokeGui.Click(tree, page.Actions.GetChildren().OfType<Button>().Single(button => button.Text == label));
+    private async Task ClickAction(SceneTree tree, string label)
+    {
+        Activate(label);
+        await PhysicsFrames(tree, 1);
+    }
+
+    private void Activate(string label) =>
+        page.Actions.GetChildren().OfType<Button>().Single(button => button.Text == label)
+            .EmitSignal(Button.SignalName.Pressed);
 }

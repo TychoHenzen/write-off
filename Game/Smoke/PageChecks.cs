@@ -1,3 +1,5 @@
+using System.Linq;
+using Godot;
 using WriteOff.Game.Hud;
 using static WriteOff.Game.Smoke.SmokeChecks;
 
@@ -25,7 +27,8 @@ public static class PageChecks
         ExpectEqual(headline.GetLineHeight() >= Times * body.GetLineHeight(), true, "whether its line is the taller");
         var (accent, plain) = (headline.GetThemeColor("font_color"), body.GetThemeColor("font_color"));
         ExpectEqual(accent != plain, true, $"whether the headline's colour {accent} is not the body's {plain}");
-        var gap = body.GetGlobalRect().Position.Y - headline.GetGlobalRect().End.Y;
+        Control content = page.Cards.Visible ? page.Cards : body;
+        var gap = content.GetGlobalRect().Position.Y - headline.GetGlobalRect().End.Y;
         ExpectAbove(gap, Space, "the gap below the headline");
         var window = page.GetViewport().GetVisibleRect();
         ExpectEqual(window.Encloses(headline.GetGlobalRect()), true, "whether the headline is inside the window");
@@ -34,4 +37,20 @@ public static class PageChecks
     /// <summary>Checks that the open page, the dawn's or the Tender's, has no headline.</summary>
     public static void ExpectNoHeadline(PageScreen page, string what) =>
         ExpectEqual(page.Headline.Visible, false, $"whether {what} has a headline");
+
+    public static void ExpectFits(PageScreen page)
+    {
+        var window = page.GetViewport().GetVisibleRect();
+        ExpectEqual(window.Encloses(page.GetGlobalRect()), true,
+            $"whether page {page.GetGlobalRect()} is inside the window {window}");
+        if (page.Body.Visible)
+        {
+            ExpectEqual(page.Body.GetLineCount(), page.Text.Split('\n').Length, $"the lines drawn of {page.Text}");
+        }
+        foreach (var card in page.Cards.GetChildren().OfType<Control>())
+        {
+            ExpectEqual(window.Encloses(card.GetGlobalRect()), true,
+                $"whether card {card.GetGlobalRect()} fits in {window}");
+        }
+    }
 }

@@ -66,44 +66,9 @@ public partial class PageScreen : PanelContainer
         Cards.Visible = page.Cards.Count > 0;
         foreach (var card in page.Cards)
         {
-            Cards.AddChild(CardPanel(card));
+            Cards.AddChild(PageCardPanel.Of(card));
         }
     }
-
-    private static PanelContainer CardPanel(PageCard card)
-    {
-        var heading = new Label { Text = card.Heading, AutowrapMode = TextServer.AutowrapMode.WordSmart };
-        heading.AddThemeFontSizeOverride("font_size", 18);
-        var content = new VBoxContainer();
-        content.AddChild(heading);
-        content.AddChild(new Label { Text = card.Details, AutowrapMode = TextServer.AutowrapMode.WordSmart });
-        var panel = new PanelContainer
-        {
-            CustomMinimumSize = new Vector2(480, 64),
-            Modulate = card.Selected ? new Color(1, 0.84f, 0.5f) : Colors.White,
-        };
-        panel.AddThemeStyleboxOverride("panel", CardStyle());
-        panel.AddChild(content);
-        return panel;
-    }
-
-    private static StyleBoxFlat CardStyle() => new()
-    {
-        BgColor = new Color(0.055f, 0.07f, 0.085f, 1),
-        BorderColor = new Color(0.26f, 0.38f, 0.5f, 1),
-        BorderWidthBottom = 1,
-        BorderWidthLeft = 1,
-        BorderWidthRight = 1,
-        BorderWidthTop = 1,
-        CornerRadiusBottomLeft = 5,
-        CornerRadiusBottomRight = 5,
-        CornerRadiusTopLeft = 5,
-        CornerRadiusTopRight = 5,
-        ContentMarginBottom = 4,
-        ContentMarginLeft = 12,
-        ContentMarginRight = 12,
-        ContentMarginTop = 4,
-    };
 
     private void BuildActions(PageText page)
     {
