@@ -11,9 +11,20 @@ function optionsOfTheCommandLine_ResolveAgainstTheWorkingFolder() {
     godot: "g",
     shots: resolve(cwd, "s.json"),
     out: resolve(cwd, "o"),
+    resolution: "1280x720",
     project: resolve(cwd, "p"),
     timeoutMs: 600000,
   });
+}
+
+function resolutionOfTheCommandLine_IsPassedThrough() {
+  const options = readOptions(["--godot=g", "--shots=s.json", "--out=o", "--resolution=1920x1080"]);
+  assert.equal(options.resolution, "1920x1080");
+}
+
+function invalidResolution_NamesTheExpectedFormat() {
+  const argv = ["--godot=g", "--shots=s.json", "--out=o", "--resolution=wide"];
+  assert.throws(() => readOptions(argv), /--resolution must be WIDTHxHEIGHT/);
 }
 
 function missingShots_NamesTheOption() {
@@ -75,6 +86,8 @@ function unknownNestedKey_IsRejectedBeforeOutputOrBuild(world) {
 
 export const SHOT_OPTION_CASES = {
   optionsOfTheCommandLine_ResolveAgainstTheWorkingFolder,
+  resolutionOfTheCommandLine_IsPassedThrough,
+  invalidResolution_NamesTheExpectedFormat,
   missingShots_NamesTheOption,
   publishedHealthAndSurgeShots_AreAccepted,
   toolAndStateCapture_UseStableExportAndPrimitiveBridge,

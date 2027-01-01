@@ -25,9 +25,13 @@ export function readOptions(argv, cwd = process.cwd()) {
     godot: flags.get("godot") || process.env.GODOT,
     shots: flags.get("shots"),
     out: flags.get("out"),
+    resolution: flags.get("resolution") || "1280x720",
     project: resolve(cwd, flags.get("project") || "."),
     timeoutMs: timeoutOf(flags),
   };
+  if (!/^[1-9]\d*x[1-9]\d*$/.test(options.resolution)) {
+    throw new Error("--resolution must be WIDTHxHEIGHT with positive whole numbers.");
+  }
   for (const name of ["godot", "shots", "out"]) {
     if (!options[name]) throw new Error(`Pass --${name}=<value>.`);
   }
