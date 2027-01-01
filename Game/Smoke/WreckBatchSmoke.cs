@@ -24,11 +24,16 @@ public partial class WreckBatchSmoke : Node
         var wreck = Ring.Bodies[0];
         var parts = wreck.RenderBatches.Chunks.SelectMany(chunk => chunk.Parts).ToList();
 
-        var part = parts.First();
+        var part = parts.First(entry => entry.Signs.Count > 0);
+        var sign = part.Signs[0];
+        var signLocal = sign.Transform;
+        await SmokeChecks.PhysicsFrames(GetTree(), 5);
+        SmokeChecks.ExpectEqual(sign.GlobalTransform.IsEqualApprox(wreck.GlobalTransform * signLocal), true, "the original sign follows the tumbling wreck");
         var bounds = WreckParts.PointOf(wreck, part.Id.Value);
         SmokeChecks.ExpectBelow(bounds.DistanceTo(wreck.ToGlobal(part.HullMesh.GetAabb().GetCenter())), 0.001f, "the cut target's exact world position");
         var mesh = WreckParts.Detach(wreck, part.Id.Value);
-        SmokeChecks.ExpectEqual(mesh.Mesh == part.HullMesh, true, "the actual mesh restored for cargo");
+        SmokeChecks.ExpectEqual(mesh.Mesh == part.HullMesh && !mesh.TopLevel, true, "the actual mesh and body transform restored for cargo");
+        SmokeChecks.ExpectEqual(sign.GetParent() == mesh && sign.Transform.IsEqualApprox(signLocal), true, "the original sign restored for cargo");
         SmokeChecks.ExpectEqual(PartNodes.OverlayOf(wreck, part.Id).Mesh == part.PaintMesh, true, "the actual scanner paint restored for cargo");
         mesh.QueueFree();
         await SmokeChecks.PhysicsFrames(GetTree(), 2);
@@ -45,6 +50,8 @@ public partial class WreckBatchSmoke : Node
     {
         var parts = body.RenderBatches.Chunks.SelectMany(chunk => chunk.Parts).ToList();
         SmokeChecks.ExpectEqual(parts.Count, body.GetChildren().OfType<CollisionShape3D>().Count(), "the original collision shapes and batched parts");
+        SmokeChecks.ExpectEqual(parts.All(part => PartNodes.MeshOf(body, part.Id) == part.Hull && part.Hull.TopLevel && part.Hull.Mesh is null
+            && part.Signs.All(sign => sign.GetParent() == body)), true, "the original source nodes remain queryable and signs stay live" );
         foreach (var chunk in body.RenderBatches.Chunks)
         {
             CheckChunk(chunk);
