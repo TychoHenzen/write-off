@@ -31,6 +31,10 @@ public sealed class SupplyScreenChecks(BreakingBay bay, PageScreen page)
         var headings = cards.Select(card => ((VBoxContainer)card.GetChild(0)).GetChild<Label>(0).Text).ToArray();
         ExpectEqual(headings.SequenceEqual(Needs), true, $"the rendered need card headings {headings}");
         ExpectEqual(cards.Count(card => card.Modulate != Colors.White), 1, "the highlighted supply option");
+        var food = cards.Single(card => ((VBoxContainer)card.GetChild(0)).GetChild<Label>(0).Text == "Food");
+        var foodLines = ((VBoxContainer)food.GetChild(0)).GetChild<Label>(1).Text.Split('\n');
+        ExpectEqual(foodLines.Count(line => line.Contains("cr", StringComparison.Ordinal)) >= 4, true,
+            "whether each food option has its own readable line alongside credits");
         PageChecks.ExpectFits(page);
     }
     public async Task SkipACall(SceneTree tree)

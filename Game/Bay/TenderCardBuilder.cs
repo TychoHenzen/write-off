@@ -23,7 +23,7 @@ internal static class TenderCardBuilder
     {
         var lines = text.Split('\n', System.StringSplitOptions.RemoveEmptyEntries);
         var cards = lines.Skip(2).Chunk(2)
-            .Select(pair => SupplyCard(pair[0], pair[1]))
+            .Select(pair => SupplyCard(pair[0], pair[1].Replace("   ", "\n")))
             .ToArray();
         return WithCredits(cards, lines[0]);
     }

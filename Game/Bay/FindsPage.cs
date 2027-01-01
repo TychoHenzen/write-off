@@ -27,6 +27,6 @@ internal static class FindsPage
     private static PageCard StockCard(StockLot lot)
     {
         var grade = lot.Grade is { } value ? $", grade {value}" : string.Empty;
-        return new PageCard(lot.Name, $"{lot.Kilograms:#,0.#} kg{grade}");
+        return new PageCard(lot.Channel.Replace('_', ' '), $"{lot.Kilograms:#,0.#} kg{grade}");
     }
 }
