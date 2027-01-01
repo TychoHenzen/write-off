@@ -14,24 +14,24 @@ public static class GrainBodies
     // Three axes, and half of each diameter is a radius.
     private const float AxesAndHalves = 6;
     private const int GrainsPerBody = 64;
-    private const int ShapesPerFrame = 64;
 
     /// <summary>Adds grain collisions in spatial groups without blocking a frame on the full ring.</summary>
-    public static async Task AddTo(Node3D ring, IReadOnlyList<Grain> grains)
+    public static async Task AddTo(Node3D ring, IReadOnlyList<Grain> grains, RingFrameBudget budget)
     {
         var grid = Grid.Of(grains);
         var groups = grains.GroupBy(grain => Cell(grain.Position, grid));
 
         foreach (var group in groups.OrderBy(group => group.Key.X).ThenBy(group => group.Key.Y))
         {
-            await AddGroup(ring, group, grid);
+            await AddGroup(ring, group, grid, budget);
         }
     }
 
     private static async Task AddGroup(
         Node3D ring,
         IGrouping<Vector2I, Grain> group,
-        Grid grid)
+        Grid grid,
+        RingFrameBudget budget)
     {
         var origin = Origin(group.Key, grid);
         var body = new StaticBody3D
@@ -42,33 +42,23 @@ public static class GrainBodies
             CollisionMask = 0,
         };
         ring.AddChild(body);
-        var shapesAdded = await AddShapes(group, new ShapeBatch(ring, body, origin));
-        if (shapesAdded > 0)
-        {
-            await ring.ToSignal(ring.GetTree(), SceneTree.SignalName.ProcessFrame);
-        }
+        await AddShapes(group, body, origin, budget);
     }
-    private static async Task<int> AddShapes(
+    private static async Task AddShapes(
         IGrouping<Vector2I, Grain> group,
-        ShapeBatch batch)
+        StaticBody3D body,
+        Vector3 origin,
+        RingFrameBudget budget)
     {
-        var shapesAdded = 0;
         foreach (var grain in group)
         {
-            batch.Body.AddChild(new CollisionShape3D
+            body.AddChild(new CollisionShape3D
             {
                 Shape = new SphereShape3D { Radius = Radius(grain) },
-                Position = grain.Position.ToGodot() - batch.Origin,
+                Position = grain.Position.ToGodot() - origin,
             });
-            shapesAdded++;
-            if (shapesAdded == ShapesPerFrame)
-            {
-                shapesAdded = 0;
-                await batch.Ring.ToSignal(batch.Ring.GetTree(), SceneTree.SignalName.ProcessFrame);
-            }
+            await budget.Checkpoint();
         }
-
-        return shapesAdded;
     }
     private readonly record struct Axis(float Minimum, float Span, int Cells);
     private readonly record struct Grid(Axis X, Axis Z)
@@ -83,7 +73,6 @@ public static class GrainBodies
             return new Grid(new Axis(minX, width, cells), new Axis(minZ, depth, cells));
         }
     }
-    private readonly record struct ShapeBatch(Node3D Ring, StaticBody3D Body, Vector3 Origin);
     private static Vector2I Cell(System.Numerics.Vector3 position, Grid grid) =>
         new(Cell(position.X, grid.X), Cell(position.Z, grid.Z));
 

@@ -30,7 +30,7 @@ public static class PartNodes
             CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
         });
         body.AddChild(mesh);
-        Reshape(body, part, look);
+        Draw(body, part, look);
         PartSigns.Add(mesh, part, look);
         DeadScreens.Show(mesh, part);
     }
@@ -39,6 +39,11 @@ public static class PartNodes
     public static void Reshape(Node body, Part part, PartLook look)
     {
         body.GetNode<CollisionShape3D>(part.Id.Value).Shape = BuildShape(part.Shape);
+        Draw(body, part, look);
+    }
+
+    private static void Draw(Node body, Part part, PartLook look)
+    {
         var mesh = MeshOf(body, part.Id);
         mesh.Mesh = MeshFor(part, look);
         mesh.MaterialOverlay = look.Mark;

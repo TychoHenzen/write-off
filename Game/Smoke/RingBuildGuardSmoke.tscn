@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Smoke/RingBuildGuardSmoke.cs" id="1_smoke"]
+[ext_resource type="PackedScene" path="res://Game/Bay/Bay.tscn" id="2_bay"]
+
+[node name="RingBuildGuardSmoke" type="Node" node_paths=PackedStringArray("Desk")]
+script = ExtResource("1_smoke")
+Desk = NodePath("Bay/SaveDesk")
+metadata/smoke_frames = 1800
+
+[node name="Bay" parent="." instance=ExtResource("2_bay")]

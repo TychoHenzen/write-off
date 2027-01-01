@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using Godot;
 using WriteOff.Game.Common;
 
@@ -19,6 +20,16 @@ internal sealed class WreckRenderChunk(Node3D root, List<WreckRenderPart> parts)
         foreach (var group in parts.SelectMany(part => part.Surfaces()).GroupBy(surface => surface.Key))
         {
             root.AddChild(Merge(group));
+        }
+    }
+
+    public async Task BuildAsync(RingFrameBudget budget)
+    {
+        Nodes.Discard(root.GetChildren());
+        foreach (var group in parts.SelectMany(part => part.Surfaces()).GroupBy(surface => surface.Key))
+        {
+            root.AddChild(Merge(group));
+            await budget.Checkpoint();
         }
     }
 

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -35,6 +36,8 @@ public partial class RingField : Node3D
     /// <summary>The seed the next wreck the dump tug brings comes from. Set once the ring is built.</summary>
     public int NextSeed { get; set; }
     public bool IsBuilt => _buildTask?.IsCompletedSuccessfully == true;
+    public bool IsBuilding => _buildTask is { IsCompleted: false };
+    public bool IsBuildFailed => _buildTask is { IsFaulted: true };
     /// <summary>Whether the ring build task has finished successfully.</summary>
     public bool IsBuildComplete() => IsBuilt;
     /// <summary>How many wrecks have been registered so far.</summary>
@@ -42,9 +45,20 @@ public partial class RingField : Node3D
     /// <summary>Where each wreck's middle is now, in the world, for a wreck drifts and tumbles.</summary>
     public IReadOnlyList<Vector3> Middles => [.. _bodies.Select(body => body.Middle)];
     /// <summary>Builds the ring from the data files, unless it is built already.</summary>
-    public Task BuildAsync() => _buildTask ??= Build();
+    public Task BuildAsync() => _buildTask ??= Build(null, null);
 
-    private async Task Build()
+    /// <summary>Builds only the saved wrecks, avoiding a second generation of the original ring vessels.</summary>
+    public Task RestoreAsync(IReadOnlyList<int> seeds, Action<WreckBody, int> restore)
+    {
+        if (_buildTask is not null)
+        {
+            throw new InvalidOperationException("Restoring a ring requires a fresh bay.");
+        }
+
+        return _buildTask = Build(seeds, restore);
+    }
+
+    private async Task Build(IReadOnlyList<int>? savedSeeds, Action<WreckBody, int>? restore)
     {
         if (_layout is not null)
         {
@@ -53,17 +67,24 @@ public partial class RingField : Node3D
 
         _layout = DataFiles.Load<RingLayout>("ring.json");
         Position = _layout.Origin.ToGodot();
-        _wrecker = Wrecker.Loaded(Art, GetParent<BreakingBay>().Story.World.Seed);
-        var grains = _layout.Grains(_wrecker.World.Spots);
-        AddChild(GrainScatter.Of([.. grains.Where(grain => grain.Kind == GrainKind.Rock)], Rock));
-        AddChild(GrainScatter.Of([.. grains.Where(grain => grain.Kind == GrainKind.Ice)], Ice));
-        await GrainBodies.AddTo(this, grains);
-        var spots = _layout.Wrecks.Concat(_wrecker.World.Spots).ToList();
-        NextSeed = spots.Max(spot => spot.Seed) + 1;
-        foreach (var spot in spots)
+        _wrecker = Wrecker.Loaded(Art, GetParent<BreakingBay>().Berth.Yard);
+        var budget = new RingFrameBudget(this);
+        var worldSpots = _wrecker.World.Spots;
+        var layout = _layout;
+        var grains = await Task.Run(() => layout.Grains(worldSpots));
+        await budget.Checkpoint();
+        AddChild(await GrainScatter.Of([.. grains.Where(grain => grain.Kind == GrainKind.Rock)], Rock, budget));
+        AddChild(await GrainScatter.Of([.. grains.Where(grain => grain.Kind == GrainKind.Ice)], Ice, budget));
+        await GrainBodies.AddTo(this, grains, budget);
+        var original = layout.Wrecks.Concat(worldSpots).ToList();
+        NextSeed = original.Max(spot => spot.Seed) + 1;
+        var spots = savedSeeds is null ? original : savedSeeds.Select(seed => layout.Wrecks[0] with { Seed = seed }).ToList();
+        for (var index = 0; index < spots.Count; index++)
         {
-            Add(spot);
-            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            var ready = await _wrecker.BuildAsync(spots[index], budget);
+            var body = Add(ready);
+            restore?.Invoke(body, index);
+            await budget.Checkpoint();
         }
     }
 
@@ -86,9 +107,11 @@ public partial class RingField : Node3D
         _bodies.RemoveAt(number);
     }
 
-    private WreckBody Add(WreckSpot spot)
+    private WreckBody Add(WreckSpot spot) => Add(_wrecker.Build(spot));
+
+    private WreckBody Add(RingWreck ready)
     {
-        var (wreck, body) = _wrecker.Build(spot);
+        var (wreck, body) = ready;
         _wrecks.Add(wreck);
         _bodies.Add(body);
         AddChild(body);

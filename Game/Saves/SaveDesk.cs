@@ -45,7 +45,10 @@ public partial class SaveDesk : Node
 
         if (@event.IsActionPressed(UiActions.LoadGame))
         {
-            List.Open(new SaveFolder(Folder).List());
+            if (ReadyRing(false))
+            {
+                List.Open(new SaveFolder(Folder).List());
+            }
         }
     }
 
@@ -56,6 +59,11 @@ public partial class SaveDesk : Node
         if (Hangar.State != ShuttleState.Parked)
         {
             Hangar.Cockpit.Say("Leave the shuttle to save the game");
+            return;
+        }
+
+        if (!ReadyRing(true))
+        {
             return;
         }
 
@@ -76,9 +84,31 @@ public partial class SaveDesk : Node
         }
     }
 
+    private bool ReadyRing(bool saving)
+    {
+        if (saving && Ring.IsBuildFailed)
+        {
+            Say("The ring failed to load; load another save instead");
+            return false;
+        }
+
+        if (!Ring.IsBuilding)
+        {
+            return true;
+        }
+
+        Say("Wait for the ring to finish loading, then save or load");
+        return false;
+    }
+
     private void Load(SaveSlot slot)
     {
         List.Close();
+        if (!ReadyRing(false))
+        {
+            return;
+        }
+
         try
         {
             var game = SaveFolder.Read(slot);

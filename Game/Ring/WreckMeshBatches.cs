@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using Godot;
 using WriteOff.Core.Ships;
 using WriteOff.Game.Ship;
@@ -19,6 +20,26 @@ public sealed class WreckMeshBatches(WreckBody body)
         foreach (var chunk in ids.Chunk(PartsPerChunk))
         {
             Add(chunk);
+        }
+    }
+
+    public async Task BuildAsync(IEnumerable<PartId> ids, RingFrameBudget budget)
+    {
+        foreach (var section in ids.Chunk(PartsPerChunk))
+        {
+            var root = new Node3D { Name = "Batch" };
+            var parts = section.Select(id => WreckRenderPart.Of(body, id)).ToList();
+            var chunk = new WreckRenderChunk(root, parts);
+            await chunk.BuildAsync(budget);
+            foreach (var part in parts)
+            {
+                _parts.Add(part.Id, (part, chunk));
+                part.Batch();
+                await budget.Checkpoint();
+            }
+
+            body.AddChild(root, true);
+            await budget.Checkpoint();
         }
     }
 

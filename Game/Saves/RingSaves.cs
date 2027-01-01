@@ -16,13 +16,8 @@ public static class RingSaves
     /// <summary>Puts the wrecks of <paramref name="saved"/> into the ring, which builds it first.</summary>
     public static async Task Apply(RingField ring, SavedRing saved)
     {
-        await ring.BuildAsync();
-        ring.Clear();
-        foreach (var wreck in saved.Wrecks)
-        {
-            Give(ring.AddFresh(wreck.Seed), wreck);
-            await ring.ToSignal(ring.GetTree(), Godot.SceneTree.SignalName.ProcessFrame);
-        }
+        await ring.RestoreAsync([.. saved.Wrecks.Select(wreck => wreck.Seed)],
+            (body, index) => Give(body, saved.Wrecks[index]));
 
         ring.NextSeed = saved.NextSeed;
     }
