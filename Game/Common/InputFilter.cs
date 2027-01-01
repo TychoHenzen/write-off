@@ -14,5 +14,4 @@ internal static class InputFilter
         System.Array.Exists(GlobalActions, action => input.IsActionPressed(action)) ||
         actions.SelectMany(allowed => allowed).Any(action => input.IsActionPressed(action));
 
-    public static bool AllowsMouse(InputEvent input, bool mouseOverlay) => input is InputEventMouse && mouseOverlay;
 }

@@ -37,7 +37,8 @@ public sealed class TenderPages(TradeTunables trade, Catalogue catalogue, Contro
         }
 
         actions.Add(new(UiActions.ClosePage, "Close"));
-        return PageText.Plain($"{Joined(text + selected, _contracts.Lines(today))}\n\n{TenderHints(hasHazmat)}") with
+        var hints = hasHazmat ? TenderHintsWithHazmat() : TenderHints();
+        return PageText.Plain($"{Joined(text + selected, _contracts.Lines(today))}\n\n{hints}") with
         {
             Actions = actions,
         };
@@ -46,7 +47,7 @@ public sealed class TenderPages(TradeTunables trade, Catalogue catalogue, Contro
     public PageText Supplies(StationDay today, SupplyCursor cursor)
     {
         var text = new SupplyScreen(catalogue.Use(today)).Of(today, Board(today), cursor);
-        return PageText.Plain($"{text}\n\n{SupplyHints()}") with
+        return PageText.Plain($"{text}\n\n{SupplyHints(controls)}") with
         {
             Actions = [new(UiActions.SupplyUp, "Previous need"), new(UiActions.SupplyDown, "Next need"),
                 new(UiActions.SupplyLeft, "Previous option"), new(UiActions.SupplyRight, "Next option"),
@@ -57,31 +58,37 @@ public sealed class TenderPages(TradeTunables trade, Catalogue catalogue, Contro
     public PageText Catalogue(StationDay today, int cursor)
     {
         var text = catalogue.Of(today, Board(today), cursor);
-        return PageText.Plain($"{text}\n\n{CatalogueHints()}") with
+        return PageText.Plain($"{text}\n\n{CatalogueHints(controls)}") with
         {
             Actions = [new(UiActions.SupplyUp, "Previous module"), new(UiActions.SupplyDown, "Next module"),
                 new(UiActions.BuySupply, "Build selected"), new(UiActions.ClosePage, "Cancel")],
         };
     }
 
-    private string TenderHints(bool hasHazmat)
+    private string TenderHintsWithHazmat() =>
+        $"{TenderHints()}   {Keys(UiActions.SupplyLeft)}/{Keys(UiActions.SupplyRight)}: hazmat buyer";
+
+    private string TenderHints()
     {
-        var selector = hasHazmat ? $"   {Keys(UiActions.SupplyLeft)}/{Keys(UiActions.SupplyRight)}: hazmat buyer" : "";
         return $"{Hint(UiActions.TenderSell, "sell it all")}   {Hint(UiActions.OpenSupplies, "the supply screen")}   " +
-            $"{Hint(UiActions.OpenCatalogue, "the catalogue")}{selector}";
+            Hint(UiActions.OpenCatalogue, "the catalogue");
     }
 
-    private string SupplyHints() =>
-        $"{Keys(UiActions.SupplyUp)}, {Keys(UiActions.SupplyDown)}: need   " +
-        $"{Keys(UiActions.SupplyLeft)}, {Keys(UiActions.SupplyRight)}: option   " +
-        $"{Hint(UiActions.BuySupply, "buy it")}   {Hint(UiActions.OpenSupplies, "done")}";
+    private static string SupplyHints(ControlBindings bindings) =>
+        $"{Keys(UiActions.SupplyUp, bindings)}, {Keys(UiActions.SupplyDown, bindings)}: need   " +
+        $"{Keys(UiActions.SupplyLeft, bindings)}, {Keys(UiActions.SupplyRight, bindings)}: option   " +
+        $"{Hint(UiActions.BuySupply, "buy it", bindings)}   {Hint(UiActions.OpenSupplies, "done", bindings)}";
 
-    private string CatalogueHints() =>
-        $"{Keys(UiActions.SupplyUp)}, {Keys(UiActions.SupplyDown)}: module   " +
-        $"{Hint(UiActions.BuySupply, "build it")}   {Hint(UiActions.OpenCatalogue, "done")}";
+    private static string CatalogueHints(ControlBindings bindings) =>
+        $"{Keys(UiActions.SupplyUp, bindings)}, {Keys(UiActions.SupplyDown, bindings)}: module   " +
+        $"{Hint(UiActions.BuySupply, "build it", bindings)}   {Hint(UiActions.OpenCatalogue, "done", bindings)}";
 
     private static string Joined(params string[] texts) => string.Join('\n', texts.Where(text => text.Length > 0));
     private string Hint(StringName action, string what) => string.Concat(Keys(action), ": ", what);
+    private static string Hint(StringName action, string what, ControlBindings bindings) =>
+        string.Concat(Keys(action, bindings), ": ", what);
     private string Keys(StringName action) =>
         InputBindings.Describe(controls.Actions.First(binding => binding.Action == action.ToString()));
+    private static string Keys(StringName action, ControlBindings bindings) =>
+        InputBindings.Describe(bindings.Actions.First(binding => binding.Action == action.ToString()));
 }

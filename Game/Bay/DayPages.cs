@@ -60,7 +60,8 @@ public sealed class DayPages(TradeTunables trade, Catalogue catalogue, ControlBi
     }
 
     /// <summary>The Tender's call, with the bay and store stock priced for <paramref name="buyer"/>.</summary>
-    public PageText Tender(StationDay today, System.Collections.Generic.IEnumerable<StockLot> inBay, HazmatBuyer buyer) =>
+    public PageText Tender(
+        StationDay today, System.Collections.Generic.IEnumerable<StockLot> inBay, HazmatBuyer buyer) =>
         _tenderPages.Tender(today, inBay, buyer);
 
     /// <summary>The supply screen of <paramref name="today"/>, with <paramref name="cursor"/> on an option.</summary>

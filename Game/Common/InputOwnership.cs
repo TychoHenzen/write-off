@@ -87,7 +87,7 @@ public partial class InputOwnership : Node
     public override void _Input(InputEvent @event)
     {
         if (InputFilter.Allows(@event, Current._allowedActions.Values) ||
-            InputFilter.AllowsMouse(@event, Current._mouseOverlays.Count > 0) ||
+            (@event is InputEventMouse && Current._mouseOverlays.Count > 0) ||
             (GameplayEnabled && !_rearm.Blocks(@event)))
         {
             return;

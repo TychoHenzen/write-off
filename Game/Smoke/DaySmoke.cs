@@ -36,14 +36,7 @@ public partial class DaySmoke : Node
         var before = Bay.Stores.Today.Stored.FoodKcal;
         SmokeChecks.ExpectEqual(page.IsOpen, false, "whether a page is up at the start of the day");
 
-        await SmokeChecks.Tap(tree, UiActions.EndDay);
-        SmokeChecks.ExpectEqual(page.IsOpen, true, "whether the night screen is up after the end-day key");
-        PageChecks.ExpectHeadline(page);
-        SmokeChecks.ExpectEqual(Bay.Stores.Today.Number, 1, "the day while the night screen is up");
-        await CancelNight(tree, page);
-        await SmokeChecks.Tap(tree, UiActions.EndDay);
-
-        await SmokeChecks.Tap(tree, UiActions.EndDay);
+        await NightAndDawn(tree, page);
         SmokeChecks.ExpectEqual(Bay.Stores.Today.Number, 2, "the day after sleeping");
         var dawn = page.Text;
         var priced = dawn.StartsWith("Dawn, day 2", StringComparison.Ordinal);
@@ -57,6 +50,17 @@ public partial class DaySmoke : Node
         SmokeChecks.ExpectEqual(page.IsOpen, false, "whether the dawn's page is put away by the end-day key");
         await ExpectCuttingGoesOn(tree, wreck);
         SmokeChecks.Pass(this);
+    }
+
+    private async Task NightAndDawn(SceneTree tree, PageScreen page)
+    {
+        await SmokeChecks.Tap(tree, UiActions.EndDay);
+        SmokeChecks.ExpectEqual(page.IsOpen, true, "whether the night screen is up after the end-day key");
+        PageChecks.ExpectHeadline(page);
+        SmokeChecks.ExpectEqual(Bay.Stores.Today.Number, 1, "the day while the night screen is up");
+        await CancelNight(tree, page);
+        await SmokeChecks.Tap(tree, UiActions.EndDay);
+        await SmokeChecks.Tap(tree, UiActions.EndDay);
     }
 
     private async Task CancelNight(SceneTree tree, PageScreen page)
