@@ -12,13 +12,14 @@ internal sealed class DaySmokeDawnViews(BreakingBay bay)
     public async Task Check(SceneTree tree, PageScreen page)
     {
         var day = bay.Stores.Today.Number;
-        await CheckAt(tree, page, day, new Vector2I(1280, 720));
-        await CheckAt(tree, page, day, new Vector2I(1920, 1080));
+        await CheckAt(tree, page, new Vector2I(1280, 720));
+        await CheckAt(tree, page, new Vector2I(1920, 1080));
         SmokeGui.SizeWindow(tree, new Vector2I(1280, 720));
     }
 
-    private async Task CheckAt(SceneTree tree, PageScreen page, int day, Vector2I size)
+    private async Task CheckAt(SceneTree tree, PageScreen page, Vector2I size)
     {
+        var day = bay.Stores.Today.Number;
         SmokeGui.SizeWindow(tree, size);
         await SmokeChecks.Tap(tree, UiActions.RingMap);
         SmokeChecks.ExpectEqual(bay.Story.Map.Visible, true, "whether Dawn opens the ring scan");

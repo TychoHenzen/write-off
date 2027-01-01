@@ -12,33 +12,50 @@ internal sealed class DayCycleInput(PageScreen page, ShuttleHangar hangar, DayDe
 {
     public void Handle(InputEvent input, Viewport viewport)
     {
-        if (page.IsOpen && !mapOpen() && input.IsActionPressed(UiActions.ReleaseMouse))
+        if (HandleDeskClose(input, viewport) || HandleShuttle(input))
         {
-            desk.Close();
-            viewport.SetInputAsHandled();
             return;
         }
 
-        if (hangar.State != ShuttleState.Parked)
+        HandleKeyboard(input);
+    }
+
+    private bool HandleDeskClose(InputEvent input, Viewport viewport)
+    {
+        if (!page.IsOpen || mapOpen() || !input.IsActionPressed(UiActions.ReleaseMouse))
         {
-            ClosePageFromShuttle(input);
-            return;
+            return false;
         }
 
+        desk.Close();
+        viewport.SetInputAsHandled();
+        return true;
+    }
+
+    private bool HandleShuttle(InputEvent input)
+    {
+        if (hangar.State == ShuttleState.Parked)
+        {
+            return false;
+        }
+
+        ClosePageFromShuttle(input);
+        return true;
+    }
+
+    private void HandleKeyboard(InputEvent input)
+    {
         foreach (var key in keys)
         {
-            if (input is InputEventKey && page.GetViewport().GuiGetFocusOwner() is Button &&
-                key.Key == UiActions.EndDay)
-            {
-                continue;
-            }
-
-            if (input.IsActionPressed(key.Key))
+            if (input.IsActionPressed(key.Key) && !FocusOwnsReturnKey(input, key.Key))
             {
                 key.Value();
             }
         }
     }
+
+    private bool FocusOwnsReturnKey(InputEvent input, StringName action) =>
+        input is InputEventKey && action == UiActions.EndDay && page.GetViewport().GuiGetFocusOwner() is Button;
 
     private void ClosePageFromShuttle(InputEvent input)
     {
