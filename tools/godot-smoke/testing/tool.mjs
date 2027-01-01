@@ -6,9 +6,9 @@
 // a process behind in its folder. FAKE_ERROR names the phase that prints an
 // ERROR line, and a scene that does so still prints SMOKE OK. A smoke scene
 // given fewer frames than FAKE_NEEDS_FRAMES quits before it says it passed.
-import { spawn } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { linger, stayBusy } from "./processes.mjs";
 
 const [tool, ...args] = process.argv.slice(2);
 const CAPTURE_SCENE = "res://_capture/capture.tscn";
@@ -26,21 +26,6 @@ function writeUids(folder) {
     if (!path.endsWith(".cs") || existsSync(`${path}.uid`)) continue;
     writeFileSync(`${path}.uid`, "uid://new\n");
   }
-}
-
-// Like an MSBuild worker node, a child of its own works in the same folder and
-// holds the same output pipes.
-function stayBusy() {
-  const wait = ["-e", "setTimeout(() => {}, 60000)"];
-  const helper = spawn(process.execPath, wait, { stdio: "inherit" });
-  helper.on("spawn", () => writeFileSync(process.env.FAKE_BUSY, "busy"));
-}
-
-// Out of reach of any stop, and working in the same folder for a few more
-// seconds, as a process that is still ending does.
-function linger() {
-  const hold = ["-e", "setTimeout(() => {}, 3000)"];
-  spawn(process.execPath, hold, { detached: true, stdio: "ignore" }).unref();
 }
 
 function enoughFrames() {

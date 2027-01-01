@@ -48,7 +48,6 @@ public partial class RingField : Node3D
 
         return _buildTask = Build(seeds, restore);
     }
-
     private async Task Build(IReadOnlyList<int>? savedSeeds, Action<WreckBody, int>? restore)
     {
         if (_construction is not null)
@@ -84,7 +83,6 @@ public partial class RingField : Node3D
         _wrecks.RemoveAt(number);
         _bodies.RemoveAt(number);
     }
-
     internal WreckBody Add(RingWreck ready)
     {
         var (wreck, body) = ready;
