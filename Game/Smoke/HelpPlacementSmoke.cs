@@ -21,8 +21,11 @@ public partial class HelpPlacementSmoke : Node
         SmokeGui.SizeWindow(tree, Window);
         await SmokeChecks.PhysicsFrames(tree, 2);
         var hud = Bay.Hud;
+        var crosshair = hud.GetNode<Label>("Crosshair");
         var help = hud.Help;
         var text = $"{hud.Readouts.HelpPrimary.Text}\n{hud.Readouts.HelpSecondary.Text}";
+        SmokeChecks.ExpectAbove(crosshair.GetThemeConstant("outline_size"), 0,
+            "whether the reticle has a contrasting outline");
         SmokeChecks.ExpectEqual(help.Visible, false, "whether the controls sheet is hidden at spawn");
         ExpectEveryActionListed(text);
         SmokeChecks.ExpectEqual(text.Contains("Suit movement"), true, "whether movement has a category");
