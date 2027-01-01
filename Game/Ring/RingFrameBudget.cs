@@ -5,7 +5,7 @@ using Godot;
 
 namespace WriteOff.Game.Ring;
 
-/// <summary>Shares a measured main-thread construction budget across a frame, rather than a fixed count of objects.</summary>
+/// <summary>Shares a measured main-thread budget across a frame rather than a fixed object count.</summary>
 public sealed class RingFrameBudget(Node owner)
 {
     private const double MillisecondsPerFrame = 4;

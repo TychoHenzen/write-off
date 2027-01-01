@@ -51,7 +51,7 @@ public sealed class WreckMeshBatches(WreckBody body)
     /// <summary>Restores a part's original render mesh before it is flattened or taken from the wreck.</summary>
     public void Release(PartId id)
     {
-        if (_parts.Remove(id, out var batched))
+        if (this._parts.Remove(id, out var batched))
         {
             batched.Chunk.Release(batched.Part);
         }

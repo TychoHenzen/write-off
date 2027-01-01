@@ -23,17 +23,16 @@ public static class GrainBodies
 
         foreach (var group in groups.OrderBy(group => group.Key.X).ThenBy(group => group.Key.Y))
         {
-            await AddGroup(ring, group, grid, budget);
+            await AddGroup(ring, group, new BuildGrid(grid, budget));
         }
     }
 
     private static async Task AddGroup(
         Node3D ring,
         IGrouping<Vector2I, Grain> group,
-        Grid grid,
-        RingFrameBudget budget)
+        BuildGrid build)
     {
-        var origin = Origin(group.Key, grid);
+        var origin = Origin(group.Key, build.Grid);
         var body = new StaticBody3D
         {
             Name = $"Grains-{group.Key.X}-{group.Key.Y}",
@@ -42,24 +41,24 @@ public static class GrainBodies
             CollisionMask = 0,
         };
         ring.AddChild(body);
-        await AddShapes(group, body, origin, budget);
+        await AddShapes(group, new ShapeBatch(body, origin, build.Budget));
     }
     private static async Task AddShapes(
         IGrouping<Vector2I, Grain> group,
-        StaticBody3D body,
-        Vector3 origin,
-        RingFrameBudget budget)
+        ShapeBatch batch)
     {
         foreach (var grain in group)
         {
-            body.AddChild(new CollisionShape3D
+            batch.Body.AddChild(new CollisionShape3D
             {
                 Shape = new SphereShape3D { Radius = Radius(grain) },
-                Position = grain.Position.ToGodot() - origin,
+                Position = grain.Position.ToGodot() - batch.Origin,
             });
-            await budget.Checkpoint();
+            await batch.Budget.Checkpoint();
         }
     }
+    private readonly record struct BuildGrid(Grid Grid, RingFrameBudget Budget);
+    private readonly record struct ShapeBatch(StaticBody3D Body, Vector3 Origin, RingFrameBudget Budget);
     private readonly record struct Axis(float Minimum, float Span, int Cells);
     private readonly record struct Grid(Axis X, Axis Z)
     {

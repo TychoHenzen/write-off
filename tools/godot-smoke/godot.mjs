@@ -62,9 +62,13 @@ function timingOf(copy, check, frames) {
   const scene = join(copy, "Game", "Smoke", `${check}.tscn`);
   const content = readFileSync(scene, "utf8");
   const wall = WALL_OF.exec(content)?.[1];
-  if (wall === undefined) return { frames: FRAMES_OF.exec(content)?.[1] ?? frames };
+  if (wall === undefined) {
+    return { frames: FRAMES_OF.exec(content)?.[1] ?? frames };
+  }
   const seconds = Number(wall);
-  if (seconds < 1 || seconds > 600) throw new Error(`${check}: smoke_wall_seconds must be 1..600`);
+  if (seconds < 1 || seconds > 600) {
+    throw new Error(`${check}: smoke_wall_seconds must be 1..600`);
+  }
   return { timeoutMs: seconds * 1000 };
 }
 

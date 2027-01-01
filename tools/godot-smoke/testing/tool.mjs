@@ -43,12 +43,15 @@ function linger() {
   spawn(process.execPath, hold, { detached: true, stdio: "ignore" }).unref();
 }
 
+function enoughFrames() {
+  if (process.env.FAKE_NEEDS_WALL) return !args.includes("--quit-after");
+  const given = Number(args[args.indexOf("--quit-after") + 1]);
+  return !(given < Number(process.env.FAKE_NEEDS_FRAMES ?? 0));
+}
+
 function passScene() {
   const check = args.at(-1).match(/Smoke\/(\w+)\.tscn$/)?.[1];
-  const given = Number(args[args.indexOf("--quit-after") + 1]);
-  const short = given < Number(process.env.FAKE_NEEDS_FRAMES ?? 0);
-  if (check && process.env.FAKE_NEEDS_WALL && args.includes("--quit-after")) return;
-  if (check && !short) console.log(`SMOKE OK: ${check}`);
+  if (check && enoughFrames()) console.log(`SMOKE OK: ${check}`);
 }
 
 // The capture scene saves one PNG per shot of --shots into the --out folder,
@@ -86,10 +89,15 @@ function fail(phase) {
   }
 }
 
+function hangsHere(phase) {
+  const check = `/Smoke/${process.env.FAKE_HANG_CHECK}.tscn`;
+  return process.env.FAKE_HANG === phase
+    || (phase === "scene" && args.at(-1)?.endsWith(check));
+}
+
 function act(phase) {
   if (process.env.FAKE_ERROR === phase) console.log("ERROR: fake scene error");
-  if (process.env.FAKE_HANG === phase) return stayBusy();
-  if (phase === "scene" && args.at(-1)?.endsWith(`/Smoke/${process.env.FAKE_HANG_CHECK}.tscn`)) return stayBusy();
+  if (hangsHere(phase)) return stayBusy();
   if (process.env.FAKE_FAIL === phase) return fail(phase);
   if (process.env.FAKE_LINGER === phase) linger();
   return WORK[phase]();

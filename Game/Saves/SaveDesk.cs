@@ -1,9 +1,7 @@
 using System;
 using System.IO;
-using System.Linq;
 using Godot;
 using WriteOff.Core.Saves;
-using WriteOff.Core.Shuttle;
 using WriteOff.Game.Bay;
 using WriteOff.Game.Common;
 using WriteOff.Game.Ring;
@@ -45,7 +43,7 @@ public partial class SaveDesk : Node
 
         if (@event.IsActionPressed(UiActions.LoadGame))
         {
-            if (ReadyRing(false))
+            if (SaveAvailability.CanLoad(this))
             {
                 List.Open(new SaveFolder(Folder).List());
             }
@@ -56,20 +54,8 @@ public partial class SaveDesk : Node
     // drawn in is over in seconds, and the save waits for it.
     private void Save()
     {
-        if (Hangar.State != ShuttleState.Parked)
+        if (!SaveAvailability.CanSave(this))
         {
-            Hangar.Cockpit.Say("Leave the shuttle to save the game");
-            return;
-        }
-
-        if (!ReadyRing(true))
-        {
-            return;
-        }
-
-        if (Bay.GetChildren().OfType<WreckDraw>().Any())
-        {
-            Say("Wait for the jaws to draw the wreck in, then save");
             return;
         }
 
@@ -84,27 +70,10 @@ public partial class SaveDesk : Node
         }
     }
 
-    private bool ReadyRing(bool saving)
-    {
-        if (saving && Ring.IsBuildFailed)
-        {
-            Say("The ring failed to load; load another save instead");
-            return false;
-        }
-
-        if (!Ring.IsBuilding)
-        {
-            return true;
-        }
-
-        Say("Wait for the ring to finish loading, then save or load");
-        return false;
-    }
-
     private void Load(SaveSlot slot)
     {
         List.Close();
-        if (!ReadyRing(false))
+        if (!SaveAvailability.CanLoad(this))
         {
             return;
         }

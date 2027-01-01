@@ -20,10 +20,10 @@ public static class BayReload
         var old = desk.Bay;
         var tree = old.GetTree();
         var current = tree.CurrentScene == old;
-        var rollback = new RollbackContext(desk, old, tree, current);
+        var rollback = new BayRollback(desk, old, tree, current);
         var fresh = NewLike(old);
         Swap(old, fresh);
-        // If the process exits during an asynchronous restore, the fresh scene owns the detached rollback bay's lifetime.
+        // The fresh scene owns the detached rollback bay if the process exits mid-restore.
         fresh.TreeExiting += rollback.ReleaseDetached;
         fresh.ProcessMode = Node.ProcessModeEnum.Disabled;
         var opened = fresh.GetNode<SaveDesk>("SaveDesk");
@@ -46,7 +46,7 @@ public static class BayReload
         opened.Say($"Loaded day {game.Station.Day.Number}");
     }
 
-    private static void RestoreAfterFailure(RollbackContext rollback, BreakingBay fresh, string failure)
+    private static void RestoreAfterFailure(BayRollback rollback, BreakingBay fresh, string failure)
     {
         Swap(fresh, rollback.Original);
         fresh.QueueFree();
@@ -56,17 +56,6 @@ public static class BayReload
         }
 
         rollback.Desk.Say($"Could not load: {failure}");
-    }
-
-    private sealed record RollbackContext(SaveDesk Desk, BreakingBay Original, SceneTree Tree, bool WasCurrentScene)
-    {
-        public void ReleaseDetached()
-        {
-            if (GodotObject.IsInstanceValid(Original) && !Original.IsInsideTree())
-            {
-                Original.Free();
-            }
-        }
     }
 
     private static BreakingBay NewLike(BreakingBay old)

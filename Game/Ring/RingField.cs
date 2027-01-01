@@ -3,10 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Godot;
-using WriteOff.Core.Ring;
 using WriteOff.Core.Scanning;
-using WriteOff.Game.Bay;
-using WriteOff.Game.Common;
 using WriteOff.Game.Ship;
 
 namespace WriteOff.Game.Ring;
@@ -16,12 +13,8 @@ public partial class RingField : Node3D
 {
     private readonly List<Wreck> _wrecks = [];
     private readonly List<WreckBody> _bodies = [];
-    private RingLayout? _layout;
-    private Wrecker _wrecker = null!;
+    private RingConstruction? _construction;
     private Task? _buildTask;
-    private float _approachRadius;
-    // Margin outside the debris diagonal and authored wreck positions, including full hauler hulls.
-    private const float ApproachMargin = 200;
 
     /// <summary>How the wrecks' parts are drawn, the same art as the bay's ship.</summary>
     [Export]
@@ -45,7 +38,6 @@ public partial class RingField : Node3D
     public IReadOnlyList<Vector3> Middles => [.. _bodies.Select(body => body.Middle)];
     /// <summary>Builds the ring from the data files, unless it is built already.</summary>
     public Task BuildAsync() => _buildTask ??= Build(null, null);
-
     /// <summary>Builds only the saved wrecks, avoiding a second generation of the original ring vessels.</summary>
     public Task RestoreAsync(IReadOnlyList<int> seeds, Action<WreckBody, int> restore)
     {
@@ -59,45 +51,31 @@ public partial class RingField : Node3D
 
     private async Task Build(IReadOnlyList<int>? savedSeeds, Action<WreckBody, int>? restore)
     {
-        if (_layout is not null)
+        if (_construction is not null)
         {
             return;
         }
 
-        _layout = DataFiles.Load<RingLayout>("ring.json");
-        Position = _layout.Origin.ToGodot();
-        _wrecker = Wrecker.Loaded(Art, GetParent<BreakingBay>().Berth.Yard);
-        var budget = new RingFrameBudget(this);
-        var worldSpots = _wrecker.World.Spots;
-        var furthest = _layout.Wrecks.Concat(worldSpots).Max(spot => spot.Position.Length());
-        _approachRadius = Math.Max(furthest, _layout.Debris.Band.Length() / 2) + ApproachMargin;
-        var layout = _layout;
-        var grains = await Task.Run(() => layout.Grains(worldSpots));
-        await budget.Checkpoint();
-        AddChild(await GrainScatter.Of([.. grains.Where(grain => grain.Kind == GrainKind.Rock)], Rock, budget));
-        AddChild(await GrainScatter.Of([.. grains.Where(grain => grain.Kind == GrainKind.Ice)], Ice, budget));
-        await GrainBodies.AddTo(this, grains, budget);
-        var original = layout.Wrecks.Concat(worldSpots).ToList();
-        NextSeed = original.Max(spot => spot.Seed) + 1;
-        var spots = savedSeeds is null ? original : savedSeeds.Select(seed => layout.Wrecks[0] with { Seed = seed }).ToList();
-        for (var index = 0; index < spots.Count; index++)
+        _construction = new RingConstruction(this);
+        Position = _construction.Origin;
+        NextSeed = _construction.NextSeed;
+        await _construction.Build(savedSeeds, restore);
+    }
+    /// <summary>Limits only inbound travel outside the ring until all its wreck physics are ready.</summary>
+    public Vector3 LimitApproach(Vector3 position, Vector3 velocity, double delta)
+    {
+        if (IsBuilt || _construction is null || delta <= 0)
         {
-            var ready = await _wrecker.BuildAsync(spots[index], this, budget);
-            var body = Add(ready);
-            restore?.Invoke(body, index);
-            body.ProcessMode = ProcessModeEnum.Inherit;
-            await budget.Checkpoint();
+            return velocity;
         }
+
+        var offset = position - GlobalPosition;
+        var allowed = Mathf.Max(0, (offset.Length() - _construction.ApproachRadius) / (float)delta);
+        return RingApproachLimit.Constrain(offset, velocity, allowed);
     }
 
-    /// <summary>Allows free flight everywhere outside a conservative boundary until all wreck physics are ready.</summary>
-    public Vector3 LimitApproach(Vector3 position, Vector3 velocity, double delta) =>
-        IsBuilt || _approachRadius == 0 ? velocity
-            : RingApproachLimit.Constrain(position - GlobalPosition, velocity, _approachRadius, delta);
-
     /// <summary>Sets the hauler of <paramref name="seed"/> adrift where the ring file's first wreck lies.</summary>
-    public WreckBody AddFresh(int seed) => Add(_layout!.Wrecks[0] with { Seed = seed });
-
+    public WreckBody AddFresh(int seed) => Add(_construction!.Fresh(seed));
 
     /// <summary>Takes <paramref name="body"/> out of the ring for the jaws, which draw it in and free it.</summary>
     public void Take(WreckBody body)
@@ -107,9 +85,7 @@ public partial class RingField : Node3D
         _bodies.RemoveAt(number);
     }
 
-    private WreckBody Add(WreckSpot spot) => Add(_wrecker.Build(spot));
-
-    private WreckBody Add(RingWreck ready)
+    internal WreckBody Add(RingWreck ready)
     {
         var (wreck, body) = ready;
         _wrecks.Add(wreck);

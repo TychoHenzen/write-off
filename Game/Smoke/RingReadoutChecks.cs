@@ -28,22 +28,27 @@ internal static class RingReadoutChecks
 
     internal static async Task WaitForSavedRing(SceneTree tree, RingField ring, SavedRing saved)
     {
-        GD.Print($"RING RESTORE CHECK: begin, actual={ring.Bodies.Count}, expected={saved.Wrecks.Count}, building={ring.IsBuilding}");
+        ReportRestore("begin", ring, saved);
         var progress = Stopwatch.StartNew();
         while (!ring.IsBuilt && !ring.IsBuildFailed)
         {
             await SmokeChecks.PhysicsFrames(tree, 1);
             if (progress.Elapsed.TotalSeconds >= 5)
             {
-                GD.Print($"RING RESTORE CHECK: actual={ring.Bodies.Count}, expected={saved.Wrecks.Count}, building={ring.IsBuilding}");
+                ReportRestore("progress", ring, saved);
                 progress.Restart();
             }
         }
 
         await SmokeChecks.PhysicsFrames(tree, 2);
-        GD.Print($"RING RESTORE CHECK: done, actual={ring.Bodies.Count}, expected={saved.Wrecks.Count}, built={ring.IsBuilt}, failed={ring.IsBuildFailed}");
-        SmokeChecks.ExpectEqual(Matches(ring, saved), true, "the completed restored ring has the saved wreck identities and crushed parts");
+        ReportRestore("done", ring, saved);
+        SmokeChecks.ExpectEqual(Matches(ring, saved), true,
+            "the completed restored ring has the saved wreck identities and crushed parts");
     }
+
+    private static void ReportRestore(string stage, RingField ring, SavedRing saved) =>
+        GD.Print($"RING RESTORE CHECK: {stage}, actual={ring.Bodies.Count}, expected={saved.Wrecks.Count}, "
+            + $"built={ring.IsBuilt}, building={ring.IsBuilding}, failed={ring.IsBuildFailed}");
 
     private static bool Matches(RingField ring, SavedRing saved) =>
         ring.IsBuilt

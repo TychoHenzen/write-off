@@ -14,16 +14,12 @@ namespace WriteOff.Game.Shuttle;
 public partial class ShuttleHangar : Node
 {
     private ShuttleTunables _tunables = null!;
-
     [Export]
     public ShuttleSeat Seat { get; set; } = null!;
-
     [Export]
     public ShuttleCraft Craft { get; set; } = null!;
-
     [Export]
     public ShuttleHud Cockpit { get; set; } = null!;
-
     [Export]
     public RingField Ring { get; set; } = null!;
 
@@ -83,7 +79,6 @@ public partial class ShuttleHangar : Node
 
         return allowed;
     }
-
     // The shuttle lifts off where it stands, so the player flies it up out of the bay and on to the ring, which is
     // built by then.
     private async Task Launch()

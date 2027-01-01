@@ -25,11 +25,13 @@ public partial class RingReloadAbortSmoke : Node
         await SmokeChecks.Tap(tree, "ui_accept");
         await SmokeChecks.PhysicsFrames(tree, 2);
         var fresh = GetChildren().OfType<BreakingBay>().Single();
-        SmokeChecks.ExpectEqual(fresh != Bay && !Bay.IsInsideTree(), true, "the detached original and fresh replacement");
+        SmokeChecks.ExpectEqual(fresh != Bay && !Bay.IsInsideTree(),
+            true, "the detached original and fresh replacement");
         var ring = SaveLoads.Desk(fresh).Ring;
         var partial = await RingBuildAbortSmoke.WaitForPartial(tree, ring);
         SmokeChecks.ExpectEqual(ring.IsBuilt, false, "the fresh save is genuinely still being restored");
-        GD.Print($"RING RELOAD ABORT: detached rollback bay, partial seed={partial.Seed}, owned children={partial.GetChildCount()}");
+        GD.Print($"RING RELOAD ABORT: detached rollback bay, partial seed={partial.Seed}, "
+            + $"owned children={partial.GetChildCount()}");
         SmokeChecks.Pass(this);
     }
 }

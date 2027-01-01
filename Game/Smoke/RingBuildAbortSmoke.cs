@@ -6,7 +6,7 @@ using WriteOff.Game.Ring;
 
 namespace WriteOff.Game.Smoke;
 
-/// <summary>Exits with real partial wreck meshes and shapes present; scene ownership must release all of them.</summary>
+/// <summary>Exits with partial wreck meshes and shapes; scene ownership must release them.</summary>
 public partial class RingBuildAbortSmoke : Node
 {
     [Export]

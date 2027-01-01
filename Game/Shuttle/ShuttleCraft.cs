@@ -24,7 +24,6 @@ public partial class ShuttleCraft : CharacterBody3D
     /// <summary>The player's tiredness, whose waves slow the shuttle's thrust and look.</summary>
     [Export]
     public TirednessDriver Tired { get; set; } = null!;
-
     /// <summary>Whether the shuttle is still flying itself in to make a close pass.</summary>
     public bool Passing => _pilot is { Active: true };
 
