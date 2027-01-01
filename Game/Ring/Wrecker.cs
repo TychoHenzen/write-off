@@ -1,3 +1,4 @@
+using System.Linq;
 using Godot;
 using WriteOff.Core.Field;
 using WriteOff.Core.Generation;
@@ -72,11 +73,13 @@ public sealed class Wrecker
             Strip = _field.TooBig(wreck.Mass) ? FieldStrip.Of(definition, _pricing, _field) : null,
         };
         var looks = _yard.Looks();
-        foreach (var part in _yard.Assemble(definition, Shipyard.GeneratorFile).Parts)
+        var parts = _yard.Assemble(definition, Shipyard.GeneratorFile).Parts;
+        foreach (var part in parts)
         {
             PartNodes.Add(body, part, looks.For(part));
         }
 
+        body.RenderBatches.Build(parts.Select(part => part.Id));
         return new RingWreck(wreck, body);
     }
 }

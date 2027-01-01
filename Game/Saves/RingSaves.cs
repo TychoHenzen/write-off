@@ -41,6 +41,11 @@ public static class RingSaves
         BodySaves.Give(body, saved.Body);
         body.Damage.CrushedParts = saved.Crushed;
         FlatSaves.Give(body.Look, saved.Flattened);
+        foreach (var flat in saved.Flattened)
+        {
+            body.RenderBatches.Release(flat.Part);
+        }
+
         body.Look.ShowOn(body);
         if (saved.Strip is not { } strip || body.Strip is not { } held)
         {
