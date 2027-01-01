@@ -61,11 +61,14 @@ public partial class ShredderMachine : Node3D
         }
 
         Show(today);
-        if (InputOwnership.GameplayEnabled && Input.IsActionJustPressed(ToolControls.UseTool) && Aimed())
+        if (CanSwitch())
         {
             Bay.Stores.Track(today with { ShredderOn = !today.ShredderOn });
         }
     }
+
+    private bool CanSwitch() => InputOwnership.GameplayEnabled
+        && Input.IsActionJustPressed(ToolControls.UseTool) && Aimed();
 
     private void Show(StationDay today)
     {

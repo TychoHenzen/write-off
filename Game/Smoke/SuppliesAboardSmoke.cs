@@ -42,10 +42,23 @@ public partial class SuppliesAboardSmoke : Node
         SmokeChecks.ExpectEqual(Bay.Stores.Today.Number, day + 1, "the day after sleeping outside");
         await SmokeChecks.Tap(tree, UiActions.EndDay);
         SmokeChecks.ExpectEqual(Page.IsOpen, false, "the dawn page after closing it");
+        var rescueDay = await AboardRescue(tree, day);
+
+        await SmokeChecks.Tap(tree, UiActions.BoardShuttle);
+        SmokeChecks.ExpectEqual(supplies.Visible, false, "station status is hidden after disembarking");
+        await ExpectStationStatus(tree);
+        await SmokeChecks.Tap(tree, UiActions.EndDay);
+        SmokeChecks.ExpectEqual(Page.IsOpen, true, "day controls after disembarking");
+        SmokeChecks.ExpectEqual(Bay.Stores.Today.Number, rescueDay, "the day before the next sleep");
+        SmokeChecks.Pass(this);
+    }
+
+    private async System.Threading.Tasks.Task<int> AboardRescue(SceneTree tree, int day)
+    {
         await SmokeChecks.Tap(tree, UiActions.BoardShuttle);
         SmokeChecks.ExpectEqual(Hangar.State, ShuttleState.Boarded, "the shuttle after the board key");
         await SmokeChecks.Tap(tree, UiActions.ToggleStationStatus);
-        SmokeChecks.ExpectEqual(supplies.IsVisibleInTree(), false, "whether station status opens aboard");
+        SmokeChecks.ExpectEqual(Bay.Hud.Supplies.IsVisibleInTree(), false, "whether station status opens aboard");
         await SmokeChecks.Tap(tree, UiActions.EndDay);
         SmokeChecks.ExpectEqual(Page.IsOpen, false, "whether day controls open a page aboard");
         SmokeChecks.ExpectEqual(Bay.Stores.Today.Number, day + 1, "the day after the end-day key aboard");
@@ -58,13 +71,7 @@ public partial class SuppliesAboardSmoke : Node
         await SmokeChecks.Tap(tree, UiActions.EndDay);
         SmokeChecks.ExpectEqual(Page.IsOpen, false, "the rescue page after closing it aboard");
 
-        await SmokeChecks.Tap(tree, UiActions.BoardShuttle);
-        SmokeChecks.ExpectEqual(supplies.Visible, false, "station status is hidden after disembarking");
-        await ExpectStationStatus(tree);
-        await SmokeChecks.Tap(tree, UiActions.EndDay);
-        SmokeChecks.ExpectEqual(Page.IsOpen, true, "day controls after disembarking");
-        SmokeChecks.ExpectEqual(Bay.Stores.Today.Number, rescueDay, "the day before the next sleep");
-        SmokeChecks.Pass(this);
+        return rescueDay;
     }
 
     private async System.Threading.Tasks.Task ExpectStationStatus(SceneTree tree)

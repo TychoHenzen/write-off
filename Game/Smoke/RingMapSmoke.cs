@@ -2,11 +2,9 @@ using System.Linq;
 using System.Threading.Tasks;
 using Godot;
 using WriteOff.Core.Generation;
-using WriteOff.Core.Shuttle;
 using WriteOff.Core.Story;
 using WriteOff.Game.Bay;
 using WriteOff.Game.Common;
-using WriteOff.Game.Shuttle;
 using WriteOff.Game.Story;
 
 namespace WriteOff.Game.Smoke;
@@ -32,7 +30,7 @@ public partial class RingMapSmoke : Node
         await MapOpens(tree);
         await ReadPodsMessage(tree);
         Bay.Player.GlobalPosition = spawn;
-        await FlyByBeacon(tree);
+        await RingMapFlightCheck.FlyByBeacon(Bay, tree);
         SmokeChecks.Pass(this);
     }
 
@@ -76,26 +74,5 @@ public partial class RingMapSmoke : Node
         await SmokeChecks.Tap(tree, UiActions.RingMap);
     }
 
-    private async Task FlyByBeacon(SceneTree tree)
-    {
-        var craft = Bay.GetNode<ShuttleCraft>("Shuttle");
-        var ring = Bay.GetNode<Node3D>("Ring");
-        await SmokeChecks.Tap(tree, UiActions.BoardShuttle);
-        await SmokeChecks.Tap(tree, UiActions.LaunchShuttle);
-        var beacon = Bay.Story.World.Story.AnchorOf("beacon").Spot.Position.ToGodot();
-        var at = ring.GlobalPosition + beacon;
-        craft.Place(at + new Vector3(40, 0, 0), at, ShuttleState.Flying);
-        await SmokeChecks.PhysicsFrames(tree, 5);
-        var status = Bay.GetNode<ShuttleHud>("ShuttleHud").Status.Text;
-        SmokeChecks.ExpectEqual(status.EndsWith("near Old salvage beacon"), true, "the status line by the beacon");
 
-        await SmokeChecks.Tap(tree, UiActions.RingMap);
-        var shuttle = Bay.Story.Map.Marks.Single(mark => mark.Kind == MapMarkKind.Shuttle);
-        var place = Bay.Story.Map.Marks.Single(mark => mark.Kind == MapMarkKind.Place);
-        SmokeChecks.ExpectBelow((shuttle.At - place.At).Length(), 50, "how far the shuttle lies from the beacon");
-        await SmokeChecks.Tap(tree, UiActions.RingMap);
-        await RingMapAdriftCheck.ExpectTakenWreckLeaves(Bay);
-        await SmokeChecks.Tap(tree, UiActions.LaunchShuttle);
-        await SmokeChecks.Tap(tree, UiActions.BoardShuttle);
-    }
 }

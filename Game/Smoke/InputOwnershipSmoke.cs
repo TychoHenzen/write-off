@@ -29,12 +29,20 @@ public partial class InputOwnershipSmoke : Node
         await SmokeChecks.Tap(tree, UiActions.ToggleHelp);
         SmokeChecks.ExpectEqual(InputOwnership.GameplayEnabled, false, "whether the overlay owns input");
         SmokeChecks.ExpectEqual(Input.MouseMode, Input.MouseModeEnum.Visible, "whether the pointer is free");
+        await HeldInputBlocked(tree, progressAtOpen);
+        await EscapeAndResume(tree);
+        SmokeChecks.Pass(this);
+    }
+
+    private async System.Threading.Tasks.Task HeldInputBlocked(SceneTree tree, float progressAtOpen)
+    {
         var velocityAtOpen = Bay.Player.Velocity;
         var positionAtOpen = Bay.Player.GlobalPosition;
         await SmokeChecks.PhysicsFrames(tree, 12);
         SmokeChecks.ExpectBelow((Bay.Player.Velocity - velocityAtOpen).Length(), 0.001f,
             "the velocity change from held thrust behind the overlay");
-        SmokeChecks.ExpectAbove(Bay.Player.GlobalPosition.X, positionAtOpen.X, "whether drift continues behind the overlay");
+        SmokeChecks.ExpectAbove(Bay.Player.GlobalPosition.X, positionAtOpen.X,
+            "whether drift continues behind the overlay");
         SmokeChecks.ExpectEqual((Bay.Player.Tools.Hand.Progress?.Fraction ?? 0) > progressAtOpen, false,
             "whether hidden held cutting advances behind the overlay");
         Input.ParseInputEvent(new InputEventAction { Action = "select_cutter", Pressed = true });
@@ -43,12 +51,17 @@ public partial class InputOwnershipSmoke : Node
             "whether hidden tool selection reaches the hand");
         Input.ParseInputEvent(new InputEventAction { Action = "select_cutter", Pressed = false });
 
+    }
+
+    private async System.Threading.Tasks.Task EscapeAndResume(SceneTree tree)
+    {
         var facing = Bay.Player.Tools.Camera.GlobalBasis;
         Input.ParseInputEvent(new InputEventMouseMotion { ScreenRelative = new Vector2(30, 20) });
         await SmokeChecks.Tap(tree, UiActions.ReleaseMouse);
         SmokeChecks.ExpectEqual(Bay.Hud.Help.Visible, false, "whether Escape closes the controls sheet");
         SmokeChecks.ExpectEqual(InputOwnership.GameplayEnabled, true, "whether gameplay owns input after close");
         SmokeChecks.ExpectEqual(Input.MouseMode, MouseLook.Held, "whether the pointer returns to play");
+        ConfirmFocusedPointer();
         await SmokeChecks.PhysicsFrames(tree, 2);
         SmokeChecks.ExpectEqual(Bay.Player.Tools.Camera.GlobalBasis.IsEqualApprox(facing), true,
             "whether queued mouse travel turns the view after close");
@@ -61,6 +74,14 @@ public partial class InputOwnershipSmoke : Node
         await SmokeChecks.Tap(tree, "thrust_forward");
         SmokeChecks.ExpectAbove(Bay.Player.Velocity.Length(), 1, "whether fresh thrust resumes play");
         Input.ActionRelease("thrust_forward");
-        SmokeChecks.Pass(this);
+    }
+    private void ConfirmFocusedPointer()
+    {
+        if (DisplayServer.GetName() != "headless")
+        {
+            SmokeChecks.ExpectEqual(GetWindow().HasFocus(), true, "whether the actual game window has focus");
+            SmokeChecks.ExpectEqual(Input.MouseMode, Input.MouseModeEnum.Captured, "the focused pointer mode");
+            GD.Print($"FOCUSED INPUT: {DisplayServer.GetName()}, {GetWindow().Size}, {Input.MouseMode}");
+        }
     }
 }

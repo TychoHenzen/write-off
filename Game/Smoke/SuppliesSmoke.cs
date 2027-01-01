@@ -24,17 +24,8 @@ public partial class SuppliesSmoke : Node
         var tree = GetTree();
         SmokeGui.SizeWindow(tree);
         await SmokeChecks.PhysicsFrames(tree, 2);
-        var help = $"{Bay.Hud.HelpPrimary.Text}\n{Bay.Hud.HelpSecondary.Text}";
-        SmokeChecks.ExpectEqual(Bay.Hud.Help.Visible, false, "whether controls stay hidden at spawn");
-        SmokeChecks.ExpectEqual(Bay.Hud.Supplies.Visible, false, "whether station details stay hidden at spawn");
-        SmokeChecks.ExpectEqual(Bay.Hud.ToolChoices.GetChildCount(), 4, "the visual tool slots");
-        SmokeChecks.ExpectEqual(Bay.Hud.OxygenReserve.Value, 100.0, "the full suit reserve gauge");
-        SmokeChecks.ExpectEqual(Bay.Hud.HealthGauge.Value, 100.0, "the full health gauge");
-        SmokeChecks.ExpectEqual(help.Contains("Switch diet"), false, "whether the help still lists a diet key");
-        SmokeChecks.ExpectEqual(help.Contains("Enter    End the day"), true, "the end of day key in the help");
-        ExpectClear();
-        SmokeChecks.ExpectEqual(Line("Day"), "Day 1", "the panel's day");
-        SmokeChecks.ExpectEqual(Line("Next"), "Next meal: standard packs", "the panel's meal at spawn");
+        ExpectStartingHud();
+        await StationStatusPlacement.Check(Bay, tree);
 
         var daily = DataFiles.Load<SurvivalTunables>("survival.json");
         var today = Bay.Stores.Today;
@@ -55,22 +46,19 @@ public partial class SuppliesSmoke : Node
         SmokeChecks.Pass(this);
     }
 
-    // The panel overlaps none of the HUD's other text, and the help, two lines longer, still clears the speed.
-    private void ExpectClear()
+    private void ExpectStartingHud()
     {
-        var hud = Bay.Hud;
-        var panel = hud.Supplies.GetGlobalRect();
-        foreach (var other in new Control[]
-        {
-            hud.Nameplate, hud.Inspection, hud.Tool, hud.Work, hud.Alert, hud.Vitals, hud.Speed,
-        })
-        {
-            var overlaps = panel.Intersects(other.GetGlobalRect());
-            SmokeChecks.ExpectEqual(overlaps, false, $"whether the supplies panel covers {other.Name}");
-        }
+        var help = $"{Bay.Hud.Readouts.HelpPrimary.Text}\n{Bay.Hud.Readouts.HelpSecondary.Text}";
+        SmokeChecks.ExpectEqual(Bay.Hud.Help.Visible, false, "whether controls stay hidden at spawn");
+        SmokeChecks.ExpectEqual(Bay.Hud.Supplies.Visible, false, "whether station details stay hidden at spawn");
+        SmokeChecks.ExpectEqual(Bay.Hud.Readouts.ToolChoices.GetChildCount(), 4, "the visual tool slots");
+        SmokeChecks.ExpectEqual(Bay.Hud.Readouts.OxygenReserve.Value, 100.0, "the full suit reserve gauge");
+        SmokeChecks.ExpectEqual(Bay.Hud.Readouts.HealthGauge.Value, 100.0, "the full health gauge");
+        SmokeChecks.ExpectEqual(help.Contains("Switch diet"), false, "whether the help still lists a diet key");
+        SmokeChecks.ExpectEqual(help.Contains("Enter    End the day"), true, "the end of day key in the help");
+        SmokeChecks.ExpectEqual(Line("Day"), "Day 1", "the panel's day");
+        SmokeChecks.ExpectEqual(Line("Next"), "Next meal: standard packs", "the panel's meal at spawn");
 
-        var screen = Bay.GetViewport().GetVisibleRect();
-        SmokeChecks.ExpectEqual(screen.Encloses(panel), true, "whether the supplies panel is on screen");
     }
 
     // How far a store or morale moved over the day, against what a day should move it.

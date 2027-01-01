@@ -32,22 +32,33 @@ public static class ControlsSheet
 
     private static string Section(ControlBindings controls, string heading, string prefix)
     {
-        var actions = controls.Listed.Where(action => Belongs(action.Action, prefix)).ToArray();
+        var actions = controls.Listed.Where(action => Category(action.Action) == prefix).ToArray();
         return actions.Length == 0 ? string.Empty : $"{heading}\n{string.Join('\n', actions
             .Select(action => $"{InputBindings.Describe(action)}    {action.Label}"))}";
     }
 
-    private static bool Belongs(string action, string prefix) => prefix switch
-    {
-        "thrust_" => action.StartsWith("thrust_", System.StringComparison.Ordinal)
-            || action.StartsWith("roll_", System.StringComparison.Ordinal) || action == "brake",
-        "select_" => action.StartsWith("select_", System.StringComparison.Ordinal),
-        "use_tool" => action is "use_tool" or "switch_cutter_mode" or "throw_piece" or "reel_in" or "reel_out",
-        "shuttle_" => action.StartsWith("shuttle_", System.StringComparison.Ordinal)
-            || action is "board_shuttle" or "launch_shuttle" or "long_range_scan" or "close_pass"
-            or "tow_lock" or "tow_pulse" or "tow_release" or "field_strip",
-        "station_" => action is "end_day" or "next_hauler" or "clear_berth" or "use_medical_treatment",
-        _ => !Belongs(action, "thrust_") && !Belongs(action, "select_")
-            && !Belongs(action, "use_tool") && !Belongs(action, "shuttle_") && !Belongs(action, "station_"),
-    };
+    private static readonly (string Prefix, System.Func<string, bool> Includes)[] Categories =
+    [
+        ("thrust_", Movement),
+        ("select_", action => action.StartsWith("select_", System.StringComparison.Ordinal)),
+        ("use_tool", ToolAction),
+        ("shuttle_", ShuttleAction),
+        ("station_", StationAction),
+    ];
+
+    private static string Category(string action) =>
+        Categories.FirstOrDefault(category => category.Includes(action)).Prefix ?? "";
+
+    private static bool Movement(string action) => action.StartsWith("thrust_", System.StringComparison.Ordinal)
+        || action.StartsWith("roll_", System.StringComparison.Ordinal) || action == "brake";
+
+    private static bool ToolAction(string action) =>
+        action is "use_tool" or "switch_cutter_mode" or "throw_piece" or "reel_in" or "reel_out";
+
+    private static bool ShuttleAction(string action) => action.StartsWith("shuttle_", System.StringComparison.Ordinal)
+        || action is "board_shuttle" or "launch_shuttle" or "long_range_scan" or "close_pass"
+        or "tow_lock" or "tow_pulse" or "tow_release" or "field_strip";
+
+    private static bool StationAction(string action) =>
+        action is "end_day" or "next_hauler" or "clear_berth" or "use_medical_treatment";
 }

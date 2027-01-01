@@ -25,7 +25,7 @@ public partial class NextHaulerSmoke : Node
 
     public override async void _Ready()
     {
-        var controls = $"{Bay.Hud.HelpPrimary.Text}\n{Bay.Hud.HelpSecondary.Text}";
+        var controls = $"{Bay.Hud.Readouts.HelpPrimary.Text}\n{Bay.Hud.Readouts.HelpSecondary.Text}";
         var listed = controls.Contains("N    Dock the next hauler");
         SmokeChecks.ExpectEqual(listed, true, "whether the help lists the next hauler key");
         var (pose, beams, reports) = (Bay.Ship.Transform, Bay.Beams.Emitters.Count, Bay.Drops.Reports.Count);

@@ -15,54 +15,12 @@ public partial class HudLayer : CanvasLayer
 
     [Export]
     public Label Speed { get; set; } = null!;
-
-    [Export]
-    public Label Vitals { get; set; } = null!;
-
-    [Export]
-    public ProgressBar OxygenReserve { get; set; } = null!;
-
-    [Export]
-    public Label HealthText { get; set; } = null!;
-
-    [Export]
-    public ProgressBar HealthGauge { get; set; } = null!;
-
     [Export]
     public Label Tool { get; set; } = null!;
-
-    [Export]
-    public Control ToolSlot { get; set; } = null!;
-
-    [Export]
-    public HBoxContainer ToolChoices { get; set; } = null!;
-
-    [Export]
-    public StyleBoxFlat SelectedToolStyle { get; set; } = null!;
-
-    [Export]
-    public StyleBoxFlat IdleToolStyle { get; set; } = null!;
-
-    [Export]
-    public ProgressBar Work { get; set; } = null!;
-
-    [Export]
-    public Label Alert { get; set; } = null!;
-
-    [Export]
-    public Label AlertHint { get; set; } = null!;
-
-    [Export]
-    public Label HelpHint { get; set; } = null!;
-
     [Export]
     public Control Help { get; set; } = null!;
-
     [Export]
-    public Label HelpPrimary { get; set; } = null!;
-
-    [Export]
-    public Label HelpSecondary { get; set; } = null!;
+    public HudReadoutNodes Readouts { get; set; } = null!;
 
     /// <summary>Names the ship in the bay: its maker, era and length for a generated one.</summary>
     [Export]
@@ -86,8 +44,8 @@ public partial class HudLayer : CanvasLayer
     /// <summary>Starts showing the player's speed and tool, and prepares the categorized controls sheet.</summary>
     public void Watch(EvaPlayer player, ControlBindings controls)
     {
-        HelpPrimary.Text = ControlsSheet.Left(controls);
-        HelpSecondary.Text = ControlsSheet.Right(controls);
+        Readouts.HelpPrimary.Text = ControlsSheet.Left(controls);
+        Readouts.HelpSecondary.Text = ControlsSheet.Right(controls);
         _instruments = new HudInstruments(this, player, controls);
         _overlays = new HudOverlays(Help, Supplies);
         Help.Hide();
@@ -113,10 +71,7 @@ public partial class HudLayer : CanvasLayer
     {
         _overlays?.CloseStatus();
         System.Array.ForEach(SuitReadouts, control => control.Hide());
-        Tool.Hide();
-        Work.Hide();
-        Alert.Hide();
-        AlertHint.Hide();
+        Readouts.HideContext(Tool);
         SetProcess(false);
     }
 
@@ -132,11 +87,11 @@ public partial class HudLayer : CanvasLayer
     public override void _Process(double delta) => _instruments!.Update();
 
     private Control[] SuitReadouts =>
-        [Speed, Vitals, OxygenReserve, HealthText, HealthGauge, ToolSlot, Nameplate, Inspection, HelpHint];
+        [Speed, Nameplate, Inspection, .. Readouts.Persistent];
 
     public override void _UnhandledInput(InputEvent @event)
     {
-        if (_overlays?.Handle(@event, IsProcessing() && !Rescue.Page.IsOpen) == true)
+        if (_overlays?.Handle(@event, this) == true)
         {
             GetViewport().SetInputAsHandled();
         }

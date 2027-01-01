@@ -23,7 +23,7 @@ public sealed class HudInstruments
     {
         _hud = hud;
         _player = player;
-        _slots = hud.ToolChoices.GetChildren().OfType<Label>().ToArray();
+        _slots = hud.Readouts.ToolChoices.GetChildren().OfType<Label>().ToArray();
         for (var index = 0; index < _slots.Length; index++)
         {
             var binding = Binding(controls, SlotActions[index]);
@@ -32,7 +32,7 @@ public sealed class HudInstruments
         _medicalKey = InputBindings.Describe(Binding(controls, "use_medical_treatment"));
         var help = InputBindings.Describe(Binding(controls, "toggle_help"));
         var status = InputBindings.Describe(Binding(controls, "toggle_station_status"));
-        hud.HelpHint.Text = $"{help} Controls  |  {status} Station status";
+        hud.Readouts.HelpHint.Text = $"{help} Controls  |  {status} Station status";
     }
 
     private static ActionBinding Binding(ControlBindings controls, string action) =>
@@ -49,15 +49,15 @@ public sealed class HudInstruments
         var tools = _player.Tools;
         var toolReadout = tools.Readout;
         var lines = toolReadout.Split('\n');
-        _hud.ToolSlot.TooltipText = toolReadout;
+        _hud.Readouts.ToolSlot.TooltipText = toolReadout;
         _hud.Tool.Text = string.Join('\n', lines.Take(4));
         var selected = tools.Hand.Selection.Tool;
         _hud.Tool.Visible = lines.Length > 1 || selected == ToolKind.Cutter;
         Highlight(selected);
-        _hud.Work.Visible = tools.Hand.Progress is not null;
+        _hud.Readouts.Work.Visible = tools.Hand.Progress is not null;
         if (tools.Hand.Progress is { } progress)
         {
-            _hud.Work.Value = progress.Fraction * 100;
+            _hud.Readouts.Work.Value = progress.Fraction * 100;
         }
     }
 
@@ -71,7 +71,7 @@ public sealed class HudInstruments
         for (var index = 0; index < _slots.Length; index++)
         {
             _slots[index].AddThemeStyleboxOverride("normal",
-                index == (int)selected ? _hud.SelectedToolStyle : _hud.IdleToolStyle);
+                index == (int)selected ? _hud.Readouts.SelectedToolStyle : _hud.Readouts.IdleToolStyle);
         }
 
         _shownTool = selected;
@@ -79,19 +79,20 @@ public sealed class HudInstruments
     private void UpdateVitals(Supplies stored, SuitAir air)
     {
         var oxygen = SuitAir.InUse(stored) ? air.Readout : $"Station O2 {stored.OxygenKg:0.0} kg";
-        _hud.Vitals.Text = string.Create(CultureInfo.InvariantCulture,
+        _hud.Readouts.Vitals.Text = string.Create(CultureInfo.InvariantCulture,
             $"{oxygen}  |  Reserve {air.RemainingFraction * 100:0}%");
-        _hud.OxygenReserve.Value = air.RemainingFraction * 100;
-        _hud.HealthText.Text = string.Create(CultureInfo.InvariantCulture, $"Health {stored.Health:0}/100");
-        _hud.HealthGauge.Value = stored.Health;
-        UpdateWarning(stored, air.Low);
+        _hud.Readouts.OxygenReserve.Value = air.RemainingFraction * 100;
+        _hud.Readouts.HealthText.Text = string.Create(CultureInfo.InvariantCulture, $"Health {stored.Health:0}/100");
+        _hud.Readouts.HealthGauge.Value = stored.Health;
+        UpdateWarning(stored, air);
     }
-    private void UpdateWarning(Supplies stored, bool lowAir)
+    private void UpdateWarning(Supplies stored, SuitAir air)
     {
-        _hud.Alert.Text = lowAir ? "LOW SUIT AIR" : stored.Health < 100 ? "INJURED" : string.Empty;
-        _hud.Alert.Visible = _hud.Alert.Text.Length > 0;
-        _hud.AlertHint.Visible = _hud.Alert.Visible;
-        _hud.AlertHint.Text = lowAir ? "Restock station oxygen"
+        var lowAir = air.Low;
+        _hud.Readouts.Alert.Text = lowAir ? "LOW SUIT AIR" : stored.Health < 100 ? "INJURED" : string.Empty;
+        _hud.Readouts.Alert.Visible = _hud.Readouts.Alert.Text.Length > 0;
+        _hud.Readouts.AlertHint.Visible = _hud.Readouts.Alert.Visible;
+        _hud.Readouts.AlertHint.Text = lowAir ? "Restock station oxygen"
             : stored.MedicalTreatments > 0 ? $"{_medicalKey}: use treatment" : "No medical treatment in stock";
     }
 }

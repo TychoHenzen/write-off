@@ -19,6 +19,7 @@ public partial class StoryDesk : Node
     private BreakingBay _bay = null!;
     private RingLayout _ring = null!;
     private ShuttleTrack _shuttle = null!;
+    private StoryMapInput _mapInput = null!;
 
     /// <summary>The story of the world this game was built from.</summary>
     public StoryWorld World { get; private set; } = null!;
@@ -40,6 +41,7 @@ public partial class StoryDesk : Node
         layer.AddChild(desk.Map);
         bay.AddChild(layer);
         desk._shuttle = new ShuttleTrack(bay);
+        desk._mapInput = new StoryMapInput(desk, desk._ring, desk._shuttle);
         if (OS.IsDebugBuild())
         {
             StoryDevKeys.AddTo(desk, bay);
@@ -79,27 +81,9 @@ public partial class StoryDesk : Node
 
     public override void _UnhandledInput(InputEvent @event)
     {
-        if (Map.Visible && @event.IsActionPressed(UiActions.ReleaseMouse))
+        if (_mapInput.Handle(@event))
         {
-            Map.Close();
             GetViewport().SetInputAsHandled();
-            return;
         }
-
-        if (!@event.IsActionPressed(UiActions.RingMap))
-        {
-            return;
-        }
-
-        if (Map.Visible)
-        {
-            Map.Close();
-            GetViewport().SetInputAsHandled();
-            return;
-        }
-
-        var marks = RingMap.Of(_ring, RingMap.Scattered(World, _shuttle.Adrift(_ring, World)), Log);
-        Map.Open(RingMap.Band(_ring), _shuttle.Flying ? [.. marks, RingMap.ShuttleAt(_shuttle.InRing)] : marks);
-        GetViewport().SetInputAsHandled();
     }
 }

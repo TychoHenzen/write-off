@@ -42,7 +42,8 @@ public static class UiActions
     /// <summary>Every action above. The controls file must bind each one.</summary>
     public static IReadOnlyList<string> All { get; } =
     [
-        ReleaseMouse, ToggleHelp, ToggleStationStatus, ToggleStructureOverlay, ToggleMaterialOverlay, SendFeedback, NextHauler,
+        ReleaseMouse, ToggleHelp, ToggleStationStatus, ToggleStructureOverlay, ToggleMaterialOverlay,
+        SendFeedback, NextHauler,
         ClearBerth, BatchPreview, BoardShuttle, LaunchShuttle, LongRangeScan, ClosePass, TowLock, TowPulse, TowRelease,
         EndDay, PriceBoard, OpenTender, TenderSell, OpenSupplies, SupplyUp, SupplyDown, SupplyLeft, SupplyRight,
         BuySupply, OpenCatalogue, FieldStrip, RingMap, SaveGame, LoadGame, ReadRecords,

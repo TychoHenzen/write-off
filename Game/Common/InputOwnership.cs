@@ -69,13 +69,16 @@ public partial class InputOwnership : Node
         }
     }
 
+    private static readonly StringName[] OverlayActions =
+        [UiActions.ReleaseMouse, UiActions.ToggleHelp, UiActions.RingMap, UiActions.ToggleStationStatus,
+        UiActions.ToggleStructureOverlay, UiActions.ToggleMaterialOverlay];
+
+    private static bool OverlayAction(InputEvent input) =>
+        System.Array.Exists(OverlayActions, action => input.IsActionPressed(action));
+
     public override void _Input(InputEvent @event)
     {
-        if (GameplayEnabled || @event.IsActionPressed(UiActions.ReleaseMouse)
-            || @event.IsActionPressed(UiActions.ToggleHelp) || @event.IsActionPressed(UiActions.RingMap)
-            || @event.IsActionPressed(UiActions.ToggleStationStatus)
-            || @event.IsActionPressed(UiActions.ToggleStructureOverlay)
-            || @event.IsActionPressed(UiActions.ToggleMaterialOverlay))
+        if (GameplayEnabled || OverlayAction(@event))
         {
             return;
         }

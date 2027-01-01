@@ -6,14 +6,14 @@ namespace WriteOff.Game.Hud;
 /// <summary>Reuses the existing controls and station details panels on demand.</summary>
 public sealed class HudOverlays(Control help, Control supplies)
 {
-    public bool Handle(InputEvent input, bool outside)
+    public bool Handle(InputEvent input, HudLayer hud)
     {
         if (input.IsActionPressed(UiActions.ReleaseMouse))
         {
             return CloseVisible();
         }
 
-        return CanOpen && ToggleRequested(input, outside);
+        return CanOpen && ToggleRequested(input, hud);
     }
 
     private bool CloseVisible()
@@ -28,7 +28,7 @@ public sealed class HudOverlays(Control help, Control supplies)
         return true;
     }
 
-    private bool ToggleRequested(InputEvent input, bool outside)
+    private bool ToggleRequested(InputEvent input, HudLayer hud)
     {
         if (input.IsActionPressed(UiActions.ToggleHelp))
         {
@@ -36,7 +36,7 @@ public sealed class HudOverlays(Control help, Control supplies)
             return true;
         }
 
-        if (outside && input.IsActionPressed(UiActions.ToggleStationStatus))
+        if (hud.IsProcessing() && !hud.Rescue.Page.IsOpen && input.IsActionPressed(UiActions.ToggleStationStatus))
         {
             Toggle(supplies, help);
             return true;

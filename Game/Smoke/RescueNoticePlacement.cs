@@ -35,9 +35,9 @@ public static class RescueNoticePlacement
     [
         ("the speed", hud.Speed.GetGlobalRect()),
         ("the tool panel", hud.Tool.GetGlobalRect()),
-        ("the work gauge", hud.Work.GetGlobalRect()),
-        ("the suit alert", hud.Alert.GetGlobalRect()),
-        ("the suit readout", hud.Vitals.GetGlobalRect()),
+        ("the work gauge", hud.Readouts.Work.GetGlobalRect()),
+        ("the suit alert", hud.Readouts.Alert.GetGlobalRect()),
+        ("the suit readout", hud.Readouts.Vitals.GetGlobalRect()),
         ("the supplies", hud.Supplies.GetGlobalRect()),
         ("the ship's name", hud.Nameplate.GetGlobalRect()),
         ("the inspection", hud.Inspection.GetGlobalRect()),
