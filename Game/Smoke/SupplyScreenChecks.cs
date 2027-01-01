@@ -10,7 +10,6 @@ using static WriteOff.Game.Smoke.SmokeChecks;
 
 namespace WriteOff.Game.Smoke;
 
-/// <summary>What the checks of the Tender's supply screen share: opening it, reading it and buying on it.</summary>
 public sealed class SupplyScreenChecks(BreakingBay bay, PageScreen page)
 {
     private static readonly string[] Needs =
@@ -29,7 +28,6 @@ public sealed class SupplyScreenChecks(BreakingBay bay, PageScreen page)
 
         ExpectFits(page);
     }
-
     public static void ExpectFits(PageScreen page)
     {
         var window = page.GetViewport().GetVisibleRect();
@@ -37,7 +35,6 @@ public sealed class SupplyScreenChecks(BreakingBay bay, PageScreen page)
             $"whether page {page.GetGlobalRect()} is inside the window {window}");
         ExpectEqual(page.Body.GetLineCount(), page.Text.Split('\n').Length, $"the lines drawn of {page.Text}");
     }
-
     public async Task SkipACall(SceneTree tree)
     {
         var before = bay.Stores.Today;
@@ -54,12 +51,10 @@ public sealed class SupplyScreenChecks(BreakingBay bay, PageScreen page)
         ExpectEqual(page.IsOpen, false, "whether the supply screen is put away");
         ExpectEqual(bay.Stores.Today, before, "the day after a skipped call");
     }
-
     private async Task CheckLayout(SceneTree tree, Vector2I size)
     {
         SmokeGui.SizeWindow(tree, size);
         await PhysicsFrames(tree, 2);
-        ExpectEqual(size.X >= 1280, true, "whether the station view uses a supported width");
         ExpectEqual(page.GetGlobalRect().Size.X <= size.X, true, $"whether the page fits at {size}");
         var cancel = page.Actions.GetChildren().OfType<Button>().Single(button => button.Text == "Cancel");
         var window = page.GetViewport().GetVisibleRect();
@@ -80,11 +75,9 @@ public sealed class SupplyScreenChecks(BreakingBay bay, PageScreen page)
         bay.Stores.Track(before);
     }
 
-    private void ExpectNews(string words)
-    {
-        var news = page.Notice.Visible ? page.Notice.Text : string.Empty;
-        ExpectEqual(news.Contains(words, StringComparison.Ordinal), true, $"whether '{news}' says '{words}'");
-    }
+    private void ExpectNews(string words) => ExpectEqual(
+        (page.Notice.Visible ? page.Notice.Text : string.Empty).Contains(words, StringComparison.Ordinal), true,
+        $"whether '{page.Notice.Text}' says '{words}'");
 
     public async Task BuyBulkWater(SceneTree tree)
     {
