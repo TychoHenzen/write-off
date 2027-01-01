@@ -82,8 +82,8 @@ internal sealed class TenderSaleProof(BreakingBay bay, RigidBody3D benchPlate)
             "the kilograms removed from station stock");
         SmokeChecks.ExpectEqual(ReportStock.Of(bay.Drops.Reports).Count, 0,
             "the sorted stock removed from the bay's bins");
-        SmokeChecks.ExpectEqual(page.Actions.GetChildren().OfType<Button>().Single(button => button.Text == "Sell stock")
-            .Disabled, true, "whether selling is disabled when the stock is empty");
+        var sell = page.Actions.GetChildren().OfType<Button>().Single(button => button.Text == "Sell stock");
+        SmokeChecks.ExpectEqual(sell.Disabled, true, "whether selling is disabled when the stock is empty");
     }
 
     internal readonly record struct ExpectedSale
