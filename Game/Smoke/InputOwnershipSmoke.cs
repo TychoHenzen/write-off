@@ -31,6 +31,8 @@ public partial class InputOwnershipSmoke : Node
         SmokeChecks.ExpectEqual(Input.MouseMode, Input.MouseModeEnum.Visible, "whether the pointer is free");
         await HeldInputBlocked(tree, progressAtOpen);
         await EscapeAndResume(tree);
+        await DrainOverlayInputCheck.Check(Bay, tree);
+        await RemappedRearmCheck.Check(Bay, tree);
         SmokeChecks.Pass(this);
     }
 
@@ -56,6 +58,7 @@ public partial class InputOwnershipSmoke : Node
     private async System.Threading.Tasks.Task EscapeAndResume(SceneTree tree)
     {
         var facing = Bay.Player.Tools.Camera.GlobalBasis;
+        var velocity = Bay.Player.Velocity;
         Input.ParseInputEvent(new InputEventMouseMotion { ScreenRelative = new Vector2(30, 20) });
         await SmokeChecks.Tap(tree, UiActions.ReleaseMouse);
         SmokeChecks.ExpectEqual(Bay.Hud.Help.Visible, false, "whether Escape closes the controls sheet");
@@ -65,6 +68,8 @@ public partial class InputOwnershipSmoke : Node
         await SmokeChecks.PhysicsFrames(tree, 2);
         SmokeChecks.ExpectEqual(Bay.Player.Tools.Camera.GlobalBasis.IsEqualApprox(facing), true,
             "whether queued mouse travel turns the view after close");
+        SmokeChecks.ExpectBelow((Bay.Player.Velocity - velocity).Length(), 0.001f, "stale held thrust after Escape");
+        SmokeChecks.ExpectEqual(Bay.Player.Tools.Hand.Progress?.Fraction ?? 0, 0f, "stale held driver after Escape");
         Input.ActionRelease(ToolControls.UseTool);
         await BaySmoke.LookFrom(Bay, Eye, Bolt);
         await SmokeChecks.Hold(tree, ToolControls.UseTool, 2);

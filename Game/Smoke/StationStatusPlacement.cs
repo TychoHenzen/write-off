@@ -9,6 +9,8 @@ internal static class StationStatusPlacement
 {
     internal static async System.Threading.Tasks.Task Check(BreakingBay bay, SceneTree tree)
     {
+        SmokeGui.SizeWindow(tree, new Vector2I(1280, 720));
+        await SmokeChecks.PhysicsFrames(tree, 2);
         await SmokeChecks.Tap(tree, UiActions.ToggleStationStatus);
         SmokeChecks.ExpectEqual(bay.Hud.Supplies.Visible, true, "station details visible on demand");
         ExpectClear(bay);
@@ -33,7 +35,12 @@ internal static class StationStatusPlacement
             SmokeChecks.ExpectEqual(overlaps, false, $"whether the supplies panel covers {other.Name}");
         }
 
+        var inspection = hud.Inspection.GetGlobalRect();
+        SmokeChecks.ExpectEqual(hud.Inspection.Visible, true, "the generated inspection is shown on demand");
+        SmokeChecks.ExpectEqual(inspection.Intersects(hud.Readouts.ToolSlot.GetGlobalRect()), false,
+            "whether the inspection panel covers the tool slots");
         var screen = bay.GetViewport().GetVisibleRect();
+        SmokeChecks.ExpectEqual(screen.Encloses(inspection), true, "whether the inspection panel is on screen");
         SmokeChecks.ExpectEqual(screen.Encloses(panel), true, "whether the supplies panel is on screen");
     }
 

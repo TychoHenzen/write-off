@@ -46,7 +46,8 @@ public partial class RecordsKey : Node
         Say(new CoreReading(Bay, Bench).Press(hit));
     }
 
-    private bool CanPress() => InputOwnership.GameplayEnabled && Input.IsActionJustPressed(UiActions.ReadRecords)
+    private bool CanPress() => InputOwnership.CanUse(UiActions.ReadRecords)
+        && Input.IsActionJustPressed(UiActions.ReadRecords)
         && Bay.Player.Tools.Camera.Current && Bay.Player.Tired.ControlResponse > 0;
 
     private Godot.Collections.Dictionary Aim()

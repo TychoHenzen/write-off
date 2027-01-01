@@ -67,7 +67,7 @@ public partial class ShredderMachine : Node3D
         }
     }
 
-    private bool CanSwitch() => InputOwnership.GameplayEnabled
+    private bool CanSwitch() => InputOwnership.CanUse(ToolControls.UseTool)
         && Input.IsActionJustPressed(ToolControls.UseTool) && Aimed();
 
     private void Show(StationDay today)

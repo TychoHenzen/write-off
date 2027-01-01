@@ -33,6 +33,12 @@ public partial class Breathing : AudioStreamPlayer
         Breathe();
     }
 
+    public override void _ExitTree()
+    {
+        Finished -= Breathe;
+        Stop();
+    }
+
     // The stream holds one rested breath, so playing it slower draws each breath out.
     public override void _PhysicsProcess(double delta) => PitchScale = Pace * (float)_speed;
 

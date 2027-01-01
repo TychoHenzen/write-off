@@ -57,7 +57,8 @@ public partial class MaterialOverlaySmoke : Node
         SmokeChecks.ExpectEqual(Bay.Player.Tools.Hand.Selection, selected, "hidden tool selection is ignored");
         await SmokeChecks.Tap(tree, UiActions.ReleaseMouse);
         SmokeChecks.ExpectEqual(Shown(camera), Hull, "Escape restores the hull");
-        SmokeChecks.ExpectEqual(camera.GetCullMaskValue(RenderLayers.StructureOverlay), false, "Escape hides the joints");
+        SmokeChecks.ExpectEqual(camera.GetCullMaskValue(RenderLayers.StructureOverlay), false,
+            "Escape hides the joints");
         SmokeChecks.ExpectEqual(InputOwnership.GameplayEnabled, true, "Escape returns both owners");
         SmokeChecks.ExpectEqual(Input.MouseMode, MouseLook.Held, "Escape restores the pointer");
     }

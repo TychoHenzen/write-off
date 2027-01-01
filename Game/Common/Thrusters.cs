@@ -26,7 +26,7 @@ public sealed class Thrusters
     public void Fly(CharacterBody3D body, double delta, float response = 1)
     {
         var input = InputOwnership.GameplayEnabled
-            ? EvaControls.Read(action => Input.GetActionStrength(action) * response, _look.ToNumerics() * response)
+            ? EvaControls.Read(action => InputOwnership.Strength(action) * response, _look.ToNumerics() * response)
             : new EvaInput();
         _look = Vector2.Zero;
         var before = new EvaPose(body.Quaternion.ToNumerics(), body.Velocity.ToNumerics()) { RollRate = _rollRate };
