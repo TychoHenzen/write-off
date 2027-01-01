@@ -1,6 +1,7 @@
 using Godot;
 using WriteOff.Game.Bay;
 using WriteOff.Game.Common;
+using WriteOff.Game.Hud;
 
 namespace WriteOff.Game.Smoke;
 
@@ -21,11 +22,9 @@ public partial class HelpPlacementSmoke : Node
         SmokeGui.SizeWindow(tree, Window);
         await SmokeChecks.PhysicsFrames(tree, 2);
         var hud = Bay.Hud;
-        var crosshair = hud.GetNode<Label>("Crosshair");
         var help = hud.Help;
         var text = $"{hud.Readouts.HelpPrimary.Text}\n{hud.Readouts.HelpSecondary.Text}";
-        SmokeChecks.ExpectAbove(crosshair.GetThemeConstant("outline_size"), 0,
-            "whether the reticle has a contrasting outline");
+        ExpectFreshReticle(hud);
         SmokeChecks.ExpectEqual(help.Visible, false, "whether the controls sheet is hidden at spawn");
         ExpectEveryActionListed(text);
         SmokeChecks.ExpectEqual(text.Contains("Suit movement"), true, "whether movement has a category");
@@ -35,7 +34,33 @@ public partial class HelpPlacementSmoke : Node
         SmokeChecks.ExpectEqual(help.Visible, true, "whether F1 opens the controls sheet");
         await SmokeChecks.Tap(tree, UiActions.ToggleHelp);
         SmokeChecks.ExpectEqual(help.Visible, false, "whether F1 closes the controls sheet");
+        SmokeGui.SizeWindow(tree, new Vector2I(1920, 1080));
+        await SmokeChecks.PhysicsFrames(tree, 2);
+        ExpectFreshReticle(hud);
         SmokeChecks.Pass(this);
+    }
+
+    private static void ExpectFreshReticle(HudLayer hud)
+    {
+        var reticle = hud.GetNode<Label>("Crosshair");
+        var bounds = reticle.GetGlobalRect();
+        var screen = hud.GetViewport().GetVisibleRect();
+        SmokeChecks.ExpectEqual(reticle.Visible, true, "the fresh reticle is visible");
+        SmokeChecks.ExpectAbove(reticle.GetThemeFontSize("font_size"), 23, "the readable reticle size");
+        SmokeChecks.ExpectAbove(reticle.GetThemeConstant("outline_size"), 3, "the contrasting reticle outline");
+        SmokeChecks.ExpectEqual(reticle.GetThemeColor("font_color"), Colors.White, "the bright reticle face");
+        SmokeChecks.ExpectEqual(reticle.GetThemeColor("font_outline_color"), Colors.Black, "the dark reticle outline");
+        SmokeChecks.ExpectEqual(reticle.MouseFilter, Control.MouseFilterEnum.Ignore, "the reticle does not intercept input");
+        SmokeChecks.ExpectBelow(bounds.GetCenter().DistanceTo(screen.GetCenter()), 1, "the centered aim");
+        SmokeChecks.ExpectBelow(bounds.Size.Length(), 60, "the compact reticle bounds");
+        SmokeChecks.ExpectEqual(hud.Help.Visible || hud.Supplies.Visible, false, "the fresh view has no open panel");
+        foreach (var instrument in hud.Readouts.Persistent)
+        {
+            SmokeChecks.ExpectEqual(instrument.IsVisibleInTree(), true, $"the fresh {instrument.Name} instrument");
+            SmokeChecks.ExpectEqual(screen.Encloses(instrument.GetGlobalRect()), true, $"{instrument.Name} is on screen");
+            SmokeChecks.ExpectEqual(bounds.Intersects(instrument.GetGlobalRect()), false,
+                $"the reticle leaves {instrument.Name} clear");
+        }
     }
 
     // Every action the controls file lists, with its keys and its words, which is one line each.
