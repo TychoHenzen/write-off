@@ -8,20 +8,35 @@ public sealed class HudOverlays(Control help, Control supplies)
 {
     public bool Handle(InputEvent input, bool outside)
     {
-        if (input.IsActionPressed(UiActions.ReleaseMouse) && (help.Visible || supplies.Visible))
+        if (input.IsActionPressed(UiActions.ReleaseMouse))
         {
-            Close(help);
-            Close(supplies);
-            return true;
+            return CloseVisible();
         }
 
-        if (CanOpen && input.IsActionPressed(UiActions.ToggleHelp))
+        return CanOpen && ToggleRequested(input, outside);
+    }
+
+    private bool CloseVisible()
+    {
+        if (!help.Visible && !supplies.Visible)
+        {
+            return false;
+        }
+
+        Close(help);
+        Close(supplies);
+        return true;
+    }
+
+    private bool ToggleRequested(InputEvent input, bool outside)
+    {
+        if (input.IsActionPressed(UiActions.ToggleHelp))
         {
             Toggle(help, supplies);
             return true;
         }
 
-        if (outside && CanOpen && input.IsActionPressed(UiActions.ToggleStationStatus))
+        if (outside && input.IsActionPressed(UiActions.ToggleStationStatus))
         {
             Toggle(supplies, help);
             return true;

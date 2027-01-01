@@ -300,6 +300,7 @@ func _capture_state(stores, shot) -> void:
 	if shot.has("expect_treatments") and not is_equal_approx(treatments, float(shot.expect_treatments)):
 		push_error("CAPTURE treatment miss %s: expected %s" % [name, shot.expect_treatments])
 
+
 func _frames(n: int) -> void:
 	for k in n:
 		await get_tree().physics_frame
