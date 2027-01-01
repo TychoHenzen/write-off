@@ -33,6 +33,12 @@ internal static class DrainOverlayInputCheck
         await SmokeChecks.PhysicsFrames(tree, 4);
         SmokeChecks.ExpectEqual(hand.Progress?.Fraction ?? 0, 0f,
             "closing help cannot restart the stale held drain");
+        await FreshDrain(bay, tree);
+    }
+
+    private static async Task FreshDrain(BreakingBay bay, SceneTree tree)
+    {
+        var hand = bay.Player.Tools.Hand;
         MouseUp();
         await SmokeChecks.PhysicsFrames(tree, 2);
         SmokeChecks.ExpectEqual(Input.IsActionPressed(ToolControls.UseTool), false, "physical mouse released");
