@@ -31,7 +31,6 @@ public partial class TenderSmoke : Node
         await SmokeChecks.PhysicsFrames(tree, SettleFrames);
         SmokeChecks.ExpectAbove(Bay.Drops.Caught().Count(), 1, "the pieces sorted in the bay and on the bench");
         SmokeChecks.ExpectEqual(Bay.Drops.Caught().Contains(_benchPlate), true, "whether the bench holds its plate");
-
         await ExpectAway(tree, page, 1);
         await StationChecks.EndDays(tree, 1);
         await ExpectAway(tree, page, 2);
@@ -42,8 +41,7 @@ public partial class TenderSmoke : Node
         SmokeChecks.Pass(this);
     }
 
-    // A second plate of the wreck, cut free and laid on the strip bench. The bench strips only a part of several
-    // materials, so a plate of one material stays on it, and the stock lists no lot that it belongs to.
+    // Leaves one plate on the bench so the Tender cannot sell it.
     private void LayPlateOnBench()
     {
         var plate = new PartCutter(Bay.Ship).CutFree(part => part.Kind == PartKind.Plate);
@@ -97,6 +95,5 @@ public partial class TenderSmoke : Node
         SmokeChecks.ExpectEqual(page.Actions.GetChildren().OfType<Button>()
             .Single(button => button.Text == "Sell stock").Disabled, true,
             "whether selling is disabled when the stock is empty");
-
     }
 }
