@@ -37,7 +37,7 @@ public sealed class TenderPages(TradeTunables trade, Catalogue catalogue, Contro
         }
 
         actions.Add(new(UiActions.ClosePage, "Close"));
-        var hints = hasHazmat ? TenderHintsWithHazmat() : TenderHints();
+        var hints = hasHazmat ? TenderHintsWithHazmat(controls) : TenderHints();
         return PageText.Plain($"{Joined(text + selected, _contracts.Lines(today))}\n\n{hints}") with
         {
             Actions = actions,
@@ -65,13 +65,17 @@ public sealed class TenderPages(TradeTunables trade, Catalogue catalogue, Contro
         };
     }
 
-    private string TenderHintsWithHazmat() =>
-        $"{TenderHints()}   {Keys(UiActions.SupplyLeft)}/{Keys(UiActions.SupplyRight)}: hazmat buyer";
+    private static string TenderHintsWithHazmat(ControlBindings bindings) =>
+        $"{TenderHints(bindings)}   {Keys(UiActions.SupplyLeft, bindings)}/" +
+        $"{Keys(UiActions.SupplyRight, bindings)}: hazmat buyer";
 
-    private string TenderHints()
+    private string TenderHints() => TenderHints(controls);
+
+    private static string TenderHints(ControlBindings bindings)
     {
-        return $"{Hint(UiActions.TenderSell, "sell it all")}   {Hint(UiActions.OpenSupplies, "the supply screen")}   " +
-            Hint(UiActions.OpenCatalogue, "the catalogue");
+        return $"{Hint(UiActions.TenderSell, "sell it all", bindings)}   " +
+            $"{Hint(UiActions.OpenSupplies, "the supply screen", bindings)}   " +
+            Hint(UiActions.OpenCatalogue, "the catalogue", bindings);
     }
 
     private static string SupplyHints(ControlBindings bindings) =>
@@ -84,7 +88,6 @@ public sealed class TenderPages(TradeTunables trade, Catalogue catalogue, Contro
         $"{Hint(UiActions.BuySupply, "build it", bindings)}   {Hint(UiActions.OpenCatalogue, "done", bindings)}";
 
     private static string Joined(params string[] texts) => string.Join('\n', texts.Where(text => text.Length > 0));
-    private string Hint(StringName action, string what) => string.Concat(Keys(action), ": ", what);
     private static string Hint(StringName action, string what, ControlBindings bindings) =>
         string.Concat(Keys(action, bindings), ": ", what);
     private string Keys(StringName action) =>
