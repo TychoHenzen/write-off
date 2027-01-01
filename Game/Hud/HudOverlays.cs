@@ -4,16 +4,14 @@ using WriteOff.Game.Common;
 namespace WriteOff.Game.Hud;
 
 /// <summary>Reuses the existing controls and station details panels on demand.</summary>
-public sealed class HudOverlays(Control help, Control supplies)
+public sealed class HudOverlays(Control help, Control supplies, Label inspection)
 {
     public bool Handle(InputEvent input, HudLayer hud)
     {
-        if (input.IsActionPressed(UiActions.ReleaseMouse))
-        {
-            return CloseVisible();
-        }
-
-        return CanOpen && ToggleRequested(input, hud);
+        var handled = input.IsActionPressed(UiActions.ReleaseMouse)
+            ? CloseVisible() : CanOpen && ToggleRequested(input, hud);
+        inspection.Visible = supplies.Visible && inspection.Text.Length > 0;
+        return handled;
     }
 
     private bool CloseVisible()
@@ -47,7 +45,11 @@ public sealed class HudOverlays(Control help, Control supplies)
 
     private bool CanOpen => InputOwnership.GameplayEnabled || help.Visible || supplies.Visible;
 
-    public void CloseStatus() => Close(supplies);
+    public void CloseStatus()
+    {
+        Close(supplies);
+        inspection.Hide();
+    }
 
     private static void Close(Control panel)
     {

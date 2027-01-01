@@ -47,7 +47,7 @@ public partial class HudLayer : CanvasLayer
         Readouts.HelpPrimary.Text = ControlsSheet.Left(controls);
         Readouts.HelpSecondary.Text = ControlsSheet.Right(controls);
         _instruments = new HudInstruments(this, player, controls);
-        _overlays = new HudOverlays(Help, Supplies);
+        _overlays = new HudOverlays(Help, Supplies, Inspection);
         Help.Hide();
         Supplies.Hide();
         SetProcess(true);
@@ -87,7 +87,7 @@ public partial class HudLayer : CanvasLayer
     public override void _Process(double delta) => _instruments!.Update();
 
     private Control[] SuitReadouts =>
-        [Speed, Nameplate, Inspection, .. Readouts.Persistent];
+        [Speed, Nameplate, .. Readouts.Persistent];
 
     public override void _UnhandledInput(InputEvent @event)
     {

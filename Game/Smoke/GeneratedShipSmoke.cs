@@ -34,7 +34,7 @@ public partial class GeneratedShipSmoke : Node
         SmokeChecks.ExpectEqual(Bay.Hud.Nameplate.Text, hauler.Stats.TitleOfSeed(tunables.Seed), "the HUD's title");
         var readout = ShipInspection.Of(hauler, tunables).Readout;
         SmokeChecks.ExpectEqual(Bay.Hud.Inspection.Text, readout, "the HUD's validation readout");
-        SmokeChecks.ExpectEqual(Bay.Hud.Inspection.IsVisibleInTree(), true, "whether the validation readout shows");
+        await InspectOnDemand(readout);
         var signs = Bay.Ship.FindChildren("*", nameof(Label3D), true, false).Cast<Label3D>().Select(l => l.Text);
         SmokeChecks.ExpectEqual(Rooms.Except(signs).Count(), 0, "the rooms without a sign");
         ExpectPipeLook();
@@ -46,6 +46,16 @@ public partial class GeneratedShipSmoke : Node
         var fastest = pieces.Max(body => body.LinearVelocity.Length());
         SmokeChecks.ExpectBelow(fastest, AtRest, "the speed of the fastest freed piece");
         SmokeChecks.Pass(this);
+    }
+
+    private async System.Threading.Tasks.Task InspectOnDemand(string readout)
+    {
+        SmokeChecks.ExpectEqual(Bay.Hud.Inspection.IsVisibleInTree(), false, "validation hidden at spawn");
+        await SmokeChecks.Tap(GetTree(), UiActions.ToggleStationStatus);
+        SmokeChecks.ExpectEqual(Bay.Hud.Inspection.IsVisibleInTree(), true, "validation shown on demand");
+        SmokeChecks.ExpectEqual(Bay.Hud.Inspection.Text, readout, "the complete on-demand inspection");
+        await SmokeChecks.Tap(GetTree(), UiActions.ReleaseMouse);
+        SmokeChecks.ExpectEqual(Bay.Hud.Inspection.IsVisibleInTree(), false, "validation hidden after Escape");
     }
 
     private void ExpectPipeLook()
