@@ -20,14 +20,16 @@ internal sealed class RingConstruction
     private readonly IReadOnlyList<WreckSpot> _original;
     private readonly RingFrameBudget _budget;
 
-    public RingConstruction(RingField ring)
+    public RingConstruction(RingField ring, bool restoring)
     {
         _ring = ring;
         _layout = DataFiles.Load<RingLayout>("ring.json");
         _wrecker = Wrecker.Loaded(ring.Art, ring.GetParent<BreakingBay>().Berth.Yard);
         _worldSpots = _wrecker.World.Spots;
         _original = _layout.Wrecks.Concat(_worldSpots).ToList();
-        _budget = new RingFrameBudget(ring);
+        // During a disabled save restore, use more of each frame; live flight retains its 4 ms budget.
+        var loading = restoring && ring.GetParent<BreakingBay>().ProcessMode == Node.ProcessModeEnum.Disabled;
+        _budget = loading ? new RingFrameBudget(ring, 12) : new RingFrameBudget(ring);
         var furthest = _original.Max(spot => spot.Position.Length());
         // Leave a margin outside the debris diagonal and authored wreck positions, including whole hauler hulls.
         ApproachRadius = Math.Max(furthest, _layout.Debris.Band.Length() / 2) + ApproachMargin;

@@ -68,7 +68,10 @@ public partial class SaveSmoke : Node
     private async Task ExpectLoaded(SceneTree tree, BayTold saved)
     {
         var expectedRing = RingSaves.Of(SaveLoads.Desk(Bay).Ring);
+        var expectedChanges = SaveJson.Write(BaySaves.Of(Bay).Changes);
         var loaded = await _loads.InAFreshGame();
+        SmokeChecks.ExpectEqual(SaveJson.Write(BaySaves.Of(loaded).Changes), expectedChanges,
+            "the original docking remains the base of the re-saved cut record");
         var loadedRing = RingSaves.Of(SaveLoads.Desk(loaded).Ring);
         SmokeChecks.ExpectEqual(loadedRing?.Wrecks.Count, expectedRing?.Wrecks.Count, "the ring wrecks after loading");
         SmokeChecks.ExpectEqual(RingSeeds(loadedRing), RingSeeds(expectedRing), "the ring wreck seeds after loading");

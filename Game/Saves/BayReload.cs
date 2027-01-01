@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Godot;
 using WriteOff.Core.Saves;
 using WriteOff.Game.Bay;
+using WriteOff.Game.Story;
 
 namespace WriteOff.Game.Saves;
 
@@ -21,13 +22,14 @@ public static class BayReload
         var tree = old.GetTree();
         var current = tree.CurrentScene == old;
         var rollback = new BayRollback(desk, old, tree, current);
-        var fresh = NewLike(old);
+        var fresh = NewLike(old, game.WorldSeed ?? StoryShelf.FileSeed);
+        fresh.ProcessMode = Node.ProcessModeEnum.Disabled;
         Swap(old, fresh);
         // The fresh scene owns the detached rollback bay if the process exits mid-restore.
         fresh.TreeExiting += rollback.ReleaseDetached;
-        fresh.ProcessMode = Node.ProcessModeEnum.Disabled;
         var opened = fresh.GetNode<SaveDesk>("SaveDesk");
         opened.Folder = desk.Folder;
+        opened.Say("Loading saved game…");
         var failure = await Apply(opened, game);
         fresh.TreeExiting -= rollback.ReleaseDetached;
         if (failure is not null)
@@ -58,11 +60,12 @@ public static class BayReload
         rollback.Desk.Say($"Could not load: {failure}");
     }
 
-    private static BreakingBay NewLike(BreakingBay old)
+    private static BreakingBay NewLike(BreakingBay old, int worldSeed)
     {
         var bay = GD.Load<PackedScene>(old.SceneFilePath).Instantiate<BreakingBay>();
         bay.Name = old.Name;
         bay.ShipFile = old.ShipFile;
+        bay.RestoreSeed = worldSeed;
         return bay;
     }
 

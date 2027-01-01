@@ -17,9 +17,8 @@ public static class BayRestore
     {
         var docking = Docking(bay, saved);
         var graph = saved.Changes.On(docking.Graph);
-        bay.Berth.Arrive(docking);
-        bay.Ship.Build(graph, bay.Berth.Yard.Overlay());
-        docking.Crush?.Show(bay.Ship);
+        // Keep the original docking graph for future save diffs, but only build the restored graph.
+        bay.Berth.Arrive(docking, graph);
         PieceRestore.Apply(bay.Ship, saved);
         if (saved.Clamped.Count == 0)
         {

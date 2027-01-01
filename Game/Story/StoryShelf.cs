@@ -26,9 +26,13 @@ public static class StoryShelf
     /// ASSUMPTION: a bay that is the running scene is a new game, which draws its world seed, so each game hides
     /// the fragments in other wrecks. A bay inside a check or a capture keeps the file's seed, so they repeat.
     /// </summary>
-    public static Shipyard Begin(BreakingBay bay, Shipyard yard)
+    public static Shipyard Begin(BreakingBay bay, Shipyard yard, int? restoreSeed = null)
     {
-        if (bay.GetTree().CurrentScene == bay)
+        if (restoreSeed is { } seed)
+        {
+            yard.Reseed(seed);
+        }
+        else if (bay.GetTree().CurrentScene == bay)
         {
             yard.Reseed(Random.Shared.Next(1, int.MaxValue));
         }

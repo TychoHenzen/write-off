@@ -3,6 +3,7 @@ using System.Linq;
 using Godot;
 using WriteOff.Core.Bay;
 using WriteOff.Core.Grappling;
+using WriteOff.Core.Ships;
 using WriteOff.Core.Sorting;
 using WriteOff.Core.Tools;
 using WriteOff.Game.Common;
@@ -34,11 +35,11 @@ public sealed class Fitting(BreakingBay bay, BayLayout layout, Shipyard yard)
     }
 
     /// <summary>Shows the ship of <paramref name="docking"/> held by the beams, in place of any ship.</summary>
-    public void Fill(Docking docking)
+    public void Fill(Docking docking, StructureGraph? restoredGraph = null)
     {
         // The bins empty with the next ship, so what they hold goes into the station's store of sorted stock first.
         bay.Stores.Track(bay.Stores.Today.Stowed(ReportStock.Of(bay.Drops.Reports)));
-        bay.Ship.Build(docking.Graph, yard.Overlay());
+        bay.Ship.Build(restoredGraph ?? docking.Graph, yard.Overlay());
         docking.Crush?.Show(bay.Ship);
         bay.Beams.Build(_beams, layout.BeamSiteFor(docking.Graph));
         Refit();

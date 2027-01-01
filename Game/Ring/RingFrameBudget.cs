@@ -6,14 +6,13 @@ using Godot;
 namespace WriteOff.Game.Ring;
 
 /// <summary>Shares a measured main-thread budget across a frame rather than a fixed object count.</summary>
-public sealed class RingFrameBudget(Node owner)
+public sealed class RingFrameBudget(Node owner, double millisecondsPerFrame = 4)
 {
-    private const double MillisecondsPerFrame = 4;
     private readonly Stopwatch _work = Stopwatch.StartNew();
 
     public async ValueTask Checkpoint()
     {
-        if (_work.Elapsed.TotalMilliseconds < MillisecondsPerFrame)
+        if (_work.Elapsed.TotalMilliseconds < millisecondsPerFrame)
         {
             return;
         }

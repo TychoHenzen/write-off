@@ -38,7 +38,11 @@ public static class GameSaves
     public static async Task Apply(SaveDesk desk, SavedGame game)
     {
         var bay = desk.Bay;
-        StoryShelf.Reseed(bay, game.WorldSeed ?? StoryShelf.FileSeed);
+        var seed = game.WorldSeed ?? StoryShelf.FileSeed;
+        if (bay.Story.World.Seed != seed)
+        {
+            StoryShelf.Reseed(bay, seed);
+        }
         BayRestore.Apply(bay, game.Bay);
         bay.Stores.SuitAir.UsedSeconds = game.Station.SuitAirSeconds;
         bay.Power.SecondsSinceDawn = game.Station.SecondsSinceDawn;

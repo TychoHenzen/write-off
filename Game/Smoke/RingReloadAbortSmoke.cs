@@ -30,6 +30,9 @@ public partial class RingReloadAbortSmoke : Node
         var ring = SaveLoads.Desk(fresh).Ring;
         var partial = await RingBuildAbortSmoke.WaitForPartial(tree, ring);
         SmokeChecks.ExpectEqual(ring.IsBuilt, false, "the fresh save is genuinely still being restored");
+        SmokeChecks.ExpectEqual(fresh.ProcessMode, ProcessModeEnum.Disabled, "input stays disabled during restore");
+        SmokeChecks.ExpectEqual(fresh.Hud.Rescue.Text, "Loading saved game…", "truthful loading feedback");
+        SmokeChecks.ExpectEqual(fresh.Hud.Rescue.Visible, true, "loading feedback is actually visible");
         GD.Print($"RING RELOAD ABORT: detached rollback bay, partial seed={partial.Seed}, "
             + $"owned children={partial.GetChildCount()}");
         SmokeChecks.Pass(this);

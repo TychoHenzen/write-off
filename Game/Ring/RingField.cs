@@ -55,7 +55,7 @@ public partial class RingField : Node3D
             return;
         }
 
-        _construction = new RingConstruction(this);
+        _construction = new RingConstruction(this, savedSeeds is not null);
         Position = _construction.Origin;
         NextSeed = _construction.NextSeed;
         await _construction.Build(savedSeeds, restore);
