@@ -50,14 +50,16 @@ public partial class HelpPlacementSmoke : Node
         SmokeChecks.ExpectAbove(reticle.GetThemeConstant("outline_size"), 3, "the contrasting reticle outline");
         SmokeChecks.ExpectEqual(reticle.GetThemeColor("font_color"), Colors.White, "the bright reticle face");
         SmokeChecks.ExpectEqual(reticle.GetThemeColor("font_outline_color"), Colors.Black, "the dark reticle outline");
-        SmokeChecks.ExpectEqual(reticle.MouseFilter, Control.MouseFilterEnum.Ignore, "the reticle does not intercept input");
+        SmokeChecks.ExpectEqual(reticle.MouseFilter, Control.MouseFilterEnum.Ignore,
+            "the reticle does not intercept input");
         SmokeChecks.ExpectBelow(bounds.GetCenter().DistanceTo(screen.GetCenter()), 1, "the centered aim");
         SmokeChecks.ExpectBelow(bounds.Size.Length(), 60, "the compact reticle bounds");
         SmokeChecks.ExpectEqual(hud.Help.Visible || hud.Supplies.Visible, false, "the fresh view has no open panel");
         foreach (var instrument in hud.Readouts.Persistent)
         {
             SmokeChecks.ExpectEqual(instrument.IsVisibleInTree(), true, $"the fresh {instrument.Name} instrument");
-            SmokeChecks.ExpectEqual(screen.Encloses(instrument.GetGlobalRect()), true, $"{instrument.Name} is on screen");
+            SmokeChecks.ExpectEqual(screen.Encloses(instrument.GetGlobalRect()), true,
+                $"{instrument.Name} is on screen");
             SmokeChecks.ExpectEqual(bounds.Intersects(instrument.GetGlobalRect()), false,
                 $"the reticle leaves {instrument.Name} clear");
         }
