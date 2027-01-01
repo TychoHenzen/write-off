@@ -26,14 +26,23 @@ function profilingDiagnostics_AreForwarded(world) {
 
 function realtimePacing_DoesNotSetAFixedFrameRate(world) {
   const run = runCapture(world, {}, {
-    flags: ["--godot=godot", "--realtime"],
+    flags: ["--godot=godot", "--realtime", "--resolution=1920x1080"],
   });
   assert.equal(run.status, 0, run.stderr);
   assert.ok(run.stdout.includes("CAPTURE profile fixed-fps=false"), run.stdout);
+  assert.ok(run.stdout.includes("CAPTURE profile resolution=1920x1080"), run.stdout);
+}
+
+function defaultPacing_UsesFixedFrameRateAnd720p(world) {
+  const run = runCapture(world);
+  assert.equal(run.status, 0, run.stderr);
+  assert.ok(run.stdout.includes("CAPTURE profile fixed-fps=true"), run.stdout);
+  assert.ok(run.stdout.includes("CAPTURE profile resolution=1280x720"), run.stdout);
 }
 
 export const PROFILE_CASES = {
   profileAndInputTimings_ArePrinted,
   profilingDiagnostics_AreForwarded,
   realtimePacing_DoesNotSetAFixedFrameRate,
+  defaultPacing_UsesFixedFrameRateAnd720p,
 };

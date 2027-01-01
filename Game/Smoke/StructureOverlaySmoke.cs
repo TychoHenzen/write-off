@@ -30,6 +30,11 @@ public partial class StructureOverlaySmoke : Node
         SmokeChecks.ExpectEqual(Shown(camera), true, "the overlay's visibility after one press");
         await SmokeChecks.Tap(tree, UiActions.ToggleStructureOverlay);
         SmokeChecks.ExpectEqual(Shown(camera), false, "the overlay's visibility after a second press");
+        await SmokeChecks.Tap(tree, UiActions.ToggleStructureOverlay);
+        SmokeChecks.ExpectEqual(InputOwnership.GameplayEnabled, false, "structure overlay owns input");
+        await SmokeChecks.Tap(tree, UiActions.ReleaseMouse);
+        SmokeChecks.ExpectEqual(Shown(camera), false, "Escape hides the structure overlay");
+        SmokeChecks.ExpectEqual(InputOwnership.GameplayEnabled, true, "structure Escape restores gameplay");
         SmokeChecks.Pass(this);
     }
 

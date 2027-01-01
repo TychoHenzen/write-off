@@ -11,7 +11,9 @@ public static class MouseLook
     /// renders frames while someone works at the machine, so there the mode leaves the pointer free.
     /// </summary>
     public static Input.MouseModeEnum Held =>
-        ((SceneTree)Engine.GetMainLoop()).Root.Unfocusable ? Input.MouseModeEnum.Visible : Input.MouseModeEnum.Captured;
+        ((SceneTree)Engine.GetMainLoop()).Root.Unfocusable || DisplayServer.GetName() == "headless"
+            ? Input.MouseModeEnum.Visible
+            : Input.MouseModeEnum.Captured;
 
     /// <summary>
     /// Frees the mouse on the release control and captures it again on a click, and gives the mouse travel of

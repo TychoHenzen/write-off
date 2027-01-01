@@ -36,6 +36,7 @@ public partial class SuitAirLowSmoke : Node
 
         await SmokeChecks.Tap(tree, SuitAirLow);
         ExpectPanel("the last 3 minutes of suit air after the key", Low);
+        SmokeChecks.ExpectEqual(Bay.Hud.Readouts.Alert.Text, "LOW SUIT AIR", "the prioritized low-air warning");
 
         await StationChecks.PlayFast(tree, Speed, EarliestFrames);
         ExpectPanel("the same day 8 seconds after the key", "Day 6");

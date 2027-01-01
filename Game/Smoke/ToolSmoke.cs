@@ -49,6 +49,16 @@ public partial class ToolSmoke : Node
     {
         await BaySmoke.LookFrom(Bay, Eye, bolt);
         BaySmoke.ExpectTarget(Bay, bolt);
+        SmokeChecks.ExpectEqual(Bay.Hud.Tool.Visible, true, "the context cue when the driver aims at a joint");
+        var slot = Bay.Hud.Readouts.ToolChoices.GetChild<Label>(0);
+        SmokeChecks.ExpectEqual(slot.GetThemeStylebox("normal"), Bay.Hud.Readouts.SelectedToolStyle,
+            "the selected driver slot");
+        SmokeChecks.ExpectEqual(Bay.Hud.Tool.Text.Split('\n').Length <= 4, true,
+            "whether the visible tool cue stays compact");
+        SmokeChecks.ExpectEqual(Bay.Hud.Tool.Text.Contains("ferrous"), true,
+            "whether the compact tool cue shows the target material");
+        SmokeChecks.ExpectEqual(Bay.Hud.Readouts.ToolSlot.TooltipText.Contains("Part value"), true,
+            "whether the full part value remains available from the tool panel");
         await SmokeChecks.Hold(GetTree(), ToolControls.UseTool, DriverFrames);
         SmokeChecks.ExpectEqual(BaySmoke.JointAt(Bay, bolt), null, $"the joint at {bolt} after the driver");
     }

@@ -1,10 +1,12 @@
 using System.Collections.Generic;
 using Godot;
 using WriteOff.Core.Controls;
+using WriteOff.Core.Shuttle;
 using WriteOff.Core.Trade;
 using WriteOff.Game.Common;
 using WriteOff.Game.Hud;
 using WriteOff.Game.Ring;
+using WriteOff.Game.Shuttle;
 
 namespace WriteOff.Game.Bay;
 
@@ -28,6 +30,9 @@ public partial class DayCycle : Node
 
     [Export]
     public HudLayer Hud { get; set; } = null!;
+
+    [Export]
+    public ShuttleHangar Hangar { get; set; } = null!;
 
     /// <summary>The dump tug, which visits before the dawn's page is written, so the page can tell of it.</summary>
     [Export]
@@ -53,9 +58,8 @@ public partial class DayCycle : Node
 
     public override void _UnhandledInput(InputEvent @event)
     {
-        // The keys of the day work only while the player is out of the shuttle, where the supplies panel shows. A
-        // rescue in flight still puts the dawn's page over the cockpit, so the key the page names puts it away there.
-        if (!Hud.Supplies.IsVisibleInTree())
+        // A rescue page stays closable from the cockpit, while station actions require the player to be outside.
+        if (Hangar.State != ShuttleState.Parked)
         {
             if (@event.IsActionPressed(UiActions.EndDay))
             {

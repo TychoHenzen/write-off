@@ -68,7 +68,7 @@ public sealed class Tiredness(TirednessTunables tunables)
     /// </summary>
     public bool UseKey(UseKeyState key)
     {
-        if (!Dozing)
+        if (!Dozing || key == UseKeyState.Interrupted)
         {
             _useKeyHeld = key == UseKeyState.Held;
         }

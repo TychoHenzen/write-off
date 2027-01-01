@@ -1,5 +1,3 @@
-using System.Linq;
-using Godot;
 using WriteOff.Game.Bay;
 
 namespace WriteOff.Game.Smoke;
@@ -20,11 +18,6 @@ public static class NoticePlacement
         SmokeChecks.ExpectBelow(screen.End.Y - notice.End.Y, BottomGap, "the gap under the notice");
         SmokeChecks.ExpectBelow(notice.End.X, screen.End.X, "the notice's right edge");
         SmokeChecks.ExpectAbove(notice.Position.Y, bay.Hud.Inspection.GetGlobalRect().End.Y, "the notice's top");
-        var reach = HelpReach(bay.Hud.Help, notice.Position.Y);
-        SmokeChecks.ExpectAbove(notice.Position.X, reach, "the notice's left edge");
+        SmokeChecks.ExpectEqual(bay.Hud.Help.Visible, false, "whether the controls sheet stays off the notice");
     }
-
-    // The right end of the longest help line that reaches below a height.
-    private static float HelpReach(Label help, float height) =>
-        HelpLines.Boxes(help).Where(box => box.End.Y > height).Max(box => box.End.X);
 }

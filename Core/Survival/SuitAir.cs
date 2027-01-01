@@ -14,8 +14,15 @@ public sealed class SuitAir(DistressTunables tunables)
         set => _usedSeconds = value;
     }
 
+    /// <summary>Fraction of the suit's own oxygen reserve still available.</summary>
+    public double RemainingFraction => Math.Clamp(1 - (_usedSeconds / tunables.SuitAirSeconds), 0, 1);
+
     /// <summary>Whether the suit tanks are empty, which is when the distress call comes.</summary>
     public bool Gone => _usedSeconds >= tunables.SuitAirSeconds;
+
+    /// <summary>Whether the suit has reached its configured low-air reserve.</summary>
+    public bool Low => _usedSeconds >= tunables.SuitAirSeconds
+        * (1 - (TimeSpan.FromMinutes(tunables.SuitAirLowMinutes).TotalHours / tunables.SuitAirHours));
 
     /// <summary>Whether the player lives on suit air, because <paramref name="station"/> has no oxygen left.</summary>
     public static bool InUse(Supplies station) => station.OxygenKg <= 0;
@@ -37,7 +44,7 @@ public sealed class SuitAir(DistressTunables tunables)
     {
         get
         {
-            var left = TimeSpan.FromHours(tunables.SuitAirHours * (1 - (_usedSeconds / tunables.SuitAirSeconds)));
+            var left = TimeSpan.FromHours(tunables.SuitAirHours * RemainingFraction);
             return Wording.Invariant($"Suit air {(int)left.TotalHours} h {left.Minutes} min left");
         }
     }

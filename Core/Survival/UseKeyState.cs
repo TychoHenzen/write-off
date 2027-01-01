@@ -8,4 +8,7 @@ public enum UseKeyState
 
     /// <summary>The player holds the key down.</summary>
     Held,
+
+    /// <summary>The interface has taken control and cancels work even during a doze.</summary>
+    Interrupted,
 }
