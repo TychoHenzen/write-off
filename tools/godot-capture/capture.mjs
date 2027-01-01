@@ -7,7 +7,8 @@
 //     --shots=<shots.json> --out=<folder> [--project=<folder>]
 //     [--resolution=1280x720] [--realtime] [--timeout-seconds=600]
 // capture.gd describes the shots. GODOT can hold the Godot path.
-// By default each frame advances one physics tick; --realtime measures actual pacing.
+// By default each frame advances one physics tick; --realtime measures
+// actual pacing.
 // The run plays no sound.
 import { copyFileSync, mkdirSync, readdirSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";

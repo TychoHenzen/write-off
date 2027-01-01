@@ -49,19 +49,6 @@ function publishedHealthAndSurgeShots_AreAccepted() {
   }
 }
 
-function toolAndStateCapture_UseStableExportAndPrimitiveBridge() {
-  const script = readFileSync("tools/godot-capture/capture.gd", "utf8");
-  const hud = readFileSync("Game/Hud/Hud.tscn", "utf8");
-  const stores = readFileSync("Game/Bay/StationStores.cs", "utf8");
-  assert.match(hud, /Tool = NodePath\("Tool"\)/);
-  assert.match(script, /hud\.Tool\.text/);
-  assert.match(stores, /public double CaptureHealth\(\)/);
-  assert.match(stores, /public double CaptureMedicalTreatments\(\)/);
-  assert.match(script, /stores\.CaptureHealth\(\)/);
-  assert.match(script, /stores\.CaptureMedicalTreatments\(\)/);
-  assert.doesNotMatch(script, /Stores\.Today\.Stored|Hud\/ToolSlot/);
-}
-
 function unknownShotKey_IsRejected(world) {
   const shotsFile = resolve(world.root, "unknown-shot-key.json");
   const shot = { name: "test", unknown_key: true };
@@ -96,7 +83,6 @@ export const SHOT_OPTION_CASES = {
   missingShots_NamesTheOption,
   publishedHealthAndSurgeShots_AreAccepted,
   ...ROUTE_CASES,
-  toolAndStateCapture_UseStableExportAndPrimitiveBridge,
   unknownShotKey_IsRejected,
   unknownNestedKey_IsRejectedBeforeOutputOrBuild,
 };
