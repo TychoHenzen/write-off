@@ -3,8 +3,8 @@ using System.Threading.Tasks;
 using Godot;
 using WriteOff.Core.Shuttle;
 using WriteOff.Core.Story;
-using WriteOff.Game.Common;
 using WriteOff.Game.Bay;
+using WriteOff.Game.Common;
 using WriteOff.Game.Shuttle;
 
 namespace WriteOff.Game.Smoke;
