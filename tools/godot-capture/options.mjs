@@ -57,17 +57,24 @@ function validateShot(shot, number, shotsFile) {
 }
 
 function validateFlightWaypoints(shot) {
-  const waypoints = shot.flight_waypoints;
-  const allowed = ["ring-approach", "pad-above", "pad-approach"];
-  if (!Array.isArray(waypoints) || waypoints.length === 0 ||
-      !waypoints.every((point) => allowed.includes(point))) {
+  if (!validWaypointNames(shot.flight_waypoints)) {
     throw new Error("flight_waypoints must name real ring or pad waypoints.");
   }
-  if (!Number.isInteger(shot.wait) || shot.wait < 6 ||
-      ["hold", "shuttle", "beside_wreck", "eye", "wreck"].some(
-        (key) => key in shot)) {
+  if (!Number.isInteger(shot.wait) || shot.wait < 6 || hasPlacement(shot)) {
     throw new Error("flight_waypoints require a tick budget, not placement.");
   }
+}
+
+function validWaypointNames(waypoints) {
+  const allowed = ["ring-approach", "pad-above", "pad-approach"];
+  return Array.isArray(waypoints) && waypoints.length > 0 &&
+    waypoints.every((point) => allowed.includes(point));
+}
+
+function hasPlacement(shot) {
+  return ["hold", "shuttle", "beside_wreck", "eye", "wreck"].some(
+    (key) => key in shot,
+  );
 }
 
 function validateNested(value, allowedKeys, field) {
