@@ -50,9 +50,11 @@ internal sealed class SupplyPurchaseChecks(BreakingBay bay, PageScreen page)
 
     private async Task Activate(SceneTree tree, string label)
     {
-        page.Actions.GetChildren().OfType<Button>().Single(button => button.Text == label)
-            .EmitSignal(Button.SignalName.Pressed);
-        await PhysicsFrames(tree, 1);
+        var button = page.Actions.GetChildren().OfType<Button>().Single(action => action.Text == label);
+        var pressed = false;
+        button.Pressed += () => pressed = true;
+        await SmokeGui.Click(tree, button);
+        ExpectEqual(pressed, true, $"whether the mouse activates {label}");
     }
 
     private void ExpectNews(string words) => ExpectEqual(

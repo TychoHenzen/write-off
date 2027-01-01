@@ -49,8 +49,11 @@ public static class PageChecks
         }
         foreach (var card in page.Cards.GetChildren().OfType<Control>())
         {
+            var heading = ((VBoxContainer)card.GetChild(0)).GetChild<Label>(0).Text;
+            var detail = ((VBoxContainer)card.GetChild(0)).GetChild<Label>(1);
             ExpectEqual(window.Encloses(card.GetGlobalRect()), true,
-                $"whether card {card.GetGlobalRect()} fits in {window}");
+                $"whether {heading} card {card.GetGlobalRect()} with {detail.GetLineCount()} lines of " +
+                $"{detail.Text.Length} characters at {detail.GetGlobalRect()} fits in {window}");
         }
     }
 }

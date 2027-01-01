@@ -170,7 +170,6 @@ offset_right = 20.0
 offset_bottom = 20.0
 grow_horizontal = 2
 grow_vertical = 2
-mouse_filter = 2
 theme_override_font_sizes/font_size = 26
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 text = "+"
@@ -520,7 +519,6 @@ Cards = NodePath("Column/Small/Cards")
 
 [node name="Column" type="VBoxContainer" parent="PageLayer/Page"]
 layout_mode = 2
-mouse_filter = 2
 theme_override_constants/separation = 21
 alignment = 1
 
@@ -533,7 +531,6 @@ horizontal_alignment = 1
 
 [node name="Small" type="VBoxContainer" parent="PageLayer/Page/Column"]
 layout_mode = 2
-mouse_filter = 2
 theme_override_constants/separation = 8
 
 [node name="Notice" type="Label" parent="PageLayer/Page/Column/Small"]
@@ -556,7 +553,6 @@ autowrap_mode = 3
 [node name="Cards" type="GridContainer" parent="PageLayer/Page/Column/Small"]
 visible = false
 layout_mode = 2
-mouse_filter = 2
 columns = 3
 theme_override_constants/h_separation = 12
 theme_override_constants/v_separation = 12

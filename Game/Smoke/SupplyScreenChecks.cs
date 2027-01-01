@@ -48,9 +48,9 @@ public sealed class SupplyScreenChecks(BreakingBay bay, PageScreen page)
             bay.Player.Tools.Hand.Selection.Tool,
             tool,
             "whether tool selection reaches gameplay behind the supply page");
-        page.Actions.GetChildren().OfType<Button>().Single(button => button.Text == "Cancel")
-            .EmitSignal(Button.SignalName.Pressed);
-        ExpectEqual(page.IsOpen, false, "whether the Cancel button closes the supply view");
+        await SmokeGui.Click(tree, page.Actions.GetChildren().OfType<Button>()
+            .Single(button => button.Text == "Cancel"));
+        ExpectEqual(page.IsOpen, false, "whether the mouse closes the supply view");
         ExpectEqual(bay.Stores.Today, before, "the day after cancelling the supply view");
         await Tap(tree, UiActions.OpenSupplies);
         await CheckLayout(tree, new Vector2I(1280, 720));
@@ -72,6 +72,20 @@ public sealed class SupplyScreenChecks(BreakingBay bay, PageScreen page)
                 $"whether {button.Text} at {button.GetGlobalRect()} fits in {window} at {size}");
             ExpectEqual(button.FocusMode, Control.FocusModeEnum.All, $"whether {button.Text} accepts keyboard focus");
         }
+
+        await SmokeGui.Click(tree, buttons.Single(button => button.Text == "Next need"));
+        ExpectSelectedNeed("Water", size);
+        await SmokeGui.Click(tree, page.Actions.GetChildren().OfType<Button>()
+            .Single(button => button.Text == "Previous need"));
+        ExpectSelectedNeed("Food", size);
+    }
+
+    private void ExpectSelectedNeed(string expected, Vector2I size)
+    {
+        var card = page.Cards.GetChildren().OfType<PanelContainer>()
+            .Single(panel => panel.Modulate != Colors.White);
+        var heading = ((VBoxContainer)card.GetChild(0)).GetChild<Label>(0).Text;
+        ExpectEqual(heading, expected, $"the mouse-selected need at {size}: {heading}");
     }
 
 }

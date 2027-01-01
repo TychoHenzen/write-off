@@ -17,7 +17,6 @@ internal static class PageCardPanel
         var panel = new PanelContainer
         {
             CustomMinimumSize = new Vector2(320, 60),
-            MouseFilter = Control.MouseFilterEnum.Ignore,
             Modulate = card.Selected ? new Color(1, 0.84f, 0.5f) : Colors.White,
         };
         panel.AddThemeStyleboxOverride("panel", Style());
