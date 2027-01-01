@@ -6,6 +6,6 @@
 [node name="WreckBatchSmoke" type="Node" node_paths=PackedStringArray("Ring")]
 script = ExtResource("1_smoke")
 Ring = NodePath("Bay/Ring")
-metadata/smoke_frames = 1800
+metadata/smoke_wall_seconds = 180
 
 [node name="Bay" parent="." instance=ExtResource("2_bay")]

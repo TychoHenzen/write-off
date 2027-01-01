@@ -68,7 +68,10 @@ internal sealed class WreckRenderChunk(Node3D root, List<WreckRenderPart> parts)
         tool.SetMaterial(key.Material);
         return new MeshInstance3D
         {
-            Mesh = tool.Commit(), MaterialOverlay = key.Overlay, Layers = key.Layers, CastShadow = key.Shadow,
+            Mesh = tool.Commit(),
+            MaterialOverlay = key.Overlay,
+            Layers = key.Layers,
+            CastShadow = key.Shadow,
         };
     }
 }

@@ -6,6 +6,6 @@
 [node name="RingBuildGuardSmoke" type="Node" node_paths=PackedStringArray("Desk")]
 script = ExtResource("1_smoke")
 Desk = NodePath("Bay/SaveDesk")
-metadata/smoke_frames = 1800
+metadata/smoke_wall_seconds = 180
 
 [node name="Bay" parent="." instance=ExtResource("2_bay")]

@@ -27,7 +27,10 @@ public sealed class WreckMeshBatches(WreckBody body)
     {
         foreach (var section in ids.Chunk(PartsPerChunk))
         {
-            var root = new Node3D { Name = "Batch" };
+            // Own every incomplete node in the scene. The original source meshes stay visible until the complete
+            // section is ready, then the batch takes their place atomically without a gap or duplicate rendering.
+            var root = new Node3D { Name = "Batch", Visible = false };
+            body.AddChild(root, true);
             var parts = section.Select(id => WreckRenderPart.Of(body, id)).ToList();
             var chunk = new WreckRenderChunk(root, parts);
             await chunk.BuildAsync(budget);
@@ -35,10 +38,9 @@ public sealed class WreckMeshBatches(WreckBody body)
             {
                 _parts.Add(part.Id, (part, chunk));
                 part.Batch();
-                await budget.Checkpoint();
             }
 
-            body.AddChild(root, true);
+            root.Visible = true;
             await budget.Checkpoint();
         }
     }

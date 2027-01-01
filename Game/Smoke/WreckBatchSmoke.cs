@@ -51,7 +51,7 @@ public partial class WreckBatchSmoke : Node
         var parts = body.RenderBatches.Chunks.SelectMany(chunk => chunk.Parts).ToList();
         SmokeChecks.ExpectEqual(parts.Count, body.GetChildren().OfType<CollisionShape3D>().Count(), "the original collision shapes and batched parts");
         SmokeChecks.ExpectEqual(parts.All(part => PartNodes.MeshOf(body, part.Id) == part.Hull && part.Hull.TopLevel && part.Hull.Mesh is null
-            && part.Signs.All(sign => sign.GetParent() == body)), true, "the original source nodes remain queryable and signs stay live" );
+            && part.Signs.All(sign => sign.GetParent() == body)), true, "the original source nodes remain queryable and signs stay live");
         foreach (var chunk in body.RenderBatches.Chunks)
         {
             CheckChunk(chunk);

@@ -47,6 +47,7 @@ function passScene() {
   const check = args.at(-1).match(/Smoke\/(\w+)\.tscn$/)?.[1];
   const given = Number(args[args.indexOf("--quit-after") + 1]);
   const short = given < Number(process.env.FAKE_NEEDS_FRAMES ?? 0);
+  if (check && process.env.FAKE_NEEDS_WALL && args.includes("--quit-after")) return;
   if (check && !short) console.log(`SMOKE OK: ${check}`);
 }
 
@@ -88,6 +89,7 @@ function fail(phase) {
 function act(phase) {
   if (process.env.FAKE_ERROR === phase) console.log("ERROR: fake scene error");
   if (process.env.FAKE_HANG === phase) return stayBusy();
+  if (phase === "scene" && args.at(-1)?.endsWith(`/Smoke/${process.env.FAKE_HANG_CHECK}.tscn`)) return stayBusy();
   if (process.env.FAKE_FAIL === phase) return fail(phase);
   if (process.env.FAKE_LINGER === phase) linger();
   return WORK[phase]();

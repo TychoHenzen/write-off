@@ -60,11 +60,14 @@ public sealed class Wrecker
     }
 
     /// <summary>Generates the managed plan off the game thread and budgets each actual Godot construction step.</summary>
-    public async Task<RingWreck> BuildAsync(WreckSpot spot, RingFrameBudget budget)
+    public async Task<RingWreck> BuildAsync(WreckSpot spot, Node owner, RingFrameBudget budget)
     {
         var plan = await Task.Run(() => Plan(spot));
         await budget.Checkpoint();
         var body = Body(spot, plan);
+        body.ProcessMode = Node.ProcessModeEnum.Disabled;
+        body.DisableMode = CollisionObject3D.DisableModeEnum.Remove;
+        owner.AddChild(body);
         var looks = _yard.Looks();
         await budget.Checkpoint();
         foreach (var part in plan.Parts)

@@ -17,7 +17,7 @@
   },
   {
     "name": "steady-flight",
-    "wait_for_ring": true,
+    "expect_ring_ready": true,
     "flight_waypoints": ["ring-approach"],
     "wait": 5400,
     "minimum_pad_distance": 2000,
@@ -25,6 +25,7 @@
   },
   {
     "name": "scan-pass",
+    "expect_ring_ready": true,
     "press": ["long_range_scan", "close_pass"],
     "expect_scan": true,
     "wait": 600,
@@ -32,6 +33,7 @@
   },
   {
     "name": "tow-near-debris",
+    "expect_ring_ready": true,
     "press": ["long_range_scan", "tow_lock"],
     "expect_tow": true,
     "hold": ["thrust_back"],
@@ -40,6 +42,7 @@
   },
   {
     "name": "return-flight",
+    "expect_ring_ready": true,
     "press": ["tow_release"],
     "flight_waypoints": ["pad-above", "pad-approach"],
     "wait": 6600,
@@ -48,12 +51,14 @@
   },
   {
     "name": "docking",
+    "expect_ring_ready": true,
     "press": ["launch_shuttle", "board_shuttle"],
     "wait": 60,
     "expect_docked": true
   },
   {
     "name": "exit-save-reload",
+    "expect_ring_ready": true,
     "setup": ["save_game"],
     "press": ["load_game", "ui_accept"],
     "wait": 120,

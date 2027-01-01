@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Linq;
 using System.Threading.Tasks;
 using Godot;
@@ -27,12 +28,21 @@ internal static class RingReadoutChecks
 
     internal static async Task WaitForSavedRing(SceneTree tree, RingField ring, SavedRing saved)
     {
-        while (!Matches(ring, saved))
+        GD.Print($"RING RESTORE CHECK: begin, actual={ring.Bodies.Count}, expected={saved.Wrecks.Count}, building={ring.IsBuilding}");
+        var progress = Stopwatch.StartNew();
+        while (!ring.IsBuilt && !ring.IsBuildFailed)
         {
             await SmokeChecks.PhysicsFrames(tree, 1);
+            if (progress.Elapsed.TotalSeconds >= 5)
+            {
+                GD.Print($"RING RESTORE CHECK: actual={ring.Bodies.Count}, expected={saved.Wrecks.Count}, building={ring.IsBuilding}");
+                progress.Restart();
+            }
         }
 
         await SmokeChecks.PhysicsFrames(tree, 2);
+        GD.Print($"RING RESTORE CHECK: done, actual={ring.Bodies.Count}, expected={saved.Wrecks.Count}, built={ring.IsBuilt}, failed={ring.IsBuildFailed}");
+        SmokeChecks.ExpectEqual(Matches(ring, saved), true, "the completed restored ring has the saved wreck identities and crushed parts");
     }
 
     private static bool Matches(RingField ring, SavedRing saved) =>

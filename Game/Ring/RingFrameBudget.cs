@@ -1,3 +1,4 @@
+using System;
 using System.Diagnostics;
 using System.Threading.Tasks;
 using Godot;
@@ -15,6 +16,11 @@ public sealed class RingFrameBudget(Node owner)
         if (_work.Elapsed.TotalMilliseconds < MillisecondsPerFrame)
         {
             return;
+        }
+
+        if (!GodotObject.IsInstanceValid(owner) || !owner.IsInsideTree())
+        {
+            throw new OperationCanceledException("The ring left the scene while it was being built.");
         }
 
         await owner.ToSignal(owner.GetTree(), SceneTree.SignalName.ProcessFrame);

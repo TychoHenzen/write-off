@@ -98,6 +98,10 @@ var profile_name := ""
 var profile_frames := []
 var profile_tick := 0
 var profile_physics_frame := 0
+var launch_physics_frame := -1
+var ring_ready_reported := false
+var ring_ready_ticks := -1
+var initial_bay_name := ""
 var measured_viewports := []
 var pad_position := Vector3.ZERO
 
@@ -286,6 +290,12 @@ func _press(actions) -> void:
 
 
 func _process(_delta: float) -> void:
+	if launch_physics_frame >= 0 and not ring_ready_reported:
+		var initial_bay = get_node_or_null(initial_bay_name)
+		if initial_bay != null and initial_bay.get_node("Ring").IsBuilt:
+			ring_ready_reported = true
+			ring_ready_ticks = Engine.get_physics_frames() - launch_physics_frame
+			print("CAPTURE route ring-ready: launch-physics-ticks=", ring_ready_ticks)
 	if profile_name.is_empty():
 		return
 	var now := Time.get_ticks_usec()
@@ -405,6 +415,7 @@ func _repeated_spike_runs(samples: Array) -> int:
 func _run(bay) -> void:
 	await _frames(30)
 	var bay_name: String = bay.name
+	initial_bay_name = bay_name
 	var saved_game: Dictionary = {}
 	var i := 0
 	for s in shots:
@@ -435,6 +446,8 @@ func _run(bay) -> void:
 			while not ring.IsBuilt:
 				await get_tree().process_frame
 		profile_name = str(s.get("name", "shot"))
+		if profile_name == "cold-launch":
+			launch_physics_frame = Engine.get_physics_frames()
 		profile_tick = Time.get_ticks_usec()
 		profile_physics_frame = Engine.get_physics_frames()
 		await _press(s.get("press", []))
@@ -482,6 +495,11 @@ func _run(bay) -> void:
 			)
 		var ring = bay.get_node("Ring")
 		var wrecks := _wreck_bodies(ring)
+		if s.get("expect_ring_ready", false) and (not ring.IsBuilt or wrecks.size() != 10 or ring_ready_ticks < 0
+				 or ring_ready_ticks > 2000):
+			push_error("CAPTURE route miss %s: completed ten-wreck ring must be ready within fastest approach budget, without waiting" % s.name)
+			get_tree().quit(1)
+			return
 		var hud = bay.get_node("ShuttleHud")
 		print(
 			"CAPTURE route ", s.get("name", "shot"),
@@ -669,6 +687,8 @@ func _flight_target(bay, name: String) -> Vector3:
 
 func _fly_waypoints(bay, names, budget: int) -> bool:
 	var craft: CharacterBody3D = bay.get_node("Shuttle")
+	var ring = bay.get_node("Ring")
+	var admission_reported := false
 	for name in names:
 		var target := _flight_target(bay, name)
 		while budget >= 6 and target.is_finite():
@@ -681,6 +701,18 @@ func _fly_waypoints(bay, names, budget: int) -> bool:
 				_flight_inputs(Vector3.ZERO)
 				Input.action_press("brake")
 			await _frames(6)
+			# The seed-1 conservative collision admission radius is under 1400 m. Require the complete physical ring
+			# before the shuttle enters a conservative 1400 m approach radius, without pausing the flight.
+			if name == "ring-approach" and not admission_reported \
+					and craft.global_position.distance_to(ring.global_position) < 1400.0:
+				if not ring.IsBuilt or _wreck_bodies(ring).size() != 10:
+					push_error("CAPTURE route miss: approached an incomplete ring")
+					_flight_inputs(Vector3.ZERO)
+					Input.action_release("brake")
+					return false
+				admission_reported = true
+				print("CAPTURE route admission: complete physical ring before 1400m approach, pad-distance=",
+					craft.global_position.distance_to(pad_position))
 			budget -= 6
 		_flight_inputs(Vector3.ZERO)
 		Input.action_release("brake")

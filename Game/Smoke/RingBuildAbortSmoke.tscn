@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Game/Smoke/RingBuildAbortSmoke.cs" id="1_smoke"]
+[ext_resource type="PackedScene" path="res://Game/Bay/Bay.tscn" id="2_bay"]
+
+[node name="RingBuildAbortSmoke" type="Node" node_paths=PackedStringArray("Ring")]
+script = ExtResource("1_smoke")
+Ring = NodePath("Bay/Ring")
+metadata/smoke_wall_seconds = 180
+
+[node name="Bay" parent="." instance=ExtResource("2_bay")]

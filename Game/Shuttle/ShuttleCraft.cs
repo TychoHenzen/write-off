@@ -1,3 +1,4 @@
+using System;
 using Godot;
 using WriteOff.Core.Shuttle;
 using WriteOff.Game.Common;
@@ -34,9 +35,9 @@ public partial class ShuttleCraft : CharacterBody3D
     public double FuelUsed { get; private set; }
 
     /// <summary>Gives the shuttle its thrusters. It stays still until it launches.</summary>
-    public void Configure(ShuttleTunables tunables)
+    public void Configure(ShuttleTunables tunables, Func<Vector3, Vector3, double, Vector3>? travelLimit = null)
     {
-        _thrusters = new Thrusters(tunables.Flight);
+        _thrusters = new Thrusters(tunables.Flight, travelLimit);
         _pilot = new PassPilot(new ClosePassFlight(tunables));
         _fuel = new ShuttleFuel(tunables);
     }
