@@ -518,20 +518,20 @@ func _run(bay) -> void:
 			push_error("CAPTURE route miss %s: completed ten-wreck ring must be ready within fastest approach budget, without waiting" % s.name)
 			get_tree().quit(1)
 			return
-		var hud = bay.get_node("ShuttleHud")
+		var shuttle_hud = bay.get_node("ShuttleHud")
 		print(
 			"CAPTURE route ", s.get("name", "shot"),
-			": flight-status=", hud.get_node("Status").text,
+			": flight-status=", shuttle_hud.get_node("Status").text,
 			" shuttle-position=", shuttle.global_position,
 			" ring-distance=", shuttle.global_position.distance_to(ring.global_position),
 			" ring-ready=", ring.IsBuilt,
 			" wrecks=", wrecks.size(),
-			" tow-visible=", hud.get_node("Tow").visible,
-			" tow-reading=", hud.get_node("Tow/Box/Wreck").text,
+			" tow-visible=", shuttle_hud.get_node("Tow").visible,
+			" tow-reading=", shuttle_hud.get_node("Tow/Box/Wreck").text,
 			" towed-mass=", shuttle.TowedMass,
-			" notice=", hud.get_node("Notice").text,
-			" long-range-visible=", hud.get_node("Scans/LongRangePanel").visible,
-			" close-pass-visible=", hud.get_node("Scans/ClosePassPanel").visible,
+			" notice=", shuttle_hud.get_node("Notice").text,
+			" long-range-visible=", shuttle_hud.get_node("Scans/LongRangePanel").visible,
+			" close-pass-visible=", shuttle_hud.get_node("Scans/ClosePassPanel").visible,
 			" pad-distance=", shuttle.global_position.distance_to(pad_position)
 		)
 		if s.get("minimum_pad_distance", 0.0) > 0.0:
@@ -553,10 +553,10 @@ func _run(bay) -> void:
 					float(s.maximum_wreck_distance), "nearest wreck distance", s
 				)
 		if s.get("expect_scan", false):
-			var long_range = hud.get_node("Scans/LongRangePanel/Box/LongRange")
-			var close_pass = hud.get_node("Scans/ClosePassPanel/ClosePass")
-			if not hud.get_node("Scans/LongRangePanel").visible \
-					or not hud.get_node("Scans/ClosePassPanel").visible \
+			var long_range = shuttle_hud.get_node("Scans/LongRangePanel/Box/LongRange")
+			var close_pass = shuttle_hud.get_node("Scans/ClosePassPanel/ClosePass")
+			if not shuttle_hud.get_node("Scans/LongRangePanel").visible \
+					or not shuttle_hud.get_node("Scans/ClosePassPanel").visible \
 					or bay.get_node("Shuttle").Passing \
 					or long_range.text.count("\n") < 2 \
 					or close_pass.text.count("\n") < 2:
@@ -565,19 +565,19 @@ func _run(bay) -> void:
 					% [s.get("name", "shot")]
 				)
 		if s.get("expect_tow", false):
-			if not hud.get_node("Tow").visible or not bay.get_node("Shuttle/TowBeam").visible \
+			if not shuttle_hud.get_node("Tow").visible or not bay.get_node("Shuttle/TowBeam").visible \
 					or shuttle.TowedMass <= 0.0 or wrecks.is_empty():
 				push_error(
 					"CAPTURE tow miss %s: no wreck with mass is attached"
 					% [s.get("name", "shot")]
 				)
 		if s.get("expect_tow_released", false):
-			if shuttle.TowedMass != 0.0 or hud.get_node("Tow").visible \
+			if shuttle.TowedMass != 0.0 or shuttle_hud.get_node("Tow").visible \
 					or bay.get_node("Shuttle/TowBeam").visible:
 				push_error("CAPTURE tow miss %s: wreck was not released" % s.name)
 		if s.get("expect_docked", false):
-			if not hud.get_node("Status").text.begins_with("Shuttle, on its pad") \
-					or hud.get_node("Status").visible \
+			if not shuttle_hud.get_node("Status").text.begins_with("Shuttle, on its pad") \
+					or shuttle_hud.get_node("Status").visible \
 					or shuttle.global_position.distance_to(pad_position) > 1.0:
 				push_error("CAPTURE dock miss %s: shuttle is not parked at its pad" % [s.get("name", "shot")])
 		if is_instance_valid(impact_piece) and s.get("aim_impact", false):
