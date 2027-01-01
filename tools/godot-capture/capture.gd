@@ -631,14 +631,24 @@ func _read_save(expected_count: int) -> Dictionary:
 
 
 func _wait_reload(bay_name: String, old_id: int) -> bool:
-	for frame in 1200:
+	# A deferred restore can build ten large wrecks over many rendered frames.
+	# Bound actual wall time, not the number of frames a fast renderer produces.
+	var started := Time.get_ticks_msec()
+	var next_report := started
+	while Time.get_ticks_msec() - started < 120000:
 		var fresh = get_node_or_null(bay_name)
 		if fresh != null and fresh.get_instance_id() != old_id:
 			var notice: String = fresh.get_node("Hud/RescueNotice").text
-			if notice.begins_with("Loaded day ") and fresh.get_node("Ring").IsBuilt:
+			var ring = fresh.get_node("Ring")
+			if notice.begins_with("Loaded day ") and ring.IsBuilt:
+				print("CAPTURE route reload-ready: elapsed-ms=", Time.get_ticks_msec() - started)
 				return true
+			if Time.get_ticks_msec() >= next_report:
+				print("CAPTURE route reload-progress: elapsed-ms=", Time.get_ticks_msec() - started,
+					" physical-wrecks=", _wreck_bodies(ring).size(), " ready=", ring.IsBuilt)
+				next_report = Time.get_ticks_msec() + 2000
 		await get_tree().process_frame
-	push_error("CAPTURE reload miss: new bay with completed ring and loaded notice required")
+	push_error("CAPTURE reload miss: new bay with completed ring and loaded notice required within 120s")
 	return false
 
 
