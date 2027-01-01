@@ -16,10 +16,6 @@ public sealed class SupplyScreenChecks(BreakingBay bay, PageScreen page)
     private static readonly string[] Needs =
         ["Food", "Water", "Oxygen", "Power", "Shuttle fuel", "Suit and tool stock", "Medical"];
 
-    /// <summary>
-    /// Checks that the page up lists each of the seven needs with two or more priced options under it, and that all of
-    /// it is in the window with no line wrapped.
-    /// </summary>
     public void ExpectSevenNeeds()
     {
         var lines = page.Text.Split('\n');
@@ -34,7 +30,6 @@ public sealed class SupplyScreenChecks(BreakingBay bay, PageScreen page)
         ExpectFits(page);
     }
 
-    /// <summary>Checks that the open page is inside the window and none of its lines had to wrap.</summary>
     public static void ExpectFits(PageScreen page)
     {
         var window = page.GetViewport().GetVisibleRect();
@@ -43,7 +38,6 @@ public sealed class SupplyScreenChecks(BreakingBay bay, PageScreen page)
         ExpectEqual(page.Body.GetLineCount(), page.Text.Split('\n').Length, $"the lines drawn of {page.Text}");
     }
 
-    /// <summary>Opens the supply screen and leaves it again, and checks that nothing was charged or stored.</summary>
     public async Task SkipACall(SceneTree tree)
     {
         var before = bay.Stores.Today;
@@ -66,7 +60,6 @@ public sealed class SupplyScreenChecks(BreakingBay bay, PageScreen page)
         ExpectEqual(page.Actions.GetChildCount() > 0, true, $"whether controls are visible at {size}");
     }
 
-    /// <summary>Tries to buy the marked option with no credits, and checks that the screen says why not.</summary>
     public async Task BuyWithoutCredits(SceneTree tree)
     {
         var before = bay.Stores.Today;
@@ -86,7 +79,6 @@ public sealed class SupplyScreenChecks(BreakingBay bay, PageScreen page)
         ExpectEqual(news.Contains(words, StringComparison.Ordinal), true, $"whether '{news}' says '{words}'");
     }
 
-    /// <summary>Marks the bulk water tank with the arrow keys, buys it, and checks what it cost and added.</summary>
     public async Task BuyBulkWater(SceneTree tree)
     {
         var before = bay.Stores.Today;

@@ -55,7 +55,12 @@ public partial class PageScreen : PanelContainer
 
         foreach (var action in page.Actions)
         {
-            var button = new Button { Text = action.Label, Disabled = !action.Enabled, FocusMode = Control.FocusModeEnum.All };
+            var button = new Button
+            {
+                Text = action.Label,
+                Disabled = !action.Enabled,
+                FocusMode = Control.FocusModeEnum.All,
+            };
             button.Pressed += () => ActionPressed?.Invoke(action.Action);
             Actions.AddChild(button);
         }

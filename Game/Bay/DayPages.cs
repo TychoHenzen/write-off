@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using WriteOff.Core.Controls;
@@ -18,12 +17,12 @@ namespace WriteOff.Game.Bay;
 /// </summary>
 public sealed class DayPages(TradeTunables trade, Catalogue catalogue, ControlBindings controls)
 {
-    private readonly PriceRelay _relay = new(trade);
+    private readonly TenderPages _tenderPages = new(trade, catalogue, controls);
     private readonly ContractBook _contracts = new(trade);
     private readonly StationPower _power = new(DataFiles.Load<PowerTunables>("power.json"));
 
     /// <summary>The price board of <paramref name="today"/>, with the prices its buyers have been flooded to.</summary>
-    public PriceBoard Board(StationDay today) => _relay.Board(today.Number, today.Sales);
+    public PriceBoard Board(StationDay today) => _tenderPages.Board(today);
 
     /// <summary>
     /// The night screen of <paramref name="today"/>: the runway as its one headline number, and the small lines of the
@@ -61,63 +60,22 @@ public sealed class DayPages(TradeTunables trade, Catalogue catalogue, ControlBi
     }
 
     /// <summary>The Tender's call, with the bay and store stock priced for <paramref name="buyer"/>.</summary>
-    public PageText Tender(StationDay today, IEnumerable<StockLot> inBay, HazmatBuyer buyer)
-    {
-        var stock = today.Stock.Plus(inBay);
-        var hasHazmat = stock.Lots.Any(lot => lot.Channel == HazmatTerms.Channel);
-        var text = TenderReadout.Of(today, trade.Hazmat.ForBuyer(stock, buyer), Board(today));
-        var sell = Hint(UiActions.TenderSell, "sell it all");
-        var supplies = Hint(UiActions.OpenSupplies, "the supply screen");
-        var modules = Hint(UiActions.OpenCatalogue, "the catalogue");
-        var selector = hasHazmat ? $"   {Keys(UiActions.SupplyLeft)}/{Keys(UiActions.SupplyRight)}: hazmat buyer" : "";
-        var selected = hasHazmat ? $" (hazmat buyer: {HazmatTerms.BuyerName(buyer)})" : "";
-        return PageText.Plain(
-            $"{Joined(text + selected, _contracts.Lines(today))}\n\n{sell}   {supplies}   {modules}{selector}") with
-        {
-            Actions = [new(UiActions.TenderSell, "Sell stock", hasHazmat || !stock.IsEmpty),
-                new(UiActions.OpenSupplies, "Supplies"), new(UiActions.OpenCatalogue, "Modules"),
-                .. BuyerActions(hasHazmat),
-                new(UiActions.ClosePage, "Close")],
-        };
-    }
+    public PageText Tender(StationDay today, System.Collections.Generic.IEnumerable<StockLot> inBay, HazmatBuyer buyer) =>
+        _tenderPages.Tender(today, inBay, buyer);
 
     /// <summary>The supply screen of <paramref name="today"/>, with <paramref name="cursor"/> on an option.</summary>
     public PageText Supplies(StationDay today, SupplyCursor cursor)
     {
-        var text = new SupplyScreen(catalogue.Use(today)).Of(today, Board(today), cursor);
-        var need = $"{Keys(UiActions.SupplyUp)}, {Keys(UiActions.SupplyDown)}: need";
-        var option = $"{Keys(UiActions.SupplyLeft)}, {Keys(UiActions.SupplyRight)}: option";
-        var hints = new[]
-        {
-            need, option, Hint(UiActions.BuySupply, "buy it"), Hint(UiActions.OpenSupplies, "done"),
-        };
-        return PageText.Plain($"{text}\n\n{string.Join("   ", hints)}") with
-        {
-            Actions = [new(UiActions.SupplyUp, "Previous need"), new(UiActions.SupplyDown, "Next need"),
-                new(UiActions.SupplyLeft, "Previous option"), new(UiActions.SupplyRight, "Next option"),
-                new(UiActions.BuySupply, "Buy selected"), new(UiActions.ClosePage, "Cancel")],
-        };
+        return _tenderPages.Supplies(today, cursor);
     }
 
     /// <summary>The catalogue on <paramref name="today"/>, with <paramref name="cursor"/> on a module.</summary>
     public PageText Catalogue(StationDay today, int cursor)
     {
-        var text = catalogue.Of(today, Board(today), cursor);
-        var move = $"{Keys(UiActions.SupplyUp)}, {Keys(UiActions.SupplyDown)}: module";
-        var hints = new[] { move, Hint(UiActions.BuySupply, "build it"), Hint(UiActions.OpenCatalogue, "done") };
-        return PageText.Plain($"{text}\n\n{string.Join("   ", hints)}") with
-        {
-            Actions = [new(UiActions.SupplyUp, "Previous module"), new(UiActions.SupplyDown, "Next module"),
-                new(UiActions.BuySupply, "Build selected"), new(UiActions.ClosePage, "Cancel")],
-        };
+        return _tenderPages.Catalogue(today, cursor);
     }
 
     private static string Joined(params string[] texts) => string.Join('\n', texts.Where(text => text.Length > 0));
-
-    private static PageAction[] BuyerActions(bool hasHazmat) => hasHazmat
-        ? [new(UiActions.SupplyLeft, "Previous buyer"), new(UiActions.SupplyRight, "Next buyer")]
-        : [];
-
     private string Hint(StringName action, string what) => string.Concat(Keys(action), ": ", what);
 
     private string Keys(StringName action) =>

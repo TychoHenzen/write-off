@@ -10,12 +10,6 @@ using WriteOff.Game.Shuttle;
 
 namespace WriteOff.Game.Bay;
 
-/// <summary>
-/// The day from dawn to night. The end-day key opens the night screen, with the days of runway as its headline, and
-/// the key again sleeps until dawn, which shows the new day's price board. On the days the Tender calls its call opens
-/// on a key: the sorted stock is sold to each channel's one buyer, and on its supply screen packs for each need are
-/// bought with the credits.
-/// </summary>
 public partial class DayCycle : Node
 {
     private readonly Dictionary<StringName, System.Action> _keys = [];
@@ -24,17 +18,12 @@ public partial class DayCycle : Node
 
     [Export]
     public StationStores Stores { get; set; } = null!;
-
     [Export]
     public PageScreen Page { get; set; } = null!;
-
     [Export]
     public HudLayer Hud { get; set; } = null!;
-
     [Export]
     public ShuttleHangar Hangar { get; set; } = null!;
-
-    /// <summary>The dump tug, which visits before the dawn's page is written, so the page can tell of it.</summary>
     [Export]
     public TugRun Tug { get; set; } = null!;
 
@@ -71,14 +60,12 @@ public partial class DayCycle : Node
 
     public override void _UnhandledInput(InputEvent @event)
     {
-        if (Page.IsOpen && @event is InputEventKey { Pressed: true, Keycode: Key.Escape })
+        if (ClosePageOnEscape(@event))
         {
-            _desk.Close();
             GetViewport().SetInputAsHandled();
             return;
         }
 
-        // A rescue page stays closable from the cockpit, while station actions require the player to be outside.
         if (Hangar.State != ShuttleState.Parked)
         {
             if (@event.IsActionPressed(UiActions.EndDay))
@@ -96,5 +83,16 @@ public partial class DayCycle : Node
                 key.Value();
             }
         }
+    }
+
+    private bool ClosePageOnEscape(InputEvent input)
+    {
+        if (!Page.IsOpen || input is not InputEventKey { Pressed: true, Keycode: Key.Escape })
+        {
+            return false;
+        }
+
+        _desk.Close();
+        return true;
     }
 }

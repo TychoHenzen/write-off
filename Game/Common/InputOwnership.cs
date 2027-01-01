@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 using Godot;
 
 namespace WriteOff.Game.Common;
@@ -52,7 +51,7 @@ public partial class InputOwnership : Node
         current._mouseOverlays.Remove(overlay);
         if (current._overlays.Count == 0)
         {
-            current._rearm.CaptureHeld(OverlayActions);
+            current._rearm.CaptureHeld(InputFilter.GlobalActions);
             current._restorePointer = true;
             current._suppressReleaseMouse = true;
             current.CallDeferred(nameof(RestorePointer));
@@ -85,19 +84,11 @@ public partial class InputOwnership : Node
         }
     }
 
-    private static readonly StringName[] OverlayActions =
-        [UiActions.ReleaseMouse, UiActions.ToggleHelp, UiActions.RingMap, UiActions.ToggleStationStatus,
-        UiActions.ToggleStructureOverlay, UiActions.ToggleMaterialOverlay];
-
-    private static bool OverlayAction(InputEvent input) =>
-        System.Array.Exists(OverlayActions, action => input.IsActionPressed(action)) ||
-        Current._allowedActions.Values.SelectMany(actions => actions).Any(action => input.IsActionPressed(action));
-
-    private static bool MouseInput(InputEvent input) => input is InputEventMouse && Current._mouseOverlays.Count > 0;
-
     public override void _Input(InputEvent @event)
     {
-        if (OverlayAction(@event) || MouseInput(@event) || (GameplayEnabled && !_rearm.Blocks(@event)))
+        if (InputFilter.Allows(@event, Current._allowedActions.Values) ||
+            InputFilter.AllowsMouse(@event, Current._mouseOverlays.Count > 0) ||
+            (GameplayEnabled && !_rearm.Blocks(@event)))
         {
             return;
         }
