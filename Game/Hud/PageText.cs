@@ -14,6 +14,9 @@ public readonly record struct PageText(string Headline, string Body)
     /// <summary>The visible controls that can act on this page.</summary>
     public IReadOnlyList<PageAction> Actions { get; init; } = [];
 
+    /// <summary>Structured station items, shown as separate cards when present.</summary>
+    public IReadOnlyList<PageCard> Cards { get; init; } = [];
+
     /// <summary>A page that has no headline, only <paramref name="body"/>.</summary>
     public static PageText Plain(string body) => new(string.Empty, body);
 }

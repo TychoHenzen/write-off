@@ -57,10 +57,25 @@ public partial class DaySmoke : Node
         await SmokeChecks.Tap(tree, UiActions.EndDay);
         SmokeChecks.ExpectEqual(page.IsOpen, true, "whether the night screen is up after the end-day key");
         PageChecks.ExpectHeadline(page);
+        SmokeChecks.ExpectEqual(page.Body.Visible, false, "whether night needs use their visual cards");
+        var cards = page.Cards.GetChildren().OfType<PanelContainer>().ToList();
+        SmokeChecks.ExpectEqual(cards.Count, 8, "the station summary and seven night need cards");
+        var headings = cards.Select(card => ((VBoxContainer)card.GetChild(0)).GetChild<Label>(0).Text).ToArray();
+        SmokeChecks.ExpectEqual(headings.SequenceEqual(
+            ["Station", "Food", "Water", "Oxygen", "Power", "Shuttle fuel", "Suit and tool stock", "Medical"]),
+            true,
+            $"the rendered night card headings {headings}");
+        SupplyScreenChecks.ExpectFits(page);
         SmokeChecks.ExpectEqual(Bay.Stores.Today.Number, 1, "the day while the night screen is up");
+        var supplies = page.Actions.GetChildren().OfType<Button>().Single(button => button.Text == "Supplies (Tender away)");
+        SmokeChecks.ExpectEqual(supplies.Disabled, true, "whether unavailable supplies are disabled at night");
+        await SmokeChecks.Tap(tree, UiActions.OpenSupplies);
+        SmokeChecks.ExpectEqual(page.IsOpen, true, "whether a disabled supplies action leaves the night page open");
+        SmokeChecks.ExpectEqual(page.Cards.GetChildCount(), 8, "whether the night needs remain open after that action");
         await CancelNight(tree, page);
         await SmokeChecks.Tap(tree, UiActions.EndDay);
-        await SmokeChecks.Tap(tree, UiActions.EndDay);
+        await SmokeGui.Click(tree, page.Actions.GetChildren().OfType<Button>()
+            .Single(button => button.Text == "Sleep until dawn"));
     }
 
     private async Task CancelNight(SceneTree tree, PageScreen page)

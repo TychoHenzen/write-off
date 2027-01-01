@@ -26,6 +26,12 @@ public sealed class SupplyScreenChecks(BreakingBay bay, PageScreen page)
             ExpectAbove(options, 1, $"the priced options of {need}");
         }
 
+        ExpectEqual(page.Body.Visible, false, "whether supplies use structured cards instead of the text body");
+        var cards = page.Cards.GetChildren().OfType<PanelContainer>().ToList();
+        ExpectEqual(cards.Count, Needs.Length, "the need cards");
+        var headings = cards.Select(card => ((VBoxContainer)card.GetChild(0)).GetChild<Label>(0).Text).ToArray();
+        ExpectEqual(headings.SequenceEqual(Needs), true, $"the rendered need card headings {headings}");
+        ExpectEqual(cards.Count(card => card.Modulate != Colors.White), 1, "the highlighted supply option");
         ExpectFits(page);
     }
     public static void ExpectFits(PageScreen page)
@@ -34,12 +40,24 @@ public sealed class SupplyScreenChecks(BreakingBay bay, PageScreen page)
         ExpectEqual(window.Encloses(page.GetGlobalRect()), true,
             $"whether page {page.GetGlobalRect()} is inside the window {window}");
         ExpectEqual(page.Body.GetLineCount(), page.Text.Split('\n').Length, $"the lines drawn of {page.Text}");
+        foreach (var card in page.Cards.GetChildren().OfType<Control>())
+        {
+            ExpectEqual(window.Encloses(card.GetGlobalRect()), true,
+                $"whether card {card.GetGlobalRect()} fits in {window}");
+        }
     }
     public async Task SkipACall(SceneTree tree)
     {
         var before = bay.Stores.Today;
         await Tap(tree, UiActions.OpenSupplies);
         ExpectSevenNeeds();
+        var position = bay.Player.GlobalPosition;
+        var tool = bay.Player.Tools.Hand.Selection.Tool;
+        await Tap(tree, "thrust_forward");
+        await Tap(tree, "select_cutter");
+        ExpectBelow((bay.Player.GlobalPosition - position).Length(), 0.001f,
+            "whether movement reaches gameplay behind the supply page");
+        ExpectEqual(bay.Player.Tools.Hand.Selection.Tool, tool, "whether tool selection reaches gameplay behind the supply page");
         await SmokeGui.Click(tree, page.Actions.GetChildren().OfType<Button>()
             .Single(button => button.Text == "Cancel"));
         ExpectEqual(page.IsOpen, false, "whether the supply view closes from its mouse control");
@@ -56,10 +74,14 @@ public sealed class SupplyScreenChecks(BreakingBay bay, PageScreen page)
         SmokeGui.SizeWindow(tree, size);
         await PhysicsFrames(tree, 2);
         ExpectEqual(page.GetGlobalRect().Size.X <= size.X, true, $"whether the page fits at {size}");
-        var cancel = page.Actions.GetChildren().OfType<Button>().Single(button => button.Text == "Cancel");
+        var buttons = page.Actions.GetChildren().OfType<Button>().ToList();
         var window = page.GetViewport().GetVisibleRect();
-        ExpectEqual(window.Encloses(cancel.GetGlobalRect()), true,
-            $"whether Cancel at {cancel.GetGlobalRect()} fits in {window} at {size}");
+        foreach (var button in buttons)
+        {
+            ExpectEqual(window.Encloses(button.GetGlobalRect()), true,
+                $"whether {button.Text} at {button.GetGlobalRect()} fits in {window} at {size}");
+            ExpectEqual(button.FocusMode, Control.FocusModeEnum.All, $"whether {button.Text} accepts keyboard focus");
+        }
     }
 
     public async Task BuyWithoutCredits(SceneTree tree)
@@ -83,10 +105,10 @@ public sealed class SupplyScreenChecks(BreakingBay bay, PageScreen page)
     {
         var before = bay.Stores.Today;
         await Tap(tree, UiActions.OpenSupplies);
-        await Tap(tree, UiActions.SupplyDown);
-        await Tap(tree, UiActions.SupplyRight);
+        await ClickAction(tree, "Next need");
+        await ClickAction(tree, "Next option");
         ExpectEqual(page.Text.Contains("[Bulk tank, 5 days:"), true, $"the marked option in {page.Text}");
-        await Tap(tree, UiActions.BuySupply);
+        await ClickAction(tree, "Buy selected");
         var after = bay.Stores.Today;
         var litres = 5 * DataFiles.Load<SurvivalTunables>("survival.json").DailyWaterLitres;
         ExpectAbove((float)(after.Stored.WaterLitres - before.Stored.WaterLitres), (float)litres - 0.01f, "water");
@@ -96,4 +118,7 @@ public sealed class SupplyScreenChecks(BreakingBay bay, PageScreen page)
         ExpectFits(page);
         await Tap(tree, UiActions.OpenSupplies);
     }
+
+    private Task ClickAction(SceneTree tree, string label) =>
+        SmokeGui.Click(tree, page.Actions.GetChildren().OfType<Button>().Single(button => button.Text == label));
 }

@@ -1,0 +1,42 @@
+[
+  {
+    "name": "night-needs-and-runway",
+    "press": ["end_day"],
+    "wait": 20
+  },
+  {
+    "name": "unavailable-supplies-reason",
+    "press": ["open_supplies"],
+    "wait": 20
+  },
+  {
+    "name": "day-two-dawn",
+    "press": ["end_day", "end_day"],
+    "wait": 20
+  },
+  {
+    "name": "day-three-tender-stock",
+    "press": [
+      "end_day",
+      "end_day",
+      "end_day",
+      "open_tender"
+    ],
+    "wait": 20
+  },
+  {
+    "name": "supply-options-and-stock",
+    "press": ["open_supplies"],
+    "wait": 20
+  },
+  {
+    "name": "purchase-result",
+    "press": ["buy_supply"],
+    "wait": 20
+  },
+  {
+    "name": "module-catalogue",
+    "press": ["open_supplies", "open_catalogue"],
+    "wait": 20
+  }
+]

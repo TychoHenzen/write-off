@@ -35,6 +35,10 @@ public sealed class Catalogue(ModuleTunables modules, Tender tender, SurvivalTun
     {
         var head = Wording.Invariant($"The Tender's catalogue, day {today.Number}. Credits: {today.Credits:#,0} cr");
         var shredder = ShredderOffer.Line(modules.Shredder, today);
+        if (!today.Modules.Contains(ShredderTunables.Id))
+        {
+            shredder += Affordability(modules.Shredder.Price, today.Credits);
+        }
         var rows = modules.Modules
             .Select((module, at) => Marked(this.Line(module, today, board), at, cursor) + Effect(module))
             .Append(Marked(shredder, modules.Modules.Count, cursor) + ShredderOffer.Effect(modules.Shredder));
@@ -73,14 +77,17 @@ public sealed class Catalogue(ModuleTunables modules, Tender tender, SurvivalTun
     private static string Marked(string line, int at, int cursor) => at == cursor ? $"[{line}]" : line;
 
     private string Line(StationModule module, StationDay today, PriceBoard board) =>
-        today.Modules.Contains(module.Id) ? $"{module.Name}: installed" : this.Offer(module, board);
+        today.Modules.Contains(module.Id) ? $"{module.Name}: installed" : this.Offer(module, today.Credits, board);
 
-    private string Offer(StationModule module, PriceBoard board)
+    private string Offer(StationModule module, double credits, PriceBoard board)
     {
         var days = module.PaybackDays(daily, board);
         var payback = days is null ? "never pays for itself" : $"pays back in {Wording.Counted(days.Value, "day")}";
-        return Wording.Invariant($"{module.Name}: {module.Price:#,0} cr, {payback}");
+        return Wording.Invariant($"{module.Name}: {module.Price:#,0} cr, {payback}{Affordability(module.Price, credits)}");
     }
+
+    private static string Affordability(double price, double credits) =>
+        price <= credits ? ", affordable" : Wording.Invariant($", short {price - credits:#,0.#} cr");
 
     private static string Effect(StationModule module)
     {

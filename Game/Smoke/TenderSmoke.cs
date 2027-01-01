@@ -77,12 +77,16 @@ public partial class TenderSmoke : Node
         PageChecks.ExpectNoHeadline(page, "the Tender's call");
 
         var credits = Bay.Stores.Today.Credits;
-        await SmokeChecks.Tap(tree, UiActions.TenderSell);
+        await SmokeGui.Click(tree, page.Actions.GetChildren().OfType<Button>()
+            .Single(button => button.Text == "Sell stock"));
         await SmokeChecks.PhysicsFrames(tree, SettleFrames);
         SmokeChecks.ExpectAbove((float)Bay.Stores.Today.Credits, (float)credits, "the credits after the sale");
         SmokeChecks.ExpectEqual(Bay.Drops.Caught().Count(), 1, "the pieces left in the bay after the sale");
         SmokeChecks.ExpectEqual(Bay.Drops.Caught().Contains(_benchPlate), true, "whether the bench kept its plate");
         SmokeChecks.ExpectEqual(Bay.Stores.Today.Stock.IsEmpty, true, "whether any stock is held after the sale");
+        SmokeChecks.ExpectEqual(page.Actions.GetChildren().OfType<Button>()
+            .Single(button => button.Text == "Sell stock").Disabled, true,
+            "whether selling is disabled when the stock is empty");
 
         SupplyScreenChecks.ExpectFits(page);
         var supplies = new SupplyScreenChecks(Bay, page);
