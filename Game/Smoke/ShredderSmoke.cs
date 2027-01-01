@@ -77,7 +77,7 @@ public partial class ShredderSmoke : Node
 
     private async Task Sleep(SceneTree tree)
     {
-        Bay.Stores.Sleep();
+        Bay.Stores.Sleep(0);
         await SmokeChecks.PhysicsFrames(tree, SettleFrames);
         await SmokeChecks.Tap(tree, WriteOff.Game.Common.UiActions.EndDay);
     }

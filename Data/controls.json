@@ -30,7 +30,7 @@
     { "action": "tow_release", "label": "Shuttle: release the wreck from the tractor beam", "keys": ["U"] },
     { "action": "next_hauler", "label": "Dock the next hauler", "keys": ["N"] },
     { "action": "clear_berth", "label": "Let the jaws go of the wreck in the bay", "keys": ["J"] },
-    { "action": "end_day", "label": "Open night / sleep 8 hours", "keys": ["Enter"] },
+    { "action": "end_day", "label": "End the day, then sleep until dawn", "keys": ["Enter"] },
     { "action": "short_sleep", "label": "Sleep a short night", "keys": ["F7"] },
     { "action": "full_sleep", "label": "Sleep a full night", "keys": ["F8"] },
     { "action": "cook", "label": "Cook the next meal", "keys": ["F6"] },

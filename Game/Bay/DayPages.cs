@@ -46,7 +46,9 @@ public sealed class DayPages(TradeTunables trade, Catalogue catalogue, ControlBi
     public PageText Dawn(StationDay today)
     {
         var board = Board(today);
-        var call = trade.Calls(today.Number) ? "Tender calls today" : $"Tender next calls day {trade.NextCall(today.Number)}";
+        var call = trade.Calls(today.Number)
+            ? "Tender calls today"
+            : $"Tender next calls day {trade.NextCall(today.Number)}";
         return new PageText($"Dawn, day {today.Number}", call) with
         {
             Actions = [new(UiActions.EndDay, "Start the day"), new(UiActions.RingMap, "Ring scan"),
@@ -63,16 +65,10 @@ public sealed class DayPages(TradeTunables trade, Catalogue catalogue, ControlBi
         => DayPricePage.Of(today, Board(today), trade);
 
     /// <summary>The dawn of <paramref name="today"/>, with the news of <paramref name="night"/> on top.</summary>
-    public PageText Dawn(StationDay today, Overnight night)
+    public PageText Dawn(StationDay today, Overnight night, string summary = "")
     {
         var news = DawnNews.Of(night, today.Stored, catalogue.Use(today));
-        return Dawn(today) with { Notice = Joined(news, _contracts.Lapsed(today)) };
-    }
-
-    public PageText Dawn(StationDay today, Overnight night, string summary)
-    {
-        var dawn = Dawn(today, night);
-        return dawn with { Notice = Joined(summary, dawn.Notice) };
+        return Dawn(today) with { Notice = Joined(summary, news, _contracts.Lapsed(today)) };
     }
 
     /// <summary>The Tender's call, with the bay and store stock priced for <paramref name="buyer"/>.</summary>

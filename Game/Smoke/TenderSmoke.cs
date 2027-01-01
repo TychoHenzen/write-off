@@ -3,7 +3,6 @@ using System.Linq;
 using System.Threading.Tasks;
 using Godot;
 using WriteOff.Core.Ships;
-using WriteOff.Core.Sorting;
 using WriteOff.Game.Bay;
 using WriteOff.Game.Common;
 using WriteOff.Game.Hud;
@@ -70,7 +69,7 @@ public partial class TenderSmoke : Node
         SmokeChecks.ExpectEqual(call.Contains("The Tender is here, day 3"), true, $"the Tender's call {call}");
         PageChecks.ExpectNoHeadline(page, "the Tender's call");
 
-        await SellStock(tree, page);
+        await new TenderSmokeSale(Bay, _benchPlate).SellStock(tree, page);
         PageChecks.ExpectFits(page);
         var supplies = new SupplyScreenChecks(Bay, page);
         await supplies.SkipACall(tree);
@@ -83,28 +82,4 @@ public partial class TenderSmoke : Node
         await SmokeChecks.Tap(tree, UiActions.PriceBoard);
     }
 
-    private async Task SellStock(SceneTree tree, PageScreen page)
-    {
-        var credits = Bay.Stores.Today.Credits;
-        var kilograms = Bay.Stores.Today.Stock.Plus(ReportStock.Of(Bay.Drops.Reports))
-            .Lots.Sum(lot => lot.Kilograms);
-        SmokeChecks.ExpectAbove((float)kilograms, 0, "the sorted stock offered to the Tender");
-        await SmokeGui.Click(tree, page.Actions.GetChildren().OfType<Button>()
-            .Single(button => button.Text == "Sell stock"));
-        await SmokeChecks.PhysicsFrames(tree, SettleFrames);
-        var payout = Bay.Stores.Today.Credits - credits;
-        SmokeChecks.ExpectAbove((float)payout, 0, "the exact credits gained from the sale");
-        SmokeChecks.ExpectEqual(page.Notice.Text.Contains($"Paid {payout:#,0} cr in all"), true,
-            $"the sale notice and exact payout {page.Notice.Text}");
-        SmokeChecks.ExpectEqual(Bay.Drops.Caught().Count(), 1, "the pieces left in the bay after the sale");
-        SmokeChecks.ExpectEqual(Bay.Drops.Caught().Contains(_benchPlate), true, "whether the bench kept its plate");
-        SmokeChecks.ExpectEqual(Bay.Stores.Today.Stock.IsEmpty, true, "whether any stock is held after the sale");
-        SmokeChecks.ExpectEqual(Bay.Stores.Today.Stock.Lots.Sum(lot => lot.Kilograms), 0.0,
-            "the kilograms removed from station stock");
-        SmokeChecks.ExpectEqual(ReportStock.Of(Bay.Drops.Reports).Count, 0,
-            "the sorted stock removed from the bay's bins");
-        SmokeChecks.ExpectEqual(page.Actions.GetChildren().OfType<Button>()
-            .Single(button => button.Text == "Sell stock").Disabled, true,
-            "whether selling is disabled when the stock is empty");
-    }
 }

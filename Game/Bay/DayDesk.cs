@@ -59,7 +59,7 @@ public sealed class DayDesk(StationStores stores, PageScreen screen, DayPages pa
     public void Show(DayPage page)
     {
         Page = page;
-        screen.Open(DayPageContent.Of(page, stores, this, pages));
+        screen.Open(DayPageContent.Of(page, new DayPageContext(stores, this, pages)));
     }
 
     /// <summary>Moves the cursor of the supply screen or of the catalogue, whichever is up.</summary>
@@ -79,7 +79,7 @@ public sealed class DayDesk(StationStores stores, PageScreen screen, DayPages pa
     /// </summary>
     public void Report(string news)
     {
-        screen.Open(DayPageContent.WithNotice(Page, stores, this, pages, news));
+        screen.Open(DayPageContent.WithNotice(Page, new DayPageContext(stores, this, pages), news));
     }
 
     /// <summary>Puts the page away.</summary>

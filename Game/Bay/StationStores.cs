@@ -81,8 +81,6 @@ public partial class StationStores : Node
         _panel.Show(today);
     }
 
-    public void Sleep() => Sleep(0);
-
     public void Sleep(double awakeSecondsAfter)
     {
         Bay.Ship.Discard(_today.ShredderRuns ? Bay.Drops.Hopper.Shred(Catalogue.Shredder) : []);
