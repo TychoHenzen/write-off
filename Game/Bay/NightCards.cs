@@ -32,7 +32,8 @@ internal sealed class NightCards(Catalogue catalogue, StationPower power, TradeT
         var use = need.DailyUse(catalogue.Use(today));
         var details = use > 0
             ? $"{need.Amount(held)} in store\n{Wording.Invariant($"{held / use:0.#} days")} at {need.Amount(use)} per day"
-            : $"{need.Amount(held)} in store" + (kind == SupplyKind.Medical ? "\nUsed after an injury" : string.Empty);
+            : $"{need.Amount(held)} in store" +
+                (kind == SupplyKind.Medical ? "\nUsed after an injury" : string.Empty);
         return new PageCard(need.Label, details);
     }
 }

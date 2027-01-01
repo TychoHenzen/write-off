@@ -71,6 +71,21 @@ public partial class TenderSmoke : Node
         SmokeChecks.ExpectEqual(call.Contains("The Tender is here, day 3"), true, $"the Tender's call {call}");
         PageChecks.ExpectNoHeadline(page, "the Tender's call");
 
+        await SellStock(tree, page);
+        PageChecks.ExpectFits(page);
+        var supplies = new SupplyScreenChecks(Bay, page);
+        await supplies.SkipACall(tree);
+        var supplyPurchases = new SupplyPurchaseChecks(Bay, page);
+        await supplyPurchases.BuyBulkWater(tree);
+        await supplyPurchases.BuyWithoutCredits(tree);
+        await new CatalogueChecks(Bay, page).BuildTheRecycler(tree);
+        await SmokeChecks.Tap(tree, UiActions.PriceBoard);
+        PageChecks.ExpectFits(page);
+        await SmokeChecks.Tap(tree, UiActions.PriceBoard);
+    }
+
+    private async Task SellStock(SceneTree tree, PageScreen page)
+    {
         var credits = Bay.Stores.Today.Credits;
         await SmokeGui.Click(tree, page.Actions.GetChildren().OfType<Button>()
             .Single(button => button.Text == "Sell stock"));
@@ -83,15 +98,5 @@ public partial class TenderSmoke : Node
             .Single(button => button.Text == "Sell stock").Disabled, true,
             "whether selling is disabled when the stock is empty");
 
-        PageChecks.ExpectFits(page);
-        var supplies = new SupplyScreenChecks(Bay, page);
-        await supplies.SkipACall(tree);
-        var supplyPurchases = new SupplyPurchaseChecks(Bay, page);
-        await supplyPurchases.BuyBulkWater(tree);
-        await supplyPurchases.BuyWithoutCredits(tree);
-        await new CatalogueChecks(Bay, page).BuildTheRecycler(tree);
-        await SmokeChecks.Tap(tree, UiActions.PriceBoard);
-        PageChecks.ExpectFits(page);
-        await SmokeChecks.Tap(tree, UiActions.PriceBoard);
     }
 }
