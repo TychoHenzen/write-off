@@ -60,6 +60,7 @@ public partial class PageScreen : PanelContainer
                 Text = action.Label,
                 Disabled = !action.Enabled,
                 FocusMode = Control.FocusModeEnum.All,
+                MouseFilter = Control.MouseFilterEnum.Stop,
             };
             button.Pressed += () => ActionPressed?.Invoke(action.Action);
             Actions.AddChild(button);

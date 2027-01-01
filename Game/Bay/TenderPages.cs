@@ -90,8 +90,6 @@ public sealed class TenderPages(TradeTunables trade, Catalogue catalogue, Contro
     private static string Joined(params string[] texts) => string.Join('\n', texts.Where(text => text.Length > 0));
     private static string Hint(StringName action, string what, ControlBindings bindings) =>
         string.Concat(Keys(action, bindings), ": ", what);
-    private string Keys(StringName action) =>
-        InputBindings.Describe(controls.Actions.First(binding => binding.Action == action.ToString()));
     private static string Keys(StringName action, ControlBindings bindings) =>
         InputBindings.Describe(bindings.Actions.First(binding => binding.Action == action.ToString()));
 }
