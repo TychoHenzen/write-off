@@ -51,7 +51,7 @@ public sealed class TenderPages(TradeTunables trade, Catalogue catalogue, Contro
         {
             Actions = [new(UiActions.SupplyUp, "Previous need"), new(UiActions.SupplyDown, "Next need"),
                 new(UiActions.SupplyLeft, "Previous option"), new(UiActions.SupplyRight, "Next option"),
-                new(UiActions.BuySupply, "Buy selected"), new(UiActions.ClosePage, "Cancel")],
+                new(UiActions.BuySupply, "Buy selected"), new(UiActions.OpenSupplies, "Cancel")],
         };
     }
 
@@ -61,7 +61,7 @@ public sealed class TenderPages(TradeTunables trade, Catalogue catalogue, Contro
         return PageText.Plain($"{text}\n\n{CatalogueHints(controls)}") with
         {
             Actions = [new(UiActions.SupplyUp, "Previous module"), new(UiActions.SupplyDown, "Next module"),
-                new(UiActions.BuySupply, "Build selected"), new(UiActions.ClosePage, "Cancel")],
+                new(UiActions.BuySupply, "Build selected"), new(UiActions.OpenCatalogue, "Cancel")],
         };
     }
 
