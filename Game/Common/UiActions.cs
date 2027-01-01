@@ -8,6 +8,7 @@ public static class UiActions
 {
     public static readonly StringName ReleaseMouse = "release_mouse";
     public static readonly StringName ToggleHelp = "toggle_help";
+    public static readonly StringName ToggleStationStatus = "toggle_station_status";
     public static readonly StringName ToggleStructureOverlay = "toggle_structure_overlay";
     public static readonly StringName ToggleMaterialOverlay = "toggle_material_overlay";
     public static readonly StringName SendFeedback = "send_feedback";
@@ -41,7 +42,7 @@ public static class UiActions
     /// <summary>Every action above. The controls file must bind each one.</summary>
     public static IReadOnlyList<string> All { get; } =
     [
-        ReleaseMouse, ToggleHelp, ToggleStructureOverlay, ToggleMaterialOverlay, SendFeedback, NextHauler,
+        ReleaseMouse, ToggleHelp, ToggleStationStatus, ToggleStructureOverlay, ToggleMaterialOverlay, SendFeedback, NextHauler,
         ClearBerth, BatchPreview, BoardShuttle, LaunchShuttle, LongRangeScan, ClosePass, TowLock, TowPulse, TowRelease,
         EndDay, PriceBoard, OpenTender, TenderSell, OpenSupplies, SupplyUp, SupplyDown, SupplyLeft, SupplyRight,
         BuySupply, OpenCatalogue, FieldStrip, RingMap, SaveGame, LoadGame, ReadRecords,

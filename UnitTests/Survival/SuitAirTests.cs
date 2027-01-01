@@ -20,6 +20,17 @@ public sealed class SuitAirTests
     }
 
     [Fact]
+    public static void RemainingFraction_TracksTheActualReserveAndClampsAtEmpty()
+    {
+        var air = new SuitAir(Tunables);
+        Assert.Equal(1, air.RemainingFraction);
+        air.UsedSeconds = Tunables.SuitAirSeconds / 2;
+        Assert.Equal(0.5, air.RemainingFraction);
+        air.UsedSeconds = Tunables.SuitAirSeconds * 2;
+        Assert.Equal(0, air.RemainingFraction);
+    }
+
+    [Fact]
     public static void Low_FullSuitIsFalse_AndTheConfiguredReserveIsTrue()
     {
         var air = new SuitAir(Tunables);

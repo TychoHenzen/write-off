@@ -44,8 +44,11 @@ public partial class HealthSmoke : Node
         });
         await SmokeChecks.Tap(GetTree(), "use_medical_treatment");
         SmokeChecks.ExpectEqual(Bay.Stores.Today.Stored.Health, 85.0, "the health after one treatment");
+        SmokeChecks.ExpectEqual(Bay.Stores.CaptureHealth(), 85.0, "typed capture health after treatment");
+        SmokeChecks.ExpectEqual(Bay.Stores.CaptureMedicalTreatments(), 1.0, "typed capture treatment count");
         SmokeChecks.ExpectEqual(Bay.Hud.Alert.Text, "INJURED", "the distinct damage warning");
         await WarningFits(tree, new Vector2I(1280, 720));
+        SmokeChecks.ExpectEqual(Bay.Hud.HealthGauge.Value, 85.0, "health gauge after treatment");
         await WarningFits(tree, new Vector2I(1920, 1080));
         SmokeChecks.ExpectEqual(Bay.Stores.Today.Stored.MedicalTreatments, 1.0, "the treatments left after one use");
 

@@ -271,15 +271,9 @@ func _run(bay) -> void:
 		var path: String = out_dir.path_join("%02d-%s.png" % [i, s.get("name", "shot")])
 		img.save_png(path)
 		print("CAPTURE saved ", path)
-		var supplies: String = bay.get_node("Hud/Supplies").text
-		var health_line := supplies.get_slice("\n", 7)
-		var treatments_line := supplies.get_slice("\n", 6)
-		print("CAPTURE state ", s.get("name", "shot"), ": ", health_line, "; ", treatments_line)
-		print("CAPTURE tool ", s.get("name", "shot"), ": ", bay.get_node("Hud/ToolSlot/Content/Tool").text)
-		if s.has("expect_health") and not supplies.contains("Health %d of 100" % int(s.expect_health)):
-			push_error("CAPTURE health miss %s: expected %s" % [s.get("name", "shot"), s.expect_health])
-		if s.has("expect_treatments") and not supplies.contains("Medical treatments %d" % int(s.expect_treatments)):
-			push_error("CAPTURE treatment miss %s: expected %s" % [s.get("name", "shot"), s.expect_treatments])
+		var hud = bay.get_node("Hud")
+		print("CAPTURE tool ", s.get("name", "shot"), ": ", hud.Tool.text)
+		_capture_state(bay.Stores, s)
 		Sight.check(bay, str(s.get("name", "shot")), str(s.get("shows", "")))
 		for action in s.get("hold", []):
 			Input.action_release(action)
@@ -287,6 +281,24 @@ func _run(bay) -> void:
 		i += 1
 	get_tree().quit()
 
+
+# Older projects may predate the primitive bridge. Render their ordinary
+# shots, but never invent state or pass a requested numeric assertion.
+func _capture_state(stores, shot) -> void:
+	var name := str(shot.get("name", "shot"))
+	if not stores.has_method("CaptureHealth") or not stores.has_method("CaptureMedicalTreatments"):
+		print("CAPTURE state ", name, ": unavailable (older project)")
+		if shot.has("expect_health") or shot.has("expect_treatments"):
+			push_error("CAPTURE state miss %s: primitive state unavailable" % name)
+		return
+	var health: float = stores.CaptureHealth()
+	var treatments: float = stores.CaptureMedicalTreatments()
+	print("CAPTURE state ", name, ": health ", health,
+		"; medical treatments ", treatments)
+	if shot.has("expect_health") and not is_equal_approx(health, float(shot.expect_health)):
+		push_error("CAPTURE health miss %s: expected %s" % [name, shot.expect_health])
+	if shot.has("expect_treatments") and not is_equal_approx(treatments, float(shot.expect_treatments)):
+		push_error("CAPTURE treatment miss %s: expected %s" % [name, shot.expect_treatments])
 
 func _frames(n: int) -> void:
 	for k in n:

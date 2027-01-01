@@ -7,7 +7,7 @@ using WriteOff.Game.Common;
 namespace WriteOff.Game.Smoke;
 
 /// <summary>
-/// A scripted check of the supplies panel, which is on the HUD from spawn beside the ship's readout and speed. The
+/// A scripted check of the station details available on demand beside the suit instruments. The
 /// controls sheet stays hidden until requested. A day ended on fresh food lowers each
 /// store by a day's use, raises morale, charges nothing and moves the panel on to day 2.
 /// </summary>
@@ -26,6 +26,10 @@ public partial class SuppliesSmoke : Node
         await SmokeChecks.PhysicsFrames(tree, 2);
         var help = $"{Bay.Hud.HelpPrimary.Text}\n{Bay.Hud.HelpSecondary.Text}";
         SmokeChecks.ExpectEqual(Bay.Hud.Help.Visible, false, "whether controls stay hidden at spawn");
+        SmokeChecks.ExpectEqual(Bay.Hud.Supplies.Visible, false, "whether station details stay hidden at spawn");
+        SmokeChecks.ExpectEqual(Bay.Hud.ToolChoices.GetChildCount(), 4, "the visual tool slots");
+        SmokeChecks.ExpectEqual(Bay.Hud.OxygenReserve.Value, 100.0, "the full suit reserve gauge");
+        SmokeChecks.ExpectEqual(Bay.Hud.HealthGauge.Value, 100.0, "the full health gauge");
         SmokeChecks.ExpectEqual(help.Contains("Switch diet"), false, "whether the help still lists a diet key");
         SmokeChecks.ExpectEqual(help.Contains("Enter    End the day"), true, "the end of day key in the help");
         ExpectClear();

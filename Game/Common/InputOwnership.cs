@@ -73,6 +73,7 @@ public partial class InputOwnership : Node
     {
         if (GameplayEnabled || @event.IsActionPressed(UiActions.ReleaseMouse)
             || @event.IsActionPressed(UiActions.ToggleHelp) || @event.IsActionPressed(UiActions.RingMap)
+            || @event.IsActionPressed(UiActions.ToggleStationStatus)
             || @event.IsActionPressed(UiActions.ToggleStructureOverlay)
             || @event.IsActionPressed(UiActions.ToggleMaterialOverlay))
         {

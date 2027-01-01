@@ -80,14 +80,70 @@ content_margin_top = 8.0
 content_margin_right = 12.0
 content_margin_bottom = 8.0
 
-[node name="Hud" type="CanvasLayer" node_paths=PackedStringArray("Speed", "Vitals", "Tool", "ToolSlot", "Work", "Alert", "Help", "HelpPrimary", "HelpSecondary", "Nameplate", "Inspection", "Supplies", "Rescue", "Impact")]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_slot_idle"]
+bg_color = Color(0.075, 0.1, 0.14, 0.92)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+content_margin_left = 4.0
+content_margin_top = 3.0
+content_margin_right = 4.0
+content_margin_bottom = 3.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_slot_selected"]
+bg_color = Color(0.08, 0.42, 0.55, 0.98)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.32, 0.9, 1, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+content_margin_left = 4.0
+content_margin_top = 3.0
+content_margin_right = 4.0
+content_margin_bottom = 3.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_gauge_track"]
+bg_color = Color(0.025, 0.04, 0.06, 0.92)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_oxygen"]
+bg_color = Color(0.23, 0.75, 0.95, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_health"]
+bg_color = Color(0.37, 0.85, 0.49, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[node name="Hud" type="CanvasLayer" node_paths=PackedStringArray("Speed", "Vitals", "OxygenReserve", "HealthText", "HealthGauge", "Tool", "ToolSlot", "ToolChoices", "Work", "Alert", "AlertHint", "HelpHint", "Help", "HelpPrimary", "HelpSecondary", "Nameplate", "Inspection", "Supplies", "Rescue", "Impact")]
 script = ExtResource("1_hud")
 Speed = NodePath("Speed")
 Vitals = NodePath("Vitals")
-Tool = NodePath("ToolSlot/Content/Tool")
+OxygenReserve = NodePath("OxygenReserve")
+HealthText = NodePath("HealthText")
+HealthGauge = NodePath("HealthGauge")
+Tool = NodePath("Tool")
 ToolSlot = NodePath("ToolSlot")
-Work = NodePath("ToolSlot/Content/Work")
+ToolChoices = NodePath("ToolSlot/Choices")
+SelectedToolStyle = SubResource("StyleBoxFlat_slot_selected")
+IdleToolStyle = SubResource("StyleBoxFlat_slot_idle")
+Work = NodePath("Work")
 Alert = NodePath("Alert")
+AlertHint = NodePath("AlertHint")
+HelpHint = NodePath("HelpHint")
 Help = NodePath("Help")
 HelpPrimary = NodePath("Help/Panel/Content/Columns/HelpPrimary")
 HelpSecondary = NodePath("Help/Panel/Content/Columns/HelpSecondary")
@@ -154,39 +210,116 @@ text = "0.0 m/s"
 [node name="Vitals" type="Label" parent="."]
 offset_left = 16.0
 offset_top = 40.0
-offset_right = 320.0
-offset_bottom = 68.0
-theme_override_constants/outline_size = 6
+offset_right = 248.0
+offset_bottom = 78.0
+theme_override_font_sizes/font_size = 14
+theme_override_constants/outline_size = 5
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+autowrap_mode = 3
+
+[node name="OxygenReserve" type="ProgressBar" parent="."]
+offset_left = 16.0
+offset_top = 80.0
+offset_right = 232.0
+offset_bottom = 90.0
+tooltip_text = "Suit oxygen reserve"
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_gauge_track")
+theme_override_styles/fill = SubResource("StyleBoxFlat_oxygen")
+show_percentage = false
+
+[node name="HealthText" type="Label" parent="."]
+offset_left = 16.0
+offset_top = 96.0
+offset_right = 232.0
+offset_bottom = 116.0
+theme_override_font_sizes/font_size = 14
+theme_override_constants/outline_size = 5
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+
+[node name="HealthGauge" type="ProgressBar" parent="."]
+offset_left = 16.0
+offset_top = 120.0
+offset_right = 232.0
+offset_bottom = 130.0
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_gauge_track")
+theme_override_styles/fill = SubResource("StyleBoxFlat_health")
+show_percentage = false
 
 [node name="ToolSlot" type="PanelContainer" parent="."]
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -436.0
-offset_top = 160.0
+offset_left = -390.0
+offset_top = 150.0
 offset_right = -16.0
-offset_bottom = 208.0
+offset_bottom = 210.0
 grow_horizontal = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_tool")
 
-[node name="Content" type="VBoxContainer" parent="ToolSlot"]
+[node name="Choices" type="HBoxContainer" parent="ToolSlot"]
 layout_mode = 2
 theme_override_constants/separation = 4
 
-[node name="Tool" type="Label" parent="ToolSlot/Content"]
+[node name="Driver" type="Label" parent="ToolSlot/Choices"]
 layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/normal = SubResource("StyleBoxFlat_slot_idle")
 theme_override_font_sizes/font_size = 14
-theme_override_constants/outline_size = 6
+horizontal_alignment = 1
+
+[node name="Cutter" type="Label" parent="ToolSlot/Choices"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/normal = SubResource("StyleBoxFlat_slot_idle")
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1
+
+[node name="Grapple" type="Label" parent="ToolSlot/Choices"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/normal = SubResource("StyleBoxFlat_slot_idle")
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1
+
+[node name="Drain" type="Label" parent="ToolSlot/Choices"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/normal = SubResource("StyleBoxFlat_slot_idle")
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1
+
+[node name="Tool" type="Label" parent="."]
+visible = false
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -390.0
+offset_top = 228.0
+offset_right = -16.0
+offset_bottom = 304.0
+grow_horizontal = 0
+theme_override_styles/normal = SubResource("StyleBoxFlat_tool")
+theme_override_font_sizes/font_size = 14
+theme_override_constants/outline_size = 3
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-horizontal_alignment = 2
 autowrap_mode = 3
 
-[node name="Work" type="ProgressBar" parent="ToolSlot/Content"]
+[node name="Work" type="ProgressBar" parent="."]
 visible = false
-layout_mode = 2
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -378.0
+offset_top = 214.0
+offset_right = -28.0
+offset_bottom = 224.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_gauge_track")
+theme_override_styles/fill = SubResource("StyleBoxFlat_oxygen")
 show_percentage = false
-
 [node name="Alert" type="Label" parent="."]
 visible = false
 anchors_preset = 5
@@ -202,7 +335,34 @@ theme_override_constants/outline_size = 6
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 horizontal_alignment = 1
 
+[node name="AlertHint" type="Label" parent="."]
+visible = false
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -180.0
+offset_top = 184.0
+offset_right = 180.0
+offset_bottom = 204.0
+grow_horizontal = 2
+theme_override_font_sizes/font_size = 14
+theme_override_constants/outline_size = 4
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+horizontal_alignment = 1
+
+[node name="HelpHint" type="Label" parent="."]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = -36.0
+offset_right = 350.0
+offset_bottom = -12.0
+theme_override_font_sizes/font_size = 14
+theme_override_constants/outline_size = 4
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 [node name="Supplies" type="Label" parent="."]
+visible = false
 anchors_preset = 3
 anchor_left = 1.0
 anchor_top = 1.0
@@ -284,7 +444,7 @@ custom_minimum_size = Vector2(480, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 16
-theme_override_constants/line_spacing = 2
+theme_override_constants/line_spacing = 1
 theme_override_constants/outline_size = 3
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 autowrap_mode = 3
@@ -294,7 +454,7 @@ custom_minimum_size = Vector2(480, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 16
-theme_override_constants/line_spacing = 2
+theme_override_constants/line_spacing = 1
 theme_override_constants/outline_size = 3
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 autowrap_mode = 3

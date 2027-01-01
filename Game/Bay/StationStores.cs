@@ -28,6 +28,11 @@ public partial class StationStores : Node
     public BreakingBay Bay { get; set; } = null!;
 
     public StationDay Today => _today;
+
+    /// <summary>Primitive capture diagnostics; StationDay is not a Godot Variant.</summary>
+    public double CaptureHealth() => _today.Stored.Health;
+
+    public double CaptureMedicalTreatments() => _today.Stored.MedicalTreatments;
     public Catalogue Catalogue { get; private set; } = null!;
     public SuitAir SuitAir => _suitAir;
 
