@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using WriteOff.Core.Story;
 using WriteOff.Game.Common;
@@ -42,6 +43,16 @@ public partial class RingMapScreen : Control
         InputOwnership.Open(nameof(RingMapScreen));
         Fit();
         Show();
+    }
+
+    /// <summary>Refreshes markers while the simulation runs behind the map.</summary>
+    public void Refresh(IReadOnlyList<MapMark> marks)
+    {
+        if (!_marks.SequenceEqual(marks))
+        {
+            _marks = marks;
+            QueueRedraw();
+        }
     }
 
     /// <summary>Hides the map and puts the help text back as it was.</summary>

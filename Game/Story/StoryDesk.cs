@@ -77,6 +77,7 @@ public partial class StoryDesk : Node
         // ASSUMPTION: a wreck lies where the story file put it, since the anchor wrecks only turn in place.
         var near = _shuttle.Flying ? Log.PlaceNear(_shuttle.InRing, World.Story.NearMetres) : null;
         _shuttle.Name(near?.Name);
+        _mapInput.Refresh();
     }
 
     public override void _UnhandledInput(InputEvent @event)

@@ -29,6 +29,7 @@ internal static class RingMapFlightCheck
         var place = bay.Story.Map.Marks.Single(mark => mark.Kind == MapMarkKind.Place);
         SmokeChecks.ExpectBelow((shuttle.At - place.At).Length(), 50, "how far the shuttle lies from the beacon");
         await SmokeChecks.Tap(tree, UiActions.RingMap);
+        await ShuttleOverlayInputCheck.Compare(bay, tree);
         await RingMapAdriftCheck.ExpectTakenWreckLeaves(bay);
         await SmokeChecks.Tap(tree, UiActions.LaunchShuttle);
         await SmokeChecks.Tap(tree, UiActions.BoardShuttle);

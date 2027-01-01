@@ -37,12 +37,29 @@ public partial class MaterialOverlaySmoke : Node
         await SmokeChecks.Tap(tree, UiActions.ToggleMaterialOverlay);
         SmokeChecks.ExpectEqual(Shown(camera), Hull, "what the camera shows after a second press");
 
+        await CloseBoth(tree, camera);
+
         BaySmoke.Sever(Bay, Bay.Ship.Graph.JointsOf(Panel));
         var body = Bay.Ship.Bodies.Of(Panel);
         var twin = PartNodes.OverlayOf(body, Panel);
         SmokeChecks.ExpectEqual(body is RigidBody3D, true, "whether the severed panel has a body of its own");
         SmokeChecks.ExpectEqual(twin.Mesh, PartNodes.MeshOf(body, Panel).Mesh, "the severed panel's twin's mesh");
         SmokeChecks.Pass(this);
+    }
+
+    private async System.Threading.Tasks.Task CloseBoth(SceneTree tree, Camera3D camera)
+    {
+        await SmokeChecks.Tap(tree, UiActions.ToggleMaterialOverlay);
+        await SmokeChecks.Tap(tree, UiActions.ToggleStructureOverlay);
+        SmokeChecks.ExpectEqual(InputOwnership.GameplayEnabled, false, "inspection layers own gameplay input");
+        var selected = Bay.Player.Tools.Hand.Selection;
+        await SmokeChecks.Tap(tree, "select_cutter");
+        SmokeChecks.ExpectEqual(Bay.Player.Tools.Hand.Selection, selected, "hidden tool selection is ignored");
+        await SmokeChecks.Tap(tree, UiActions.ReleaseMouse);
+        SmokeChecks.ExpectEqual(Shown(camera), Hull, "Escape restores the hull");
+        SmokeChecks.ExpectEqual(camera.GetCullMaskValue(RenderLayers.StructureOverlay), false, "Escape hides the joints");
+        SmokeChecks.ExpectEqual(InputOwnership.GameplayEnabled, true, "Escape returns both owners");
+        SmokeChecks.ExpectEqual(Input.MouseMode, MouseLook.Held, "Escape restores the pointer");
     }
 
     private static Color Expected(MaterialOverlay overlay, Part part)
