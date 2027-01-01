@@ -54,7 +54,8 @@
   },
   {
     "name": "exit-save-reload",
-    "press": ["save_game", "load_game", "ui_accept"],
+    "setup": ["save_game"],
+    "press": ["load_game", "ui_accept"],
     "wait": 120,
     "expect_exit": true,
     "expect_reload": true

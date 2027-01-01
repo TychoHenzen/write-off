@@ -405,14 +405,17 @@ func _repeated_spike_runs(samples: Array) -> int:
 func _run(bay) -> void:
 	await _frames(30)
 	var bay_name: String = bay.name
-	var saved_world_seed := -1
+	var saved_game: Dictionary = {}
 	var i := 0
 	for s in shots:
 		var impact_piece: RigidBody3D = null
 		var impact = s.get("impact", {})
 		await _press(s.get("setup", []))
 		if s.get("expect_reload", false):
-			saved_world_seed = bay.Story.World.Seed
+			saved_game = _read_save(1)
+			if saved_game.is_empty():
+				get_tree().quit(1)
+				return
 		var bay_id: int = bay.get_instance_id()
 		if s.has("eye"):
 			_place(bay, s)
@@ -446,6 +449,10 @@ func _run(bay) -> void:
 		else:
 			await _frames(int(s.get("wait", 20)))
 		await _press(s.get("finish_press", []))
+		if s.get("expect_reload", false):
+			if not await _wait_reload(bay_name, bay_id):
+				get_tree().quit(1)
+				return
 		profile_name = ""
 		_report_profile(str(s.get("name", "shot")))
 		bay = get_node_or_null(bay_name)
@@ -549,12 +556,9 @@ func _run(bay) -> void:
 		if s.get("expect_exit", false) and bay.get_node("ShuttleHud/Status").visible:
 			push_error("CAPTURE exit miss %s: player remains aboard the shuttle" % [s.get("name", "shot")])
 		if s.get("expect_reload", false):
-			var notice: String = bay.get_node("Hud/RescueNotice").text
-			var save_files := DirAccess.get_files_at(out_dir.path_join("saves"))
-			if save_files.is_empty() or not notice.begins_with("Loaded day "):
-				push_error("CAPTURE reload miss %s: save or loaded notice is missing" % [s.get("name", "shot")])
-			if bay.Story.World.Seed != saved_world_seed:
-				push_error("CAPTURE state miss %s: world seed changed across save and reload" % [s.get("name", "shot")])
+			if not await _verify_restored_save(saved_game, ring, wrecks.size()):
+				get_tree().quit(1)
+				return
 		var img := get_viewport().get_texture().get_image()
 		var path: String = out_dir.path_join("%02d-%s.png" % [i, s.get("name", "shot")])
 		img.save_png(path)
@@ -574,6 +578,57 @@ func _run(bay) -> void:
 		bay.get_node("EvaPlayer/Camera").global_transform = bay.get_node("EvaPlayer").global_transform
 		i += 1
 	get_tree().quit()
+
+# A C# StoryWorld is not a Variant. Check the actual JSON written by the
+# normal save key on each side of a real replacement, not an inaccessible C# object.
+func _read_save(expected_count: int) -> Dictionary:
+	var folder := out_dir.path_join("saves")
+	var files := DirAccess.get_files_at(folder)
+	if files.size() != expected_count:
+		push_error("CAPTURE save miss: expected %d files, found %d" % [expected_count, files.size()])
+		return {}
+	files.sort()
+	var saved = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join(files[-1])))
+	if not saved is Dictionary or not saved.get("Ring") is Dictionary:
+		push_error("CAPTURE save miss: persisted completed ring required")
+		return {}
+	var story = JSON.parse_string(FileAccess.get_file_as_string("res://Data/story.json"))
+	if saved.get("WorldSeed") != story.world_seed or not saved.Ring.get("Wrecks") is Array \
+			or saved.Ring.Wrecks.is_empty():
+		push_error("CAPTURE save miss: expected world seed and real wrecks")
+		return {}
+	return saved
+
+
+func _wait_reload(bay_name: String, old_id: int) -> bool:
+	for frame in 1200:
+		var fresh = get_node_or_null(bay_name)
+		if fresh != null and fresh.get_instance_id() != old_id:
+			var notice: String = fresh.get_node("Hud/RescueNotice").text
+			if notice.begins_with("Loaded day ") and fresh.get_node("Ring").IsBuilt:
+				return true
+		await get_tree().process_frame
+	push_error("CAPTURE reload miss: new bay with completed ring and loaded notice required")
+	return false
+
+
+func _verify_restored_save(before: Dictionary, ring, body_count: int) -> bool:
+	if not ring.IsBuilt or body_count != before.Ring.Wrecks.size():
+		push_error("CAPTURE reload miss: restored physical wreck count differs")
+		return false
+	await _press(["save_game"])
+	var after := _read_save(2)
+	if after.is_empty():
+		return false
+	var before_seeds: Array = before.Ring.Wrecks.map(func(wreck): return wreck.Seed)
+	var after_seeds: Array = after.Ring.Wrecks.map(func(wreck): return wreck.Seed)
+	if before.WorldSeed != after.WorldSeed or before_seeds != after_seeds \
+			or before.Ring.NextSeed != after.Ring.NextSeed:
+		push_error("CAPTURE reload miss: saved world/ring identities changed")
+		return false
+	print("CAPTURE state reload: before-seed=", before.WorldSeed, " after-seed=", after.WorldSeed,
+		" wreck-seeds=", after_seeds, " physical-wrecks=", body_count, " next-seed=", after.Ring.NextSeed)
+	return true
 
 
 # These waypoint controls send only ordinary player thrust and brake actions.
