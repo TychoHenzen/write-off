@@ -39,7 +39,16 @@ public partial class DayCycle : Node
         var counter = new TenderCounter(tender, _desk, notice => Hud.ShowRescue(notice, _trade.NoticeSeconds));
         counter.Bind(_keys);
         _keys[UiActions.EndDay] = _desk.EndDay;
-        _keys[UiActions.PriceBoard] = () => _desk.Toggle(DayPage.Dawn);
+        _keys[UiActions.FullSleep] = () => _desk.Sleep(8);
+        _keys[UiActions.ShortSleep] = () => _desk.Sleep(4);
+        _keys[UiActions.Cook] = _desk.Cook;
+        _keys[UiActions.ReviewFinds] = () => _desk.Toggle(DayPage.Finds);
+        _keys[UiActions.RingMap] = () =>
+        {
+            _desk.Close();
+            Stores.Bay.Story.OpenMap();
+        };
+        _keys[UiActions.PriceBoard] = () => _desk.Toggle(DayPage.Prices);
         _keys[UiActions.BoardShuttle] = _desk.Close;
         Page.ActionPressed += action =>
         {
@@ -87,7 +96,7 @@ public partial class DayCycle : Node
 
     private bool ClosePageOnEscape(InputEvent input)
     {
-        if (!Page.IsOpen || input is not InputEventKey { Pressed: true, Keycode: Key.Escape })
+        if (!Page.IsOpen || !input.IsActionPressed(UiActions.ReleaseMouse))
         {
             return false;
         }

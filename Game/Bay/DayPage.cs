@@ -20,4 +20,10 @@ public enum DayPage
 
     /// <summary>The Tender's catalogue of modules.</summary>
     Catalogue,
+
+    /// <summary>The current buyers and their prices.</summary>
+    Prices,
+
+    /// <summary>The finds pinned to the evidence board.</summary>
+    Finds,
 }

@@ -68,6 +68,9 @@ public partial class StoryDesk : Node
         }
     }
 
+    /// <summary>Opens the ring map from a station page.</summary>
+    public void OpenMap() => _mapInput.Handle(new InputEventAction { Action = UiActions.RingMap, Pressed = true });
+
     // ASSUMPTION: a player reads a screen or paper by resting the crosshair on it within the tool's reach, because
     // nothing yet says how a player reads one, and the tool panel already reads what the crosshair rests on.
     public override void _PhysicsProcess(double delta)

@@ -7,6 +7,7 @@ namespace WriteOff.Game.Bay;
 /// <summary>The day page over the screen and how the end-day key closes it or sleeps.</summary>
 public sealed class DayDesk(StationStores stores, PageScreen screen, DayPages pages)
 {
+    private readonly DaySleepDesk _night = new(stores, screen, pages);
     /// <summary>The page up now.</summary>
     public DayPage Page { get; private set; }
 
@@ -22,19 +23,24 @@ public sealed class DayDesk(StationStores stores, PageScreen screen, DayPages pa
             return;
         }
 
-        var asleep = Page == DayPage.Night;
-        Close();
-        if (asleep)
+        if (Page == DayPage.Night)
         {
-            stores.Sleep();
+            Sleep(8);
+            return;
         }
+
+        Close();
     }
+
+    public void Sleep(int hours) => _night.Sleep(Page, hours, Close);
+
+    public void Cook() => _night.Cook(Page);
 
     /// <summary>Puts the dawn's page up with the news of <paramref name="night"/>.</summary>
     public void Wake(Overnight night)
     {
         Page = DayPage.Dawn;
-        screen.Open(pages.Dawn(stores.Today, night));
+        screen.Open(_night.Dawn(night));
     }
 
     /// <summary>Puts <paramref name="page"/> up, or away when it is up already.</summary>
@@ -53,15 +59,7 @@ public sealed class DayDesk(StationStores stores, PageScreen screen, DayPages pa
     public void Show(DayPage page)
     {
         Page = page;
-        var today = stores.Today;
-        screen.Open(page switch
-        {
-            DayPage.Night => pages.Night(today),
-            DayPage.Dawn => pages.Dawn(today),
-            DayPage.Supplies => pages.Supplies(today, Cursors.Supplies),
-            DayPage.Catalogue => pages.Catalogue(today, Cursors.Module),
-            _ => pages.Tender(today, ReportStock.Of(stores.Bay.Drops.Reports), Cursors.SelectedHazmatBuyer),
-        });
+        screen.Open(DayPageContent.Of(page, stores, this, pages));
     }
 
     /// <summary>Moves the cursor of the supply screen or of the catalogue, whichever is up.</summary>
@@ -81,11 +79,7 @@ public sealed class DayDesk(StationStores stores, PageScreen screen, DayPages pa
     /// </summary>
     public void Report(string news)
     {
-        var today = stores.Today;
-        var page = Page == DayPage.Catalogue
-            ? pages.Catalogue(today, Cursors.Module)
-            : pages.Supplies(today, Cursors.Supplies);
-        screen.Open(page with { Notice = news });
+        screen.Open(DayPageContent.WithNotice(Page, stores, this, pages, news));
     }
 
     /// <summary>Puts the page away.</summary>

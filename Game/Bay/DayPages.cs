@@ -1,5 +1,4 @@
 using System.Linq;
-using Godot;
 using WriteOff.Core.Controls;
 using WriteOff.Core.Power;
 using WriteOff.Core.Sorting;
@@ -31,11 +30,12 @@ public sealed class DayPages(TradeTunables trade, Catalogue catalogue, ControlBi
     public PageText Night(StationDay today)
     {
         var runway = new Runway(catalogue.Use(today)).Days(today, Board(today));
-        var hints = new[] { Hint(UiActions.EndDay, "sleep until dawn"), Hint(UiActions.PriceBoard, "today's prices") };
         var night = $"{_power.Line(today.BatteryBanks)}\n{NightReadout.Of(today, trade)}";
-        return new PageText(NightReadout.Headline(runway), $"{night}\n\n{string.Join("   ", hints)}")
+        return new PageText(NightReadout.Headline(runway), night)
         {
-            Actions = [new(UiActions.EndDay, "Sleep until dawn"), new(UiActions.PriceBoard, "Price board"),
+            Actions = [new(UiActions.ReviewFinds, "Review finds"), new(UiActions.Cook, "Cook next meal"),
+                new(UiActions.ShortSleep, "Sleep 4 hours"),
+                new(UiActions.FullSleep, "Sleep 8 hours"), new(UiActions.PriceBoard, "Price board"),
                 new(UiActions.OpenSupplies, trade.Calls(today.Number) ? "Supplies" : "Supplies (Tender away)",
                     trade.Calls(today.Number)), new(UiActions.ClosePage, "Cancel")],
             Cards = new NightCards(catalogue, _power, trade).Of(today, Board(today)),
@@ -45,20 +45,34 @@ public sealed class DayPages(TradeTunables trade, Catalogue catalogue, ControlBi
     /// <summary>The dawn of <paramref name="today"/>: the day's prices, and the keys that put them away.</summary>
     public PageText Dawn(StationDay today)
     {
-        var hints = new[] { Hint(UiActions.EndDay, "start the day"), Hint(UiActions.OpenTender, "the Tender's call") };
-        var dawn = DawnReadout.Of(Board(today), trade);
-        return PageText.Plain($"{dawn}\n\n{string.Join("   ", hints)}") with
+        var board = Board(today);
+        var call = trade.Calls(today.Number) ? "Tender calls today" : $"Tender next calls day {trade.NextCall(today.Number)}";
+        return new PageText($"Dawn, day {today.Number}", call) with
         {
-            Actions = [new(UiActions.EndDay, "Continue"), new(UiActions.OpenTender, "Tender"),
-                new(UiActions.PriceBoard, "Close")],
+            Actions = [new(UiActions.EndDay, "Start the day"), new(UiActions.RingMap, "Ring scan"),
+                new(UiActions.PriceBoard, "Buyers' price board"),
+                new(UiActions.OpenTender, trade.Calls(today.Number) ? "Tender" : "Tender (away)",
+                    trade.Calls(today.Number)),
+                new(UiActions.OpenSupplies, trade.Calls(today.Number) ? "Buy supplies" : "Supplies (Tender away)",
+                    trade.Calls(today.Number)), new(UiActions.ClosePage, "Close")],
+            Cards = new HabReadoutCards(catalogue).Of(today, board),
         };
     }
+
+    public PageText Prices(StationDay today)
+        => DayPricePage.Of(today, Board(today), trade);
 
     /// <summary>The dawn of <paramref name="today"/>, with the news of <paramref name="night"/> on top.</summary>
     public PageText Dawn(StationDay today, Overnight night)
     {
         var news = DawnNews.Of(night, today.Stored, catalogue.Use(today));
         return Dawn(today) with { Notice = Joined(news, _contracts.Lapsed(today)) };
+    }
+
+    public PageText Dawn(StationDay today, Overnight night, string summary)
+    {
+        var dawn = Dawn(today, night);
+        return dawn with { Notice = Joined(summary, dawn.Notice) };
     }
 
     /// <summary>The Tender's call, with the bay and store stock priced for <paramref name="buyer"/>.</summary>
@@ -78,9 +92,7 @@ public sealed class DayPages(TradeTunables trade, Catalogue catalogue, ControlBi
         return _tenderPages.Catalogue(today, cursor);
     }
 
-    private static string Joined(params string[] texts) => string.Join('\n', texts.Where(text => text.Length > 0));
-    private string Hint(StringName action, string what) => string.Concat(Keys(action), ": ", what);
+    public string Cook(StationDay today) => NightMealNotice.Of(today, trade);
 
-    private string Keys(StringName action) =>
-        InputBindings.Describe(controls.Actions.First(binding => binding.Action == action.ToString()));
+    private static string Joined(params string[] texts) => string.Join('\n', texts.Where(text => text.Length > 0));
 }
