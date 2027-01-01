@@ -8,7 +8,11 @@ function flightProfile_RequiresCompletedRecoveryRoute() {
   const shots = JSON.parse(readFileSync(path, "utf8"));
   const byName = new Map(shots.map((shot) => [shot.name, shot]));
   const steady = byName.get("steady-flight");
-  assert.equal(steady.wait_for_ring, true);
+  assert.equal(steady.expect_ring_ready, true);
+  assert.ok(shots.every((shot) => !shot.wait_for_ring));
+  for (const shot of shots.slice(shots.indexOf(steady))) {
+    assert.equal(shot.expect_ring_ready, true);
+  }
   assert.equal(steady.minimum_pad_distance, 2000);
   const { pad } = JSON.parse(readFileSync("Data/shuttle.json", "utf8"));
   const { origin } = JSON.parse(readFileSync("Data/ring.json", "utf8"));
