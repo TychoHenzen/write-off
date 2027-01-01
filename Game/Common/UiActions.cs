@@ -33,6 +33,7 @@ public static class UiActions
     public static readonly StringName SupplyRight = "supply_right";
     public static readonly StringName BuySupply = "buy_supply";
     public static readonly StringName OpenCatalogue = "open_catalogue";
+    public static readonly StringName ClosePage = "close_page";
     public static readonly StringName FieldStrip = "field_strip";
     public static readonly StringName RingMap = "ring_map";
     public static readonly StringName SaveGame = "save_game";

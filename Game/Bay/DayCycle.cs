@@ -52,12 +52,32 @@ public partial class DayCycle : Node
         _keys[UiActions.EndDay] = _desk.EndDay;
         _keys[UiActions.PriceBoard] = () => _desk.Toggle(DayPage.Dawn);
         _keys[UiActions.BoardShuttle] = _desk.Close;
+        Page.ActionPressed += action =>
+        {
+            if (action == UiActions.ClosePage)
+            {
+                _desk.Close();
+                return;
+            }
+
+            if (_keys.TryGetValue(action, out var execute))
+            {
+                execute();
+            }
+        };
 
         Stores.Woke += waking => _desk.Wake(new Overnight(waking, Tug.Visit()));
     }
 
     public override void _UnhandledInput(InputEvent @event)
     {
+        if (Page.IsOpen && @event is InputEventKey { Pressed: true, Keycode: Key.Escape })
+        {
+            _desk.Close();
+            GetViewport().SetInputAsHandled();
+            return;
+        }
+
         // A rescue page stays closable from the cockpit, while station actions require the player to be outside.
         if (Hangar.State != ShuttleState.Parked)
         {

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 
 namespace WriteOff.Game.Common;
@@ -7,6 +8,8 @@ namespace WriteOff.Game.Common;
 public partial class InputOwnership : Node
 {
     private readonly HashSet<string> _overlays = [];
+    private readonly Dictionary<string, HashSet<StringName>> _allowedActions = [];
+    private readonly HashSet<string> _mouseOverlays = [];
     private readonly InputRearm _rearm = new();
     private bool _restorePointer;
     private bool _suppressReleaseMouse;
@@ -23,7 +26,7 @@ public partial class InputOwnership : Node
     public static bool SuppressReleaseMouse => Current._suppressReleaseMouse;
 
     /// <summary>Claims input for <paramref name="overlay"/> without pausing simulation.</summary>
-    public static void Open(string overlay)
+    public static void Open(string overlay, IEnumerable<StringName>? allowedActions = null, bool mouse = false)
     {
         var current = Current;
         if (current._overlays.Count == 0)
@@ -33,6 +36,11 @@ public partial class InputOwnership : Node
 
         current._restorePointer = false;
         current._overlays.Add(overlay);
+        current._allowedActions[overlay] = allowedActions is null ? [] : [.. allowedActions];
+        if (mouse)
+        {
+            current._mouseOverlays.Add(overlay);
+        }
     }
 
     /// <summary>Returns input ownership to gameplay when <paramref name="overlay"/> closes.</summary>
@@ -40,6 +48,8 @@ public partial class InputOwnership : Node
     {
         var current = Current;
         current._overlays.Remove(overlay);
+        current._allowedActions.Remove(overlay);
+        current._mouseOverlays.Remove(overlay);
         if (current._overlays.Count == 0)
         {
             current._rearm.CaptureHeld(OverlayActions);
@@ -80,11 +90,14 @@ public partial class InputOwnership : Node
         UiActions.ToggleStructureOverlay, UiActions.ToggleMaterialOverlay];
 
     private static bool OverlayAction(InputEvent input) =>
-        System.Array.Exists(OverlayActions, action => input.IsActionPressed(action));
+        System.Array.Exists(OverlayActions, action => input.IsActionPressed(action)) ||
+        Current._allowedActions.Values.SelectMany(actions => actions).Any(action => input.IsActionPressed(action));
+
+    private static bool MouseInput(InputEvent input) => input is InputEventMouse && Current._mouseOverlays.Count > 0;
 
     public override void _Input(InputEvent @event)
     {
-        if (OverlayAction(@event) || (GameplayEnabled && !_rearm.Blocks(@event)))
+        if (OverlayAction(@event) || MouseInput(@event) || (GameplayEnabled && !_rearm.Blocks(@event)))
         {
             return;
         }

@@ -34,7 +34,11 @@ public sealed class DayPages(TradeTunables trade, Catalogue catalogue, ControlBi
         var runway = new Runway(catalogue.Use(today)).Days(today, Board(today));
         var hints = new[] { Hint(UiActions.EndDay, "sleep until dawn"), Hint(UiActions.PriceBoard, "today's prices") };
         var night = $"{_power.Line(today.BatteryBanks)}\n{NightReadout.Of(today, trade)}";
-        return new PageText(NightReadout.Headline(runway), $"{night}\n\n{string.Join("   ", hints)}");
+        return new PageText(NightReadout.Headline(runway), $"{night}\n\n{string.Join("   ", hints)}")
+        {
+            Actions = [new(UiActions.EndDay, "Sleep until dawn"), new(UiActions.PriceBoard, "Price board"),
+                new(UiActions.OpenSupplies, "Supplies"), new(UiActions.ClosePage, "Cancel")],
+        };
     }
 
     /// <summary>The dawn of <paramref name="today"/>: the day's prices, and the keys that put them away.</summary>
@@ -42,7 +46,11 @@ public sealed class DayPages(TradeTunables trade, Catalogue catalogue, ControlBi
     {
         var hints = new[] { Hint(UiActions.EndDay, "start the day"), Hint(UiActions.OpenTender, "the Tender's call") };
         var dawn = DawnReadout.Of(Board(today), trade);
-        return PageText.Plain($"{dawn}\n\n{string.Join("   ", hints)}");
+        return PageText.Plain($"{dawn}\n\n{string.Join("   ", hints)}") with
+        {
+            Actions = [new(UiActions.EndDay, "Continue"), new(UiActions.OpenTender, "Tender"),
+                new(UiActions.PriceBoard, "Close")],
+        };
     }
 
     /// <summary>The dawn of <paramref name="today"/>, with the news of <paramref name="night"/> on top.</summary>
@@ -64,7 +72,13 @@ public sealed class DayPages(TradeTunables trade, Catalogue catalogue, ControlBi
         var selector = hasHazmat ? $"   {Keys(UiActions.SupplyLeft)}/{Keys(UiActions.SupplyRight)}: hazmat buyer" : "";
         var selected = hasHazmat ? $" (hazmat buyer: {HazmatTerms.BuyerName(buyer)})" : "";
         return PageText.Plain(
-            $"{Joined(text + selected, _contracts.Lines(today))}\n\n{sell}   {supplies}   {modules}{selector}");
+            $"{Joined(text + selected, _contracts.Lines(today))}\n\n{sell}   {supplies}   {modules}{selector}") with
+        {
+            Actions = [new(UiActions.TenderSell, "Sell stock", hasHazmat || !stock.IsEmpty),
+                new(UiActions.OpenSupplies, "Supplies"), new(UiActions.OpenCatalogue, "Modules"),
+                .. BuyerActions(hasHazmat),
+                new(UiActions.ClosePage, "Close")],
+        };
     }
 
     /// <summary>The supply screen of <paramref name="today"/>, with <paramref name="cursor"/> on an option.</summary>
@@ -77,7 +91,12 @@ public sealed class DayPages(TradeTunables trade, Catalogue catalogue, ControlBi
         {
             need, option, Hint(UiActions.BuySupply, "buy it"), Hint(UiActions.OpenSupplies, "done"),
         };
-        return PageText.Plain($"{text}\n\n{string.Join("   ", hints)}");
+        return PageText.Plain($"{text}\n\n{string.Join("   ", hints)}") with
+        {
+            Actions = [new(UiActions.SupplyUp, "Previous need"), new(UiActions.SupplyDown, "Next need"),
+                new(UiActions.SupplyLeft, "Previous option"), new(UiActions.SupplyRight, "Next option"),
+                new(UiActions.BuySupply, "Buy selected"), new(UiActions.ClosePage, "Cancel")],
+        };
     }
 
     /// <summary>The catalogue on <paramref name="today"/>, with <paramref name="cursor"/> on a module.</summary>
@@ -86,10 +105,18 @@ public sealed class DayPages(TradeTunables trade, Catalogue catalogue, ControlBi
         var text = catalogue.Of(today, Board(today), cursor);
         var move = $"{Keys(UiActions.SupplyUp)}, {Keys(UiActions.SupplyDown)}: module";
         var hints = new[] { move, Hint(UiActions.BuySupply, "build it"), Hint(UiActions.OpenCatalogue, "done") };
-        return PageText.Plain($"{text}\n\n{string.Join("   ", hints)}");
+        return PageText.Plain($"{text}\n\n{string.Join("   ", hints)}") with
+        {
+            Actions = [new(UiActions.SupplyUp, "Previous module"), new(UiActions.SupplyDown, "Next module"),
+                new(UiActions.BuySupply, "Build selected"), new(UiActions.ClosePage, "Cancel")],
+        };
     }
 
     private static string Joined(params string[] texts) => string.Join('\n', texts.Where(text => text.Length > 0));
+
+    private static PageAction[] BuyerActions(bool hasHazmat) => hasHazmat
+        ? [new(UiActions.SupplyLeft, "Previous buyer"), new(UiActions.SupplyRight, "Next buyer")]
+        : [];
 
     private string Hint(StringName action, string what) => string.Concat(Keys(action), ": ", what);
 

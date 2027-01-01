@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 namespace WriteOff.Game.Hud;
 
 /// <summary>
@@ -9,6 +10,9 @@ public readonly record struct PageText(string Headline, string Body)
 {
     /// <summary>The news above the body, or empty when there is none.</summary>
     public string Notice { get; init; } = string.Empty;
+
+    /// <summary>The visible controls that can act on this page.</summary>
+    public IReadOnlyList<PageAction> Actions { get; init; } = [];
 
     /// <summary>A page that has no headline, only <paramref name="body"/>.</summary>
     public static PageText Plain(string body) => new(string.Empty, body);

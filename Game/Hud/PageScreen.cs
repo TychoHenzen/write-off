@@ -1,4 +1,7 @@
+using System;
+using System.Linq;
 using Godot;
+using WriteOff.Game.Common;
 
 namespace WriteOff.Game.Hud;
 /// <summary>
@@ -21,6 +24,12 @@ public partial class PageScreen : PanelContainer
     [Export]
     public Label Body { get; set; } = null!;
 
+    [Export]
+    public HFlowContainer Actions { get; set; } = null!;
+
+    /// <summary>Raised when the player activates a visible page control.</summary>
+    public event Action<StringName>? ActionPressed;
+
     /// <summary>Whether a page is up.</summary>
     public bool IsOpen => Visible;
 
@@ -30,17 +39,38 @@ public partial class PageScreen : PanelContainer
     /// <summary>Shows <paramref name="page"/> in place of the page up now, if any.</summary>
     public void Open(PageText page)
     {
+        InputOwnership.Open(nameof(PageScreen),
+            page.Actions.Select(action => action.Action).Append(UiActions.EndDay)
+                .Where(action => action != UiActions.ClosePage), mouse: true);
         Headline.Text = page.Headline;
         Headline.Visible = page.Headline.Length > 0;
         Notice.Text = page.Notice;
         Notice.Visible = page.Notice.Length > 0;
         Body.Text = page.Body;
+        foreach (var child in Actions.GetChildren())
+        {
+            Actions.RemoveChild(child);
+            child.QueueFree();
+        }
+
+        foreach (var action in page.Actions)
+        {
+            var button = new Button { Text = action.Label, Disabled = !action.Enabled, FocusMode = Control.FocusModeEnum.All };
+            button.Pressed += () => ActionPressed?.Invoke(action.Action);
+            Actions.AddChild(button);
+        }
+
         Show();
     }
 
     /// <summary>Takes the page down.</summary>
     public void Close()
     {
+        if (Visible)
+        {
+            InputOwnership.Close(nameof(PageScreen));
+        }
+
         Headline.Text = string.Empty;
         Notice.Text = string.Empty;
         Body.Text = string.Empty;
