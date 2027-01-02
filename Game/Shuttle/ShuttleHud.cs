@@ -42,6 +42,7 @@ public partial class ShuttleHud : CanvasLayer
 
     /// <summary>The end of the status line, such as the marked place the shuttle is near. Empty for none.</summary>
     public string StatusTail { get; set; } = "";
+    public string Waypoint { get; set; } = "";
 
     /// <summary>Starts showing <paramref name="craft"/>'s readouts, with each notice up for its seconds.</summary>
     public void Watch(ShuttleCraft craft, float noticeSeconds)
@@ -83,8 +84,9 @@ public partial class ShuttleHud : CanvasLayer
     public override void _Process(double delta)
     {
         var speed = _craft!.Velocity.Length();
+        var waypoint = Waypoint.Length == 0 ? "" : $"    waypoint {Waypoint}";
         Status.Text = Wording.Invariant(
-            $"{ShuttleTrip.Where(_state)}    {speed:0.0} m/s    fuel used {_craft.FuelUsed:0.0} kg{StatusTail}");
+            $"{ShuttleTrip.Where(_state)}    {speed:0.0} m/s    fuel used {_craft.FuelUsed:0.0} kg{StatusTail}{waypoint}");
         _noticeLeft -= delta;
         Notice.Visible = _noticeLeft > 0;
     }

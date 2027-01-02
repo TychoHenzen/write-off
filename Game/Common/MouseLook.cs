@@ -32,7 +32,8 @@ public static class MouseLook
             Input.MouseMode = Held;
         }
 
-        return Input.MouseMode == Input.MouseModeEnum.Captured && @event is InputEventMouseMotion motion
+        return (Input.MouseMode == Input.MouseModeEnum.Captured || DisplayServer.GetName() == "headless") &&
+            @event is InputEventMouseMotion motion
             ? motion.ScreenRelative
             : Vector2.Zero;
     }

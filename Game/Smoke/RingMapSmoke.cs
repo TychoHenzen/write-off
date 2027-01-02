@@ -44,6 +44,7 @@ public partial class RingMapSmoke : Node
         SmokeChecks.ExpectEqual(Bay.Story.Map.Size, screen, "the map's size against the screen");
         var kinds = Bay.Story.Map.Marks.Select(mark => mark.Kind).Distinct().Order();
         SmokeChecks.ExpectEqual(string.Join(",", kinds), "Station,Wreck", "what the map marks before any reading");
+        await RingMapPointerCheck.PanZoomAndSelect(Bay.Story.Map, tree);
         await SmokeChecks.Tap(tree, UiActions.RingMap);
         SmokeChecks.ExpectEqual(Bay.Story.Map.Visible, false, "whether the ring map closes on its key");
         SmokeChecks.ExpectEqual(InputOwnership.GameplayEnabled, true, "whether gameplay owns input after the map");

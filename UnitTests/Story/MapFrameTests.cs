@@ -50,4 +50,27 @@ public sealed class MapFrameTests
         var middle = (frame.ToPanel(new Vector2(100, 100)) + frame.ToPanel(new Vector2(300, 200))) / 2;
         Assert.Equal(new Vector2(500, 500), middle);
     }
+
+    [Fact]
+    public static void Pan_WithoutRefitting_KeepsTheSameWorldPointAtItsNewScreenLocation()
+    {
+        var frame = MapFrame.Fit(Points, new Vector2(1000, 600));
+
+        var moved = frame.Pan(new Vector2(24, -12));
+
+        Assert.Equal(frame.ToPanel(new Vector2(100, 200)) + new Vector2(24, -12), moved.ToPanel(new Vector2(100, 200)));
+    }
+
+    [Fact]
+    public static void Zoom_AtTheCursor_KeepsTheWorldPointUnderItInPlace()
+    {
+        var frame = MapFrame.Fit(Points, new Vector2(1000, 600));
+        var cursor = new Vector2(400, 250);
+        var worldAtCursor = frame.FromPanel(cursor);
+
+        var zoomed = frame.Zoom(cursor, 2);
+
+        Assert.Equal(cursor, zoomed.ToPanel(worldAtCursor));
+        Assert.Equal(frame.Scale * 2, zoomed.Scale);
+    }
 }

@@ -32,30 +32,18 @@ internal static class ShuttleOverlayInputCheck
         await SmokeChecks.Tap(tree, UiActions.RingMap);
         Input.ActionPress("thrust_forward");
         await SmokeChecks.Tap(tree, UiActions.RingMap);
+        ShuttleOverlayMapInput.Send(tree);
         Input.ActionPress("roll_left");
         Input.ActionPress(UiActions.FieldStrip);
         await SmokeChecks.Tap(tree, UiActions.LaunchShuttle);
         var hidden = await Observe(bay, tree, start);
-        await CloseAndRearm(tree, craft);
+        ShuttleOverlayMapInput.QueueLook(tree);
+        await ShuttleOverlayRearm.CloseAndRearm(tree, craft);
         wall.QueueFree();
         ExpectSame(neutral, hidden);
         SmokeChecks.ExpectEqual(bay.GetNode<ShuttleHangar>("ShuttleHangar").State, ShuttleState.Flying,
             "hidden launch/land action cannot change flight");
         SmokeChecks.ExpectEqual(InputOwnership.GameplayEnabled, true, "map Escape restores input");
-    }
-
-    private static async Task CloseAndRearm(SceneTree tree, ShuttleCraft craft)
-    {
-        var velocity = craft.Velocity;
-        await SmokeChecks.Tap(tree, UiActions.ReleaseMouse);
-        await SmokeChecks.PhysicsFrames(tree, 4);
-        SmokeChecks.ExpectBelow((craft.Velocity - velocity).Length(), 0.001f, "stale held shuttle thrust after Escape");
-        Input.ActionRelease("thrust_forward");
-        Input.ActionRelease("roll_left");
-        Input.ActionRelease(UiActions.FieldStrip);
-        await SmokeChecks.PhysicsFrames(tree, 2);
-        await SmokeChecks.Hold(tree, "thrust_forward", 3);
-        SmokeChecks.ExpectAbove((craft.Velocity - velocity).Length(), 0.001f, "fresh deliberate shuttle thrust");
     }
 
     private static async Task<Sample> Observe(BreakingBay bay, SceneTree tree, Vector3 start)

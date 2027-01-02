@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Threading.Tasks;
 using Godot;
+using WriteOff.Core.Ring;
 using WriteOff.Core.Shuttle;
 using WriteOff.Core.Story;
 using WriteOff.Game.Bay;
@@ -19,7 +20,9 @@ internal static class RingMapFlightCheck
         await SmokeChecks.Tap(tree, UiActions.BoardShuttle);
         await SmokeChecks.Tap(tree, UiActions.LaunchShuttle);
         await ring.BuildAsync();
-        var beacon = bay.Story.World.Story.AnchorOf("beacon").Spot.Position.ToGodot();
+        var layout = DataFiles.Load<RingLayout>("ring.json");
+        var beaconSpot = layout.OnBand(bay.Story.World.Story.AnchorOf("beacon").Spot).Position;
+        var beacon = beaconSpot.ToGodot();
         var at = ring.GlobalPosition + beacon;
         craft.Place(at + new Vector3(40, 0, 0), at, ShuttleState.Flying);
         await SmokeChecks.PhysicsFrames(tree, 5);
@@ -27,9 +30,29 @@ internal static class RingMapFlightCheck
         SmokeChecks.ExpectEqual(status.EndsWith("near Old salvage beacon"), true, "the status line by the beacon");
 
         await SmokeChecks.Tap(tree, UiActions.RingMap);
+        craft.Place(at + new Vector3(40, 0, 0), at + new Vector3(40, 0, -1), ShuttleState.Flying);
+        await SmokeChecks.PhysicsFrames(tree, 2);
         var shuttle = bay.Story.Map.Marks.Single(mark => mark.Kind == MapMarkKind.Shuttle);
+        SmokeChecks.ExpectBelow(Mathf.Abs(shuttle.HeadingRadians), 0.1f, "the live shuttle heading on the map");
         var place = bay.Story.Map.Marks.Single(mark => mark.Kind == MapMarkKind.Place);
         SmokeChecks.ExpectBelow((shuttle.At - place.At).Length(), 50, "how far the shuttle lies from the beacon");
+        var targetAt = bay.Story.Map.ScreenPoint(place);
+        tree.Root.PushInput(new InputEventMouseButton
+        {
+            ButtonIndex = MouseButton.Left,
+            Pressed = true,
+            Position = targetAt
+        }, true);
+        tree.Root.PushInput(new InputEventMouseButton
+        {
+            ButtonIndex = MouseButton.Left,
+            Pressed = false,
+            Position = targetAt
+        }, true);
+        await SmokeChecks.PhysicsFrames(tree, 2);
+        SmokeChecks.ExpectEqual(bay.Story.Map.Selected?.Id, place.Id, "known clue selection");
+        SmokeChecks.ExpectEqual(bay.GetNode<ShuttleHud>("ShuttleHud").Waypoint.StartsWith(place.Label),
+            true, "the waypoint reaches the cockpit");
         await SmokeChecks.Tap(tree, UiActions.RingMap);
         await ShuttleOverlayInputCheck.Compare(bay, tree);
         await RingMapAdriftCheck.ExpectTakenWreckLeaves(bay);

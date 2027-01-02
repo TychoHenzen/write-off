@@ -24,6 +24,8 @@ public sealed class ShuttleTrack(BreakingBay bay)
 
     /// <summary>Where the shuttle is, in metres from the ring's origin.</summary>
     public System.Numerics.Vector3 InRing => (_craft.GlobalPosition - _ring.GlobalPosition).ToNumerics();
+    public float HeadingRadians => Mathf.Atan2(-_craft.GlobalBasis.Z.X, _craft.GlobalBasis.Z.Z);
+    public MapMark? Waypoint { get; private set; }
 
     /// <summary>
     /// The wrecks adrift now: those the ring holds, where they have drifted to, once the shuttle has flown out, and
@@ -37,4 +39,23 @@ public sealed class ShuttleTrack(BreakingBay bay)
 
     /// <summary>Has the status line say the shuttle is near <paramref name="place"/>, or nothing when null.</summary>
     public void Name(string? place) => _cockpit.StatusTail = place is null ? "" : $"    near {place}";
+
+    public void SetWaypoint(MapMark? waypoint) => Waypoint = waypoint;
+
+    public void RefreshWaypoint(MapMark? waypoint)
+    {
+        Waypoint = waypoint;
+        if (waypoint is not { } target || !Flying)
+        {
+            _cockpit.Waypoint = "";
+            return;
+        }
+
+        var targetPosition = new Vector3(target.At.X, 0, target.At.Y);
+        var offset = targetPosition - new Vector3(InRing.X, 0, InRing.Z);
+        var direction = offset.Normalized();
+        var forward = -_craft.GlobalBasis.Z;
+        var bearing = Mathf.RadToDeg(Mathf.Atan2(_craft.GlobalBasis.X.Dot(direction), forward.Dot(direction)));
+        _cockpit.Waypoint = $"{target.Label}  {offset.Length():0} m  {bearing:+0;-0;0} deg";
+    }
 }

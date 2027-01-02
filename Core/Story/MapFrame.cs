@@ -26,4 +26,18 @@ public readonly record struct MapFrame(Vector2 Offset, float Scale)
 
     /// <summary>Where <paramref name="at"/>, in metres from the ring's origin, lands on the panel.</summary>
     public Vector2 ToPanel(Vector2 at) => Offset + (at * Scale);
+
+    /// <summary>The world position under <paramref name="on"/> pixels from the panel's top left corner.</summary>
+    public Vector2 FromPanel(Vector2 on) => (on - Offset) / Scale;
+
+    /// <summary>A frame moved by <paramref name="pixels"/> while keeping its scale.</summary>
+    public MapFrame Pan(Vector2 pixels) => this with { Offset = Offset + pixels };
+
+    /// <summary>A frame zoomed by <paramref name="factor"/> around <paramref name="cursor"/>.</summary>
+    public MapFrame Zoom(Vector2 cursor, float factor)
+    {
+        var scale = Math.Max(float.Epsilon, Scale * factor);
+        var offset = cursor - (FromPanel(cursor) * scale);
+        return new MapFrame(offset, scale);
+    }
 }

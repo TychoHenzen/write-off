@@ -25,7 +25,7 @@ internal sealed class StoryMapInput(StoryDesk desk, WriteOff.Core.Ring.RingLayou
     }
     public void Refresh()
     {
-        if (desk.Map.Visible)
+        if (desk.Map.Visible || shuttle.Waypoint is not null)
         {
             desk.Map.Refresh(Marks());
         }
@@ -33,8 +33,9 @@ internal sealed class StoryMapInput(StoryDesk desk, WriteOff.Core.Ring.RingLayou
 
     private IReadOnlyList<MapMark> Marks()
     {
-        var marks = RingMap.Of(ring, RingMap.Scattered(desk.World, shuttle.Adrift(ring, desk.World)), desk.Log);
-        return shuttle.Flying ? [.. marks, RingMap.ShuttleAt(shuttle.InRing)] : marks;
+        var adrift = shuttle.Adrift(ring, desk.World);
+        var marks = RingMap.Of(ring, RingMap.Scattered(desk.World, adrift), desk.Log, adrift);
+        return shuttle.Flying ? [.. marks, RingMap.ShuttleAt(shuttle.InRing, shuttle.HeadingRadians)] : marks;
     }
 
     private bool ClosesMap(InputEvent input) => desk.Map.Visible
