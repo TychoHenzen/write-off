@@ -32,6 +32,7 @@ internal static class NightPageChecks
         var next = FocusedButton(page);
         SmokeChecks.ExpectEqual(next == initial, false, "whether Tab moves keyboard focus to another action");
         SmokeChecks.ExpectEqual(next?.Text, "Cook next meal", "whether Tab focuses the next night action");
+        await StationSmokeEvidence.Capture(tree, "night-keyboard-cook-focus");
         await TapKey(tree, Key.Enter);
         SmokeChecks.ExpectEqual(page.Notice.Text.Contains("Meal planned:"), true,
             $"whether keyboard activation plans a meal {page.Notice.Text}");
@@ -39,6 +40,7 @@ internal static class NightPageChecks
         SmokeChecks.ExpectEqual(redrawn?.Text, "Cook next meal", "whether redraw preserves keyboard focus");
         SmokeChecks.ExpectEqual(redrawn?.GetThemeStylebox("focus") is StyleBoxFlat { BorderWidthTop: 2 },
             true, "whether keyboard focus has a visible border");
+        await StationSmokeEvidence.Capture(tree, "night-keyboard-cook-result");
     }
 
     public static async Task CancelByKeyboard(SceneTree tree, PageScreen page)
@@ -50,7 +52,9 @@ internal static class NightPageChecks
         }
 
         SmokeChecks.ExpectEqual(FocusedButton(page)?.Text, "Cancel", "whether Tab reaches Cancel");
+        await StationSmokeEvidence.Capture(tree, "night-keyboard-cancel-focus");
         await TapKey(tree, Key.Space);
+        await StationSmokeEvidence.Capture(tree, "night-keyboard-cancelled");
     }
 
     public static async Task TapKey(SceneTree tree, Key key)

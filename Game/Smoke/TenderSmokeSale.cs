@@ -20,6 +20,7 @@ internal sealed class TenderSmokeSale(BreakingBay bay, RigidBody3D benchPlate)
         var proof = new TenderSaleProof(Bay, benchPlate);
         var sale = await proof.Prepare(tree, page);
         SmokeChecks.ExpectEqual(Bay.Drops.Caught().Contains(late), false, "late plate outside sorting");
+        await StationSmokeEvidence.Capture(tree, "tender-first-quote");
         Bay.Ship.Bodies.Free.Wake(late);
         late.LinearVelocity = Bay.Drops.GlobalBasis * new Vector3(0, -7, 0);
         await SmokeChecks.PhysicsFrames(tree, DriftFrames);
@@ -29,9 +30,11 @@ internal sealed class TenderSmokeSale(BreakingBay bay, RigidBody3D benchPlate)
         await SmokeGui.Click(tree, FindAction(page, "Sell stock"));
         await SmokeChecks.PhysicsFrames(tree, SettleFrames);
         stale.ExpectRefreshed(sale, page);
+        await StationSmokeEvidence.Capture(tree, "tender-refreshed-quote");
         await SmokeGui.Click(tree, FindAction(page, "Sell stock"));
         await SmokeChecks.PhysicsFrames(tree, SettleFrames);
         proof.ExpectResult(sale, Bay.Stores.Today.Credits - sale.Credits, page);
+        await StationSmokeEvidence.Capture(tree, "tender-confirmed-sale");
     }
 
     private RigidBody3D ReleaseLatePlate()

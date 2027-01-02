@@ -26,7 +26,7 @@ public partial class DaySmoke : Node
     public override async void _Ready()
     {
         var tree = GetTree();
-        SmokeGui.SizeWindow(tree);
+        StationSmokeEvidence.SizeWindow(tree);
         await SmokeChecks.PhysicsFrames(tree, 2);
         var page = Bay.Hud.GetNode<PageScreen>("PageLayer/Page");
         var wreck = Bay.Ship.Bodies.Of(Bay.Ship.Graph.Keel);

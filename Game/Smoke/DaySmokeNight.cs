@@ -77,6 +77,7 @@ internal sealed class DaySmokeNight(BreakingBay bay)
         SmokeChecks.ExpectEqual(Bay.Stores.Today.Number, day, "whether Escape leaves the day unchanged");
         SmokeChecks.ExpectEqual(InputOwnership.GameplayEnabled, true, "whether Escape restores gameplay input");
         SmokeChecks.ExpectEqual(Bay.Story.Map.Visible, false, "whether Escape opens the ring scan");
+        await StationSmokeEvidence.Capture(tree, "night-escape-return");
     }
 
     private static async Task ChooseShortSleep(SceneTree tree, PageScreen page)

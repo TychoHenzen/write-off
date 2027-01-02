@@ -23,7 +23,7 @@ public partial class TenderSmoke : Node
     public override async void _Ready()
     {
         var tree = GetTree();
-        SmokeGui.SizeWindow(tree);
+        StationSmokeEvidence.SizeWindow(tree);
         await SmokeChecks.PhysicsFrames(tree, 2);
         var page = Bay.Hud.GetNode<PageScreen>("PageLayer/Page");
         await SmokeChecks.Tap(tree, "dev_sort_stock");

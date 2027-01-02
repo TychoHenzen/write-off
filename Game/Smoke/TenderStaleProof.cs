@@ -33,5 +33,6 @@ internal sealed class TenderStaleProof(BreakingBay bay)
             "stale click does not remove live sorted stock");
         SmokeChecks.ExpectEqual(page.Notice.Text.Contains("updated quote"), true, "the stale quote notice");
         TenderSaleProof.ExpectVisibleQuote(page, sale.Offer, sale.MarketRemainder);
+        Godot.GD.Print($"TENDER STALE: credits unchanged {today.Credits}; offers, live and stored stock unchanged");
     }
 }

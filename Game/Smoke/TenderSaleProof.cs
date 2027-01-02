@@ -55,6 +55,7 @@ internal sealed class TenderSaleProof(BreakingBay bay, RigidBody3D benchPlate)
             page.Notice.Text.Contains(" cr in all", System.StringComparison.Ordinal), true,
             $"the sale notice and exact payout {page.Notice.Text}");
         ExpectStockRemoved(page);
+        GD.Print($"TENDER PAID: {payout} cr; contract 200 kg; market 50 kg; stock removed");
     }
 
     internal static void ExpectVisibleQuote(PageScreen page, ContractOffer offer, double marketRemainder)
