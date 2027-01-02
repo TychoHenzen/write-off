@@ -14,7 +14,8 @@ public sealed class SupplyScreen(SurvivalTunables daily)
     {
         var head = Wording.Invariant($"The Tender's supplies, day {today.Number}. Credits: {today.Credits:#,0} cr");
         var chosen = cursor.Chosen(board);
-        var needs = board.Needs.Select(kind => Need(kind, today.Stored, board) + Row(board.OptionsOf(kind), chosen));
+        var needs = board.Needs.Select(kind =>
+            Need(kind, today.Stored, board) + Row(board.OptionsOf(kind), chosen, today.Credits));
         return string.Join('\n', needs.Prepend("Buy what you want: a need you skip costs nothing.").Prepend(head));
     }
 
@@ -34,11 +35,11 @@ public sealed class SupplyScreen(SurvivalTunables daily)
         return $"{need.Label}: {days} days in store{pack}\n";
     }
 
-    private string Row(IReadOnlyList<SupplyRate> options, SupplyRate chosen)
+    private string Row(IReadOnlyList<SupplyRate> options, SupplyRate chosen, double credits)
     {
         var offers = options.Select(option =>
         {
-            var offer = this.Offer(option, options);
+            var offer = this.Offer(option, options, credits);
             return option == chosen ? $"[{offer}]" : offer;
         });
         return string.Join("   ", offers);
@@ -48,11 +49,14 @@ public sealed class SupplyScreen(SurvivalTunables daily)
     private static bool Sized(IReadOnlyList<SupplyRate> options) =>
         options.Select(option => option.Pack).Distinct().Count() > 1;
 
-    private string Offer(SupplyRate option, IReadOnlyList<SupplyRate> options)
+    private string Offer(SupplyRate option, IReadOnlyList<SupplyRate> options, double credits)
     {
         var size = Sized(options) ? $", {this.Size(option)}" : string.Empty;
         var price = Wording.Invariant($"{option.Name}{size}: {option.Price:0.0} cr");
-        return price + Saving(option, options[0]) + this.Effect(option);
+        var affordability = option.Price <= credits
+            ? ", affordable"
+            : Wording.Invariant($", short {option.Price - credits:0.0} cr");
+        return price + Saving(option, options[0]) + this.Effect(option) + affordability;
     }
 
     private string Size(SupplyRate option)

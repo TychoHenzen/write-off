@@ -170,7 +170,6 @@ offset_right = 20.0
 offset_bottom = 20.0
 grow_horizontal = 2
 grow_vertical = 2
-mouse_filter = 2
 theme_override_font_sizes/font_size = 26
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 text = "+"
@@ -496,54 +495,69 @@ Page = NodePath("../PageLayer/Page")
 [node name="PageLayer" type="CanvasLayer" parent="."]
 layer = 2
 
-[node name="Page" type="PanelContainer" parent="PageLayer" node_paths=PackedStringArray("Headline", "Notice", "Body")]
+[node name="Page" type="PanelContainer" parent="PageLayer" node_paths=PackedStringArray("Headline", "Notice", "Body", "Actions", "Cards")]
 visible = false
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -500.0
-offset_top = -316.0
-offset_right = 500.0
-offset_bottom = 316.0
+offset_left = -560.0
+offset_top = -310.0
+offset_right = 560.0
+offset_bottom = 310.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_page")
 script = ExtResource("3_page")
 Headline = NodePath("Column/Headline")
 Notice = NodePath("Column/Small/Notice")
 Body = NodePath("Column/Small/Body")
+Actions = NodePath("Column/Actions")
+Cards = NodePath("Column/Small/Cards")
 
 [node name="Column" type="VBoxContainer" parent="PageLayer/Page"]
 layout_mode = 2
-theme_override_constants/separation = 40
+theme_override_constants/separation = 21
 alignment = 1
 
 [node name="Headline" type="Label" parent="PageLayer/Page/Column"]
 visible = false
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.78, 0.25, 1)
-theme_override_font_sizes/font_size = 72
+theme_override_font_sizes/font_size = 48
 horizontal_alignment = 1
 
 [node name="Small" type="VBoxContainer" parent="PageLayer/Page/Column"]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 8
 
 [node name="Notice" type="Label" parent="PageLayer/Page/Column/Small"]
 visible = false
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.78, 0.25, 1)
 theme_override_constants/line_spacing = -2
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 17
 horizontal_alignment = 1
 autowrap_mode = 3
 
 [node name="Body" type="Label" parent="PageLayer/Page/Column/Small"]
 layout_mode = 2
 theme_override_constants/line_spacing = -2
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 14
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
+
+[node name="Cards" type="GridContainer" parent="PageLayer/Page/Column/Small"]
+visible = false
+layout_mode = 2
+columns = 3
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 12
+
+[node name="Actions" type="HFlowContainer" parent="PageLayer/Page/Column"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1

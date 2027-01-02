@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using Godot;
 using WriteOff.Core.Controls;
-using WriteOff.Core.Shuttle;
 using WriteOff.Core.Trade;
 using WriteOff.Game.Common;
 using WriteOff.Game.Hud;
@@ -10,31 +9,21 @@ using WriteOff.Game.Shuttle;
 
 namespace WriteOff.Game.Bay;
 
-/// <summary>
-/// The day from dawn to night. The end-day key opens the night screen, with the days of runway as its headline, and
-/// the key again sleeps until dawn, which shows the new day's price board. On the days the Tender calls its call opens
-/// on a key: the sorted stock is sold to each channel's one buyer, and on its supply screen packs for each need are
-/// bought with the credits.
-/// </summary>
 public partial class DayCycle : Node
 {
     private readonly Dictionary<StringName, System.Action> _keys = [];
     private TradeTunables _trade = null!;
     private DayDesk _desk = null!;
+    private DayCycleInput _input = null!;
 
     [Export]
     public StationStores Stores { get; set; } = null!;
-
     [Export]
     public PageScreen Page { get; set; } = null!;
-
     [Export]
     public HudLayer Hud { get; set; } = null!;
-
     [Export]
     public ShuttleHangar Hangar { get; set; } = null!;
-
-    /// <summary>The dump tug, which visits before the dawn's page is written, so the page can tell of it.</summary>
     [Export]
     public TugRun Tug { get; set; } = null!;
 
@@ -46,35 +35,52 @@ public partial class DayCycle : Node
             Stores.Catalogue,
             DataFiles.Load<ControlBindings>("controls.json"));
         _desk = new DayDesk(Stores, Page, pages);
+        _input = new DayCycleInput(Page, Hangar, _desk, _keys, () => Stores.Bay.Story.Map.Visible);
         var tender = new TenderDesk(Stores, new Tender(_trade), pages);
         var counter = new TenderCounter(tender, _desk, notice => Hud.ShowRescue(notice, _trade.NoticeSeconds));
         counter.Bind(_keys);
-        _keys[UiActions.EndDay] = _desk.EndDay;
-        _keys[UiActions.PriceBoard] = () => _desk.Toggle(DayPage.Dawn);
-        _keys[UiActions.BoardShuttle] = _desk.Close;
-
+        BindDayActions();
+        BindPageActions();
         Stores.Woke += waking => _desk.Wake(new Overnight(waking, Tug.Visit()));
     }
 
-    public override void _UnhandledInput(InputEvent @event)
+    private void BindDayActions()
     {
-        // A rescue page stays closable from the cockpit, while station actions require the player to be outside.
-        if (Hangar.State != ShuttleState.Parked)
+        _keys[UiActions.EndDay] = _desk.EndDay;
+        _keys[UiActions.FullSleep] = () => _desk.Sleep(8);
+        _keys[UiActions.ShortSleep] = () => _desk.Sleep(4);
+        _keys[UiActions.Cook] = _desk.Cook;
+        _keys[UiActions.ReviewFinds] = () => _desk.Toggle(DayPage.Finds);
+        _keys[UiActions.RingMap] = () => Stores.Bay.Story.OpenMap();
+        _keys[UiActions.PriceBoard] = () =>
         {
-            if (@event.IsActionPressed(UiActions.EndDay))
+            if (_desk.Page == DayPage.Prices)
+            {
+                _desk.Show(DayPage.Dawn);
+                return;
+            }
+
+            _desk.Toggle(DayPage.Prices);
+        };
+        _keys[UiActions.BoardShuttle] = _desk.Close;
+    }
+
+    private void BindPageActions()
+    {
+        Page.ActionPressed += action =>
+        {
+            if (action == UiActions.ClosePage)
             {
                 _desk.Close();
+                return;
             }
 
-            return;
-        }
-
-        foreach (var key in _keys)
-        {
-            if (@event.IsActionPressed(key.Key))
+            if (_keys.TryGetValue(action, out var execute))
             {
-                key.Value();
+                execute();
             }
-        }
+        };
     }
+
+    public override void _UnhandledInput(InputEvent @event) => _input.Handle(@event, GetViewport());
 }

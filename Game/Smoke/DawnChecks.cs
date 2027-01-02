@@ -51,7 +51,8 @@ public sealed class DawnChecks(BreakingBay bay, RingField ring)
         ExpectEqual(Towable || !night.FreshHauler, true, "whether the fresh hauler can be towed");
         ExpectStores(night.Waking);
         var window = page.GetViewport().GetVisibleRect();
-        ExpectEqual(window.Encloses(page.GetGlobalRect()), true, "whether the dawn's page is inside the window");
+        ExpectEqual(window.Encloses(page.GetGlobalRect()), true,
+            $"whether dawn page {page.GetGlobalRect()} is inside the window {window}");
     }
 
     // A rescue never leaves less than the fewest days of any store.

@@ -17,9 +17,6 @@ namespace WriteOff.Game.Smoke;
 /// </summary>
 public partial class DaySmoke : Node
 {
-    // Half a second for the fields to draw each piece in and the signs to read it.
-    private const int SettleFrames = 30;
-
     // How far the food eaten may be from the exact figure, in kcal.
     private const float Rounding = 0.01f;
 
@@ -29,41 +26,45 @@ public partial class DaySmoke : Node
     public override async void _Ready()
     {
         var tree = GetTree();
-        SmokeGui.SizeWindow(tree);
+        StationSmokeEvidence.SizeWindow(tree);
         await SmokeChecks.PhysicsFrames(tree, 2);
         var page = Bay.Hud.GetNode<PageScreen>("PageLayer/Page");
         var wreck = Bay.Ship.Bodies.Of(Bay.Ship.Graph.Keel);
         var before = Bay.Stores.Today.Stored.FoodKcal;
         SmokeChecks.ExpectEqual(page.IsOpen, false, "whether a page is up at the start of the day");
+        await SmokeChecks.Tap(tree, "dev_sort_stock");
 
-        await SmokeChecks.Tap(tree, UiActions.EndDay);
-        SmokeChecks.ExpectEqual(page.IsOpen, true, "whether the night screen is up after the end-day key");
-        PageChecks.ExpectHeadline(page);
-        SmokeChecks.ExpectEqual(Bay.Stores.Today.Number, 1, "the day while the night screen is up");
-
-        await SmokeChecks.Tap(tree, UiActions.EndDay);
+        await new DaySmokeNight(Bay).NightAndDawn(tree, page);
         SmokeChecks.ExpectEqual(Bay.Stores.Today.Number, 2, "the day after sleeping");
-        var dawn = page.Text;
-        var priced = dawn.StartsWith("Dawn, day 2", StringComparison.Ordinal);
-        SmokeChecks.ExpectEqual(priced, true, $"the dawn's price board {dawn}");
-        PageChecks.ExpectNoHeadline(page, "the dawn's page");
-        var eaten = before - Bay.Stores.Today.Stored.FoodKcal;
-        var daily = DataFiles.Load<SurvivalTunables>("survival.json").DailyFoodKcal;
-        SmokeChecks.ExpectBelow((float)Math.Abs(eaten - daily), Rounding, "how far the food eaten is from a day's");
-
-        await SmokeChecks.Tap(tree, UiActions.EndDay);
-        SmokeChecks.ExpectEqual(page.IsOpen, false, "whether the dawn's page is put away by the end-day key");
-        await ExpectCuttingGoesOn(tree, wreck);
+        ExpectDawn(page, before);
+        await new DaySmokeDawnViews(Bay).Check(tree, page);
+        await ContinueDay(tree, page, wreck);
         SmokeChecks.Pass(this);
     }
 
-    // The wreck held at bedtime is held at dawn, and a cut of it still lands in the bins and on the rack.
-    private async Task ExpectCuttingGoesOn(SceneTree tree, Node wreck)
+    private void ExpectDawn(PageScreen page, double before)
     {
-        SmokeChecks.ExpectEqual(Bay.Berth.Holding, true, "whether the jaws still hold the wreck at dawn");
-        SmokeChecks.ExpectEqual(IsInstanceValid(wreck), true, "whether the wreck's body is still in the bay");
-        await SmokeChecks.Tap(tree, "dev_sort_stock");
-        await SmokeChecks.PhysicsFrames(tree, SettleFrames);
-        SmokeChecks.ExpectAbove(Bay.Drops.Caught().Count(), 0, "the pieces cut from the wreck at dawn");
+        var dawn = page.Headline.Text;
+        var hab = dawn.StartsWith("Dawn, day 2", StringComparison.Ordinal);
+        SmokeChecks.ExpectEqual(hab, true, $"the dawn's hab view {dawn}");
+        SmokeChecks.ExpectEqual(page.Cards.GetChildren().OfType<PanelContainer>().Count() >= 7, true,
+            "whether the dawn view shows the station needs and stock");
+        SmokeChecks.ExpectEqual(page.Text.Contains("Tender next calls"), true,
+            $"the dawn's Tender status {page.Text}");
+        SmokeChecks.ExpectEqual(
+            page.Notice.Text.Contains("Used "), true, $"the dawn's sleep consequences {page.Notice.Text}");
+        SmokeChecks.ExpectAbove((float)Bay.Player.Tired.Tiredness.State.TiredSeconds, 0,
+            "the tiredness after choosing a short night");
+        var eaten = before - Bay.Stores.Today.Stored.FoodKcal;
+        var daily = DataFiles.Load<SurvivalTunables>("survival.json").DailyFoodKcal;
+        SmokeChecks.ExpectBelow((float)Math.Abs(eaten - daily), Rounding, "how far the food eaten is from a day's");
     }
+
+    private async Task ContinueDay(SceneTree tree, PageScreen page, Node wreck)
+    {
+        await SmokeChecks.Tap(tree, UiActions.EndDay);
+        SmokeChecks.ExpectEqual(page.IsOpen, false, "whether the dawn's page is put away by the end-day key");
+        await DaySmokeChecks.ExpectCuttingGoesOn(Bay, tree, wreck);
+    }
+
 }

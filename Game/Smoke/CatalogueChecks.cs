@@ -24,7 +24,7 @@ public sealed class CatalogueChecks(BreakingBay bay, PageScreen page)
         await Tap(tree, UiActions.OpenCatalogue);
         ExpectEqual(page.Text.Split("pays back in ").Length - 1, 3, $"the paybacks in {page.Text}");
         ExpectEqual(page.Text.Contains("[Water recycler:"), true, $"the marked module in {page.Text}");
-        SupplyScreenChecks.ExpectFits(page);
+        PageChecks.ExpectFits(page);
 
         await Tap(tree, UiActions.BuySupply);
         var built = bay.Stores.Today;
@@ -35,7 +35,7 @@ public sealed class CatalogueChecks(BreakingBay bay, PageScreen page)
         ExpectEqual(page.Text.Contains("Water recycler: installed"), true, $"the installed module in {page.Text}");
         var base1 = DataFiles.Load<SurvivalTunables>("survival.json").DailyWaterLitres;
         ExpectBelow((float)bay.Stores.Catalogue.Use(built).DailyWaterLitres, (float)base1, "the water a day uses");
-        SupplyScreenChecks.ExpectFits(page);
+        PageChecks.ExpectFits(page);
 
         await Tap(tree, UiActions.OpenCatalogue);
         bay.Stores.Track(before);

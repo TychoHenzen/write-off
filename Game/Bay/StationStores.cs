@@ -81,17 +81,17 @@ public partial class StationStores : Node
         _panel.Show(today);
     }
 
-    public void Sleep()
+    public void Sleep(double awakeSecondsAfter)
     {
         Bay.Ship.Discard(_today.ShredderRuns ? Bay.Drops.Hopper.Shred(Catalogue.Shredder) : []);
-        Wake(new Upkeep(Catalogue.Use(_today)).EndDay(_today), Waking.Slept);
+        Wake(new Upkeep(Catalogue.Use(_today)).EndDay(_today), Waking.Slept, awakeSecondsAfter);
     }
 
     private void Rescue() => Wake(_rescue.Carry(), Waking.Rescued);
-    private void Wake(StationDay today, Waking reason)
+    private void Wake(StationDay today, Waking reason, double awakeSeconds = 0)
     {
         Track(today);
-        Tired.SetAwakeSeconds(0);
+        Tired.SetAwakeSeconds(awakeSeconds);
         Woke?.Invoke(reason);
     }
 }

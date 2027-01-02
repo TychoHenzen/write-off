@@ -1,0 +1,63 @@
+[
+  {
+    "name": "night-needs-and-runway",
+    "setup": ["dev_sort_stock"],
+    "press": ["end_day"],
+    "wait": 20
+  },
+  {
+    "name": "review_finds",
+    "press": ["review_finds"],
+    "wait": 20
+  },
+  {
+    "name": "day-two-hab",
+    "press": ["release_mouse", "end_day", "short_sleep"],
+    "wait": 20
+  },
+  {
+    "name": "ring_map",
+    "press": ["ring_map"],
+    "wait": 20
+  },
+  {
+    "name": "price_board",
+    "press": ["release_mouse", "price_board"],
+    "wait": 20
+  },
+  {
+    "name": "day-three-hab",
+    "press": ["price_board", "end_day", "end_day", "short_sleep"],
+    "wait": 20
+  },
+  {
+    "name": "day-three-tender-offers",
+    "press": ["open_tender"],
+    "wait": 30
+  },
+  {
+    "name": "tender-sale-result",
+    "press": ["tender_sell"],
+    "wait": 30
+  },
+  {
+    "name": "supply-options-and-stock",
+    "press": ["open_supplies"],
+    "wait": 20
+  },
+  {
+    "name": "purchase-result",
+    "press": ["buy_supply"],
+    "wait": 20
+  },
+  {
+    "name": "module-catalogue",
+    "press": ["open_supplies", "open_catalogue"],
+    "wait": 20
+  },
+  {
+    "name": "module-build",
+    "press": ["buy_supply"],
+    "wait": 20
+  }
+]

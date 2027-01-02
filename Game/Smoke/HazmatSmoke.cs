@@ -71,11 +71,13 @@ public partial class HazmatSmoke : Node
         Bay.Stores.Track(saleDay);
         var page = Bay.Hud.GetNode<PageScreen>("PageLayer/Page");
         await SmokeChecks.Tap(tree, UiActions.OpenTender);
-        SmokeChecks.ExpectEqual(page.Text.Contains("Selling all of it pays 600 cr", System.StringComparison.Ordinal),
+        SmokeChecks.ExpectEqual(
+            page.Text.Contains("Market value before contracts 600 cr", System.StringComparison.Ordinal),
             true, $"the selected handler offer on the Tender page: {page.Text}");
         await SmokeChecks.Tap(tree, UiActions.SupplyRight);
-        SmokeChecks.ExpectEqual(page.Text.Contains("Selling all of it pays 900 cr (hazmat buyer: broker)",
-            System.StringComparison.Ordinal), true, $"the selected broker offer on the Tender page: {page.Text}");
+        var brokerQuote = "Market value before contracts 900 cr (hazmat buyer: broker)";
+        SmokeChecks.ExpectEqual(page.Text.Contains(brokerQuote, System.StringComparison.Ordinal), true,
+            $"the selected broker offer on the Tender page: {page.Text}");
         SmokeChecks.ExpectEqual(page.Text.Contains("hazmat buyer", System.StringComparison.Ordinal), true,
             "whether the Tender page shows the buyer selection hint");
         var credits = Bay.Stores.Today.Credits;

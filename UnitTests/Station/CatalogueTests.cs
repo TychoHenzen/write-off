@@ -64,6 +64,16 @@ public sealed class CatalogueTests
         Assert.Contains("Water recycler: 600 cr, never pays for itself", page, StringComparison.Ordinal);
     }
 
+    [Fact]
+    [Trait("Example", "E2")]
+    public static void Of_WithoutEnoughCredits_ShowsTheShortfallForEachModuleAndTheShredder()
+    {
+        var page = Trading.Shelf.Of(Third with { Credits = 0 }, Board, 0);
+
+        Assert.Contains("Water recycler: 58 cr, pays back in 12 days, short 58 cr", page, StringComparison.Ordinal);
+        Assert.Contains("Shredder: 800 cr, short 800 cr", page, StringComparison.Ordinal);
+    }
+
     private static StationModule Recycler(double price) =>
         Trading.Modules.Modules[0] with { Price = price };
 
