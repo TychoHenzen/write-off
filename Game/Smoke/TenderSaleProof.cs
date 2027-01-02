@@ -42,34 +42,6 @@ internal sealed class TenderSaleProof(BreakingBay bay, RigidBody3D benchPlate)
         };
     }
 
-    public ExpectedSale ReadLateStock(ExpectedSale sale)
-    {
-        var live = ReportStock.Of(bay.Drops.Reports).ToArray();
-        var extra = live.Sum(sale.Board.Worth) - sale.LiveStock.Sum(sale.Board.Worth);
-        SmokeChecks.ExpectAbove((float)extra, 0, "market value added by the late sorted plate");
-        return sale with
-        {
-            ExpectedPayout = sale.ExpectedPayout + extra,
-            MarketRemainder = sale.MarketRemainder + extra,
-            LiveStock = live,
-        };
-    }
-
-    public void ExpectRefreshed(ExpectedSale sale, PageScreen page)
-    {
-        var today = bay.Stores.Today;
-        SmokeChecks.ExpectEqual(today.Credits, sale.Credits, "stale click does not pay credits");
-        SmokeChecks.ExpectEqual(today.Stock.Lots.SequenceEqual(sale.Today.Stock.Lots), true,
-            "stale click keeps station stock");
-        SmokeChecks.ExpectEqual(today.FilledOffers.SequenceEqual(sale.Today.FilledOffers), true,
-            "stale click does not fill contract offers");
-        SmokeChecks.ExpectEqual(today.Sales.SequenceEqual(sale.Today.Sales), true, "stale click records no sale");
-        SmokeChecks.ExpectEqual(ReportStock.Of(bay.Drops.Reports).SequenceEqual(sale.LiveStock), true,
-            "stale click does not remove live sorted stock");
-        SmokeChecks.ExpectEqual(page.Notice.Text.Contains("updated quote"), true, "the stale quote notice");
-        ExpectVisibleQuote(page, sale.Offer, sale.MarketRemainder);
-    }
-
     public void ExpectResult(ExpectedSale sale, double payout, PageScreen page)
     {
         SmokeChecks.ExpectEqual(System.Math.Abs(payout - sale.ExpectedPayout) < 0.0001, true,
@@ -85,7 +57,7 @@ internal sealed class TenderSaleProof(BreakingBay bay, RigidBody3D benchPlate)
         ExpectStockRemoved(page);
     }
 
-    private static void ExpectVisibleQuote(PageScreen page, ContractOffer offer, double marketRemainder)
+    internal static void ExpectVisibleQuote(PageScreen page, ContractOffer offer, double marketRemainder)
     {
         var settlement = page.Cards.GetChildren().OfType<PanelContainer>()
             .Select(panel => (VBoxContainer)panel.GetChild(0))

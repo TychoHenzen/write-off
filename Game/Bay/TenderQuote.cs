@@ -20,8 +20,13 @@ internal sealed record TenderQuote(
         Today.Number == other.Today.Number &&
         Today.Credits == other.Today.Credits &&
         Buyer == other.Buyer &&
-        Today.Stock.Lots.SequenceEqual(other.Today.Stock.Lots) &&
-        InBay.SequenceEqual(other.InBay) &&
+        SameStock(other) &&
+        SameRates(other);
+
+    private bool SameStock(TenderQuote other) =>
+        Today.Stock.Lots.SequenceEqual(other.Today.Stock.Lots) && InBay.SequenceEqual(other.InBay);
+
+    private bool SameRates(TenderQuote other) =>
         Board.Grades == other.Board.Grades &&
         Board.Buyers.SequenceEqual(other.Board.Buyers) &&
         Offers.SequenceEqual(other.Offers);

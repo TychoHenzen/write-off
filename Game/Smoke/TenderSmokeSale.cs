@@ -23,22 +23,25 @@ internal sealed class TenderSmokeSale(BreakingBay bay, RigidBody3D benchPlate)
         DropSmoke.Place(Bay, late.Part, DropSmoke.Center(Bay, "ferrous_bin"));
         await SmokeChecks.PhysicsFrames(tree, SettleFrames);
         SmokeChecks.ExpectEqual(Bay.Drops.Caught().Contains(late.Body), true, "late plate entered sorting");
-        sale = proof.ReadLateStock(sale);
+        var stale = new TenderStaleProof(Bay);
+        sale = stale.ReadLateStock(sale);
         await SmokeGui.Click(tree, FindAction(page, "Sell stock"));
         await SmokeChecks.PhysicsFrames(tree, SettleFrames);
-        proof.ExpectRefreshed(sale, page);
+        stale.ExpectRefreshed(sale, page);
         await SmokeGui.Click(tree, FindAction(page, "Sell stock"));
         await SmokeChecks.PhysicsFrames(tree, SettleFrames);
         proof.ExpectResult(sale, Bay.Stores.Today.Credits - sale.Credits, page);
     }
 
-    private (PartId Part, RigidBody3D Body) ReleaseLatePlate()
+    private sealed record LatePlate(PartId Part, RigidBody3D Body);
+
+    private LatePlate ReleaseLatePlate()
     {
         var plate = new PartCutter(Bay.Ship).CutFree(part => part.Kind == PartKind.Plate &&
             part.Composition.MaxBy(entry => entry.Mass)!.MaterialId == "ferrous");
         SmokeChecks.ExpectEqual(plate is not null, true, "a ferrous plate can be cut loose before opening the quote");
         var body = DropSmoke.Place(Bay, plate!.Id, new Vector3(0, 0, -10));
-        return (plate.Id, body);
+        return new LatePlate(plate.Id, body);
     }
 
     private static Button FindAction(PageScreen page, string label) =>
