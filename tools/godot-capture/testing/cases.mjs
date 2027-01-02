@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { interrupted } from "../../godot-smoke/testing/interrupt.mjs";
 import { captureCall, framesOf, FRAMES, runCapture } from "./call.mjs";
+import { PROFILE_CASES } from "./profile-cases.mjs";
 import { SHOT_OPTION_CASES } from "./shot-options.mjs";
 import { TIMEOUT_CASES } from "./timeouts.mjs";
 
@@ -21,18 +22,6 @@ function missedShot_IsPrintedAndStillExitsZero(world) {
   assert.ok(run.stdout.includes(miss), run.stdout);
   assert.match(run.stdout, SAVED_ALL);
   assert.deepEqual(framesOf(world), FRAMES);
-}
-
-function profilingDiagnostics_AreForwarded(world) {
-  const lines = [
-    "CAPTURE profile dock: frames=20 gpu-p95-ms=2",
-    "CAPTURE input launch: 7 ms",
-  ];
-  const telemetry = [...lines, "unrelated line"].join("\n");
-  const run = runCapture(world, { FAKE_TELEMETRY: telemetry });
-  assert.equal(run.status, 0, run.stderr);
-  for (const line of lines) assert.ok(run.stdout.includes(line), run.stdout);
-  assert.doesNotMatch(run.stdout, /unrelated line/);
 }
 
 function godotFromEnvironment_SavesEveryShot(world) {
@@ -66,6 +55,14 @@ function failingBuild_ExitsOneAndNamesTheCommand(world) {
   assert.match(run.stderr, /dotnet build .* exited with 1/);
 }
 
+function failingCaptureScriptCheck_StopsBeforeTheGraphicalTrial(world) {
+  const run = runCapture(world, { FAKE_FAIL: "check" });
+  assert.equal(run.status, 1, run.stdout);
+  assert.match(run.stderr, /--check-only --script/);
+  assert.match(run.stderr, /res:\/\/_capture\/capture\.gd exited with 1/);
+  assert.deepEqual(framesOf(world), []);
+}
+
 // A run that did not end the busy stand-in would wait for it to end by itself,
 // and the folder it works in could not be removed on Windows meanwhile.
 function ctrlCDuring(phase) {
@@ -80,12 +77,13 @@ function ctrlCDuring(phase) {
 export const CASES = {
   unchangedRun_SavesEveryShotAndExitsZero,
   missedShot_IsPrintedAndStillExitsZero,
-  profilingDiagnostics_AreForwarded,
+  ...PROFILE_CASES,
   godotFromEnvironment_SavesEveryShot,
   missingGodot_FailsAndNamesTheOption,
   renderSavesNoShot_ExitsOne,
   godotReportsAnError_FailsEvenWhenEveryShotSaved,
   failingBuild_ExitsOneAndNamesTheCommand,
+  failingCaptureScriptCheck_StopsBeforeTheGraphicalTrial,
   ...SHOT_OPTION_CASES,
   ...TIMEOUT_CASES,
   ctrlCDuringBuild_Stops: ctrlCDuring("build"),

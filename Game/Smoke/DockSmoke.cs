@@ -39,6 +39,7 @@ public partial class DockSmoke : Node
         var staleReport = await PlaceBank(tree);
         await SmokeChecks.Tap(tree, UiActions.BoardShuttle);
         await SmokeChecks.Tap(tree, UiActions.LaunchShuttle);
+        await Hangar.Ring.BuildAsync();
         var wreck = Hangar.Ring.Bodies[0];
         _others = Hangar.Ring.Bodies.Count - 1;
         var crushed = DockCrushChecks.Hit(wreck);
@@ -56,12 +57,17 @@ public partial class DockSmoke : Node
         DockCrushChecks.ExpectCarried(Bay, Hangar.Ring.Art.Crushed, crushed);
         var observation = SmokeChecks.PhysicsFrames(tree, 600);
         await WorkshopSmokeChecks.UseStaleReport(tree, Bay, staleReport);
-        await SmokeChecks.Tap(tree, UiActions.LaunchShuttle);
-        await SmokeChecks.Tap(tree, UiActions.BoardShuttle);
-        SmokeChecks.ExpectEqual(Hangar.State, ShuttleState.Parked, "where the shuttle is once the player leaves it");
+        await FlyHomeAndLeave(tree);
         await DockChecks.ExpectCutHeld(tree, Bay);
         await observation;
         SmokeChecks.Pass(this);
+    }
+
+    private async Task FlyHomeAndLeave(SceneTree tree)
+    {
+        await SmokeChecks.Tap(tree, UiActions.LaunchShuttle);
+        await SmokeChecks.Tap(tree, UiActions.BoardShuttle);
+        SmokeChecks.ExpectEqual(Hangar.State, ShuttleState.Parked, "where the shuttle is once the player leaves it");
     }
 
     private async Task<WorkshopReport> PlaceBank(SceneTree tree)

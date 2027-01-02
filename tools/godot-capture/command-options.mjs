@@ -35,6 +35,7 @@ export function readOptions(argv, cwd = process.cwd()) {
     out: flags.get("out"),
     resolution: resolutionOf(flags),
     project: resolve(cwd, flags.get("project") || "."),
+    realtime: flags.has("realtime"),
     timeoutMs: timeoutOf(flags),
   };
   for (const name of ["godot", "shots", "out"]) {

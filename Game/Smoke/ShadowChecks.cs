@@ -60,6 +60,9 @@ public static class ShadowChecks
         var ringShine = bay.GetNode<ShadowSky>("Environment").RingShineEnergy;
         var energy = sky.AmbientLightEnergy;
         SmokeChecks.ExpectEqual(Mathf.IsEqualApprox(energy, ringShine), !sunlit, "whether only ring-shine is left");
+        var material = (ShaderMaterial)sky.Sky.SkyMaterial;
+        SmokeChecks.ExpectEqual(material.GetShaderParameter("shadowed").AsSingle(), sunlit ? 0f : 1f,
+            "whether the sky shader shows the correct light phase");
     }
 
     private readonly record struct Lights(bool Sun, bool Floods, bool Station);

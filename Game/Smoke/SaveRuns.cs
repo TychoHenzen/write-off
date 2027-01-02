@@ -23,6 +23,7 @@ public static class SaveRuns
         var tree = bay.GetTree();
         await SmokeChecks.Tap(tree, UiActions.BoardShuttle);
         await SmokeChecks.Tap(tree, UiActions.LaunchShuttle);
+        await desk.Ring.BuildAsync();
         await SmokeChecks.Tap(tree, UiActions.SaveGame);
         var notice = desk.Hangar.Cockpit.Notice.Text;
         SmokeChecks.ExpectEqual(notice, "Leave the shuttle to save the game", "the notice of a save aboard");

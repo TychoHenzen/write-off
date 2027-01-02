@@ -527,12 +527,15 @@ uv1_triplanar = true
 uv1_world_triplanar = true
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_sky"]
+resource_local_to_scene = true
 shader = ExtResource("sky_shader")
 
 [sub_resource type="Sky" id="Sky_space"]
+resource_local_to_scene = true
 sky_material = SubResource("ShaderMaterial_sky")
 
 [sub_resource type="Environment" id="Environment_bay"]
+resource_local_to_scene = true
 background_mode = 2
 sky = SubResource("Sky_space")
 ambient_light_source = 2

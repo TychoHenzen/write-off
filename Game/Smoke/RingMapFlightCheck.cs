@@ -5,6 +5,7 @@ using WriteOff.Core.Shuttle;
 using WriteOff.Core.Story;
 using WriteOff.Game.Bay;
 using WriteOff.Game.Common;
+using WriteOff.Game.Ring;
 using WriteOff.Game.Shuttle;
 
 namespace WriteOff.Game.Smoke;
@@ -14,9 +15,10 @@ internal static class RingMapFlightCheck
     internal static async Task FlyByBeacon(BreakingBay bay, SceneTree tree)
     {
         var craft = bay.GetNode<ShuttleCraft>("Shuttle");
-        var ring = bay.GetNode<Node3D>("Ring");
+        var ring = bay.GetNode<RingField>("Ring");
         await SmokeChecks.Tap(tree, UiActions.BoardShuttle);
         await SmokeChecks.Tap(tree, UiActions.LaunchShuttle);
+        await ring.BuildAsync();
         var beacon = bay.Story.World.Story.AnchorOf("beacon").Spot.Position.ToGodot();
         var at = ring.GlobalPosition + beacon;
         craft.Place(at + new Vector3(40, 0, 0), at, ShuttleState.Flying);

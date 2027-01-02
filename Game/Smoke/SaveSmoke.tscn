@@ -6,6 +6,6 @@
 [node name="SaveSmoke" type="Node" node_paths=PackedStringArray("Bay")]
 script = ExtResource("1_smoke")
 Bay = NodePath("Bay")
-metadata/smoke_frames = 1500
+metadata/smoke_wall_seconds = 300
 
 [node name="Bay" parent="." instance=ExtResource("2_bay")]

@@ -1,31 +1,27 @@
 // Renders the real bay in a window and saves one PNG per shot as
-// NN-<shot name>.png. It builds and imports a throwaway project copy so it
-// does not share the editor's .godot/ folder, then removes the copy when done.
-// Godot errors and failed saves exit non-zero. CAPTURE miss lines are printed
-// but do not change the exit code.
+// NN-<shot name>.png. It builds and imports a throwaway project copy and
+// removes it on exit. Each stage has its own wall-clock deadline.
+// Godot errors and failed saves exit non-zero; CAPTURE miss is diagnostic.
 //
 //   node tools/godot-capture/capture.mjs --godot=<Godot .NET console exe>
 //     --shots=<shots.json> --out=<folder> [--project=<folder>]
-//     [--resolution=1280x720] [--timeout-seconds=600]
+//     [--resolution=1280x720] [--realtime] [--timeout-seconds=600]
 // capture.gd describes the shots. GODOT can hold the Godot path.
-// --fixed-fps steps one physics tick per frame. The run plays no sound.
+// By default each frame advances one physics tick; --realtime measures
+// actual pacing.
+// The run plays no sound.
 import { copyFileSync, mkdirSync, readdirSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ctrlC, runUntil } from "../godot-smoke/command.mjs";
 import { copyProject, removeCopy } from "../godot-smoke/copy.mjs";
 import { BUILD, errorLines } from "../godot-smoke/godot.mjs";
+import { checkCaptureScript } from "./check-script.mjs";
 import { readOptions, shotCount } from "./options.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SCENE_FILES = ["capture.gd", "capture.tscn", "sight.gd"];
-const WINDOW = (resolution) => [
-  "--resolution",
-  resolution,
-  "--windowed",
-  "--fixed-fps",
-  "60",
-];
+const WINDOW = (resolution) => ["--resolution", resolution, "--windowed"];
 const SILENT = ["--audio-driver", "Dummy"];
 const IMPORT = ["--headless", "--path", ".", "--import"];
 
@@ -35,11 +31,10 @@ function missLines(output) {
 }
 
 function diagnosticLines(output) {
-  const lines = output.split(/\r?\n/);
-  return lines.filter((line) =>
-    /^CAPTURE (state|tool|profile|input) /.test(line));
+  return output.split(/\r?\n/).filter((line) =>
+    /^CAPTURE (?:state |tool |input |profile |workload:|route |tow-crush )/
+      .test(line));
 }
-
 function reportOutput(output) {
   const errors = errorLines(output);
   for (const line of errors) console.error(line);
@@ -55,7 +50,6 @@ function clearPngs(folder) {
   mkdirSync(folder, { recursive: true });
   for (const name of pngsIn(folder)) rmSync(join(folder, name));
 }
-
 async function capture(copy, options) {
   const place = { cwd: copy, stop: options.stop, timeoutMs: options.timeoutMs };
   mkdirSync(join(copy, "_capture"), { recursive: true });
@@ -64,10 +58,15 @@ async function capture(copy, options) {
   }
   await runUntil("dotnet", BUILD, place);
   await runUntil(options.godot, IMPORT, place);
+  await checkCaptureScript(options.godot, place);
   copyFileSync(join(HERE, "override.cfg"), join(copy, "override.cfg"));
+  const pacing = options.realtime ? [] : ["--fixed-fps", "60"];
   const scene = [
     ...WINDOW(options.resolution),
+    ...pacing,
     ...SILENT,
+    "--log-file",
+    join(options.out, "godot.log"),
     "res://_capture/capture.tscn",
   ];
   const user = ["--", `--shots=${options.shots}`, `--out=${options.out}`];

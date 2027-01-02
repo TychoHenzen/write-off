@@ -1,3 +1,4 @@
+using System.Threading.Tasks;
 using Godot;
 using WriteOff.Core.Shuttle;
 using WriteOff.Game.Common;
@@ -13,16 +14,12 @@ namespace WriteOff.Game.Shuttle;
 public partial class ShuttleHangar : Node
 {
     private ShuttleTunables _tunables = null!;
-
     [Export]
     public ShuttleSeat Seat { get; set; } = null!;
-
     [Export]
     public ShuttleCraft Craft { get; set; } = null!;
-
     [Export]
     public ShuttleHud Cockpit { get; set; } = null!;
-
     [Export]
     public RingField Ring { get; set; } = null!;
 
@@ -32,7 +29,7 @@ public partial class ShuttleHangar : Node
     public override void _Ready()
     {
         _tunables = DataFiles.Load<ShuttleTunables>("shuttle.json");
-        Craft.Configure(_tunables);
+        Craft.Configure(_tunables, CheckRingApproach);
         Cockpit.Watch(Craft, _tunables.NoticeSeconds);
         Park(ShuttleState.Parked);
     }
@@ -65,18 +62,29 @@ public partial class ShuttleHangar : Node
         {
             ShuttleState.Boarded when from == ShuttleState.Parked => Seat.Board,
             ShuttleState.Parked => Seat.Leave,
-            ShuttleState.Flying => Launch,
+            ShuttleState.Flying => () => _ = Launch(),
             _ => () => Park(ShuttleState.Boarded),
         };
         move();
     }
 
+    private Vector3 CheckRingApproach(Vector3 position, Vector3 velocity, double delta)
+    {
+        var allowed = Ring.LimitApproach(position, velocity, delta);
+        if (!allowed.IsEqualApprox(velocity))
+        {
+            Cockpit.Say(Ring.IsBuildFailed ? "Ring preparation failed. Return to the bay."
+                : "Ring is being prepared. Hold outside the approach boundary.");
+        }
+
+        return allowed;
+    }
     // The shuttle lifts off where it stands, so the player flies it up out of the bay and on to the ring, which is
     // built by then.
-    private void Launch()
+    private async Task Launch()
     {
-        Ring.Build();
         Park(ShuttleState.Flying);
+        await Ring.BuildAsync();
     }
 
     // The shuttle sits on its pad with its nose toward the far end of the bay, where the ship is and, beyond the rock,

@@ -1,7 +1,9 @@
 using System;
 using System.IO;
+using System.Linq;
 using System.Threading.Tasks;
 using Godot;
+using WriteOff.Core.Saves;
 using WriteOff.Game.Bay;
 using WriteOff.Game.Common;
 using WriteOff.Game.Saves;
@@ -65,12 +67,22 @@ public partial class SaveSmoke : Node
     // Loaded into a fresh game, the cuts and pieces are the saved ones at once and after the bins have settled.
     private async Task ExpectLoaded(SceneTree tree, BayTold saved)
     {
+        var expectedRing = RingSaves.Of(SaveLoads.Desk(Bay).Ring);
+        var expectedChanges = SaveJson.Write(BaySaves.Of(Bay).Changes);
         var loaded = await _loads.InAFreshGame();
+        SmokeChecks.ExpectEqual(SaveJson.Write(BaySaves.Of(loaded).Changes), expectedChanges,
+            "the original docking remains the base of the re-saved cut record");
+        var loadedRing = RingSaves.Of(SaveLoads.Desk(loaded).Ring);
+        SmokeChecks.ExpectEqual(loadedRing?.Wrecks.Count, expectedRing?.Wrecks.Count, "the ring wrecks after loading");
+        SmokeChecks.ExpectEqual(RingSeeds(loadedRing), RingSeeds(expectedRing), "the ring wreck seeds after loading");
         saved.ExpectSameAs(BayTold.Of(loaded), 0.05f);
         await SmokeChecks.PhysicsFrames(tree, SettleFrames);
         saved.ExpectSameAs(BayTold.Of(loaded), 0.5f);
         SmokeChecks.ExpectEqual(SaveRuns.Signs(loaded), saved.Signs, "the signs of the bins after loading");
     }
+
+    private static string RingSeeds(SavedRing? ring) =>
+        ring is null ? string.Empty : string.Join(",", ring.Wrecks.Select(wreck => wreck.Seed));
 
     // With the jaws let go, what is in the bins is all that is left of the wreck.
     private async Task ExpectEmptyJawsLoad(SceneTree tree)

@@ -27,6 +27,8 @@ public partial class WreckBody : RigidBody3D
     /// <summary>How the wreck shows its crushed parts, which the hull in the berth shows again.</summary>
     public CrushedLook Look { get; init; } = null!;
 
+    public WreckMeshBatches RenderBatches { get; }
+
     /// <summary>Where the wreck's middle is, in the world.</summary>
     public Vector3 Middle => ToGlobal(CenterOfMass);
 
@@ -34,6 +36,7 @@ public partial class WreckBody : RigidBody3D
     // set before whoever builds the body names the middle.
     public WreckBody()
     {
+        RenderBatches = new WreckMeshBatches(this);
         CanSleep = false;
         ContactMonitor = true;
         MaxContactsReported = ContactsKept;
@@ -75,6 +78,7 @@ public partial class WreckBody : RigidBody3D
     {
         foreach (var part in Damage.Hit(point.ToNumerics(), speed))
         {
+            RenderBatches.Release(part.Id);
             Look.Flatten(this, part, normal);
         }
     }

@@ -5,6 +5,8 @@ export { readOptions } from "./command-options.mjs";
 const SHOT_KEYS = new Set([
   "name",
   "examples",
+  "flight_waypoints",
+  "expect_tow_released",
   "eye",
   "target",
   "ship_frame",
@@ -12,14 +14,16 @@ const SHOT_KEYS = new Set([
   "beside_wreck",
   "wreck",
   "rock",
+  "tow_crush",
   "setup",
   "impact",
   "aim_impact",
   "capture_eye",
-  "press",
-  "hold",
-  "press_held",
-  "wait",
+  ...["press", "hold", "press_held", "finish_press"],
+  ...["wait", "wait_for_ring", "expect_scan", "expect_tow"],
+  ...["expect_docked", "expect_exit", "expect_reload", "expect_ring_ready"],
+  ...["minimum_pad_clearance", "minimum_pad_distance", "maximum_ring_distance"],
+  ...["maximum_wreck_distance", "maximum_pad_distance"],
   "shows",
   "expect_health",
   "expect_treatments",
@@ -28,6 +32,7 @@ const SHOT_KEYS = new Set([
 const NESTED_SHOT_KEYS = new Map([
   ["impact", new Set(["mass", "distance", "speed", "part", "scale"])],
   ["rock", new Set(["at", "radius"])],
+  ["tow_crush", new Set(["radius", "approach_gap"])],
   ["wreck", new Set(["at", "spin", "velocity"])],
 ]);
 
@@ -45,6 +50,7 @@ function validateShot(shot, number, shotsFile) {
     throw new Error(`${shotsFile} shot ${number} is not an object.`);
   }
   validateKeys(shot, SHOT_KEYS, `${shotsFile} shot ${number}`);
+  if (shot.flight_waypoints !== undefined) validateFlightWaypoints(shot);
   for (const [field, allowedKeys] of NESTED_SHOT_KEYS) {
     if (shot[field] !== undefined) {
       validateNested(shot[field], allowedKeys, field);
@@ -52,22 +58,40 @@ function validateShot(shot, number, shotsFile) {
   }
 }
 
-function validateNested(value, allowedKeys, field) {
-  if (!isShotObject(value)) {
-    throw new Error(`${field} is not an object.`);
+function validateFlightWaypoints(shot) {
+  if (!validWaypointNames(shot.flight_waypoints)) {
+    throw new Error("flight_waypoints must name real ring or pad waypoints.");
   }
+  if (!Number.isInteger(shot.wait) || shot.wait < 6 || hasPlacement(shot)) {
+    throw new Error("flight_waypoints require a tick budget, not placement.");
+  }
+}
+
+function validWaypointNames(waypoints) {
+  const allowed = ["ring-approach", "pad-above", "pad-approach"];
+  return Array.isArray(waypoints) && waypoints.length > 0 &&
+    waypoints.every((point) => allowed.includes(point));
+}
+
+function hasPlacement(shot) {
+  return ["hold", "shuttle", "beside_wreck", "eye", "wreck"].some(
+    (key) => key in shot,
+  );
+}
+
+function validateNested(value, allowedKeys, field) {
+  if (!isShotObject(value)) throw new Error(`${field} is not an object.`);
   validateKeys(value, allowedKeys, field);
 }
 
 function validateKeys(value, allowedKeys, description) {
   for (const key of Object.keys(value)) {
     if (!allowedKeys.has(key)) {
-      const message = `${description} has unknown key '${key}'.`;
-      throw new Error(message);
+      throw new Error(`${description} has unknown key '${key}'.`);
     }
   }
 }
 
 function isShotObject(shot) {
-  return shot !== null && typeof shot === "object" && !Array.isArray(shot);
+  return shot != null && typeof shot === "object" && !Array.isArray(shot);
 }

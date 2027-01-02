@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.Threading.Tasks;
 using WriteOff.Core.Saves;
 using WriteOff.Core.Story;
 using WriteOff.Game.Common;
@@ -34,10 +35,14 @@ public static class GameSaves
         };
     }
 
-    public static void Apply(SaveDesk desk, SavedGame game)
+    public static async Task Apply(SaveDesk desk, SavedGame game)
     {
         var bay = desk.Bay;
-        StoryShelf.Reseed(bay, game.WorldSeed ?? StoryShelf.FileSeed);
+        var seed = game.WorldSeed ?? StoryShelf.FileSeed;
+        if (bay.Story.World.Seed != seed)
+        {
+            StoryShelf.Reseed(bay, seed);
+        }
         BayRestore.Apply(bay, game.Bay);
         bay.Stores.SuitAir.UsedSeconds = game.Station.SuitAirSeconds;
         bay.Power.SecondsSinceDawn = game.Station.SecondsSinceDawn;
@@ -47,7 +52,7 @@ public static class GameSaves
         bay.Board = EvidenceBoard.From(game.Board);
         if (game.Ring is { } ring)
         {
-            RingSaves.Apply(desk.Ring, ring);
+            await RingSaves.Apply(desk.Ring, ring);
         }
 
         Teleport.Body(bay.Player, bay.GlobalTransform * BodySaves.Place(game.Player));

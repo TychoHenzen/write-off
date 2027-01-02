@@ -33,6 +33,7 @@ public partial class TowHeatSmoke : Node
         SmokeChecks.ExpectEqual(Cockpit.Notice.Text, string.Empty, "the notice after the beam's controls on foot");
         await SmokeChecks.Tap(tree, UiActions.BoardShuttle);
         await SmokeChecks.Tap(tree, UiActions.LaunchShuttle);
+        await Hangar.Ring.BuildAsync();
         var wreck = Hangar.Ring.Bodies[0];
         await SetDownBy(tree, wreck);
         await SmokeChecks.Tap(tree, UiActions.TowLock);

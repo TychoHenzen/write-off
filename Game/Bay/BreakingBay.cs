@@ -23,6 +23,7 @@ public partial class BreakingBay : Node3D
 {
     public Berth Berth { get; private set; } = null!;
     public StoryDesk Story { get; private set; } = null!;
+    internal int? RestoreSeed { get; set; }
 
     /// <summary>What the player has found, which a loaded save replaces.</summary>
     public EvidenceBoard Board { get; set; } = new();
@@ -79,11 +80,14 @@ public partial class BreakingBay : Node3D
         Budget.Configure(new ActiveBodyBudget(DataFiles.Load<PhysicsTunables>("physics.json")));
         Hud.Watch(Player, controls);
         var generator = DataFiles.Load<GeneratorTunables>(Shipyard.GeneratorFile);
-        var yard = StoryShelf.Begin(this, new Shipyard(generator, Ship.Art));
+        var yard = StoryShelf.Begin(this, new Shipyard(generator, Ship.Art), RestoreSeed);
         Berth = new Berth(this, layout, yard);
         BerthKeys.AddTo(this, Berth);
         Story = StoryDesk.Open(this, yard.World);
-        Berth.Dock(ShipFile);
+        if (RestoreSeed is null)
+        {
+            Berth.Dock(ShipFile);
+        }
         Batch.Configure(Berth);
         Feedback.Configure(DataFiles.Load<FeedbackTunables>("feedback.json"), this, new GitHubCli());
     }

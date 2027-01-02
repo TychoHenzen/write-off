@@ -5,14 +5,12 @@ using Godot;
 using WriteOff.Core.Ships;
 using WriteOff.Game.Bay;
 using WriteOff.Game.Common;
+using WriteOff.Game.Ring;
 using WriteOff.Game.Saves;
 
 namespace WriteOff.Game.Smoke;
 
-/// <summary>
-/// The bays the check of saving plays in, under its node <paramref name="root"/>, with the saves in
-/// <paramref name="folder"/>. Loading replaces the bay, so this keeps hold of the newest one.
-/// </summary>
+/// <summary>Keeps the active bay and loads saves from a temporary folder.</summary>
 public sealed class SaveLoads(Node root, string folder, BreakingBay first)
 {
     public BreakingBay Bay { get; private set; } = first;
@@ -58,27 +56,35 @@ public sealed class SaveLoads(Node root, string folder, BreakingBay first)
         SmokeChecks.ExpectEqual(told, true, $"whether the failed load is told of in '{notice}'");
     }
 
-    /// <summary>
-    /// Loads the save <paramref name="down"/> places below the newest: the load key lists them, and the keyboard picks.
-    /// </summary>
+    /// <summary>Loads the save below the newest through the on-screen list.</summary>
     public async Task<BreakingBay> Pick(int down)
     {
         var tree = root.GetTree();
+        var saves = new SaveFolder(folder).List();
+        var expectedRing = SaveFolder.Read(saves[down]).Ring;
         await SmokeChecks.Tap(tree, UiActions.LoadGame);
         var list = Desk(Bay).List;
         SmokeChecks.ExpectEqual(list.IsOpen, true, "whether the list of saves is open");
-        SmokeChecks.ExpectEqual(list.Entries.ItemCount, new SaveFolder(folder).List().Count, "the saves on the list");
+        SmokeChecks.ExpectEqual(list.Entries.ItemCount, saves.Count, "the saves on the list");
         for (var press = 0; press < down; press++)
         {
             await SmokeChecks.Tap(tree, "ui_down");
         }
 
         var old = Bay;
+        var oldSky = ShadowResourceIdentity.Of(old);
         await SmokeChecks.Tap(tree, "ui_accept");
         await SmokeChecks.PhysicsFrames(tree, 2);
         Bay = root.GetChildren().OfType<BreakingBay>().Single();
+        if (expectedRing is not null)
+        {
+            await RingReadoutChecks.WaitForSavedRing(tree, Bay.GetNode<RingField>("Ring"), expectedRing);
+        }
+
         SmokeChecks.ExpectEqual(Bay != old, true, "whether the save loaded into a fresh bay");
+        oldSky.ExpectIndependent(Bay);
         SmokeChecks.ExpectEqual(tree.Paused, false, "whether the game is still paused after loading");
         return Bay;
     }
+
 }

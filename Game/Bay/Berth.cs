@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using WriteOff.Core.Bay;
+using WriteOff.Core.Ships;
 using WriteOff.Game.Ring;
 
 namespace WriteOff.Game.Bay;
@@ -75,9 +76,9 @@ public sealed class Berth
     public IEnumerable<Vector3> HoldsOf(Docking docking) => Fitting.HoldsOf(docking);
 
     /// <summary>Shows the hauler of <paramref name="docking"/> in the berth in place of any ship in it.</summary>
-    public void Arrive(Docking docking)
+    public void Arrive(Docking docking, StructureGraph? restoredGraph = null)
     {
-        Show(docking);
+        Show(docking, restoredGraph);
         NextSeed = docking.Seed + 1;
     }
 
@@ -90,9 +91,9 @@ public sealed class Berth
         Holding = false;
     }
 
-    private void Show(Docking docking)
+    private void Show(Docking docking, StructureGraph? restoredGraph = null)
     {
-        Fitting.Fill(docking);
+        Fitting.Fill(docking, restoredGraph);
         Holding = true;
     }
 }

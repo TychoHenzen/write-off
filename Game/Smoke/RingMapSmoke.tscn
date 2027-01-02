@@ -6,5 +6,6 @@
 [node name="RingMapSmoke" type="Node" node_paths=PackedStringArray("Bay")]
 script = ExtResource("1_smoke")
 Bay = NodePath("Bay")
+metadata/smoke_wall_seconds = 180
 
 [node name="Bay" parent="." instance=ExtResource("2_bay")]

@@ -1,9 +1,7 @@
 using System;
 using System.IO;
-using System.Linq;
 using Godot;
 using WriteOff.Core.Saves;
-using WriteOff.Core.Shuttle;
 using WriteOff.Game.Bay;
 using WriteOff.Game.Common;
 using WriteOff.Game.Ring;
@@ -11,10 +9,7 @@ using WriteOff.Game.Shuttle;
 
 namespace WriteOff.Game.Saves;
 
-/// <summary>
-/// The save and load keys. A save is a new file, so every earlier one stays, and the player picks any of them from
-/// the list. Loading builds a fresh bay in place of this one and puts the save into it.
-/// </summary>
+/// <summary>Handles save and load keys, preserving earlier saves and replacing the bay when a save is loaded.</summary>
 public partial class SaveDesk : Node
 {
     private double _noticeSeconds;
@@ -48,7 +43,10 @@ public partial class SaveDesk : Node
 
         if (@event.IsActionPressed(UiActions.LoadGame))
         {
-            List.Open(new SaveFolder(Folder).List());
+            if (SaveAvailability.CanLoad(this))
+            {
+                List.Open(new SaveFolder(Folder).List());
+            }
         }
     }
 
@@ -56,15 +54,8 @@ public partial class SaveDesk : Node
     // drawn in is over in seconds, and the save waits for it.
     private void Save()
     {
-        if (Hangar.State != ShuttleState.Parked)
+        if (!SaveAvailability.CanSave(this))
         {
-            Hangar.Cockpit.Say("Leave the shuttle to save the game");
-            return;
-        }
-
-        if (Bay.GetChildren().OfType<WreckDraw>().Any())
-        {
-            Say("Wait for the jaws to draw the wreck in, then save");
             return;
         }
 
@@ -82,17 +73,24 @@ public partial class SaveDesk : Node
     private void Load(SaveSlot slot)
     {
         List.Close();
+        if (!SaveAvailability.CanLoad(this))
+        {
+            return;
+        }
+
         try
         {
             var game = SaveFolder.Read(slot);
             // Deferred, because the list that asked belongs to the bay that goes.
-            Callable.From(() => BayReload.Replace(this, game)).CallDeferred();
+            Callable.From(() => Reload(game)).CallDeferred();
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidDataException)
         {
             Say($"Could not load: {e.Message}");
         }
     }
+
+    private void Reload(SavedGame game) => _ = BayReload.Replace(this, game);
 
     /// <summary>Puts <paramref name="notice"/> on the screen for a while.</summary>
     public void Say(string notice) => Bay.Hud.ShowRescue(notice, _noticeSeconds);

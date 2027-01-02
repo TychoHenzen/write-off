@@ -21,15 +21,10 @@ public partial class ShadowSky : WorldEnvironment
 
     public override void _Ready()
     {
-        // A copy of the scene's environment and sky, so another bay, such as a loaded one, starts from the sunlit sky.
-        var environment = (Godot.Environment)Environment.Duplicate();
-        var sky = (Sky)environment.Sky.Duplicate();
-        _sky = (ShaderMaterial)sky.SkyMaterial.Duplicate();
-        sky.SkyMaterial = _sky;
-        environment.Sky = sky;
-        Environment = environment;
-        _sunlitColour = environment.AmbientLightColor;
-        _sunlitEnergy = environment.AmbientLightEnergy;
+        // Bay.tscn gives each instance its own environment, sky and material before it enters the tree.
+        _sky = (ShaderMaterial)Environment.Sky.SkyMaterial;
+        _sunlitColour = Environment.AmbientLightColor;
+        _sunlitEnergy = Environment.AmbientLightEnergy;
     }
 
     public void Show(ShadowPhase phase)

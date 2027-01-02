@@ -48,6 +48,8 @@ public partial class ShuttleScanSmoke : Node
         SmokeChecks.ExpectEqual(craft.IsProcessingUnhandledInput(), true, "whether the shuttle takes the mouse aboard");
         var pad = craft.GlobalPosition;
         await SmokeChecks.Tap(tree, UiActions.LaunchShuttle);
+        await Hangar.Ring.BuildAsync();
+        RingReadoutChecks.ExpectReady(Hangar.Ring);
         SmokeChecks.ExpectEqual(Hangar.State, ShuttleState.Flying, "the shuttle after the launch key");
         SmokeChecks.ExpectBelow(craft.GlobalPosition.DistanceTo(pad), 0.1f, "how far the launch moved it");
         await SmokeChecks.Hold(tree, "thrust_up", LiftFrames);

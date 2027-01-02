@@ -7,13 +7,10 @@ using WriteOff.Game.Shuttle;
 
 namespace WriteOff.Game.Smoke;
 
-/// <summary>
-/// A scripted check of the tractor beam: the shuttle in the ring, 170 m off a tumbling wreck, locks the beam on it, and
-/// pulsed shots stop its spin. The heat gauge climbs while the beam holds the wreck. The same flight burns more fuel
-/// with the wreck in tow than without. Releasing the wreck clears the readout and the beam.
-/// </summary>
+/// <summary>Checks ring readiness, towing, spin control, heat and fuel use.</summary>
 public partial class TowSmoke : Node
 {
+    private const string RegistryPreparing = "Ring registry is still being prepared. Try again shortly.";
     // At 0.4 rad/s a shot, the ring file's wreck needs three shots, so five are more than enough.
     private const int MostShots = 5;
     private const int HeatFrames = 120;
@@ -36,6 +33,11 @@ public partial class TowSmoke : Node
         var tree = GetTree();
         await SmokeChecks.Tap(tree, UiActions.BoardShuttle);
         await SmokeChecks.Tap(tree, UiActions.LaunchShuttle);
+        await SmokeChecks.Tap(tree, UiActions.LongRangeScan);
+        ExpectRegistryPreparing("the scan notice while the registry is being prepared");
+        await SmokeChecks.Tap(tree, UiActions.TowLock);
+        ExpectRegistryPreparing("the tow notice while the registry is being prepared");
+        await Hangar.Ring.BuildAsync();
         var wreck = Hangar.Ring.Bodies[0];
         SetDownBy(wreck);
         await SmokeChecks.Tap(tree, UiActions.TowPulse);
@@ -51,6 +53,9 @@ public partial class TowSmoke : Node
         SmokeChecks.ExpectEqual(Hangar.Craft.TowedMass, 0.0, "the mass in tow once released");
         SmokeChecks.Pass(this);
     }
+
+    private void ExpectRegistryPreparing(string context) =>
+        SmokeChecks.ExpectEqual(Cockpit.Notice.Text, RegistryPreparing, context);
 
     private static async Task StopSpin(SceneTree tree, WreckBody wreck)
     {

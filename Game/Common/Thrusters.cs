@@ -1,3 +1,4 @@
+using System;
 using Godot;
 using WriteOff.Core.Eva;
 
@@ -11,10 +12,15 @@ namespace WriteOff.Game.Common;
 public sealed class Thrusters
 {
     private readonly EvaSuit _suit;
+    private readonly Func<Vector3, Vector3, double, Vector3>? _travelLimit;
     private Vector2 _look;
     private float _rollRate;
 
-    public Thrusters(EvaTunables tunables) => _suit = new EvaSuit(tunables);
+    public Thrusters(EvaTunables tunables, Func<Vector3, Vector3, double, Vector3>? travelLimit = null)
+    {
+        _suit = new EvaSuit(tunables);
+        _travelLimit = travelLimit;
+    }
 
     /// <summary>Adds the mouse travel of <paramref name="event"/> to the next tick's look.</summary>
     public void Look(InputEvent @event) => _look += MouseLook.Travel(@event);
@@ -32,7 +38,8 @@ public sealed class Thrusters
         var before = new EvaPose(body.Quaternion.ToNumerics(), body.Velocity.ToNumerics()) { RollRate = _rollRate };
         var pose = _suit.Step(before, input, (float)delta);
         body.Quaternion = pose.Orientation.ToGodot();
-        body.Velocity = pose.Velocity.ToGodot();
+        var velocity = pose.Velocity.ToGodot();
+        body.Velocity = _travelLimit?.Invoke(body.GlobalPosition, velocity, delta) ?? velocity;
         _rollRate = pose.RollRate;
         body.MoveAndSlide();
     }

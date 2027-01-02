@@ -9,7 +9,7 @@ public static class WreckParts
 {
     /// <summary>Where the middle of the part <paramref name="part"/> of the wreck is, in the world.</summary>
     public static Vector3 PointOf(WreckBody wreck, string part) =>
-        wreck.ToGlobal(PartNodes.MeshOf(wreck, new PartId(part)).GetAabb().GetCenter());
+        wreck.ToGlobal(wreck.RenderBatches.BoundsOf(new PartId(part)).GetCenter());
 
     /// <summary>
     /// Takes the part <paramref name="part"/> off <paramref name="wreck"/>: its shape leaves the body, and its mesh,
@@ -17,6 +17,7 @@ public static class WreckParts
     /// </summary>
     public static MeshInstance3D Detach(WreckBody wreck, string part)
     {
+        wreck.RenderBatches.Release(new PartId(part));
         wreck.GetNode(part).QueueFree();
         return PartNodes.MeshOf(wreck, new PartId(part));
     }

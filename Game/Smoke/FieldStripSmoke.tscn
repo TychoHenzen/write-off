@@ -8,6 +8,7 @@ script = ExtResource("1_smoke")
 Bay = NodePath("Bay")
 Hangar = NodePath("Bay/ShuttleHangar")
 Net = NodePath("Bay/ShuttleNet")
+metadata/smoke_wall_seconds = 180
 
 [node name="Bay" parent="." instance=ExtResource("2_bay")]
 ShipFile = "hauler.json"

@@ -3,6 +3,7 @@ import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { readOptions, shotCount } from "../options.mjs";
 import { framesOf, runCapture } from "./call.mjs";
+import { ROUTE_CASES } from "./route-cases.mjs";
 
 function optionsOfTheCommandLine_ResolveAgainstTheWorkingFolder() {
   const cwd = resolve("work");
@@ -13,6 +14,7 @@ function optionsOfTheCommandLine_ResolveAgainstTheWorkingFolder() {
     out: resolve(cwd, "o"),
     resolution: "1280x720",
     project: resolve(cwd, "p"),
+    realtime: false,
     timeoutMs: 600000,
   });
   assert.equal(readOptions([
@@ -45,19 +47,6 @@ function publishedHealthAndSurgeShots_AreAccepted() {
   for (const file of shotFiles) {
     shotCount(resolve(folder, file));
   }
-}
-
-function toolAndStateCapture_UseStableExportAndPrimitiveBridge() {
-  const script = readFileSync("tools/godot-capture/capture.gd", "utf8");
-  const hud = readFileSync("Game/Hud/Hud.tscn", "utf8");
-  const stores = readFileSync("Game/Bay/StationStores.cs", "utf8");
-  assert.match(hud, /Tool = NodePath\("Tool"\)/);
-  assert.match(script, /hud\.Tool\.text/);
-  assert.match(stores, /public double CaptureHealth\(\)/);
-  assert.match(stores, /public double CaptureMedicalTreatments\(\)/);
-  assert.match(script, /stores\.CaptureHealth\(\)/);
-  assert.match(script, /stores\.CaptureMedicalTreatments\(\)/);
-  assert.doesNotMatch(script, /Stores\.Today\.Stored|Hud\/ToolSlot/);
 }
 
 function unknownShotKey_IsRejected(world) {
@@ -93,7 +82,7 @@ export const SHOT_OPTION_CASES = {
   invalidResolution_NamesTheExpectedFormat,
   missingShots_NamesTheOption,
   publishedHealthAndSurgeShots_AreAccepted,
-  toolAndStateCapture_UseStableExportAndPrimitiveBridge,
+  ...ROUTE_CASES,
   unknownShotKey_IsRejected,
   unknownNestedKey_IsRejectedBeforeOutputOrBuild,
 };

@@ -9,6 +9,7 @@ Hangar = NodePath("Bay/ShuttleHangar")
 Cockpit = NodePath("Bay/ShuttleHud")
 Readout = NodePath("Bay/ShuttleHud/Tow")
 Line = NodePath("Bay/Shuttle/TowBeam")
+metadata/smoke_wall_seconds = 180
 
 [node name="Bay" parent="." instance=ExtResource("2_bay")]
 ShipFile = "hauler.json"
