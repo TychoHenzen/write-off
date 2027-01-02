@@ -15,6 +15,7 @@ const CAPTURE_SCENE = "res://_capture/capture.tscn";
 
 function phaseOf() {
   if (tool === "dotnet") return "build";
+  if (args.includes("--check-only")) return "check";
   return args.includes("--import") ? "import" : "scene";
 }
 
@@ -63,13 +64,14 @@ function playScene() {
 const WORK = {
   build: () => {},
   import: () => writeUids(process.cwd()),
+  check: () => {},
   scene: playScene,
 };
 
 // A failing scene prints 30 lines and stops, so a report of its last lines
 // holds the end of them and none of the start.
 function fail(phase) {
-  process.exitCode = phase === "build" ? 1 : 0;
+  process.exitCode = ["build", "check"].includes(phase) ? 1 : 0;
   if (phase !== "scene") return;
   for (let line = 1; line <= 30; line += 1) {
     console.log(`fake godot line ${line}`);

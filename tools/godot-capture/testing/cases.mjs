@@ -55,6 +55,13 @@ function failingBuild_ExitsOneAndNamesTheCommand(world) {
   assert.match(run.stderr, /dotnet build .* exited with 1/);
 }
 
+function failingCaptureScriptCheck_StopsBeforeTheGraphicalTrial(world) {
+  const run = runCapture(world, { FAKE_FAIL: "check" });
+  assert.equal(run.status, 1, run.stdout);
+  assert.match(run.stderr, /godot --headless --path \. --check-only --script res:\/\/_capture\/capture\.gd exited with 1/);
+  assert.deepEqual(framesOf(world), []);
+}
+
 // A run that did not end the busy stand-in would wait for it to end by itself,
 // and the folder it works in could not be removed on Windows meanwhile.
 function ctrlCDuring(phase) {
@@ -75,6 +82,7 @@ export const CASES = {
   renderSavesNoShot_ExitsOne,
   godotReportsAnError_FailsEvenWhenEveryShotSaved,
   failingBuild_ExitsOneAndNamesTheCommand,
+  failingCaptureScriptCheck_StopsBeforeTheGraphicalTrial,
   ...SHOT_OPTION_CASES,
   ...TIMEOUT_CASES,
   ctrlCDuringBuild_Stops: ctrlCDuring("build"),

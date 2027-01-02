@@ -14,6 +14,7 @@ const SHOT_KEYS = new Set([
   "beside_wreck",
   "wreck",
   "rock",
+  "tow_crush",
   "setup",
   "impact",
   "aim_impact",
@@ -31,6 +32,7 @@ const SHOT_KEYS = new Set([
 const NESTED_SHOT_KEYS = new Map([
   ["impact", new Set(["mass", "distance", "speed", "part", "scale"])],
   ["rock", new Set(["at", "radius"])],
+  ["tow_crush", new Set(["radius", "approach_gap"])],
   ["wreck", new Set(["at", "spin", "velocity"])],
 ]);
 

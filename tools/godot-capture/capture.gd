@@ -9,7 +9,7 @@ extends Node
 #   godot --path <copy> res://_capture/capture.tscn -- --shots=<json> --out=<dir>
 #
 # A shot is { "name", "eye", "target", "ship_frame", "shuttle", "beside_wreck",
-# "wreck", "rock", "setup", "impact", "aim_impact", "capture_eye", "press", "hold",
+# "wreck", "rock", "tow_crush", "setup", "impact", "aim_impact", "capture_eye", "press", "hold",
 # "press_held", "finish_press", "wait", "wait_for_ring", "expect_scan",
 # "expect_tow", "expect_tow_released", "flight_waypoints",
 # "minimum_pad_distance", "maximum_ring_distance" }.
@@ -225,16 +225,80 @@ func _add_rock(bay, r) -> void:
 	# The ring's grains sit on physics layer 4, which only a wreck in tow hits.
 	rock.collision_layer = 4
 	rock.collision_mask = 0
-	var shape := CollisionShape3D.new()
-	shape.shape = SphereShape3D.new()
-	shape.shape.radius = r.radius
-	rock.add_child(shape)
+	var rock_shape := CollisionShape3D.new()
+	rock_shape.shape = SphereShape3D.new()
+	rock_shape.shape.radius = r.radius
+	rock.add_child(rock_shape)
 	var look := MeshInstance3D.new()
 	look.mesh = ring.Rock
 	look.scale = Vector3.ONE * (2.0 * r.radius)
 	rock.add_child(look)
 	ring.add_child(rock)
 	rock.position = _v(r.at)
+
+
+func _tow_rock_front(wreck: RigidBody3D, direction: Vector3) -> Dictionary:
+	var front := Vector3.ZERO
+	var furthest := -INF
+	for hull_shape in wreck.get_children():
+		if not hull_shape is CollisionShape3D or not hull_shape.shape is ConvexPolygonShape3D:
+			continue
+		for hull_point in hull_shape.shape.points:
+			var world_point: Vector3 = hull_shape.to_global(hull_point)
+			var distance := world_point.dot(direction)
+			if distance > furthest:
+				furthest = distance
+				front = world_point
+	return {"point": front, "found": furthest > -INF}
+
+
+func _add_tow_crush_rock(bay, shuttle: Node3D, wreck: RigidBody3D, test) -> Dictionary:
+	var radius := float(test.radius)
+	var direction := (shuttle.global_position - wreck.global_position).normalized()
+	if direction.is_zero_approx():
+		push_error("CAPTURE tow crush miss: locked wreck has no approach direction")
+		return {}
+	var hull_front := _tow_rock_front(wreck, direction)
+	if not hull_front.found:
+		push_error("CAPTURE tow crush miss: locked wreck has no transformed convex hull")
+		return {}
+	var front: Vector3 = hull_front.point
+	var rock_at: Vector3 = front + direction * (radius + float(test.approach_gap))
+	var rock := StaticBody3D.new()
+	rock.name = "TowCrushRock"
+	rock.collision_layer = 4
+	rock.collision_mask = 0
+	var rock_shape := CollisionShape3D.new()
+	rock_shape.shape = SphereShape3D.new()
+	rock_shape.shape.radius = radius
+	rock.add_child(rock_shape)
+	bay.get_node("Ring").add_child(rock)
+	rock.global_position = rock_at
+	var clearance := rock.global_position.distance_to(front) - radius
+	var contact := {"rock": false}
+	wreck.body_entered.connect(func(body): contact.rock = contact.rock or body == rock)
+	print("CAPTURE tow-crush placed: wreck=", wreck.name, " rock=", rock.name,
+		" hull-front=", front, " rock-position=", rock.global_position,
+		" wreck-position=", wreck.global_position, " clearance-m=", clearance)
+	return {"rock": rock, "contact": contact, "wreck": wreck}
+
+
+func _tow_crush_reading(text: String, prefix: String) -> Dictionary:
+	var crushed_match := RegEx.new()
+	crushed_match.compile("Crushed ([0-9]+) of")
+	var value_match := RegEx.new()
+	value_match.compile("Value ([0-9,]+) cr")
+	var crushed := crushed_match.search(text)
+	var value := value_match.search(text)
+	if crushed == null or value == null:
+		push_error("CAPTURE tow crush miss: could not read displayed damage lines: " + text)
+		return {}
+	return {
+		"crushed": int(crushed.get_string(1)),
+		"value": int(value.get_string(1).replace(",", "")),
+		"text": text,
+		"prefix": prefix,
+	}
 
 
 func _impact_piece(bay, impact) -> RigidBody3D:
@@ -443,6 +507,7 @@ func _run(bay) -> void:
 	var i := 0
 	for s in shots:
 		var impact_piece: RigidBody3D = null
+		var tow_crush: Dictionary = {}
 		var impact = s.get("impact", {})
 		await _press(s.get("setup", []), s.get("expect_reload", false))
 		if s.get("expect_reload", false):
@@ -475,6 +540,25 @@ func _run(bay) -> void:
 		var reload_requested_at := Time.get_ticks_msec()
 		profile_physics_frame = Engine.get_physics_frames()
 		await _press(s.get("press", []), s.get("expect_reload", false))
+		if s.has("tow_crush"):
+			var ring = bay.get_node("Ring")
+			var shuttle = bay.get_node("Shuttle")
+			var wreck := _nearest_wreck(shuttle.global_position, _wreck_bodies(ring))
+			if wreck == null or shuttle.TowedMass <= 0.0 \
+					or not is_equal_approx(wreck.mass, shuttle.TowedMass):
+				push_error("CAPTURE tow crush miss: normal tow lock did not hold a wreck")
+				get_tree().quit(1)
+				return
+			var readout: Label = bay.get_node("ShuttleHud/Tow/Box/Wreck")
+			var before := _tow_crush_reading(readout.text, "before")
+			tow_crush = _add_tow_crush_rock(bay, shuttle, wreck, s.tow_crush)
+			if tow_crush.is_empty() or before.is_empty():
+				get_tree().quit(1)
+				return
+			tow_crush.before = before
+			tow_crush.initial_crushed = before.get("crushed", -1)
+			print("CAPTURE tow-crush before: contact=false crushed=", before.crushed,
+				" value=", before.value, " displayed=", before.text)
 		for action in s.get("hold", []):
 			Input.action_press(action)
 		await _press(s.get("press_held", []))
@@ -525,6 +609,19 @@ func _run(bay) -> void:
 			get_tree().quit(1)
 			return
 		var shuttle_hud = bay.get_node("ShuttleHud")
+		if s.has("tow_crush"):
+			var after := _tow_crush_reading(shuttle_hud.get_node("Tow/Box/Wreck").text, "after")
+			var contacted: bool = tow_crush.contact.rock
+			print("CAPTURE tow-crush after: contact=", contacted,
+				" wreck-position=", tow_crush.wreck.global_position,
+				" rock-position=", tow_crush.rock.global_position,
+				" wreck-velocity=", tow_crush.wreck.linear_velocity,
+				" crushed=", after.get("crushed", -1), " value=", after.get("value", -1),
+				" displayed=", after.get("text", ""))
+			if not contacted or after.is_empty() \
+					or after.crushed <= tow_crush.initial_crushed \
+					or after.value >= tow_crush.before.value:
+				push_error("CAPTURE tow crush miss %s: contact, increased crushed parts and lower displayed value required" % s.name)
 		print(
 			"CAPTURE route ", s.get("name", "shot"),
 			": flight-status=", shuttle_hud.get_node("Status").text,

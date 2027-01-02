@@ -31,7 +31,7 @@ function missLines(output) {
 
 function diagnosticLines(output) {
   return output.split(/\r?\n/).filter((line) =>
-    /^CAPTURE (?:state |tool |input |profile |workload:|route )/.test(line));
+    /^CAPTURE (?:state |tool |input |profile |workload:|route |tow-crush )/.test(line));
 }
 function reportOutput(output) {
   const errors = errorLines(output);
@@ -56,6 +56,14 @@ async function capture(copy, options) {
   }
   await runUntil("dotnet", BUILD, place);
   await runUntil(options.godot, IMPORT, place);
+  await runUntil(options.godot, [
+    "--headless",
+    "--path",
+    ".",
+    "--check-only",
+    "--script",
+    "res://_capture/capture.gd",
+  ], place);
   copyFileSync(join(HERE, "override.cfg"), join(copy, "override.cfg"));
   const pacing = options.realtime ? [] : ["--fixed-fps", "60"];
   const scene = [

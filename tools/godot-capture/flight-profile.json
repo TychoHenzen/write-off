@@ -34,8 +34,12 @@
   {
     "name": "tow-near-debris",
     "expect_ring_ready": true,
-    "press": ["long_range_scan", "tow_lock"],
+    "press": ["long_range_scan", "tow_lock", "tow_pulse", "tow_pulse", "tow_pulse"],
     "expect_tow": true,
+    "tow_crush": {
+      "radius": 6,
+      "approach_gap": 12
+    },
     "hold": ["thrust_back"],
     "wait": 600,
     "maximum_wreck_distance": 400

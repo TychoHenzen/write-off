@@ -27,6 +27,10 @@ function flightProfile_RequiresCompletedRecoveryRoute() {
     ["long_range_scan", "close_pass"]);
   assert.equal(byName.get("scan-pass").expect_scan, true);
   assert.equal(byName.get("tow-near-debris").expect_tow, true);
+  assert.deepEqual(byName.get("tow-near-debris").press,
+    ["long_range_scan", "tow_lock", "tow_pulse", "tow_pulse", "tow_pulse"]);
+  assert.deepEqual(byName.get("tow-near-debris").tow_crush,
+    { radius: 6, approach_gap: 12 });
   assertReturning(byName);
   assertNoPlacement(shots);
 }
