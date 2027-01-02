@@ -2,15 +2,16 @@ using System.Diagnostics;
 using System.Linq;
 using System.Threading.Tasks;
 using Godot;
+using WriteOff.Core.Ring;
 using WriteOff.Core.Saves;
+using WriteOff.Game.Bay;
+using WriteOff.Game.Common;
 using WriteOff.Game.Ring;
 
 namespace WriteOff.Game.Smoke;
 
 internal static class RingReadoutChecks
 {
-    private const int VisibleGrains = 3931;
-
     internal static void ExpectReady(RingField ring)
     {
         var collisions = ring.GetChildren().OfType<StaticBody3D>()
@@ -19,10 +20,12 @@ internal static class RingReadoutChecks
         var visible = ring.GetChildren().OfType<MultiMeshInstance3D>()
             .Where(scatter => scatter.IsVisibleInTree())
             .Sum(scatter => scatter.Multimesh.InstanceCount);
+        var layout = DataFiles.Load<RingLayout>("ring.json");
+        var expectedGrains = layout.Grains(ring.GetParent<BreakingBay>().Story.World.Spots).Count;
 
         SmokeChecks.ExpectEqual(ring.Wrecks.Count, 10, "the wrecks in the ring");
-        SmokeChecks.ExpectEqual(visible, VisibleGrains, "the visible ring debris instances");
-        SmokeChecks.ExpectEqual(collisions, VisibleGrains, "the ring debris collision shapes");
+        SmokeChecks.ExpectEqual(visible, expectedGrains, "the visible ring debris instances");
+        SmokeChecks.ExpectEqual(collisions, expectedGrains, "the ring debris collision shapes");
         SmokeChecks.ExpectEqual(ring.Wrecks.Any(wreck => wreck.Seed == 1), true, "the seed 1 wreck");
     }
 

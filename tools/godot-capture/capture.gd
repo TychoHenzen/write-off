@@ -8,7 +8,7 @@ extends Node
 #
 #   godot --path <copy> res://_capture/capture.tscn -- --shots=<json> --out=<dir>
 #
-# A shot is { "name", "eye", "target", "ship_frame", "shuttle", "beside_wreck",
+# A shot is { "name", "eye", "target", "ship_frame", "shuttle", "shuttle_target", "beside_wreck",
 # "wreck", "rock", "tow_crush", "setup", "impact", "aim_impact", "capture_eye", "press", "hold",
 # "press_held", "finish_press", "wait", "wait_for_ring", "expect_scan",
 # "expect_tow", "expect_tow_released", "flight_waypoints",
@@ -163,8 +163,11 @@ func _place(bay, s) -> void:
 func _set_down(bay, s) -> void:
 	var ring = bay.get_node("Ring")
 	var at: Vector3 = ring.to_global(_v(s.shuttle))
+	var target: Vector3 = ring.global_position
+	if s.has("shuttle_target"):
+		target = ring.to_global(_v(s.shuttle_target))
 	# The last argument is ShuttleState.Flying.
-	bay.get_node("Shuttle").Place(at, ring.global_position, 2)
+	bay.get_node("Shuttle").Place(at, target, 2)
 
 
 # Both the baseline and the candidate register actual WreckBody rigid children

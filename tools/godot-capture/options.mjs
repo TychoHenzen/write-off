@@ -11,6 +11,7 @@ const SHOT_KEYS = new Set([
   "target",
   "ship_frame",
   "shuttle",
+  "shuttle_target",
   "beside_wreck",
   "wreck",
   "rock",
