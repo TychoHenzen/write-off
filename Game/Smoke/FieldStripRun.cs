@@ -25,7 +25,7 @@ public sealed class FieldStripRun(ShuttleHangar hangar, ShuttleNet net)
     /// <summary>What the cockpit says now.</summary>
     public string Notice => hangar.Cockpit.Notice.Text;
 
-    /// <summary>Boards and launches the shuttle, puts it 100 m off the wreck too big to tow, gives the wreck.</summary>
+    /// <summary>Launches the shuttle and stops just over 100 m from the wreck too big to tow.</summary>
     public async Task<WreckBody> Approach(SceneTree tree)
     {
         SmokeGui.SizeWindow(tree, Window);
@@ -35,7 +35,7 @@ public sealed class FieldStripRun(ShuttleHangar hangar, ShuttleNet net)
         var towable = hangar.Ring.Bodies[0];
         var big = hangar.Ring.Bodies[1];
         ExpectEqual(towable.Strip is null && big.Strip is not null, true, "which wreck is too big to tow");
-        hangar.Craft.Place(big.Middle + new Vector3(0, 20, 100), big.Middle, ShuttleState.Flying);
+        hangar.Craft.Place(big.Middle + new Vector3(0, 20, 105), big.Middle, ShuttleState.Flying);
 
         await Tap(tree, UiActions.TowLock);
         ExpectEqual(Notice.StartsWith("Too big to tow"), true, $"the beam's refusal {Notice}");
@@ -49,6 +49,7 @@ public sealed class FieldStripRun(ShuttleHangar hangar, ShuttleNet net)
         Input.ActionPress(UiActions.FieldStrip);
         await PhysicsFrames(tree, CutFrames / 2);
         var point = FieldStripChecks.PartBeingCut(wreck, Notice);
+        FieldStripChecks.ExpectSafeTumbleDistance(hangar.Craft, wreck.Middle, point);
         FieldStripChecks.ExpectCutting(hangar.Craft, net.Rig, point);
         await PhysicsFrames(tree, CutFrames / 2);
         Input.ActionRelease(UiActions.FieldStrip);

@@ -59,7 +59,7 @@
     "before/06-return-flight.png": "8d6e64d8b84f4673c77c264ee0d473fc58066e480c0076220d5ee370935a26d7",
     "before/07-docking.png": "53f27b1379f58138ffb9b0b1c8da149da179ce3f1701f0ed911c8ed2fd34dd4b",
     "before/08-exit-save-reload.png": "d465d061b7ffdfed8732707138015835ed2b212908450fe587c25ed7fa229d4d",
-    "before-telemetry.txt": "2a747826fc9a361ac47782d847730271557735fbe20b25ac0994bd3dbd5e7909",
+    "before-telemetry.txt": "91a859371d2c1d08b93d9c92d65427dd975c2bf37b5839b40a7882f2d205b8bc",
     "before-profile.json": "339b98451f32ed6bcc450d07f27bdd6c8471405293f3d20811ea90ff03261edc",
     "after/00-cold-launch.png": "9bf108f967e42796520b045edb039eeaac1a239ed125f3c749fb996cd95a4dd0",
     "after/01-bay-clearance.png": "4ed2c9d04945888c09ab24f44b803050ca2ae90b2f5977930ea14ccd30e05be0",
@@ -70,7 +70,7 @@
     "after/06-return-flight.png": "d63dc846f099cd0e884cbb866f248f727a1cc2e4d8ce2f0695cd42e5c8c1ff95",
     "after/07-docking.png": "cb4b1736001f78cb78dcbe50a828d4382d2ef0432e1e92ec54b28ee3f7578500",
     "after/08-exit-save-reload.png": "ef4ae6cdb59ffda96d16f1721a90f724687b71ff30c96ee690d26c25317bd040",
-    "after-telemetry.txt": "dc5b63b3f2ebb1ef6a52684f4934724216c12bff5c79631a122c310348157cd8",
+    "after-telemetry.txt": "fc0e1251bcb096a0ca65def226efec8fa36b29dbd69266d769e9ba80c1011c5d",
     "after-profile.json": "3f8aa2cccd2c0a6e6effafad1c6f55ee2e298e17279d57f61b1c4cf64b56181b"
   },
   "save_wire_hashes": {

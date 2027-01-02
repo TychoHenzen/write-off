@@ -15,6 +15,7 @@ public static class FieldStripChecks
     // The glow has to be this wide on screen at about 100 m, in pixels, and the beam this wide where it meets the part.
     private const float GlowPixels = 20;
     private const float BeamPixels = 3;
+    private const float MinimumCutDistance = 90;
 
     // A hit this hard, in m/s, crushes every part where it lands.
     private const float HardHit = 100;
@@ -26,6 +27,13 @@ public static class FieldStripChecks
         return WreckParts.PointOf(wreck, notice["Cutting ".Length..notice.IndexOf(':', StringComparison.Ordinal)]);
     }
 
+    /// <summary>Checks the minimum possible cutting distance regardless of the wreck's rotation.</summary>
+    public static void ExpectSafeTumbleDistance(ShuttleCraft craft, Vector3 wreckMiddle, Vector3 point)
+    {
+        var nearest = craft.GlobalPosition.DistanceTo(wreckMiddle) - point.DistanceTo(wreckMiddle);
+        ExpectAbove(nearest, MinimumCutDistance, "the distance to the part at its nearest rotation, in metres");
+    }
+
     /// <summary>Checks the beam, the glow and the sparks while they cut at <paramref name="point"/>.</summary>
     public static void ExpectCutting(ShuttleCraft craft, CutRig rig, Vector3 point)
     {
@@ -33,7 +41,7 @@ public static class FieldStripChecks
         ExpectEqual(rig.Cutting && rig.Beam.IsVisibleInTree(), true, "whether the beam shows");
         ExpectEqual(rig.Glow.IsVisibleInTree() && rig.Sparks.Emitting, true, "whether the glow and sparks show");
         ExpectBelow(rig.Glow.GlobalPosition.DistanceTo(point), 0.1f, "how far the glow is from the part");
-        ExpectAbove(craft.GlobalPosition.DistanceTo(point), 90, "the distance to the part, in metres");
+        ExpectAbove(craft.GlobalPosition.DistanceTo(point), MinimumCutDistance, "the distance to the part, in metres");
         ExpectEqual(CockpitView.Sees(camera, point), true, "whether the part being cut is in the window");
         ExpectAbove(CockpitView.Pixels(camera, point, rig.Glow.Scale.X), GlowPixels, "the glow's width in pixels");
         var beam = ((CylinderMesh)rig.Beam.Mesh).TopRadius * 2;
