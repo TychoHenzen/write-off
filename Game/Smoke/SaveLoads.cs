@@ -72,6 +72,7 @@ public sealed class SaveLoads(Node root, string folder, BreakingBay first)
         }
 
         var old = Bay;
+        var oldSky = ShadowResourceIdentity.Of(old);
         await SmokeChecks.Tap(tree, "ui_accept");
         await SmokeChecks.PhysicsFrames(tree, 2);
         Bay = root.GetChildren().OfType<BreakingBay>().Single();
@@ -81,6 +82,7 @@ public sealed class SaveLoads(Node root, string folder, BreakingBay first)
         }
 
         SmokeChecks.ExpectEqual(Bay != old, true, "whether the save loaded into a fresh bay");
+        oldSky.ExpectIndependent(Bay);
         SmokeChecks.ExpectEqual(tree.Paused, false, "whether the game is still paused after loading");
         return Bay;
     }
