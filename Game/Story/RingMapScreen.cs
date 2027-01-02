@@ -19,6 +19,7 @@ public partial class RingMapScreen : Control
     private bool _helpShown;
     private MapFrame? _viewFrame;
     private readonly RingMapPointer _pointer = new();
+    private RingMapHeader _header = null!;
     /// <summary>What the map shows now.</summary>
     public IReadOnlyList<MapMark> Marks => _marks;
     internal MapFrame? ViewFrame => _viewFrame;
@@ -29,8 +30,7 @@ public partial class RingMapScreen : Control
     }
     /// <summary>The selected destination, while that target remains in the live world.</summary>
     public MapMark? Selected => _pointer.Selected;
-    internal Vector2 ScreenPoint(MapMark mark) =>
-        MapPlotProjection.ScreenAt(GetViewportRect().Size, PanelShare, Room, _viewFrame!.Value, mark.At);
+    internal Vector2 ScreenPoint(MapMark mark) => Projection().ScreenAt(mark.At);
     /// <summary>The HUD's help text, hidden while the map is up.</summary>
     public Control Help { get; set; } = null!;
     public override void _Ready()
@@ -38,6 +38,7 @@ public partial class RingMapScreen : Control
         MouseFilter = MouseFilterEnum.Stop;
         GetViewport().SizeChanged += QueueRedraw;
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        _header = new RingMapHeader(this);
         Hide();
     }
     /// <summary>Shows the map of <paramref name="band"/> with <paramref name="marks"/>.</summary>
@@ -76,7 +77,8 @@ public partial class RingMapScreen : Control
         var panel = MapPlotProjection.PanelFor(screen, PanelShare);
         DrawRect(panel, PanelColour);
         DrawRect(panel, RingMapHeader.Edge, false, 2);
-        RingMapHeader.Draw(this, panel, _marks, _pointer.Selected);
+        _header.Marks = _marks;
+        _header.Draw(panel, _pointer.Selected);
         if (_marks.Count > 0)
         {
             var plot = new MapPlot(this, panel, Room) { ViewFrame = _viewFrame };
@@ -87,12 +89,11 @@ public partial class RingMapScreen : Control
 
     public override void _GuiInput(InputEvent @event)
     {
-        var projection = new MapPlotProjection(
-            MapPlotProjection.PanelFor(GetViewportRect().Size, PanelShare), Room)
-        { Frame = _viewFrame };
-        _viewFrame = _pointer.Handle(@event, projection, _viewFrame, _marks);
+        _viewFrame = _pointer.Handle(@event, new RingMapPointerContext(Projection(), _viewFrame, _marks));
         AcceptEvent();
         QueueRedraw();
     }
 
+    private MapPlotProjection Projection() =>
+        new(MapPlotProjection.PanelFor(GetViewportRect().Size, PanelShare), Room) { Frame = _viewFrame };
 }

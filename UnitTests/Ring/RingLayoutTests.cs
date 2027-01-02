@@ -35,7 +35,7 @@ public sealed class RingLayoutTests
     [Fact]
     public static void Grains_Shipped_NoneNearAWreck() =>
         Assert.All(Grains, grain => Assert.All(
-            Ring.Wrecks.Select(wreck => Ring.OnBand(wreck.Position)),
+            Ring.Wrecks.Select(wreck => Ring.Debris.OnBand(wreck.Position)).ToList(),
             spot => Assert.True(Vector3.Distance(spot, grain.Position) > Ring.Debris.Clearance)));
 
     [Fact]
@@ -81,7 +81,7 @@ public sealed class RingLayoutTests
         var grains = Ring.Grains(story);
 
         Assert.All(grains, grain => Assert.All(
-            story.Select(wreck => Ring.OnBand(wreck.Position)),
+            story.Select(wreck => Ring.Debris.OnBand(wreck.Position)).ToList(),
             spot => Assert.True(Vector3.Distance(spot, grain.Position) > Ring.Debris.Clearance)));
     }
 }

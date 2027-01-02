@@ -30,7 +30,6 @@ public partial class ShuttleHud : CanvasLayer
     [Export]
     public Label LongRange { get; set; } = null!;
 
-    /// <summary>The drawing of the wreck's silhouette under the long-range readings.</summary>
     [Export]
     public SilhouetteView Outline { get; set; } = null!;
 
@@ -85,8 +84,8 @@ public partial class ShuttleHud : CanvasLayer
     {
         var speed = _craft!.Velocity.Length();
         var waypoint = Waypoint.Length == 0 ? "" : $"    waypoint {Waypoint}";
-        Status.Text = Wording.Invariant(
-            $"{ShuttleTrip.Where(_state)}    {speed:0.0} m/s    fuel used {_craft.FuelUsed:0.0} kg{StatusTail}{waypoint}");
+        var flight = $"{ShuttleTrip.Where(_state)}    {speed:0.0} m/s    fuel used {_craft.FuelUsed:0.0} kg";
+        Status.Text = Wording.Invariant($"{flight}{StatusTail}{waypoint}");
         _noticeLeft -= delta;
         Notice.Visible = _noticeLeft > 0;
     }

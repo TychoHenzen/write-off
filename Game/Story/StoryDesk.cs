@@ -31,7 +31,6 @@ public partial class StoryDesk : Node
     /// <summary>The ring map, shown while the player has it open.</summary>
     public RingMapScreen Map { get; } = new();
     public MapMark? ShuttleWaypoint => _shuttle?.Waypoint;
-
     /// <summary>The desk for <paramref name="world"/>, added to <paramref name="bay"/>, its map on screen.</summary>
     public static StoryDesk Open(BreakingBay bay, StoryWorld world)
     {
@@ -55,7 +54,6 @@ public partial class StoryDesk : Node
 
     /// <summary>Starts the story over in <paramref name="world"/>: nothing is read, no place is marked.</summary>
     public void Reset(StoryWorld world) => (World, Log) = (world, new StoryLog(world.Story));
-
     /// <summary>Notes that the player read <paramref name="papers"/>, and tells them what the words name.</summary>
     public void Read(IReadOnlyList<string>? papers)
     {
@@ -70,7 +68,6 @@ public partial class StoryDesk : Node
             _bay.Hud.ShowRescue(StoryNotice.Of(World.Story, read), World.Story.NoticeSeconds);
         }
     }
-
     /// <summary>Opens the ring map from a station page.</summary>
     public void OpenMap() => _mapInput.Handle(new InputEventAction { Action = UiActions.RingMap, Pressed = true });
 

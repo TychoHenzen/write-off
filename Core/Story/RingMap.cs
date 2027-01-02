@@ -6,28 +6,30 @@ namespace WriteOff.Core.Story;
 /// <summary>What the ring map shows: the station, the wrecks adrift and every place a fragment has named.</summary>
 public static class RingMap
 {
+    public sealed record Snapshot(
+        RingLayout Layout,
+        IReadOnlyList<AdriftWreck> Adrift,
+        StoryLog Log,
+        IReadOnlyList<AdriftWreck> AnchorWrecks);
+
     /// <summary>
-    /// The station, then each of <paramref name="adrift"/>, then each place the player was told of. A wreck the jaws
+    /// The station, then each adrift wreck, then each place the player was told of. A wreck the jaws
     /// took home is no longer adrift, so the caller leaves it out and the map no longer marks it.
     /// </summary>
-    public static IReadOnlyList<MapMark> Of(
-        RingLayout layout,
-        IEnumerable<AdriftWreck> adrift,
-        StoryLog log,
-        IEnumerable<AdriftWreck>? anchorWrecks = null)
+    public static IReadOnlyList<MapMark> Of(Snapshot snapshot)
     {
-        var live = adrift.ToList();
-        var physical = live.Concat(anchorWrecks ?? []).ToList();
+        var live = snapshot.Adrift;
+        var physical = live.Concat(snapshot.AnchorWrecks).ToList();
         return
         [
-            new(MapMarkKind.Station, "Station", "station", Across(-layout.Origin)),
+            new(MapMarkKind.Station, "Station", "station", Across(-snapshot.Layout.Origin)),
             .. live.Select(wreck => new MapMark(MapMarkKind.Wreck, "Wreck", $"wreck:{wreck.Seed}", Across(wreck.At))),
-            .. log.Places.Select(place => new MapMark(
+            .. snapshot.Log.Places.Select(place => new MapMark(
                 MapMarkKind.Place,
                 place.Name,
                 $"place:{place.Id}",
                 Across(physical.FirstOrDefault(wreck => wreck.Seed == place.Spot.Seed)?.At
-                    ?? layout.OnBand(place.Spot).Position))),
+                    ?? snapshot.Layout.Debris.OnBand(place.Spot).Position))),
         ];
     }
 
@@ -36,7 +38,7 @@ public static class RingMap
     /// is the ring before any wreck has left it.
     /// </summary>
     public static IReadOnlyList<AdriftWreck> InFiles(RingLayout layout, StoryWorld world) =>
-        [.. layout.Wrecks.Concat(world.Spots).Select(layout.OnBand)
+        [.. layout.Wrecks.Concat(world.Spots).Select(layout.Debris.OnBand)
             .Select(spot => new AdriftWreck(spot.Seed, spot.Position))];
 
     /// <summary>
@@ -57,11 +59,11 @@ public static class RingMap
         var steps = 32;
         var outer = Enumerable.Range(0, steps + 1)
             .Select(step => new Vector2(half.X, -half.Y + (half.Y * 2 * step / steps)))
-            .Select(point => layout.OnBand(new Vector3(point.X, 0, point.Y)))
+            .Select(point => layout.Debris.OnBand(new Vector3(point.X, 0, point.Y)))
             .Select(point => new Vector2(point.X, point.Z));
         var inner = Enumerable.Range(0, steps + 1)
             .Select(step => new Vector2(-half.X, half.Y - (half.Y * 2 * step / steps)))
-            .Select(point => layout.OnBand(new Vector3(point.X, 0, point.Y)))
+            .Select(point => layout.Debris.OnBand(new Vector3(point.X, 0, point.Y)))
             .Select(point => new Vector2(point.X, point.Z));
         return MapRegion.Polygon([.. outer, .. inner]);
     }

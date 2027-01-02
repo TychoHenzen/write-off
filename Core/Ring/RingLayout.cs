@@ -21,11 +21,5 @@ public sealed record RingLayout : ITunables
 
     /// <summary>The ring's grains, clear of each wreck of the file and of each of <paramref name="beside"/>.</summary>
     public IReadOnlyList<Grain> Grains(IEnumerable<WreckSpot> beside) =>
-        Debris.Scatter([.. Wrecks.Concat(beside).Select(wreck => OnBand(wreck.Position))]);
-
-    /// <summary>Maps a radial and along-band position onto the planet-centred annular sector.</summary>
-    public Vector3 OnBand(Vector3 flat) => Debris.OnBand(flat);
-
-    /// <summary>The wreck spot in the same curved coordinate frame as the physical ring.</summary>
-    public WreckSpot OnBand(WreckSpot spot) => spot with { Position = OnBand(spot.Position) };
+        Debris.Scatter([.. Wrecks.Concat(beside).Select(wreck => Debris.OnBand(wreck.Position))]);
 }

@@ -21,20 +21,30 @@ public static class MouseLook
     /// </summary>
     public static Vector2 Travel(InputEvent @event)
     {
-        if (@event.IsActionPressed(UiActions.ReleaseMouse))
+        if (IsReleased(@event))
         {
-            Input.MouseMode = Input.MouseModeEnum.Visible;
+            Release();
             return Vector2.Zero;
         }
 
+        CaptureOnClick(@event);
+        return Motion(@event);
+    }
+
+    private static bool IsReleased(InputEvent @event) => @event.IsActionPressed(UiActions.ReleaseMouse);
+
+    private static void Release() => Input.MouseMode = Input.MouseModeEnum.Visible;
+
+    private static void CaptureOnClick(InputEvent @event)
+    {
         if (@event is InputEventMouseButton { Pressed: true })
         {
             Input.MouseMode = Held;
         }
-
-        return (Input.MouseMode == Input.MouseModeEnum.Captured || DisplayServer.GetName() == "headless") &&
-            @event is InputEventMouseMotion motion
-            ? motion.ScreenRelative
-            : Vector2.Zero;
     }
+
+    private static Vector2 Motion(InputEvent @event) =>
+        Input.MouseMode == Input.MouseModeEnum.Captured || DisplayServer.GetName() == "headless"
+            ? (@event as InputEventMouseMotion)?.ScreenRelative ?? Vector2.Zero
+            : Vector2.Zero;
 }

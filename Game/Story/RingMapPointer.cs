@@ -7,6 +7,11 @@ using WriteOff.Game.Common;
 
 namespace WriteOff.Game.Story;
 
+internal readonly record struct RingMapPointerContext(
+    MapPlotProjection Projection,
+    MapFrame? Frame,
+    IReadOnlyList<MapMark> Marks);
+
 internal sealed class RingMapPointer
 {
     private Vector2? _dragStart;
@@ -22,32 +27,29 @@ internal sealed class RingMapPointer
         }
     }
 
-    public MapFrame? Handle(
-        InputEvent input,
-        MapPlotProjection projection,
-        MapFrame? frame,
-        IReadOnlyList<MapMark> marks)
+    public MapFrame? Handle(InputEvent input, RingMapPointerContext context) => input switch
     {
-        if (input is InputEventMouseButton button && button.ButtonIndex == MouseButton.Left)
+        InputEventMouseButton { ButtonIndex: MouseButton.Left } button => HandleLeft(button, context),
+        InputEventMouseButton wheel when context.Frame is { } frame => Zoom(wheel, context.Projection, frame),
+        InputEventMouseMotion motion => Pan(motion, context),
+        _ => context.Frame
+    };
+
+    private MapFrame? HandleLeft(InputEventMouseButton button, RingMapPointerContext context)
+    {
+        LeftButton(button, context.Projection, context.Marks);
+        return context.Frame;
+    }
+
+    private MapFrame? Pan(InputEventMouseMotion motion, RingMapPointerContext context)
+    {
+        if (context.Frame is not { } frame || _dragStart is not { } start)
         {
-            LeftButton(button, projection, marks);
+            return context.Frame;
         }
 
-        if (input is InputEventMouseButton wheel && frame is { } current)
-        {
-            frame = Zoom(wheel, projection, current);
-        }
-
-        if (input is InputEventMouseMotion motion && frame is { } view && _dragStart is { } start)
-        {
-            _dragMoved |= start.DistanceTo(motion.Position) >= 8;
-            if (_dragMoved)
-            {
-                frame = view.Pan(motion.Relative.ToNumerics());
-            }
-        }
-
-        return frame;
+        _dragMoved |= start.DistanceTo(motion.Position) >= 8;
+        return _dragMoved ? frame.Pan(motion.Relative.ToNumerics()) : frame;
     }
 
     private void LeftButton(

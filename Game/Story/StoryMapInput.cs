@@ -34,7 +34,11 @@ internal sealed class StoryMapInput(StoryDesk desk, WriteOff.Core.Ring.RingLayou
     private IReadOnlyList<MapMark> Marks()
     {
         var adrift = shuttle.Adrift(ring, desk.World);
-        var marks = RingMap.Of(ring, RingMap.Scattered(desk.World, adrift), desk.Log, adrift);
+        var marks = RingMap.Of(new RingMap.Snapshot(
+            ring,
+            RingMap.Scattered(desk.World, adrift),
+            desk.Log,
+            adrift));
         return shuttle.Flying ? [.. marks, RingMap.ShuttleAt(shuttle.InRing, shuttle.HeadingRadians)] : marks;
     }
 

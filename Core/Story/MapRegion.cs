@@ -6,7 +6,13 @@ namespace WriteOff.Core.Story;
 public readonly record struct MapRegion(Vector2 Low, Vector2 High, IReadOnlyList<Vector2>? Boundary = null)
 {
     /// <summary>The boundary points, going round.</summary>
-    public IReadOnlyList<Vector2> Corners => Boundary ?? [Low, new Vector2(High.X, Low.Y), High, new Vector2(Low.X, High.Y)];
+    public IReadOnlyList<Vector2> Corners => Boundary ??
+    [
+        Low,
+        new Vector2(High.X, Low.Y),
+        High,
+        new Vector2(Low.X, High.Y)
+    ];
 
     /// <summary>A region with a sampled outline.</summary>
     public static MapRegion Polygon(IReadOnlyList<Vector2> points) =>

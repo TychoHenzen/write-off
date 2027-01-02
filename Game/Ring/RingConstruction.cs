@@ -26,7 +26,7 @@ internal sealed class RingConstruction
         _layout = DataFiles.Load<RingLayout>("ring.json");
         _wrecker = Wrecker.Loaded(ring.Art, ring.GetParent<BreakingBay>().Berth.Yard);
         _worldSpots = _wrecker.World.Spots;
-        _original = [.. _layout.Wrecks.Concat(_worldSpots).Select(_layout.OnBand)];
+        _original = [.. _layout.Wrecks.Concat(_worldSpots).Select(_layout.Debris.OnBand)];
         _budget = budget;
         var furthest = _original.Max(spot => spot.Position.Length());
         // Leave a margin outside the debris diagonal and authored wreck positions, including whole hauler hulls.
@@ -36,13 +36,15 @@ internal sealed class RingConstruction
     public Vector3 Origin => _layout.Origin.ToGodot();
     public int NextSeed => _original.Max(spot => spot.Seed) + 1;
     public float ApproachRadius { get; }
-    public RingWreck Fresh(int seed) => _wrecker.Build(_layout.OnBand(_layout.Wrecks[0] with { Seed = seed }));
+    public RingWreck Fresh(int seed) =>
+        _wrecker.Build(_layout.Debris.OnBand(_layout.Wrecks[0] with { Seed = seed }));
 
     public async Task Build(IReadOnlyList<int>? savedSeeds, Action<WreckBody, int>? restore)
     {
         await BuildGrains();
         var spots = savedSeeds is null
-            ? _original : savedSeeds.Select(seed => _layout.OnBand(_layout.Wrecks[0] with { Seed = seed })).ToList();
+            ? _original
+            : savedSeeds.Select(seed => _layout.Debris.OnBand(_layout.Wrecks[0] with { Seed = seed })).ToList();
         for (var index = 0; index < spots.Count; index++)
         {
             var ready = await _wrecker.BuildAsync(spots[index], _ring, _budget);

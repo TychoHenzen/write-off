@@ -24,26 +24,9 @@ public static class RingMapAdriftCheck
         SmokeChecks.ExpectEqual(WreckMarks(bay), scattered.Count, "the wreck marks in the ring");
         var target = scattered[0];
         var targetMark = bay.Story.Map.Marks.Single(mark => mark.Id == $"wreck:{target.Seed}");
-        var station = bay.Story.Map.Marks.Single(mark => mark.Kind == MapMarkKind.Station);
-        SmokeChecks.ExpectBelow((station.At - new System.Numerics.Vector2(-ring.GlobalPosition.X, -ring.GlobalPosition.Z)).Length(),
-            0.01f, "the station shares the map coordinate frame");
-        SmokeChecks.ExpectBelow((targetMark.At - new System.Numerics.Vector2(
-            target.Middle.X - ring.GlobalPosition.X, target.Middle.Z - ring.GlobalPosition.Z)).Length(),
-            0.01f, "the live wreck shares the map coordinate frame");
+        ExpectCoordinateParity(bay, ring, targetMark, target);
         await SmokeChecks.PhysicsFrames(tree, 2);
-        var targetAt = bay.Story.Map.ScreenPoint(targetMark);
-        tree.Root.PushInput(new InputEventMouseButton
-        {
-            ButtonIndex = MouseButton.Left,
-            Pressed = true,
-            Position = targetAt
-        }, true);
-        tree.Root.PushInput(new InputEventMouseButton
-        {
-            ButtonIndex = MouseButton.Left,
-            Pressed = false,
-            Position = targetAt
-        }, true);
+        Select(bay, tree, targetMark);
         SmokeChecks.ExpectEqual(bay.Story.Map.Selected?.Id, targetMark.Id, "selecting a live wreck");
 
         ring.Take(target);
@@ -54,6 +37,31 @@ public static class RingMapAdriftCheck
         SmokeChecks.ExpectEqual(bay.Story.ShuttleWaypoint, null, "removed wreck waypoint clears");
         await SmokeChecks.Tap(tree, UiActions.RingMap);
     }
+
+    private static void ExpectCoordinateParity(BreakingBay bay, RingField ring, MapMark targetMark, WreckBody target)
+    {
+        var station = bay.Story.Map.Marks.Single(mark => mark.Kind == MapMarkKind.Station);
+        var stationAt = new System.Numerics.Vector2(-ring.GlobalPosition.X, -ring.GlobalPosition.Z);
+        var wreckAt = new System.Numerics.Vector2(
+            target.Middle.X - ring.GlobalPosition.X,
+            target.Middle.Z - ring.GlobalPosition.Z);
+        SmokeChecks.ExpectBelow((station.At - stationAt).Length(), 0.01f, "station map coordinate parity");
+        SmokeChecks.ExpectBelow((targetMark.At - wreckAt).Length(), 0.01f, "wreck map coordinate parity");
+    }
+
+    private static void Select(BreakingBay bay, SceneTree tree, MapMark target)
+    {
+        var at = bay.Story.Map.ScreenPoint(target);
+        tree.Root.PushInput(Button(true, at), true);
+        tree.Root.PushInput(Button(false, at), true);
+    }
+
+    private static InputEventMouseButton Button(bool pressed, Vector2 at) => new()
+    {
+        ButtonIndex = MouseButton.Left,
+        Pressed = pressed,
+        Position = at
+    };
 
     private static int WreckMarks(BreakingBay bay) =>
         bay.Story.Map.Marks.Count(mark => mark.Kind == MapMarkKind.Wreck);

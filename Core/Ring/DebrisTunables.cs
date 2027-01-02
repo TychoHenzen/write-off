@@ -42,6 +42,9 @@ public sealed record DebrisTunables
         return new Vector3(radius * MathF.Sin(angle), flat.Y, radius * MathF.Cos(angle) - Radius);
     }
 
+    /// <summary>The wreck spot in the same curved coordinate frame as the physical ring.</summary>
+    public WreckSpot OnBand(WreckSpot spot) => spot with { Position = OnBand(spot.Position) };
+
     internal IEnumerable<string> Problems() =>
         TuningChecks.Positive("debris.count", Count)
             .Concat(TuningChecks.Positive("debris.band", Band))

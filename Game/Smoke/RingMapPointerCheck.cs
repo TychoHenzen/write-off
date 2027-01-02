@@ -39,13 +39,19 @@ internal static class RingMapPointerCheck
 
     private static void ClickAndDrag(SceneTree tree, Vector2 start, Vector2 end)
     {
-        ClickButton(tree, MouseButton.Left, true, start);
+        Send(tree, Button(true, start));
         tree.Root.PushInput(new InputEventMouseMotion { Position = end, Relative = end - start }, true);
-        ClickButton(tree, MouseButton.Left, false, end);
+        Send(tree, Button(false, end));
     }
 
     private static void Click(SceneTree tree, Vector2 at) => ClickAndDrag(tree, at, at);
 
-    private static void ClickButton(SceneTree tree, MouseButton button, bool pressed, Vector2 at) =>
-        tree.Root.PushInput(new InputEventMouseButton { ButtonIndex = button, Pressed = pressed, Position = at }, true);
+    private static InputEventMouseButton Button(bool pressed, Vector2 at) => new()
+    {
+        ButtonIndex = MouseButton.Left,
+        Pressed = pressed,
+        Position = at
+    };
+
+    private static void Send(SceneTree tree, InputEvent input) => tree.Root.PushInput(input, true);
 }

@@ -1,9 +1,7 @@
 using System;
 using System.IO;
-using System.Linq;
 using System.Threading.Tasks;
 using Godot;
-using WriteOff.Core.Saves;
 using WriteOff.Game.Bay;
 using WriteOff.Game.Common;
 using WriteOff.Game.Saves;
@@ -35,7 +33,7 @@ public partial class SaveSmoke : Node
         _loads = new SaveLoads(this, _folder, Bay);
         SaveLoads.Desk(Bay).Folder = _folder;
         var saved = await SaveMidBreak(tree);
-        await ExpectLoaded(tree, saved);
+        await SaveLoadChecks.ExpectLoaded(tree, _loads, saved);
         var older = await _loads.Pick(1);
         SmokeChecks.ExpectEqual(SaveRuns.Cuts(older), 0, "the parts changed in the save from before the cuts");
         SmokeChecks.ExpectEqual(older.Stores.Today.Number, 2, "the day of the save from before the cuts");
@@ -64,32 +62,6 @@ public partial class SaveSmoke : Node
         SmokeChecks.ExpectEqual(new SaveFolder(_folder).List().Count, 2, "the saves kept, the earlier one too");
         return saved;
     }
-
-    // Loaded into a fresh game, the cuts and pieces are the saved ones at once and after the bins have settled.
-    private async Task ExpectLoaded(SceneTree tree, BayTold saved)
-    {
-        var expectedRing = RingSaves.Of(SaveLoads.Desk(Bay).Ring);
-        var expectedChanges = SaveJson.Write(BaySaves.Of(Bay).Changes);
-        var loaded = await _loads.InAFreshGame();
-        loaded.Story.OpenMap();
-        SmokeChecks.ExpectEqual(loaded.Story.Map.Marks.Any(mark => mark.Id == "place:beacon"), true,
-            "the known beacon clue after save and reload");
-        SmokeChecks.ExpectEqual(loaded.Story.Map.Marks.Any(mark => mark.Id == "place:tally"), false,
-            "the undiscovered tally stays hidden after save and reload");
-        loaded.Story.OpenMap();
-        SmokeChecks.ExpectEqual(SaveJson.Write(BaySaves.Of(loaded).Changes), expectedChanges,
-            "the original docking remains the base of the re-saved cut record");
-        var loadedRing = RingSaves.Of(SaveLoads.Desk(loaded).Ring);
-        SmokeChecks.ExpectEqual(loadedRing?.Wrecks.Count, expectedRing?.Wrecks.Count, "the ring wrecks after loading");
-        SmokeChecks.ExpectEqual(RingSeeds(loadedRing), RingSeeds(expectedRing), "the ring wreck seeds after loading");
-        saved.ExpectSameAs(BayTold.Of(loaded), 0.05f);
-        await SmokeChecks.PhysicsFrames(tree, SettleFrames);
-        saved.ExpectSameAs(BayTold.Of(loaded), 0.5f);
-        SmokeChecks.ExpectEqual(SaveRuns.Signs(loaded), saved.Signs, "the signs of the bins after loading");
-    }
-
-    private static string RingSeeds(SavedRing? ring) =>
-        ring is null ? string.Empty : string.Join(",", ring.Wrecks.Select(wreck => wreck.Seed));
 
     // With the jaws let go, what is in the bins is all that is left of the wreck.
     private async Task ExpectEmptyJawsLoad(SceneTree tree)

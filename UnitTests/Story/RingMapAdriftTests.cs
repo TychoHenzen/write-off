@@ -19,7 +19,7 @@ public sealed class RingMapAdriftTests
         var taken = Adrift[0];
         var left = Adrift.Where(wreck => wreck != taken).ToList();
 
-        var marks = RingMap.Of(Storied.Ring, left, new StoryLog(Storied.Story));
+        var marks = RingMap.Of(new RingMap.Snapshot(Storied.Ring, left, new StoryLog(Storied.Story), []));
 
         Assert.Equal(Adrift.Count - 1, marks.Count(mark => mark.Kind == MapMarkKind.Wreck));
         var where = new Vector2(taken.At.X, taken.At.Z);
