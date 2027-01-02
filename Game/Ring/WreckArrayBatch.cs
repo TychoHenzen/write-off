@@ -22,6 +22,12 @@ internal static class WreckArrayBatch
             return null;
         }
 
+        return BuildMesh(arrays, items, surfaces.Key.Material);
+    }
+
+    private static ArrayMesh BuildMesh(
+        IReadOnlyList<MeshArrays> arrays, IReadOnlyList<WreckSurface> items, Material? material)
+    {
         var joined = new MeshArrays();
         joined.Resize((int)Mesh.ArrayType.Max);
         for (var slot = 0; slot < (int)Mesh.ArrayType.Custom0; slot++)
@@ -37,7 +43,7 @@ internal static class WreckArrayBatch
 
         var mesh = new ArrayMesh();
         mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, joined);
-        mesh.SurfaceSetMaterial(0, surfaces.Key.Material);
+        mesh.SurfaceSetMaterial(0, material);
         return mesh;
     }
 
