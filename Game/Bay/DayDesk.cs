@@ -61,13 +61,8 @@ public sealed class DayDesk(StationStores stores, PageScreen screen, DayPages pa
     {
         Page = page;
         _quote.Clear();
-        if (page == DayPage.Tender)
-        {
-            _quote.Show(Cursors.SelectedHazmatBuyer);
-            return;
-        }
-
-        screen.Open(DayPageContent.Of(page, new DayPageContext(stores, this, pages)));
+        screen.Open(page == DayPage.Tender ? _quote.Render(Cursors.SelectedHazmatBuyer) :
+            DayPageContent.Of(page, new DayPageContext(stores, this, pages)));
     }
 
     /// <summary>Moves the cursor of the supply screen or of the catalogue, whichever is up.</summary>
@@ -87,13 +82,8 @@ public sealed class DayDesk(StationStores stores, PageScreen screen, DayPages pa
     /// </summary>
     public void Report(string news)
     {
-        if (Page == DayPage.Tender)
-        {
-            _quote.Show(Cursors.SelectedHazmatBuyer, news);
-            return;
-        }
-
-        screen.Open(DayPageContent.WithNotice(Page, new DayPageContext(stores, this, pages), news));
+        screen.Open(Page == DayPage.Tender ? _quote.Render(Cursors.SelectedHazmatBuyer, news) :
+            DayPageContent.WithNotice(Page, new DayPageContext(stores, this, pages), news));
     }
 
     internal TenderQuote? ConfirmSale() => _quote.Confirm(Cursors.SelectedHazmatBuyer);

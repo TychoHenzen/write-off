@@ -8,7 +8,7 @@ internal sealed class TenderQuoteDesk(StationStores stores, PageScreen screen, D
 {
     private TenderQuote? _visible;
 
-    public void Show(HazmatBuyer buyer, string notice = "") => Show(Current(buyer), notice);
+    public PageText Render(HazmatBuyer buyer, string notice = "") => Render(Current(buyer), notice);
 
     public TenderQuote? Confirm(HazmatBuyer buyer)
     {
@@ -18,7 +18,7 @@ internal sealed class TenderQuoteDesk(StationStores stores, PageScreen screen, D
             return current;
         }
 
-        Show(current, "Stock or prices changed. Check the updated quote, then sell again.");
+        screen.Open(Render(current, "Stock or prices changed. Check the updated quote, then sell again."));
         return null;
     }
 
@@ -27,9 +27,9 @@ internal sealed class TenderQuoteDesk(StationStores stores, PageScreen screen, D
     private TenderQuote Current(HazmatBuyer buyer) =>
         pages.Quote(stores.Today, ReportStock.Of(stores.Bay.Drops.Reports), buyer);
 
-    private void Show(TenderQuote quote, string notice)
+    private PageText Render(TenderQuote quote, string notice)
     {
         _visible = quote;
-        screen.Open(pages.Tender(quote.Today, quote.InBay, quote.Buyer) with { Notice = notice });
+        return pages.Tender(quote.Today, quote.InBay, quote.Buyer) with { Notice = notice };
     }
 }
