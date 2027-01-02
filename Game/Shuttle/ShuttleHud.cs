@@ -83,7 +83,8 @@ public partial class ShuttleHud : CanvasLayer
     {
         var speed = _craft!.Velocity.Length();
         var waypoint = Waypoint.Length == 0 ? "" : $"    waypoint {Waypoint}";
-        var flight = $"{ShuttleTrip.Where(_state)}    {speed:0.0} m/s    fuel used {_craft.FuelUsed:0.0} kg";
+        var flight = Wording.Invariant(
+            $"{ShuttleTrip.Where(_state)}    {speed:0.0} m/s    fuel used {_craft.FuelUsed:0.0} kg");
         Status.Text = Wording.Invariant($"{flight}{StatusTail}{waypoint}");
         _noticeLeft -= delta;
         Notice.Visible = _noticeLeft > 0;
