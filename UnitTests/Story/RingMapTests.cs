@@ -32,7 +32,9 @@ public sealed class RingMapTests
 
         var beacon = Storied.Story.AnchorOf("beacon");
         Assert.Equal(beacon.Name, mark.Label);
-        Assert.Equal(new Vector2(beacon.Spot.Position.X, beacon.Spot.Position.Z), mark.At);
+        var physical = Storied.Ring.OnBand(beacon.Spot).Position;
+        Assert.Equal(new Vector2(physical.X, physical.Z), mark.At);
+        Assert.Equal($"place:{beacon.Id}", mark.Id);
     }
 
     [Fact]
@@ -86,6 +88,7 @@ public sealed class RingMapTests
 
         Assert.Equal(MapMarkKind.Shuttle, mark.Kind);
         Assert.Equal(new Vector2(-700, 710), mark.At);
+        Assert.Equal("shuttle", mark.Id);
     }
 
     [Fact]
@@ -93,7 +96,19 @@ public sealed class RingMapTests
     {
         var band = RingMap.Band(Storied.Ring);
 
-        Assert.Equal(new Vector2(-Storied.Ring.Debris.Band.X, -Storied.Ring.Debris.Band.Z) / 2, band.Low);
-        Assert.Equal(-band.Low, band.High);
+        Assert.True(band.Corners.Count > 4);
+        var radii = band.Corners.Select(point => MathF.Sqrt(
+            point.X * point.X + (point.Y + Storied.Ring.Debris.Radius) * (point.Y + Storied.Ring.Debris.Radius)));
+        Assert.Equal(Storied.Ring.Debris.Radius - Storied.Ring.Debris.Band.X / 2, radii.Min(), 2);
+        Assert.Equal(Storied.Ring.Debris.Radius + Storied.Ring.Debris.Band.X / 2, radii.Max(), 2);
     }
+
+    [Fact]
+    public static void Of_AdriftWrecks_UsesStableSeedIdsEvenWhenLabelsMatch() =>
+        Assert.Equal(
+            Storied.Ring.Wrecks.Select(wreck => wreck.Seed)
+                .Concat(World.Hosts.Where(host => host.Anchor is null).Select(host => host.Spot.Seed))
+                .Select(seed => $"wreck:{seed}").Order(),
+            Marks(new StoryLog(Storied.Story))
+                .Where(mark => mark.Kind == MapMarkKind.Wreck).Select(mark => mark.Id).Order());
 }

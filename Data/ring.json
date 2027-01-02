@@ -18,6 +18,7 @@
     "seed": 11,
     "count": 4000,
     "band": { "x": 1600, "y": 60, "z": 1600 },
+    "radius": 2200,
     "smallest": 0.4,
     "largest": 9,
     "ice_share": 0.35,

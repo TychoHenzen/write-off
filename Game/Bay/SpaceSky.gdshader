@@ -5,10 +5,10 @@
 shader_type sky;
 
 uniform vec3 space_color : source_color = vec3(0.002, 0.003, 0.006);
-uniform vec3 planet_direction = vec3(-0.4037, 0.1794, 0.8971);
+uniform vec3 planet_direction = vec3(0.0, 0.0, -1.0);
 uniform float planet_angular_radius = 0.45;
 // The ring plane's normal, which is also the planet's axis.
-uniform vec3 ring_pole = vec3(0.3518, 0.9356, -0.0288);
+uniform vec3 ring_pole = vec3(0.0, 1.0, 0.0);
 uniform vec3 planet_light : source_color = vec3(0.86, 0.69, 0.5);
 uniform vec3 planet_dark : source_color = vec3(0.45, 0.29, 0.21);
 uniform float planet_night = 0.012;

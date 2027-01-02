@@ -22,16 +22,20 @@ public sealed class RingLayoutTests
         Assert.InRange(Grains.Count, Ring.Debris.Count * 9 / 10, Ring.Debris.Count);
 
     [Fact]
-    public static void Grains_Shipped_AllInsideTheBand() =>
-        Assert.All(Grains, grain => Assert.True(
-            Vector3.Abs(grain.Position) is var reach && reach.X <= Ring.Debris.Band.X / 2
-                && reach.Y <= Ring.Debris.Band.Y / 2 && reach.Z <= Ring.Debris.Band.Z / 2,
-            $"{grain.Position} is outside the band"));
+    public static void Grains_Shipped_AllInsideTheCurvedAnnulus() =>
+        Assert.All(Grains, grain =>
+        {
+            var radial = MathF.Sqrt(MathF.Pow(grain.Position.X, 2) + MathF.Pow(grain.Position.Z + Ring.Debris.Radius, 2));
+            var along = MathF.Atan2(grain.Position.X, grain.Position.Z + Ring.Debris.Radius) * Ring.Debris.Radius;
+            Assert.InRange(radial, Ring.Debris.Radius - Ring.Debris.Band.X / 2, Ring.Debris.Radius + Ring.Debris.Band.X / 2);
+            Assert.InRange(MathF.Abs(grain.Position.Y), 0, Ring.Debris.Band.Y / 2);
+            Assert.InRange(MathF.Abs(along), 0, Ring.Debris.Band.Z / 2);
+        });
 
     [Fact]
     public static void Grains_Shipped_NoneNearAWreck() =>
         Assert.All(Grains, grain => Assert.All(
-            Ring.Wrecks.Select(wreck => wreck.Position),
+            Ring.Wrecks.Select(wreck => Ring.OnBand(wreck.Position)),
             spot => Assert.True(Vector3.Distance(spot, grain.Position) > Ring.Debris.Clearance)));
 
     [Fact]
@@ -50,6 +54,7 @@ public sealed class RingLayoutTests
 
     [Theory]
     [InlineData("\"count\": 4000", "\"count\": 0", "debris.count must be above 0")]
+    [InlineData("\"radius\": 2200", "\"radius\": 0", "debris.radius must be above 0")]
     [InlineData("\"largest\": 9", "\"largest\": 0.1", "debris.largest must not be below debris.smallest")]
     [InlineData("\"ice_share\": 0.35", "\"ice_share\": 2", "debris.ice_share must be from 0 to 1")]
     [InlineData("\"ice_share\": 0.35", "\"ice_share\": -0.5", "debris.ice_share must be from 0 to 1")]
@@ -76,7 +81,7 @@ public sealed class RingLayoutTests
         var grains = Ring.Grains(story);
 
         Assert.All(grains, grain => Assert.All(
-            story.Select(wreck => wreck.Position),
+            story.Select(wreck => Ring.OnBand(wreck.Position)),
             spot => Assert.True(Vector3.Distance(spot, grain.Position) > Ring.Debris.Clearance)));
     }
 }
