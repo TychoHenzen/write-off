@@ -36,7 +36,7 @@ public sealed class RingLayoutTests
         });
 
     [Fact]
-    public static void Grains_Shipped_NoneNearAWreck() => ExpectClearance(Ring.Wrecks);
+    public static void Grains_Shipped_NoneNearAWreck() => ExpectClearance(Grains, Ring.Wrecks);
 
     [Fact]
     public static void Grains_Shipped_SomeIceAndSomeRock() =>
@@ -80,13 +80,13 @@ public sealed class RingLayoutTests
 
         var grains = Ring.Grains(story);
 
-        ExpectClearance(story);
+        ExpectClearance(grains, story);
     }
 
-    private static void ExpectClearance(IEnumerable<WreckSpot> wrecks)
+    private static void ExpectClearance(IReadOnlyList<Grain> grains, IEnumerable<WreckSpot> wrecks)
     {
         var spots = wrecks.Select(wreck => Ring.Debris.OnBand(wreck.Position)).ToList();
-        Assert.All(Grains, grain =>
+        Assert.All(grains, grain =>
             Assert.All(spots, spot => Assert.True(Vector3.Distance(spot, grain.Position) > Ring.Debris.Clearance)));
     }
 }
