@@ -33,6 +33,8 @@ internal static class WreckBatchParity
         var expected = chunk.Parts.SelectMany(part => part.Surfaces()).GroupBy(surface => surface.Key).ToList();
         var nodes = chunk.Root.GetChildren().OfType<MeshInstance3D>().ToList();
         SmokeChecks.ExpectEqual(nodes.Count, expected.Count, "the batch's material groups");
+        SmokeChecks.ExpectEqual(chunk.DirectGroups, expected.Count,
+            "all actual static material groups are joined directly");
         for (var index = 0; index < nodes.Count; index++)
         {
             CheckMaterials(expected[index].Key, nodes[index]);

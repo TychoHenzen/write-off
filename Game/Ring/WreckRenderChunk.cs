@@ -11,12 +11,14 @@ internal sealed class WreckRenderChunk(Node3D root, List<WreckRenderPart> parts)
 {
     private bool _dirty;
 
+    internal int DirectGroups { get; private set; }
     internal IReadOnlyList<WreckRenderPart> Parts => parts;
     internal Node3D Root => root;
 
     public void Build()
     {
         Nodes.Discard(root.GetChildren());
+        DirectGroups = 0;
         foreach (var group in parts.SelectMany(part => part.Surfaces()).GroupBy(surface => surface.Key))
         {
             root.AddChild(Merge(group));
@@ -26,6 +28,7 @@ internal sealed class WreckRenderChunk(Node3D root, List<WreckRenderPart> parts)
     public async Task BuildAsync(RingFrameBudget budget)
     {
         Nodes.Discard(root.GetChildren());
+        DirectGroups = 0;
         foreach (var group in parts.SelectMany(part => part.Surfaces()).GroupBy(surface => surface.Key))
         {
             root.AddChild(Merge(group));
@@ -55,7 +58,26 @@ internal sealed class WreckRenderChunk(Node3D root, List<WreckRenderPart> parts)
         }
     }
 
-    private static MeshInstance3D Merge(IGrouping<WreckSurfaceKey, WreckSurface> surfaces)
+    private MeshInstance3D Merge(IGrouping<WreckSurfaceKey, WreckSurface> surfaces)
+    {
+        var direct = WreckArrayBatch.TryBuild(surfaces);
+        if (direct is not null)
+        {
+            DirectGroups++;
+        }
+
+        var key = surfaces.Key;
+        return new MeshInstance3D
+        {
+            Mesh = direct ?? Append(surfaces),
+            MaterialOverlay = key.Overlay,
+            Layers = key.Layers,
+            CastShadow = key.Shadow,
+        };
+    }
+
+    // Retain the original path for unfamiliar surface formats rather than dropping any vertex attributes.
+    private static ArrayMesh Append(IGrouping<WreckSurfaceKey, WreckSurface> surfaces)
     {
         using var tool = new SurfaceTool();
         tool.Begin(Mesh.PrimitiveType.Triangles);
@@ -64,14 +86,7 @@ internal sealed class WreckRenderChunk(Node3D root, List<WreckRenderPart> parts)
             tool.AppendFrom(surface.Mesh, surface.Index, Transform3D.Identity);
         }
 
-        var key = surfaces.Key;
-        tool.SetMaterial(key.Material);
-        return new MeshInstance3D
-        {
-            Mesh = tool.Commit(),
-            MaterialOverlay = key.Overlay,
-            Layers = key.Layers,
-            CastShadow = key.Shadow,
-        };
+        tool.SetMaterial(surfaces.Key.Material);
+        return tool.Commit();
     }
 }
