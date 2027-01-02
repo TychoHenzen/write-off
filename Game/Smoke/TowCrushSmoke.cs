@@ -50,7 +50,8 @@ public partial class TowCrushSmoke : Node
         SmokeChecks.ExpectAbove(wreck.Damage.Crushed, 0, "the parts crushed by the hit");
         SmokeChecks.ExpectBelow((float)wreck.Damage.Value, (float)before, "the wreck's value after the hit");
         SmokeChecks.ExpectEqual(Readout.Wreck.Text.Contains("Crushed 0 of"), false, "whether it shows a crush");
-        GD.Print($"TOW CRUSH: drift {frames} frames, crushed {wreck.Damage.Crushed}, value {before}->{wreck.Damage.Value}");
+        GD.Print($"TOW CRUSH: drift {frames} frames, crushed {wreck.Damage.Crushed}, " +
+            $"value {before}->{wreck.Damage.Value}");
         SmokeChecks.Pass(this);
     }
 
