@@ -50,6 +50,7 @@ public partial class SaveSmoke : Node
     {
         await StationChecks.EndDays(tree, 1);
         await SaveRuns.FlyOutAndBack(Bay, SaveLoads.Desk(Bay));
+        Bay.Story.Log.Reads(["pods-away"]);
         await SmokeChecks.Tap(tree, UiActions.SaveGame);
         await SmokeChecks.PhysicsFrames(tree, 2);
         SaveRuns.CutAndBin(Bay);
@@ -70,6 +71,12 @@ public partial class SaveSmoke : Node
         var expectedRing = RingSaves.Of(SaveLoads.Desk(Bay).Ring);
         var expectedChanges = SaveJson.Write(BaySaves.Of(Bay).Changes);
         var loaded = await _loads.InAFreshGame();
+        loaded.Story.OpenMap();
+        SmokeChecks.ExpectEqual(loaded.Story.Map.Marks.Any(mark => mark.Id == "place:beacon"), true,
+            "the known beacon clue after save and reload");
+        SmokeChecks.ExpectEqual(loaded.Story.Map.Marks.Any(mark => mark.Id == "place:tally"), false,
+            "the undiscovered tally stays hidden after save and reload");
+        loaded.Story.OpenMap();
         SmokeChecks.ExpectEqual(SaveJson.Write(BaySaves.Of(loaded).Changes), expectedChanges,
             "the original docking remains the base of the re-saved cut record");
         var loadedRing = RingSaves.Of(SaveLoads.Desk(loaded).Ring);

@@ -1,6 +1,8 @@
 using System.Linq;
 using System.Threading.Tasks;
+using WriteOff.Core.Ring;
 using WriteOff.Core.Saves;
+using WriteOff.Game.Common;
 using WriteOff.Game.Ring;
 using WriteOff.Game.Ship;
 
@@ -11,15 +13,18 @@ public static class RingSaves
 {
     /// <summary>The ring now, or null while it has not been flown out to.</summary>
     public static SavedRing? Of(RingField ring) =>
-        ring.IsBuilt ? new SavedRing { NextSeed = ring.NextSeed, Wrecks = [.. ring.Bodies.Select(Of)] } : null;
+        ring.IsBuilt
+            ? new SavedRing { NextSeed = ring.NextSeed, Wrecks = [.. ring.Bodies.Select(Of)], Curved = true }
+            : null;
 
     /// <summary>Puts the wrecks of <paramref name="saved"/> into the ring, which builds it first.</summary>
     public static async Task Apply(RingField ring, SavedRing saved)
     {
-        await ring.RestoreAsync([.. saved.Wrecks.Select(wreck => wreck.Seed)],
-            (body, index) => Give(body, saved.Wrecks[index]));
+        var curved = RingSaveMigration.Curved(saved, DataFiles.Load<RingLayout>("ring.json"));
+        await ring.RestoreAsync([.. curved.Wrecks.Select(wreck => wreck.Seed)],
+            (body, index) => Give(body, curved.Wrecks[index]));
 
-        ring.NextSeed = saved.NextSeed;
+        ring.NextSeed = curved.NextSeed;
     }
 
     private static SavedWreck Of(WreckBody body) => new()

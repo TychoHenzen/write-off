@@ -77,4 +77,17 @@ public sealed class StoryLogTests
 
         Assert.Null(BeaconSeenFrom(log, Storied.Story.NearMetres * 2));
     }
+
+    [Fact]
+    public static void PlaceNear_UsesTheWrecksCurrentPhysicalPose()
+    {
+        var log = new StoryLog(Storied.Story);
+        log.Reads(["pods-away"]);
+        var beacon = Storied.Story.AnchorOf("beacon");
+        var moved = beacon.Spot.Position + new Vector3(500, 0, 0);
+
+        var found = log.PlaceNear(moved, 1, new Dictionary<int, Vector3> { [beacon.Spot.Seed] = moved });
+
+        Assert.Equal(beacon.Id, found?.Id);
+    }
 }
