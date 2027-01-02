@@ -17,7 +17,7 @@ internal static class DayPageContent
             DayPage.Supplies => context.Pages.Supplies(today, context.Desk.Cursors.Supplies),
             DayPage.Catalogue => context.Pages.Catalogue(today, context.Desk.Cursors.Module),
             DayPage.Finds => FindsPage.Of(context.Stores.Bay.Board, today.Stock.Plus(inBay)),
-            _ => context.Pages.Tender(today, inBay, context.Desk.Cursors.SelectedHazmatBuyer),
+            _ => throw new System.ArgumentOutOfRangeException(nameof(page)),
         };
     }
 
@@ -27,10 +27,6 @@ internal static class DayPageContent
         var content = page switch
         {
             DayPage.Catalogue => context.Pages.Catalogue(today, context.Desk.Cursors.Module),
-            DayPage.Tender => context.Pages.Tender(
-                today,
-                ReportStock.Of(context.Stores.Bay.Drops.Reports),
-                context.Desk.Cursors.SelectedHazmatBuyer),
             _ => context.Pages.Supplies(today, context.Desk.Cursors.Supplies),
         };
         return content with { Notice = notice };

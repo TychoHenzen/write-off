@@ -56,8 +56,8 @@ public partial class PageScreen : PanelContainer
         Body.Text = page.Body;
         Body.Visible = page.Cards.Count == 0;
         BuildCards(page);
-        PageActionButtons.Build(Actions, page, action => ActionPressed?.Invoke(action));
         Show();
+        PageActionButtons.Build(Actions, page, action => ActionPressed?.Invoke(action));
     }
 
     private void BuildCards(PageText page)

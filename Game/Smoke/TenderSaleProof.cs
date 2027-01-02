@@ -31,20 +31,43 @@ internal sealed class TenderSaleProof(BreakingBay bay, RigidBody3D benchPlate)
         ExpectVisibleQuote(page, offer, marketRemainder + otherMarket);
         return new ExpectedSale
         {
-            Today = today,
+            Today = bay.Stores.Today,
             Alloy = alloy,
             Offer = offer,
             Board = board,
             Credits = bay.Stores.Today.Credits,
             ExpectedPayout = payout,
+            MarketRemainder = marketRemainder + otherMarket,
+            LiveStock = ReportStock.Of(bay.Drops.Reports).ToArray(),
         };
     }
 
-    public ExpectedSale AddStockAfterQuote(ExpectedSale sale)
+    public ExpectedSale ReadLateStock(ExpectedSale sale)
     {
-        var extra = new StockLot("ferrous", Grade.A, 5);
-        bay.Stores.Track(bay.Stores.Today with { Stock = bay.Stores.Today.Stock.Plus([extra]) });
-        return sale with { ExpectedPayout = sale.ExpectedPayout + sale.Board.Worth(extra) };
+        var live = ReportStock.Of(bay.Drops.Reports).ToArray();
+        var extra = live.Sum(sale.Board.Worth) - sale.LiveStock.Sum(sale.Board.Worth);
+        SmokeChecks.ExpectAbove((float)extra, 0, "market value added by the late sorted plate");
+        return sale with
+        {
+            ExpectedPayout = sale.ExpectedPayout + extra,
+            MarketRemainder = sale.MarketRemainder + extra,
+            LiveStock = live,
+        };
+    }
+
+    public void ExpectRefreshed(ExpectedSale sale, PageScreen page)
+    {
+        var today = bay.Stores.Today;
+        SmokeChecks.ExpectEqual(today.Credits, sale.Credits, "stale click does not pay credits");
+        SmokeChecks.ExpectEqual(today.Stock.Lots.SequenceEqual(sale.Today.Stock.Lots), true,
+            "stale click keeps station stock");
+        SmokeChecks.ExpectEqual(today.FilledOffers.SequenceEqual(sale.Today.FilledOffers), true,
+            "stale click does not fill contract offers");
+        SmokeChecks.ExpectEqual(today.Sales.SequenceEqual(sale.Today.Sales), true, "stale click records no sale");
+        SmokeChecks.ExpectEqual(ReportStock.Of(bay.Drops.Reports).SequenceEqual(sale.LiveStock), true,
+            "stale click does not remove live sorted stock");
+        SmokeChecks.ExpectEqual(page.Notice.Text.Contains("updated quote"), true, "the stale quote notice");
+        ExpectVisibleQuote(page, sale.Offer, sale.MarketRemainder);
     }
 
     public void ExpectResult(ExpectedSale sale, double payout, PageScreen page)
@@ -94,5 +117,7 @@ internal sealed class TenderSaleProof(BreakingBay bay, RigidBody3D benchPlate)
         public required PriceBoard Board { get; init; }
         public required double Credits { get; init; }
         public required double ExpectedPayout { get; init; }
+        public required double MarketRemainder { get; init; }
+        public required StockLot[] LiveStock { get; init; }
     }
 }

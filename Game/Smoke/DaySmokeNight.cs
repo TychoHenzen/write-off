@@ -67,7 +67,7 @@ internal sealed class DaySmokeNight(BreakingBay bay)
     private async Task CancelAndEscape(SceneTree tree, PageScreen page)
     {
         var night = Bay.Stores.Today;
-        await SmokeGui.Click(tree, FindAction(page, "Cancel"));
+        await NightPageChecks.CancelByKeyboard(tree, page);
         SmokeChecks.ExpectEqual(page.IsOpen, false, "whether cancelling the night view closes it");
         SmokeChecks.ExpectEqual(Bay.Stores.Today, night, "the day after cancelling sleep");
         await SmokeChecks.Tap(tree, UiActions.EndDay);

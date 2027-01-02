@@ -9,6 +9,7 @@ internal static class PageActionButtons
 {
     public static void Build(HFlowContainer actions, PageText page, Action<StringName> pressed)
     {
+        var focused = actions.GetChildren().OfType<Button>().FirstOrDefault(button => button.HasFocus())?.Text;
         foreach (var child in actions.GetChildren())
         {
             actions.RemoveChild(child);
@@ -24,10 +25,22 @@ internal static class PageActionButtons
                 FocusMode = Control.FocusModeEnum.All,
                 MouseFilter = Control.MouseFilterEnum.Stop,
             };
+            button.AddThemeStyleboxOverride("focus", FocusStyle());
             button.Pressed += () => pressed(action.Action);
             actions.AddChild(button);
         }
 
-        actions.GetChildren().OfType<Button>().FirstOrDefault(button => !button.Disabled)?.GrabFocus();
+        var enabled = actions.GetChildren().OfType<Button>().Where(button => !button.Disabled).ToList();
+        (enabled.FirstOrDefault(button => button.Text == focused) ?? enabled.FirstOrDefault())?.GrabFocus();
     }
+
+    private static StyleBoxFlat FocusStyle() => new()
+    {
+        DrawCenter = false,
+        BorderColor = new Color(1f, 0.84f, 0.5f),
+        BorderWidthBottom = 2,
+        BorderWidthLeft = 2,
+        BorderWidthRight = 2,
+        BorderWidthTop = 2,
+    };
 }

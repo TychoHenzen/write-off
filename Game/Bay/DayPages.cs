@@ -20,6 +20,9 @@ public sealed class DayPages(TradeTunables trade, Catalogue catalogue, ControlBi
     private readonly ContractBook _contracts = new(trade);
     private readonly StationPower _power = new(DataFiles.Load<PowerTunables>("power.json"));
 
+    internal TenderQuote Quote(StationDay today, System.Collections.Generic.IReadOnlyList<StockLot> inBay,
+        HazmatBuyer buyer) => new(today, inBay, buyer, Board(today), _contracts.Open(today));
+
     /// <summary>The price board of <paramref name="today"/>, with the prices its buyers have been flooded to.</summary>
     public PriceBoard Board(StationDay today) => _tenderPages.Board(today);
 
