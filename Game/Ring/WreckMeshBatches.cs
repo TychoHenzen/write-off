@@ -10,7 +10,7 @@ namespace WriteOff.Game.Ring;
 /// <summary>Renders the intact parts of a ring wreck in exact local-coordinate mesh batches.</summary>
 public sealed class WreckMeshBatches(WreckBody body)
 {
-    private const int PartsPerChunk = 128;
+    internal const int PartsPerChunk = 128;
     private readonly Dictionary<PartId, (WreckRenderPart Part, WreckRenderChunk Chunk)> _parts = [];
 
     internal IEnumerable<WreckRenderChunk> Chunks => _parts.Values.Select(part => part.Chunk).Distinct();
@@ -23,26 +23,23 @@ public sealed class WreckMeshBatches(WreckBody body)
         }
     }
 
-    public async Task BuildAsync(IEnumerable<PartId> ids, RingFrameBudget budget)
+    internal async Task BuildChunkAsync(IEnumerable<PartId> section, RingFrameBudget budget)
     {
-        foreach (var section in ids.Chunk(PartsPerChunk))
+        // Own every incomplete node in the scene. The original source meshes stay visible until the complete
+        // section is ready, then the batch takes their place atomically without a gap or duplicate rendering.
+        var root = new Node3D { Name = "Batch", Visible = false };
+        body.AddChild(root, true);
+        var parts = section.Select(id => WreckRenderPart.Of(body, id)).ToList();
+        var chunk = new WreckRenderChunk(root, parts);
+        await chunk.BuildAsync(budget);
+        foreach (var part in parts)
         {
-            // Own every incomplete node in the scene. The original source meshes stay visible until the complete
-            // section is ready, then the batch takes their place atomically without a gap or duplicate rendering.
-            var root = new Node3D { Name = "Batch", Visible = false };
-            body.AddChild(root, true);
-            var parts = section.Select(id => WreckRenderPart.Of(body, id)).ToList();
-            var chunk = new WreckRenderChunk(root, parts);
-            await chunk.BuildAsync(budget);
-            foreach (var part in parts)
-            {
-                _parts.Add(part.Id, (part, chunk));
-                part.Batch();
-            }
-
-            root.Visible = true;
-            await budget.Checkpoint();
+            _parts.Add(part.Id, (part, chunk));
+            part.Batch();
         }
+
+        root.Visible = true;
+        await budget.Checkpoint();
     }
 
     public Aabb BoundsOf(PartId id) => _parts.TryGetValue(id, out var batched)

@@ -35,6 +35,7 @@ public partial class RingBuildGuardSmoke : Node
             "incomplete wreck is not physically active");
         SmokeChecks.ExpectEqual(Desk.Ring.Bodies.Contains(partial), false,
             "incomplete wreck is not a scanner or towing target");
+        await WreckBuildProgress.ExpectSection(tree, Desk.Ring, partial);
         await CheckApproach();
         await SmokeChecks.Tap(tree, UiActions.LaunchShuttle);
         await SmokeChecks.Tap(tree, UiActions.BoardShuttle);

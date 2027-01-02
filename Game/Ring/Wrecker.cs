@@ -67,13 +67,17 @@ public sealed class Wrecker
         owner.AddChild(body);
         var looks = _yard.Looks();
         await budget.Checkpoint();
-        foreach (var part in plan.Parts)
+        foreach (var section in plan.Parts.Chunk(WreckMeshBatches.PartsPerChunk))
         {
-            PartNodes.Add(body, part, looks.For(part));
-            await budget.Checkpoint();
-        }
+            foreach (var part in section)
+            {
+                PartNodes.Add(body, part, looks.For(part));
+                await budget.Checkpoint();
+            }
 
-        await body.RenderBatches.BuildAsync(plan.Parts.Select(part => part.Id), budget);
+            // Complete each visible section now, instead of drawing the whole unbatched wreck until its last part.
+            await body.RenderBatches.BuildChunkAsync(section.Select(part => part.Id), budget);
+        }
         return new RingWreck(plan.Wreck, body);
     }
 
