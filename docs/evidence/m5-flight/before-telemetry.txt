@@ -1,86 +1,71 @@
-Godot Engine v4.7.1.stable.mono.official.a13da4feb - https://godotengine.org
-D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 4060 Laptop GPU
 CAPTURE workload: seed=1.0 resolution=(1280, 720) physics-hz=60 renderer=forward_plus
-CAPTURE gpu probe: renderer=forward_plus active-viewports=1
-CAPTURE input launch_shuttle: 9430.165 ms
+CAPTURE input launch_shuttle: 5119.88 ms
 CAPTURE route ring-ready: launch-physics-ticks=14
-CAPTURE profile cold-launch: frames=26 physics-frame-deltas=70 physics-delta-p95=8.0 physics-delta-p99=8.0 frame-p95-ms=531.586 frame-p99-ms=9501.512 cpu-p95-ms=417.213 render-cpu-p95-ms=159.786002807617 physics-p95-ms=119.411 cpu-p99-ms=417.213 render-cpu-p99-ms=352.863011962891 physics-p99-ms=119.411 memory-mb=371.975778579712 memory-p99-mb=371.979459762573 objects-p95=54269.0 active-physics-p95=0.0 collision-pairs-p95=0.0 islands-p95=0.0 draw-calls-p95=19896.0 draw-calls-p99=19896.0 gpu-valid-samples=26 gpu-p95-ms=11.7829999923706 gpu-p99-ms=22.1539993286133 spikes-over-100ms=8 repeated-spike-runs=1 active-viewports=1
-CAPTURE profile cold-launch actual-tick-bearing-frames=14 wall-per-tick-p95-ms=1187.689 wall-per-tick-p99-ms=1187.689
+CAPTURE profile cold-launch: frames=26 physics-frame-deltas=69 physics-delta-p95=8.0 physics-delta-p99=8.0 frame-p95-ms=388.267 frame-p99-ms=5173.464 cpu-p95-ms=309.586 render-cpu-p95-ms=132.710996704102 physics-p95-ms=77.919 cpu-p99-ms=309.586 render-cpu-p99-ms=255.02399609375 physics-p99-ms=77.919 memory-mb=365.996779441834 memory-p99-mb=366.000460624695 objects-p95=54049.0 active-physics-p95=0.0 collision-pairs-p95=0.0 islands-p95=0.0 draw-calls-p95=19892.0 draw-calls-p99=19892.0 gpu-valid-samples=26 gpu-p95-ms=22.6100006103516 gpu-p99-ms=25.7590007781982 spikes-over-100ms=8 repeated-spike-runs=1 active-viewports=1
+CAPTURE profile cold-launch actual-tick-bearing-frames=14 wall-per-tick-p95-ms=646.683 wall-per-tick-p99-ms=646.683
 CAPTURE route cold-launch: flight-status=Shuttle, in flight    0.0 m/s    fuel used 0.0 kg shuttle-position=(8.0, -1.0, 39.0) ring-distance=2656.12231445313 ring-ready=true wrecks=10 tow-visible=false tow-reading= towed-mass=0.0 notice=Launched. Fly up out of the bay to the ring ahead long-range-visible=false close-pass-visible=false pad-distance=0.0
-CAPTURE saved before/00-cold-launch.png
 CAPTURE tool cold-launch: Driver
 CAPTURE state cold-launch: unavailable (older project)
-CAPTURE profile bay-clearance: frames=62 physics-frame-deltas=494 physics-delta-p95=8.0 physics-delta-p99=8.0 frame-p95-ms=199.282 frame-p99-ms=202.461 cpu-p95-ms=72.19 render-cpu-p95-ms=61.7539983215332 physics-p95-ms=260.142 cpu-p99-ms=208.48 render-cpu-p99-ms=64.8269998168945 physics-p99-ms=260.142 memory-mb=374.713869094849 memory-p99-mb=374.732778549194 objects-p95=54270.0 active-physics-p95=0.0 collision-pairs-p95=0.0 islands-p95=0.0 draw-calls-p95=20577.0 draw-calls-p99=20579.0 gpu-valid-samples=62 gpu-p95-ms=16.951000213623 gpu-p99-ms=24.7390003204346 spikes-over-100ms=61 repeated-spike-runs=1 active-viewports=1
-CAPTURE profile bay-clearance actual-tick-bearing-frames=62 wall-per-tick-p95-ms=24.91025 wall-per-tick-p99-ms=25.307625
+CAPTURE profile bay-clearance: frames=62 physics-frame-deltas=492 physics-delta-p95=8.0 physics-delta-p99=8.0 frame-p95-ms=168.471 frame-p99-ms=179.09 cpu-p95-ms=65.626 render-cpu-p95-ms=51.1109991455078 physics-p95-ms=255.197 cpu-p99-ms=163.803 render-cpu-p99-ms=56.2309990844727 physics-p99-ms=255.197 memory-mb=368.82422542572 memory-p99-mb=368.83574962616 objects-p95=54050.0 active-physics-p95=0.0 collision-pairs-p95=0.0 islands-p95=0.0 draw-calls-p95=20566.0 draw-calls-p99=20567.0 gpu-valid-samples=62 gpu-p95-ms=14.9130001068115 gpu-p99-ms=65.1809997558594 spikes-over-100ms=61 repeated-spike-runs=1 active-viewports=1
+CAPTURE profile bay-clearance actual-tick-bearing-frames=62 wall-per-tick-p95-ms=21.058875 wall-per-tick-p99-ms=22.38625
 CAPTURE route bay-clearance: flight-status=Shuttle, in flight    40.0 m/s    fuel used 4.6 kg shuttle-position=(8.0, 232.6673, 39.0) ring-distance=2639.87084960938 ring-ready=true wrecks=10 tow-visible=false tow-reading= towed-mass=0.0 notice=Launched. Fly up out of the bay to the ring ahead long-range-visible=false close-pass-visible=false pad-distance=233.667327880859
-CAPTURE saved before/01-bay-clearance.png
 CAPTURE tool bay-clearance: Driver
 CAPTURE state bay-clearance: unavailable (older project)
-CAPTURE profile vertical-braking: frames=30 physics-frame-deltas=234 physics-delta-p95=8.0 physics-delta-p99=8.0 frame-p95-ms=208.486 frame-p99-ms=211.212 cpu-p95-ms=75.932 render-cpu-p95-ms=62.6720011291504 physics-p95-ms=155.658 cpu-p99-ms=75.932 render-cpu-p99-ms=62.8889987182617 physics-p99-ms=155.658 memory-mb=372.927110671997 memory-p99-mb=372.930791854858 objects-p95=53845.0 active-physics-p95=0.0 collision-pairs-p95=0.0 islands-p95=0.0 draw-calls-p95=19058.0 draw-calls-p99=19058.0 gpu-valid-samples=30 gpu-p95-ms=35.9630012512207 gpu-p99-ms=54.685001373291 spikes-over-100ms=29 repeated-spike-runs=1 active-viewports=1
-CAPTURE profile vertical-braking actual-tick-bearing-frames=30 wall-per-tick-p95-ms=26.06075 wall-per-tick-p99-ms=26.4015
+CAPTURE profile vertical-braking: frames=32 physics-frame-deltas=238 physics-delta-p95=8.0 physics-delta-p99=8.0 frame-p95-ms=143.303 frame-p99-ms=148.071 cpu-p95-ms=65.626 render-cpu-p95-ms=47.3570004577637 physics-p95-ms=114.065 cpu-p99-ms=65.626 render-cpu-p99-ms=47.9809990539551 physics-p99-ms=114.065 memory-mb=367.174330711365 memory-p99-mb=367.177691459656 objects-p95=53759.0 active-physics-p95=0.0 collision-pairs-p95=0.0 islands-p95=0.0 draw-calls-p95=19058.0 draw-calls-p99=19058.0 gpu-valid-samples=32 gpu-p95-ms=16.5750007629395 gpu-p99-ms=27.9780006408691 spikes-over-100ms=31 repeated-spike-runs=1 active-viewports=1
+CAPTURE profile vertical-braking actual-tick-bearing-frames=31 wall-per-tick-p95-ms=18.1524285714286 wall-per-tick-p99-ms=18.508875
 CAPTURE route vertical-braking: flight-status=Shuttle, in flight    0.0 m/s    fuel used 6.0 kg shuttle-position=(8.0, 299.0004, 39.0) ring-distance=2639.01220703125 ring-ready=true wrecks=10 tow-visible=false tow-reading= towed-mass=0.0 notice=Launched. Fly up out of the bay to the ring ahead long-range-visible=false close-pass-visible=false pad-distance=300.000396728516
-CAPTURE saved before/02-vertical-braking.png
 CAPTURE tool vertical-braking: Driver
 CAPTURE state vertical-braking: unavailable (older project)
 CAPTURE route admission: complete physical ring before 1400m approach, pad-distance=1275.44616699219
 CAPTURE route waypoint ring-approach: position=(-0.003617, 300.0004, -2461.129) speed=0.12410268187523
-CAPTURE profile steady-flight: frames=511 physics-frame-deltas=4034 physics-delta-p95=8.0 physics-delta-p99=8.0 frame-p95-ms=191.506 frame-p99-ms=206.801 cpu-p95-ms=69.835 render-cpu-p95-ms=56.9599992980957 physics-p95-ms=24.348 cpu-p99-ms=76.069 render-cpu-p99-ms=62.4940010681152 physics-p99-ms=39.137 memory-mb=373.399698257446 memory-p99-mb=373.463140487671 objects-p95=53839.0 active-physics-p95=0.0 collision-pairs-p95=0.0 islands-p95=0.0 draw-calls-p95=19055.0 draw-calls-p99=19057.0 gpu-valid-samples=511 gpu-p95-ms=36.7610015869141 gpu-p99-ms=69.9560012817383 spikes-over-100ms=502 repeated-spike-runs=2 active-viewports=1
-CAPTURE profile steady-flight actual-tick-bearing-frames=511 wall-per-tick-p95-ms=23.93825 wall-per-tick-p99-ms=25.850125
-CAPTURE route steady-flight: flight-status=Shuttle, in flight    0.7 m/s    fuel used 56.0 kg shuttle-position=(-0.003617, 300.0004, -2461.129) ring-distance=138.87060546875 ring-ready=true wrecks=10 tow-visible=false tow-reading= towed-mass=0.0 notice=Launched. Fly up out of the bay to the ring ahead long-range-visible=false close-pass-visible=false pad-distance=2518.1962890625
-CAPTURE saved before/03-steady-flight.png
+CAPTURE profile steady-flight: frames=544 physics-frame-deltas=4037 physics-delta-p95=8.0 physics-delta-p99=8.0 frame-p95-ms=168.524 frame-p99-ms=177.549 cpu-p95-ms=61.49 render-cpu-p95-ms=49.1649996337891 physics-p95-ms=18.113 cpu-p99-ms=62.979 render-cpu-p99-ms=52.9479993896484 physics-p99-ms=117.7 memory-mb=367.785281181335 memory-p99-mb=367.947669029236 objects-p95=53761.0 active-physics-p95=0.0 collision-pairs-p95=0.0 islands-p95=0.0 draw-calls-p95=19055.0 draw-calls-p99=19058.0 gpu-valid-samples=544 gpu-p95-ms=27.5839996337891 gpu-p99-ms=54.5779991149902 spikes-over-100ms=507 repeated-spike-runs=7 active-viewports=1
+CAPTURE profile steady-flight actual-tick-bearing-frames=544 wall-per-tick-p95-ms=21.0655 wall-per-tick-p99-ms=22.193625
+CAPTURE route steady-flight: flight-status=Shuttle, in flight    0.1 m/s    fuel used 56.0 kg shuttle-position=(-0.003617, 300.0004, -2461.129) ring-distance=138.87060546875 ring-ready=true wrecks=10 tow-visible=false tow-reading= towed-mass=0.0 notice=Launched. Fly up out of the bay to the ring ahead long-range-visible=false close-pass-visible=false pad-distance=2518.1962890625
 CAPTURE tool steady-flight: Driver
 CAPTURE state steady-flight: unavailable (older project)
-CAPTURE input long_range_scan: 324.665 ms
-CAPTURE profile scan-pass: frames=81 physics-frame-deltas=608 physics-delta-p95=8.0 physics-delta-p99=8.0 frame-p95-ms=172.557 frame-p99-ms=377.907 cpu-p95-ms=48.797 render-cpu-p95-ms=39.5129994812012 physics-p95-ms=147.204 cpu-p99-ms=48.797 render-cpu-p99-ms=42.922000289917 physics-p99-ms=147.204 memory-mb=374.935251235962 memory-p99-mb=374.949975967407 objects-p95=53835.0 active-physics-p95=0.0 collision-pairs-p95=0.0 islands-p95=0.0 draw-calls-p95=12514.0 draw-calls-p99=12525.0 gpu-valid-samples=81 gpu-p95-ms=21.5779991149902 gpu-p99-ms=108.345001220703 spikes-over-100ms=72 repeated-spike-runs=3 active-viewports=1
-CAPTURE profile scan-pass actual-tick-bearing-frames=81 wall-per-tick-p95-ms=21.598875 wall-per-tick-p99-ms=47.238375
-CAPTURE route scan-pass: flight-status=Shuttle, in flight    0.0 m/s    fuel used 57.9 kg shuttle-position=(-0.001116, 300.0001, -2558.0) ring-distance=42.0 ring-ready=true wrecks=10 tow-visible=false tow-reading= towed-mass=0.0 notice= long-range-visible=true close-pass-visible=true pad-distance=2614.3974609375
-CAPTURE saved before/04-scan-pass.png
+CAPTURE input close_pass: 287.728 ms
+CAPTURE profile scan-pass: frames=84 physics-frame-deltas=610 physics-delta-p95=8.0 physics-delta-p99=8.0 frame-p95-ms=164.358 frame-p99-ms=338.764 cpu-p95-ms=48.182 render-cpu-p95-ms=39.0100000610352 physics-p95-ms=125.575 cpu-p99-ms=48.182 render-cpu-p99-ms=42.8719990539551 physics-p99-ms=125.575 memory-mb=369.341254234314 memory-p99-mb=369.355017662048 objects-p95=53763.0 active-physics-p95=0.0 collision-pairs-p95=0.0 islands-p95=0.0 draw-calls-p95=12524.0 draw-calls-p99=12525.0 gpu-valid-samples=84 gpu-p95-ms=33.7000007629395 gpu-p99-ms=49.5470008850098 spikes-over-100ms=69 repeated-spike-runs=3 active-viewports=1
+CAPTURE profile scan-pass actual-tick-bearing-frames=84 wall-per-tick-p95-ms=20.54475 wall-per-tick-p99-ms=42.3455
+CAPTURE route scan-pass: flight-status=Shuttle, in flight    0.0 m/s    fuel used 57.9 kg shuttle-position=(-0.001108, 300.0001, -2558.0) ring-distance=42.0 ring-ready=true wrecks=10 tow-visible=false tow-reading= towed-mass=0.0 notice= long-range-visible=true close-pass-visible=true pad-distance=2614.3974609375
 CAPTURE tool scan-pass: Driver
 CAPTURE state scan-pass: unavailable (older project)
-CAPTURE input long_range_scan: 201.8 ms
-CAPTURE profile tow-near-debris: frames=79 physics-frame-deltas=611 physics-delta-p95=8.0 physics-delta-p99=8.0 frame-p95-ms=174.322 frame-p99-ms=271.237 cpu-p95-ms=51.595 render-cpu-p95-ms=43.5070002593994 physics-p95-ms=131.304 cpu-p99-ms=51.595 render-cpu-p99-ms=46.0480005340576 physics-p99-ms=131.304 memory-mb=374.977472305298 memory-p99-mb=374.988676071167 objects-p95=53838.0 active-physics-p95=0.0 collision-pairs-p95=0.0 islands-p95=0.0 draw-calls-p95=13668.0 draw-calls-p99=13668.0 gpu-valid-samples=79 gpu-p95-ms=25.3309993743896 gpu-p99-ms=43.8800010681152 spikes-over-100ms=78 repeated-spike-runs=1 active-viewports=1
-CAPTURE profile tow-near-debris actual-tick-bearing-frames=79 wall-per-tick-p95-ms=21.79025 wall-per-tick-p99-ms=33.904625
-CAPTURE route tow-near-debris: flight-status=Shuttle, in flight    40.0 m/s    fuel used 78.6 kg shuttle-position=(-0.009098, 300.0001, -2257.642) ring-distance=342.357666015625 ring-ready=true wrecks=10 tow-visible=true tow-reading=TRACTOR BEAM LOCKED
-Spin 0.94 rad/s
-Value 55,014 cr, lost 0 cr
-Crushed 0 of 1284 parts towed-mass=48818.4609375 notice=Beam locked on the wreck ahead long-range-visible=true close-pass-visible=true pad-distance=2316.296875
-CAPTURE saved before/05-tow-near-debris.png
+CAPTURE input long_range_scan: 212.65 ms
+CAPTURE tow-crush placed: wreck=Wreck2 rock=TowCrushRock hull-front=(-8.993246, 300.6466, -2564.848) rock-position=(-9.461061, 301.2593, -2546.865) wreck-position=(1.07629, 298.5891, -2599.417) clearance-m=11.9999122619629
+CAPTURE tow-crush before: contact=false crushed=0 value=55014 displayed=TRACTOR BEAM LOCKED
+CAPTURE profile tow-near-debris: frames=96 physics-frame-deltas=624 physics-delta-p95=8.0 physics-delta-p99=8.0 frame-p95-ms=150.939 frame-p99-ms=264.862 cpu-p95-ms=45.815 render-cpu-p95-ms=37.304000213623 physics-p95-ms=146.367 cpu-p99-ms=45.815 render-cpu-p99-ms=40.2479992370605 physics-p99-ms=146.367 memory-mb=369.434294700623 memory-p99-mb=369.447485923767 objects-p95=53772.0 active-physics-p95=0.0 collision-pairs-p95=0.0 islands-p95=0.0 draw-calls-p95=13668.0 draw-calls-p99=13668.0 gpu-valid-samples=96 gpu-p95-ms=29.6480007171631 gpu-p99-ms=49.1660003662109 spikes-over-100ms=55 repeated-spike-runs=6 active-viewports=1
+CAPTURE profile tow-near-debris actual-tick-bearing-frames=96 wall-per-tick-p95-ms=20.1208571428571 wall-per-tick-p99-ms=33.10775
+CAPTURE tow-crush after: contact=true wreck-position=(3.705516, 298.3124, -2586.455) rock-position=(-9.461061, 301.2593, -2546.865) wreck-velocity=(1.502388, -0.10465, 0.520869) crushed=54 value=55013 displayed=TRACTOR BEAM LOCKED
+CAPTURE route tow-near-debris: flight-status=Shuttle, in flight    40.0 m/s    fuel used 78.4 kg shuttle-position=(-0.009031, 300.0001, -2257.642) ring-distance=342.357666015625 ring-ready=true wrecks=10 tow-visible=true tow-reading=TRACTOR BEAM LOCKED
 CAPTURE tool tow-near-debris: Driver
 CAPTURE state tow-near-debris: unavailable (older project)
 CAPTURE route waypoint pad-above: position=(8.004164, 198.9475, 40.1831) speed=0.00028404593468
 CAPTURE route waypoint pad-approach: position=(7.999978, 9.916072, 38.99315) speed=0.21978111565113
-CAPTURE profile return-flight: frames=536 physics-frame-deltas=4154 physics-delta-p95=8.0 physics-delta-p99=8.0 frame-p95-ms=177.669 frame-p99-ms=185.613 cpu-p95-ms=62.532 render-cpu-p95-ms=50.8760007019043 physics-p95-ms=25.162 cpu-p99-ms=65.88 render-cpu-p99-ms=52.7619998168945 physics-p99-ms=26.988 memory-mb=375.526288986206 memory-p99-mb=375.602632522583 objects-p95=53841.0 active-physics-p95=0.0 collision-pairs-p95=0.0 islands-p95=0.0 draw-calls-p95=18967.0 draw-calls-p99=20117.0 gpu-valid-samples=536 gpu-p95-ms=30.7450008392334 gpu-p99-ms=75.6849975585938 spikes-over-100ms=535 repeated-spike-runs=1 active-viewports=1
-CAPTURE profile return-flight actual-tick-bearing-frames=536 wall-per-tick-p95-ms=22.208625 wall-per-tick-p99-ms=23.201625
-CAPTURE route return-flight: flight-status=Shuttle, in flight    0.8 m/s    fuel used 128.7 kg shuttle-position=(7.999978, 9.916072, 38.99315) ring-distance=2654.90063476563 ring-ready=true wrecks=10 tow-visible=false tow-reading=TRACTOR BEAM LOCKED
-Spin 0.94 rad/s
-Value 55,014 cr, lost 0 cr
-Crushed 0 of 1284 parts towed-mass=0.0 notice=Beam released long-range-visible=true close-pass-visible=true pad-distance=10.9160737991333
-CAPTURE saved before/06-return-flight.png
+CAPTURE profile return-flight: frames=530 physics-frame-deltas=4150 physics-delta-p95=8.0 physics-delta-p99=8.0 frame-p95-ms=194.65 frame-p99-ms=202.909 cpu-p95-ms=68.654 render-cpu-p95-ms=55.9560003967285 physics-p95-ms=22.744 cpu-p99-ms=70.512 render-cpu-p99-ms=58.8410017700195 physics-p99-ms=119.908 memory-mb=369.880305290222 memory-p99-mb=369.91850566864 objects-p95=53769.0 active-physics-p95=0.0 collision-pairs-p95=0.0 islands-p95=0.0 draw-calls-p95=19084.0 draw-calls-p99=20213.0 gpu-valid-samples=530 gpu-p95-ms=33.9379997253418 gpu-p99-ms=66.6159973144531 spikes-over-100ms=511 repeated-spike-runs=8 active-viewports=1
+CAPTURE profile return-flight actual-tick-bearing-frames=530 wall-per-tick-p95-ms=24.33125 wall-per-tick-p99-ms=25.363625
+CAPTURE route return-flight: flight-status=Shuttle, in flight    1.6 m/s    fuel used 128.5 kg shuttle-position=(7.999978, 9.916072, 38.99315) ring-distance=2654.90063476563 ring-ready=true wrecks=10 tow-visible=false tow-reading=TRACTOR BEAM LOCKED
 CAPTURE tool return-flight: Driver
 CAPTURE state return-flight: unavailable (older project)
-CAPTURE profile docking: frames=9 physics-frame-deltas=68 physics-delta-p95=8.0 physics-delta-p99=8.0 frame-p95-ms=183.775 frame-p99-ms=183.775 cpu-p95-ms=65.792 render-cpu-p95-ms=55.1760005493164 physics-p95-ms=239.15 cpu-p99-ms=65.792 render-cpu-p99-ms=55.1760005493164 physics-p99-ms=239.15 memory-mb=374.842721939087 memory-p99-mb=374.842721939087 objects-p95=53837.0 active-physics-p95=0.0 collision-pairs-p95=0.0 islands-p95=0.0 draw-calls-p95=20456.0 draw-calls-p99=20456.0 gpu-valid-samples=9 gpu-p95-ms=39.8619995117188 gpu-p99-ms=39.8619995117188 spikes-over-100ms=8 repeated-spike-runs=1 active-viewports=1
-CAPTURE profile docking actual-tick-bearing-frames=9 wall-per-tick-p95-ms=22.971875 wall-per-tick-p99-ms=22.971875
-CAPTURE route docking: flight-status=Shuttle, on its pad in the bay    0.0 m/s    fuel used 128.7 kg shuttle-position=(8.0, -1.0, 39.0) ring-distance=2656.12231445313 ring-ready=true wrecks=10 tow-visible=false tow-reading=TRACTOR BEAM LOCKED
-Spin 0.94 rad/s
-Value 55,014 cr, lost 0 cr
-Crushed 0 of 1284 parts towed-mass=0.0 notice=Left the shuttle long-range-visible=false close-pass-visible=false pad-distance=0.0
-CAPTURE saved before/07-docking.png
+CAPTURE input launch_shuttle: 110.12 ms
+CAPTURE input board_shuttle: 117.225 ms
+CAPTURE profile docking: frames=9 physics-frame-deltas=64 physics-delta-p95=8.0 physics-delta-p99=8.0 frame-p95-ms=183.048 frame-p99-ms=183.048 cpu-p95-ms=74.225 render-cpu-p95-ms=56.8240009460449 physics-p95-ms=246.988 cpu-p99-ms=74.225 render-cpu-p99-ms=56.8240009460449 physics-p99-ms=246.988 memory-mb=369.384703636169 memory-p99-mb=369.384703636169 objects-p95=53768.0 active-physics-p95=0.0 collision-pairs-p95=0.0 islands-p95=0.0 draw-calls-p95=20562.0 draw-calls-p99=20562.0 gpu-valid-samples=9 gpu-p95-ms=47.8310012817383 gpu-p99-ms=47.8310012817383 spikes-over-100ms=8 repeated-spike-runs=1 active-viewports=1
+CAPTURE profile docking actual-tick-bearing-frames=8 wall-per-tick-p95-ms=22.881 wall-per-tick-p99-ms=22.881
+CAPTURE route docking: flight-status=Shuttle, on its pad in the bay    0.0 m/s    fuel used 128.5 kg shuttle-position=(8.0, -1.0, 39.0) ring-distance=2656.12231445313 ring-ready=true wrecks=10 tow-visible=false tow-reading=TRACTOR BEAM LOCKED
 CAPTURE tool docking: Driver
 CAPTURE state docking: unavailable (older project)
-CAPTURE input save_game: 347.147 ms
-CAPTURE input save_game: 144.018 ms
-CAPTURE route save-ready: files=1 elapsed-ms=1
-CAPTURE input ui_accept: 19293.036 ms
-CAPTURE input ui_accept: 200.999 ms
-CAPTURE route reload-ready: elapsed-ms-from-load-press=21868
-CAPTURE profile exit-save-reload: frames=17 physics-frame-deltas=145 physics-delta-p95=17.0 physics-delta-p99=17.0 frame-p95-ms=19079.546 frame-p99-ms=19079.546 cpu-p95-ms=312.89 render-cpu-p95-ms=291.811995849609 physics-p95-ms=18912.693 cpu-p99-ms=312.89 render-cpu-p99-ms=291.811995849609 physics-p99-ms=18912.693 memory-mb=573.739942550659 memory-p99-mb=573.739942550659 objects-p95=92837.0 active-physics-p95=0.0 collision-pairs-p95=0.0 islands-p95=0.0 draw-calls-p95=20452.0 draw-calls-p99=20452.0 gpu-valid-samples=17 gpu-p95-ms=117.315002441406 gpu-p99-ms=117.315002441406 spikes-over-100ms=17 repeated-spike-runs=1 active-viewports=1
-CAPTURE profile exit-save-reload actual-tick-bearing-frames=17 wall-per-tick-p95-ms=1122.32623529412 wall-per-tick-p99-ms=1122.32623529412
-CAPTURE gpu probe: renderer=forward_plus active-viewports=1
+CAPTURE input save_game: 386.223 ms
+CAPTURE input save_game: 180.255 ms
+CAPTURE route save-ready: files=1 elapsed-ms=0
+CAPTURE input load_game: 117.322 ms
+CAPTURE input ui_accept: 14329.362 ms
+CAPTURE input ui_accept: 160.837 ms
+CAPTURE route reload-ready: elapsed-ms-from-load-press=17333
+CAPTURE profile exit-save-reload: frames=17 physics-frame-deltas=144 physics-delta-p95=16.0 physics-delta-p99=16.0 frame-p95-ms=14184.008 frame-p99-ms=14184.008 cpu-p95-ms=278.923 render-cpu-p95-ms=290.028009765625 physics-p95-ms=14010.369 cpu-p99-ms=278.923 render-cpu-p99-ms=290.028009765625 physics-p99-ms=14010.369 memory-mb=563.582636833191 memory-p99-mb=563.582636833191 objects-p95=93302.0 active-physics-p95=0.0 collision-pairs-p95=0.0 islands-p95=0.0 draw-calls-p95=20569.0 draw-calls-p99=20569.0 gpu-valid-samples=17 gpu-p95-ms=72.9779968261719 gpu-p99-ms=72.9779968261719 spikes-over-100ms=17 repeated-spike-runs=1 active-viewports=1
+CAPTURE profile exit-save-reload actual-tick-bearing-frames=17 wall-per-tick-p95-ms=886.5005 wall-per-tick-p99-ms=886.5005
 CAPTURE route exit-save-reload: flight-status=Shuttle, on its pad in the bay    0.0 m/s    fuel used 0.0 kg shuttle-position=(8.0, -1.0, 39.0) ring-distance=2656.12231445313 ring-ready=true wrecks=10 tow-visible=false tow-reading= towed-mass=0.0 notice= long-range-visible=false close-pass-visible=false pad-distance=0.0
-CAPTURE input save_game: 164.949 ms
-CAPTURE input save_game: 159.398 ms
+CAPTURE input save_game: 207.504 ms
+CAPTURE input save_game: 177.472 ms
 CAPTURE route save-ready: files=2 elapsed-ms=1
 CAPTURE state reload: before-seed=1.0 after-seed=1.0 wreck-seeds=[2.0, 1.0, 37.0, 52.0, 3.0, 84.0, 11.0, 20.0, 91.0, 78.0] physical-wrecks=10 next-seed=92.0
-CAPTURE saved before/08-exit-save-reload.png
 CAPTURE tool exit-save-reload: Driver
 CAPTURE state exit-save-reload: unavailable (older project)
+Saved 9 of 9 shots in <before-output>.
