@@ -6,7 +6,9 @@ namespace WriteOff.Core.Saves;
 public static class RingSaveMigration
 {
     /// <summary>The saved ring in curved coordinates, preserving exactly the wrecks present in the save.</summary>
-    public static SavedRing Curved(SavedRing saved, RingLayout layout) =>
+    public static SavedRing Curved(
+        SavedRing saved,
+        RingLayout layout) =>
         saved.Curved ? saved : Migrate(saved, layout);
 
     private static SavedRing Migrate(SavedRing saved, RingLayout layout) => saved with
