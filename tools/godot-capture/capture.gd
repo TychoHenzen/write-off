@@ -274,7 +274,7 @@ func _impact_target(piece: RigidBody3D, part_key) -> MeshInstance3D:
 	return target
 
 
-func _press(actions) -> void:
+func _press(actions, wait_delivery := false) -> void:
 	# The game reads toggles from input events, which Input.action_press does not send.
 	for action in actions:
 		for pressed in [true, false]:
@@ -283,6 +283,11 @@ func _press(actions) -> void:
 			ev.pressed = pressed
 			var started := Time.get_ticks_usec()
 			Input.parse_input_event(ev)
+			# A slow frame can contain eight physics ticks. Save/load input must reach
+			# a real rendered process frame before the next event or file check.
+			if wait_delivery:
+				Input.flush_buffered_events()
+				await get_tree().process_frame
 			await _frames(3)
 			var elapsed := (Time.get_ticks_usec() - started) / 1000.0
 			if elapsed > 100.0:
@@ -439,9 +444,9 @@ func _run(bay) -> void:
 	for s in shots:
 		var impact_piece: RigidBody3D = null
 		var impact = s.get("impact", {})
-		await _press(s.get("setup", []))
+		await _press(s.get("setup", []), s.get("expect_reload", false))
 		if s.get("expect_reload", false):
-			saved_game = _read_save(1)
+			saved_game = await _await_saved_game(1, bay)
 			if saved_game.is_empty():
 				get_tree().quit(1)
 				return
@@ -469,7 +474,7 @@ func _run(bay) -> void:
 		profile_tick = Time.get_ticks_usec()
 		var reload_requested_at := Time.get_ticks_msec()
 		profile_physics_frame = Engine.get_physics_frames()
-		await _press(s.get("press", []))
+		await _press(s.get("press", []), s.get("expect_reload", false))
 		for action in s.get("hold", []):
 			Input.action_press(action)
 		await _press(s.get("press_held", []))
@@ -612,6 +617,20 @@ func _run(bay) -> void:
 
 # A C# StoryWorld is not a Variant. Check the actual JSON written by the
 # normal save key on each side of a real replacement, not an inaccessible C# object.
+# Wait for the real save input and disk write, never synthesize or retry it.
+func _await_saved_game(expected_count: int, bay) -> Dictionary:
+	var folder := out_dir.path_join("saves")
+	var started := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - started < 5000:
+		if DirAccess.dir_exists_absolute(folder) and DirAccess.get_files_at(folder).size() >= expected_count:
+			print("CAPTURE route save-ready: files=", expected_count, " elapsed-ms=", Time.get_ticks_msec() - started)
+			return _read_save(expected_count)
+		await get_tree().process_frame
+	print("CAPTURE route save notice: ", bay.get_node("Hud/RescueNotice").text)
+	push_error("CAPTURE save miss: actual save did not create %d files within 5s" % expected_count)
+	return {}
+
+
 func _read_save(expected_count: int) -> Dictionary:
 	var folder := out_dir.path_join("saves")
 	var files := DirAccess.get_files_at(folder)
@@ -656,8 +675,8 @@ func _verify_restored_save(before: Dictionary, ring, body_count: int) -> bool:
 	if not ring.IsBuilt or body_count != before.Ring.Wrecks.size():
 		push_error("CAPTURE reload miss: restored physical wreck count differs")
 		return false
-	await _press(["save_game"])
-	var after := _read_save(2)
+	await _press(["save_game"], true)
+	var after := await _await_saved_game(2, ring.get_parent())
 	if after.is_empty():
 		return false
 	var before_seeds: Array = before.Ring.Wrecks.map(func(wreck): return wreck.Seed)
