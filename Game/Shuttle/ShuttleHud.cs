@@ -17,7 +17,6 @@ public partial class ShuttleHud : CanvasLayer
     private ShuttleState _state;
     private float _noticeSeconds;
     private double _noticeLeft;
-
     [Export]
     public Label Status { get; set; } = null!;
 
