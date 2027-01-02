@@ -58,7 +58,8 @@ function failingBuild_ExitsOneAndNamesTheCommand(world) {
 function failingCaptureScriptCheck_StopsBeforeTheGraphicalTrial(world) {
   const run = runCapture(world, { FAKE_FAIL: "check" });
   assert.equal(run.status, 1, run.stdout);
-  assert.match(run.stderr, /--check-only --script res:\/\/_capture\/capture\.gd exited with 1/);
+  assert.match(run.stderr, /--check-only --script/);
+  assert.match(run.stderr, /res:\/\/_capture\/capture\.gd exited with 1/);
   assert.deepEqual(framesOf(world), []);
 }
 
