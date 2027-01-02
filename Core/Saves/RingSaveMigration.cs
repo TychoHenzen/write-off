@@ -12,9 +12,12 @@ public static class RingSaveMigration
     private static SavedRing Migrate(SavedRing saved, RingLayout layout) => saved with
     {
         Curved = true,
-        Wrecks = [.. saved.Wrecks.Select(wreck => wreck with
-        {
-            Body = wreck.Body with { Position = layout.Debris.OnBand(wreck.Body.Position) }
-        })]
+        Wrecks =
+        [
+            .. saved.Wrecks.Select(wreck => wreck with
+            {
+                Body = wreck.Body with { Position = layout.Debris.OnBand(wreck.Body.Position) }
+            })
+        ]
     };
 }

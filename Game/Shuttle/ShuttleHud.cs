@@ -23,7 +23,6 @@ public partial class ShuttleHud : CanvasLayer
 
     [Export]
     public Label Notice { get; set; } = null!;
-
     [Export]
     public Control LongRangePanel { get; set; } = null!;
 

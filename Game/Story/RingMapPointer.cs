@@ -7,11 +7,6 @@ using WriteOff.Game.Common;
 
 namespace WriteOff.Game.Story;
 
-internal readonly record struct RingMapPointerContext(
-    MapPlotProjection Projection,
-    MapFrame? Frame,
-    IReadOnlyList<MapMark> Marks);
-
 internal sealed class RingMapPointer
 {
     private Vector2? _dragStart;

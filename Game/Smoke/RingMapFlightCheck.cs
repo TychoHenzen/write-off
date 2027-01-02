@@ -54,7 +54,9 @@ internal static class RingMapFlightCheck
         SmokeChecks.ExpectBelow(Mathf.Abs(shuttle.HeadingRadians), 0.1f, "the live shuttle heading on the map");
         SmokeChecks.ExpectBelow((shuttle.At - place.At).Length(), 50, "how far the shuttle lies from the beacon");
         var at = bay.Story.Map.ScreenPoint(place);
-        tree.Root.PushInput(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = true, Position = at }, true);
+        tree.Root.PushInput(
+            new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = true, Position = at },
+            true);
         tree.Root.PushInput(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Position = at }, true);
         await SmokeChecks.PhysicsFrames(tree, 2);
         SmokeChecks.ExpectEqual(bay.Story.Map.Selected?.Id, place.Id, "known clue selection");

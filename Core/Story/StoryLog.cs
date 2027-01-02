@@ -19,13 +19,16 @@ public sealed class StoryLog(StoryTunables story)
         Places.FirstOrDefault(place => Vector3.Distance(place.Spot.Position, at) <= metres);
 
     /// <summary>The marked place near <paramref name="at"/>, using its independently measured physical position.</summary>
-    public AnchorWreck? PlaceNear(Vector3 at, float metres, IReadOnlyDictionary<int, Vector3> positions) =>
-        Places.FirstOrDefault(place => IsNear(place, at, metres, positions));
+    public AnchorWreck? PlaceNear(Vector3 at, float metres, IReadOnlyDictionary<int, Vector3> positions)
+    {
+        bool IsNear(AnchorWreck place) =>
+            positions.TryGetValue(place.Spot.Seed, out var position) && Vector3.Distance(position, at) <= metres;
+
+        return Places.FirstOrDefault(IsNear);
+    }
 
     /// <summary>Notes that the player read <paramref name="ids"/>, and returns the fragments new to the log.</summary>
     public IReadOnlyList<Fragment> Reads(IEnumerable<string> ids) =>
         [.. story.Fragments.Where(fragment => ids.Contains(fragment.Id) && _read.Add(fragment.Id))];
 
-    private static bool IsNear(AnchorWreck place, Vector3 at, float metres, IReadOnlyDictionary<int, Vector3> positions) =>
-        positions.TryGetValue(place.Spot.Seed, out var position) && Vector3.Distance(position, at) <= metres;
 }

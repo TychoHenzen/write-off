@@ -24,7 +24,7 @@ public static class RingMapAdriftCheck
         SmokeChecks.ExpectEqual(WreckMarks(bay), scattered.Count, "the wreck marks in the ring");
         var target = scattered[0];
         var targetMark = bay.Story.Map.Marks.Single(mark => mark.Id == $"wreck:{target.Seed}");
-        ExpectCoordinateParity(bay, ring, targetMark, target);
+        ExpectCoordinateParity(bay, ring, target);
         await SmokeChecks.PhysicsFrames(tree, 2);
         Select(bay, tree, targetMark);
         SmokeChecks.ExpectEqual(bay.Story.Map.Selected?.Id, targetMark.Id, "selecting a live wreck");
@@ -38,9 +38,10 @@ public static class RingMapAdriftCheck
         await SmokeChecks.Tap(tree, UiActions.RingMap);
     }
 
-    private static void ExpectCoordinateParity(BreakingBay bay, RingField ring, MapMark targetMark, WreckBody target)
+    private static void ExpectCoordinateParity(BreakingBay bay, RingField ring, WreckBody target)
     {
         var station = bay.Story.Map.Marks.Single(mark => mark.Kind == MapMarkKind.Station);
+        var targetMark = bay.Story.Map.Marks.Single(mark => mark.Id == $"wreck:{target.Seed}");
         var stationAt = new System.Numerics.Vector2(-ring.GlobalPosition.X, -ring.GlobalPosition.Z);
         var wreckAt = new System.Numerics.Vector2(
             target.Middle.X - ring.GlobalPosition.X,
@@ -52,14 +53,20 @@ public static class RingMapAdriftCheck
     private static void Select(BreakingBay bay, SceneTree tree, MapMark target)
     {
         var at = bay.Story.Map.ScreenPoint(target);
-        tree.Root.PushInput(Button(true, at), true);
-        tree.Root.PushInput(Button(false, at), true);
+        tree.Root.PushInput(Press(at), true);
+        tree.Root.PushInput(Release(at), true);
     }
 
-    private static InputEventMouseButton Button(bool pressed, Vector2 at) => new()
+    private static InputEventMouseButton Press(Vector2 at) => new()
     {
         ButtonIndex = MouseButton.Left,
-        Pressed = pressed,
+        Pressed = true,
+        Position = at
+    };
+
+    private static InputEventMouseButton Release(Vector2 at) => new()
+    {
+        ButtonIndex = MouseButton.Left,
         Position = at
     };
 

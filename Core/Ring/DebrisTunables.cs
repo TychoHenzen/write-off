@@ -35,15 +35,17 @@ public sealed record DebrisTunables
     public required float Clearance { get; init; }
 
     /// <summary>Maps a radial and along-band position onto the planet-centred annular sector.</summary>
-    public Vector3 OnBand(Vector3 flat)
-    {
-        var angle = flat.Z / Radius;
-        var radius = Radius + flat.X;
-        return new Vector3(radius * MathF.Sin(angle), flat.Y, radius * MathF.Cos(angle) - Radius);
-    }
+    public Vector3 OnBand(Vector3 flat) => OnBand(flat, Radius);
 
     /// <summary>The wreck spot in the same curved coordinate frame as the physical ring.</summary>
-    public WreckSpot OnBand(WreckSpot spot) => spot with { Position = OnBand(spot.Position) };
+    public WreckSpot OnBand(WreckSpot spot) => spot with { Position = OnBand(spot.Position, Radius) };
+
+    private static Vector3 OnBand(Vector3 flat, float radius)
+    {
+        var angle = flat.Z / radius;
+        var radial = radius + flat.X;
+        return new Vector3(radial * MathF.Sin(angle), flat.Y, radial * MathF.Cos(angle) - radius);
+    }
 
     internal IEnumerable<string> Problems() =>
         TuningChecks.Positive("debris.count", Count)

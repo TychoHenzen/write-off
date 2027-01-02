@@ -25,18 +25,18 @@ public sealed class RingLayoutTests
     public static void Grains_Shipped_AllInsideTheCurvedAnnulus() =>
         Assert.All(Grains, grain =>
         {
-            var radial = MathF.Sqrt(MathF.Pow(grain.Position.X, 2) + MathF.Pow(grain.Position.Z + Ring.Debris.Radius, 2));
+            var radial = MathF.Sqrt(MathF.Pow(grain.Position.X, 2)
+                + MathF.Pow(grain.Position.Z + Ring.Debris.Radius, 2));
             var along = MathF.Atan2(grain.Position.X, grain.Position.Z + Ring.Debris.Radius) * Ring.Debris.Radius;
-            Assert.InRange(radial, Ring.Debris.Radius - Ring.Debris.Band.X / 2, Ring.Debris.Radius + Ring.Debris.Band.X / 2);
+            Assert.InRange(radial,
+                Ring.Debris.Radius - Ring.Debris.Band.X / 2,
+                Ring.Debris.Radius + Ring.Debris.Band.X / 2);
             Assert.InRange(MathF.Abs(grain.Position.Y), 0, Ring.Debris.Band.Y / 2);
             Assert.InRange(MathF.Abs(along), 0, Ring.Debris.Band.Z / 2);
         });
 
     [Fact]
-    public static void Grains_Shipped_NoneNearAWreck() =>
-        Assert.All(Grains, grain => Assert.All(
-            Ring.Wrecks.Select(wreck => Ring.Debris.OnBand(wreck.Position)).ToList(),
-            spot => Assert.True(Vector3.Distance(spot, grain.Position) > Ring.Debris.Clearance)));
+    public static void Grains_Shipped_NoneNearAWreck() => ExpectClearance(Ring.Wrecks);
 
     [Fact]
     public static void Grains_Shipped_SomeIceAndSomeRock() =>
@@ -80,8 +80,13 @@ public sealed class RingLayoutTests
 
         var grains = Ring.Grains(story);
 
-        Assert.All(grains, grain => Assert.All(
-            story.Select(wreck => Ring.Debris.OnBand(wreck.Position)).ToList(),
-            spot => Assert.True(Vector3.Distance(spot, grain.Position) > Ring.Debris.Clearance)));
+        ExpectClearance(story);
+    }
+
+    private static void ExpectClearance(IEnumerable<WreckSpot> wrecks)
+    {
+        var spots = wrecks.Select(wreck => Ring.Debris.OnBand(wreck.Position)).ToList();
+        Assert.All(Grains, grain =>
+            Assert.All(spots, spot => Assert.True(Vector3.Distance(spot, grain.Position) > Ring.Debris.Clearance)));
     }
 }
