@@ -2,7 +2,7 @@ using WriteOff.Core.Ring;
 
 namespace WriteOff.Core.Saves;
 
-/// <summary>Moves pre-annulus saved wreck positions into the curved ring once, without restoring removed wrecks.</summary>
+/// <summary>Migrates saved wreck positions into curved ring coordinates once.</summary>
 public static class RingSaveMigration
 {
     /// <summary>The saved ring in curved coordinates, preserving exactly the wrecks present in the save.</summary>
