@@ -4,7 +4,8 @@ using WriteOff.Game.Bay;
 namespace WriteOff.Game.Smoke;
 
 /// <summary>Mutable sky resources belong to one bay, and only the immutable shader is shared.</summary>
-internal readonly record struct ShadowResourceIdentity(ulong EnvironmentId, ulong SkyId, ulong MaterialId, string Shader)
+internal readonly record struct ShadowResourceIdentity(
+    ulong EnvironmentId, ulong SkyId, ulong MaterialId, string Shader)
 {
     public static ShadowResourceIdentity Of(BreakingBay bay)
     {
