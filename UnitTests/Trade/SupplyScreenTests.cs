@@ -67,6 +67,23 @@ public sealed class SupplyScreenTests
     }
 
     [Fact]
+    [Trait("Example", "E1")]
+    public static void Of_TheCall_ShowsWhichOptionsTheCreditsCanAfford()
+    {
+        var noCredits = new SupplyScreen(Trading.Survival).Of(
+            Third with { Credits = 0 },
+            Board,
+            default);
+
+        Assert.All(
+            Board.Supplies,
+            option => Assert.Contains(
+                Wording.Invariant($"short {option.Price:0.0} cr"),
+                noCredits,
+                StringComparison.Ordinal));
+    }
+
+    [Fact]
     public static void Of_ACursor_MarksTheOneOptionItIsOn()
     {
         var lines = Lines(new SupplyCursor(1, 1));

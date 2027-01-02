@@ -28,7 +28,7 @@ public sealed class CatalogueShredderTests
     {
         var lines = Trading.Shelf.Of(Third, Board, Shredder).Split('\n');
 
-        Assert.Equal("[Shredder: 800 cr]", Assert.Single(lines, line => line.StartsWith('[')));
+        Assert.Equal("[Shredder: 800 cr, affordable]", Assert.Single(lines, line => line.StartsWith('[')));
     }
 
     [Fact]

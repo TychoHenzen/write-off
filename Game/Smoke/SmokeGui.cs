@@ -29,13 +29,16 @@ public static class SmokeGui
     public static async Task Click(SceneTree tree, Control control)
     {
         await SmokeChecks.PhysicsFrames(tree, 1);
-        var at = control.GetGlobalRect().GetCenter();
+        var viewportSize = control.GetViewport().GetVisibleRect().Size;
+        var windowSize = tree.Root.Size;
+        var scale = new Vector2(windowSize.X / viewportSize.X, windowSize.Y / viewportSize.Y);
+        var at = control.GetGlobalRect().GetCenter() * scale;
         var press = LeftButton(at);
         press.Pressed = true;
         Input.ParseInputEvent(press);
         await SmokeChecks.PhysicsFrames(tree, 1);
         Input.ParseInputEvent(LeftButton(at));
-        await SmokeChecks.PhysicsFrames(tree, 1);
+        await SmokeChecks.PhysicsFrames(tree, 3);
     }
 
     /// <summary>Types text into the control with focus, one key press and release per character.</summary>
@@ -53,7 +56,7 @@ public static class SmokeGui
     }
 
     private static InputEventMouseButton LeftButton(Vector2 at) =>
-        new() { ButtonIndex = MouseButton.Left, Position = at };
+        new() { ButtonIndex = MouseButton.Left, Position = at, GlobalPosition = at };
 
     // A text box takes a printable character from the event's Unicode, but a line end only from the Enter key.
     private static InputEventKey KeyFor(char character) =>

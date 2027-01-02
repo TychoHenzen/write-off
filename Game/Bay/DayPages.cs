@@ -1,6 +1,4 @@
-using System.Collections.Generic;
 using System.Linq;
-using Godot;
 using WriteOff.Core.Controls;
 using WriteOff.Core.Power;
 using WriteOff.Core.Sorting;
@@ -18,81 +16,82 @@ namespace WriteOff.Game.Bay;
 /// </summary>
 public sealed class DayPages(TradeTunables trade, Catalogue catalogue, ControlBindings controls)
 {
-    private readonly PriceRelay _relay = new(trade);
+    private readonly TenderPages _tenderPages = new(trade, catalogue, controls);
     private readonly ContractBook _contracts = new(trade);
     private readonly StationPower _power = new(DataFiles.Load<PowerTunables>("power.json"));
 
+    internal TenderQuote Quote(StationDay today, System.Collections.Generic.IReadOnlyList<StockLot> inBay,
+        HazmatBuyer buyer) => new(today, inBay, buyer, Board(today), _contracts.Open(today));
+
     /// <summary>The price board of <paramref name="today"/>, with the prices its buyers have been flooded to.</summary>
-    public PriceBoard Board(StationDay today) => _relay.Board(today.Number, today.Sales);
+    public PriceBoard Board(StationDay today) => _tenderPages.Board(today);
 
     /// <summary>
-    /// The night screen of <paramref name="today"/>: the runway as its one headline number, and the small lines of the
-    /// day below it.
+    /// The night screen of <paramref name="today"/>: the runway as its headline, with station needs and day details
+    /// separated into cards.
     /// </summary>
     public PageText Night(StationDay today)
     {
         var runway = new Runway(catalogue.Use(today)).Days(today, Board(today));
-        var hints = new[] { Hint(UiActions.EndDay, "sleep until dawn"), Hint(UiActions.PriceBoard, "today's prices") };
         var night = $"{_power.Line(today.BatteryBanks)}\n{NightReadout.Of(today, trade)}";
-        return new PageText(NightReadout.Headline(runway), $"{night}\n\n{string.Join("   ", hints)}");
+        return new PageText(NightReadout.Headline(runway), night)
+        {
+            Actions = [new(UiActions.ReviewFinds, "Review finds"), new(UiActions.Cook, "Cook next meal"),
+                new(UiActions.ShortSleep, "Sleep 4 hours"),
+                new(UiActions.FullSleep, "Sleep 8 hours"), new(UiActions.PriceBoard, "Price board"),
+                new(UiActions.OpenSupplies, trade.Calls(today.Number) ? "Supplies" : "Supplies (Tender away)",
+                    trade.Calls(today.Number)), new(UiActions.ClosePage, "Cancel")],
+            Cards = new NightCards(catalogue, _power, trade).Of(today, Board(today)),
+        };
     }
 
     /// <summary>The dawn of <paramref name="today"/>: the day's prices, and the keys that put them away.</summary>
     public PageText Dawn(StationDay today)
     {
-        var hints = new[] { Hint(UiActions.EndDay, "start the day"), Hint(UiActions.OpenTender, "the Tender's call") };
-        var dawn = DawnReadout.Of(Board(today), trade);
-        return PageText.Plain($"{dawn}\n\n{string.Join("   ", hints)}");
+        var board = Board(today);
+        var call = trade.Calls(today.Number)
+            ? "Tender calls today"
+            : $"Tender next calls day {trade.NextCall(today.Number)}";
+        return new PageText($"Dawn, day {today.Number}", call) with
+        {
+            Actions = [new(UiActions.EndDay, "Start the day"), new(UiActions.RingMap, "Ring scan"),
+                new(UiActions.PriceBoard, "Buyers' price board"),
+                new(UiActions.OpenTender, trade.Calls(today.Number) ? "Tender" : "Tender (away)",
+                    trade.Calls(today.Number)),
+                new(UiActions.OpenSupplies, trade.Calls(today.Number) ? "Buy supplies" : "Supplies (Tender away)",
+                    trade.Calls(today.Number)), new(UiActions.ClosePage, "Close")],
+            Cards = new HabReadoutCards(catalogue).Of(today, board),
+        };
     }
 
+    public PageText Prices(StationDay today)
+        => DayPricePage.Of(today, Board(today), trade);
+
     /// <summary>The dawn of <paramref name="today"/>, with the news of <paramref name="night"/> on top.</summary>
-    public PageText Dawn(StationDay today, Overnight night)
+    public PageText Dawn(StationDay today, Overnight night, string summary = "")
     {
         var news = DawnNews.Of(night, today.Stored, catalogue.Use(today));
-        return Dawn(today) with { Notice = Joined(news, _contracts.Lapsed(today)) };
+        return Dawn(today) with { Notice = Joined(summary, news, _contracts.Lapsed(today)) };
     }
 
     /// <summary>The Tender's call, with the bay and store stock priced for <paramref name="buyer"/>.</summary>
-    public PageText Tender(StationDay today, IEnumerable<StockLot> inBay, HazmatBuyer buyer)
-    {
-        var stock = today.Stock.Plus(inBay);
-        var hasHazmat = stock.Lots.Any(lot => lot.Channel == HazmatTerms.Channel);
-        var text = TenderReadout.Of(today, trade.Hazmat.ForBuyer(stock, buyer), Board(today));
-        var sell = Hint(UiActions.TenderSell, "sell it all");
-        var supplies = Hint(UiActions.OpenSupplies, "the supply screen");
-        var modules = Hint(UiActions.OpenCatalogue, "the catalogue");
-        var selector = hasHazmat ? $"   {Keys(UiActions.SupplyLeft)}/{Keys(UiActions.SupplyRight)}: hazmat buyer" : "";
-        var selected = hasHazmat ? $" (hazmat buyer: {HazmatTerms.BuyerName(buyer)})" : "";
-        return PageText.Plain(
-            $"{Joined(text + selected, _contracts.Lines(today))}\n\n{sell}   {supplies}   {modules}{selector}");
-    }
+    public PageText Tender(
+        StationDay today, System.Collections.Generic.IEnumerable<StockLot> inBay, HazmatBuyer buyer) =>
+        _tenderPages.Tender(today, inBay, buyer);
 
     /// <summary>The supply screen of <paramref name="today"/>, with <paramref name="cursor"/> on an option.</summary>
     public PageText Supplies(StationDay today, SupplyCursor cursor)
     {
-        var text = new SupplyScreen(catalogue.Use(today)).Of(today, Board(today), cursor);
-        var need = $"{Keys(UiActions.SupplyUp)}, {Keys(UiActions.SupplyDown)}: need";
-        var option = $"{Keys(UiActions.SupplyLeft)}, {Keys(UiActions.SupplyRight)}: option";
-        var hints = new[]
-        {
-            need, option, Hint(UiActions.BuySupply, "buy it"), Hint(UiActions.OpenSupplies, "done"),
-        };
-        return PageText.Plain($"{text}\n\n{string.Join("   ", hints)}");
+        return _tenderPages.Supplies(today, cursor);
     }
 
     /// <summary>The catalogue on <paramref name="today"/>, with <paramref name="cursor"/> on a module.</summary>
     public PageText Catalogue(StationDay today, int cursor)
     {
-        var text = catalogue.Of(today, Board(today), cursor);
-        var move = $"{Keys(UiActions.SupplyUp)}, {Keys(UiActions.SupplyDown)}: module";
-        var hints = new[] { move, Hint(UiActions.BuySupply, "build it"), Hint(UiActions.OpenCatalogue, "done") };
-        return PageText.Plain($"{text}\n\n{string.Join("   ", hints)}");
+        return _tenderPages.Catalogue(today, cursor);
     }
 
+    public string Cook(StationDay today) => NightMealNotice.Of(today, trade);
+
     private static string Joined(params string[] texts) => string.Join('\n', texts.Where(text => text.Length > 0));
-
-    private string Hint(StringName action, string what) => string.Concat(Keys(action), ": ", what);
-
-    private string Keys(StringName action) =>
-        InputBindings.Describe(controls.Actions.First(binding => binding.Action == action.ToString()));
 }
